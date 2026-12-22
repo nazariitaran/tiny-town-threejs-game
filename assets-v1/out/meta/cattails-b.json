@@ -1,0 +1,41 @@
+{
+ "id": "cattails-b",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Cattails, five",
+ "replaces": [
+  "cattails-b"
+ ],
+ "order": 81,
+ "notes": "A bigger stand: five stalks of different heights with seed heads, and six blades.",
+ "source": "models/pond/reeds.js",
+ "stats": {
+  "tris": 214,
+  "culled": 5,
+  "source": 219
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.311,
+  0.297,
+  0.256
+ ],
+ "renders": {
+  "hero": "renders/cattails-b/hero.png",
+  "front": "renders/cattails-b/front.png",
+  "right": "renders/cattails-b/right.png",
+  "back": "renders/cattails-b/back.png",
+  "left": "renders/cattails-b/left.png",
+  "top": "renders/cattails-b/top.png",
+  "low": "renders/cattails-b/low.png",
+  "wire": "renders/cattails-b/wire.png"
+ },
+ "exported": {
+  "triangles": 214,
+  "degenerate": 0
+ }
+}

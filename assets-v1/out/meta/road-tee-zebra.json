@@ -1,0 +1,38 @@
+{
+ "id": "road-tee-zebra",
+ "title": "Zebra crossing: tee",
+ "category": "roads",
+ "replaces": [
+  "road-tee-zebra"
+ ],
+ "footprint": null,
+ "order": 21,
+ "notes": "The tee with a zebra crossing on each of its three arms.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 145,
+  "culled": 0,
+  "source": 145
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-tee-zebra/hero.png",
+  "front": "renders/road-tee-zebra/front.png",
+  "right": "renders/road-tee-zebra/right.png",
+  "back": "renders/road-tee-zebra/back.png",
+  "left": "renders/road-tee-zebra/left.png",
+  "top": "renders/road-tee-zebra/top.png",
+  "low": "renders/road-tee-zebra/low.png",
+  "wire": "renders/road-tee-zebra/wire.png"
+ },
+ "exported": {
+  "triangles": 145,
+  "degenerate": 0
+ }
+}

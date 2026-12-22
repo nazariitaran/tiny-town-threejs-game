@@ -1,0 +1,46 @@
+{
+ "id": "garden-table",
+ "title": "Picnic table",
+ "category": "garden",
+ "replaces": [
+  "garden-table"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 32,
+ "notes": "An A-frame pine picnic table with its two attached benches, laid for lunch: a red cloth across the middle, a jug of lemonade with two glasses and a wicker basket with a loaf.",
+ "source": "models/garden/furniture.js",
+ "stats": {
+  "tris": 447,
+  "culled": 95,
+  "source": 526,
+  "materials": [
+   "fabric",
+   "planks",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.23,
+  0.135,
+  0.21
+ ],
+ "renders": {
+  "hero": "renders/garden-table/hero.png",
+  "front": "renders/garden-table/front.png",
+  "right": "renders/garden-table/right.png",
+  "back": "renders/garden-table/back.png",
+  "left": "renders/garden-table/left.png",
+  "top": "renders/garden-table/top.png",
+  "low": "renders/garden-table/low.png",
+  "wire": "renders/garden-table/wire.png"
+ },
+ "exported": {
+  "triangles": 447,
+  "degenerate": 0
+ }
+}

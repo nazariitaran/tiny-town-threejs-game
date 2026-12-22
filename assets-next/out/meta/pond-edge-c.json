@@ -1,0 +1,42 @@
+{
+ "id": "pond-edge-c",
+ "title": "Bank, bulge",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-c"
+ ],
+ "footprint": null,
+ "order": 12,
+ "notes": "A lobe of bank pushed into the pond, with a tussock of sedge on it. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 40,
+  "culled": 0,
+  "source": 40,
+  "materials": [
+   "sand",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.094,
+  0.105
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-c/hero.png",
+  "front": "renders/pond-edge-c/front.png",
+  "right": "renders/pond-edge-c/right.png",
+  "back": "renders/pond-edge-c/back.png",
+  "left": "renders/pond-edge-c/left.png",
+  "top": "renders/pond-edge-c/top.png",
+  "low": "renders/pond-edge-c/low.png",
+  "wire": "renders/pond-edge-c/wire.png"
+ },
+ "exported": {
+  "triangles": 40,
+  "degenerate": 0
+ }
+}

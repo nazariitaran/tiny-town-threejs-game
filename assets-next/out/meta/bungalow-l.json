@@ -1,0 +1,56 @@
+{
+ "id": "bungalow-l",
+ "title": "Bungalow (L-plan)",
+ "category": "homes",
+ "replaces": [
+  "bungalow-l"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 31,
+ "notes": "An L-shaped single storey in warm sand render under clay tiles, blue shutters and door: the angle holds a flagged courtyard behind a low wall, with a vine-covered pergola, a bench, a stone fountain and a potted lemon tree; a gravel garden with lavender, an olive tree and two cypresses on the street side.",
+ "source": "models/homes/bungalow-l.js",
+ "stats": {
+  "tris": 2407,
+  "culled": 693,
+  "source": 2439,
+  "materials": [
+   "bark",
+   "concrete",
+   "gravel",
+   "leafcard",
+   "leaves",
+   "paving",
+   "planks",
+   "plaster",
+   "rooftile",
+   "stone",
+   "tt-palette",
+   "water",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.87,
+  0.783,
+  1.924
+ ],
+ "renders": {
+  "hero": "renders/bungalow-l/hero.png",
+  "front": "renders/bungalow-l/front.png",
+  "right": "renders/bungalow-l/right.png",
+  "back": "renders/bungalow-l/back.png",
+  "left": "renders/bungalow-l/left.png",
+  "top": "renders/bungalow-l/top.png",
+  "low": "renders/bungalow-l/low.png",
+  "wire": "renders/bungalow-l/wire.png"
+ },
+ "exported": {
+  "triangles": 2407,
+  "degenerate": 0
+ }
+}

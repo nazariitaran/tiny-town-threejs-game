@@ -1,0 +1,43 @@
+{
+ "id": "road-joint-cross-nes",
+ "title": "Car-park joint: cross NES",
+ "category": "roads",
+ "replaces": [
+  "road-joint-cross-nes"
+ ],
+ "footprint": null,
+ "order": 75,
+ "notes": "The cross without its centre line on the sides N, E, S, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 156,
+  "culled": 0,
+  "source": 156,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.01,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-cross-nes/hero.png",
+  "front": "renders/road-joint-cross-nes/front.png",
+  "right": "renders/road-joint-cross-nes/right.png",
+  "back": "renders/road-joint-cross-nes/back.png",
+  "left": "renders/road-joint-cross-nes/left.png",
+  "top": "renders/road-joint-cross-nes/top.png",
+  "low": "renders/road-joint-cross-nes/low.png",
+  "wire": "renders/road-joint-cross-nes/wire.png"
+ },
+ "exported": {
+  "triangles": 156,
+  "degenerate": 0
+ }
+}

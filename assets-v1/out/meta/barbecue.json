@@ -1,0 +1,41 @@
+{
+ "id": "barbecue",
+ "title": "Barbecue",
+ "category": "garden",
+ "replaces": [
+  "barbecue"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40,
+ "notes": "A red kettle barbecue on three legs (two wheeled) with the lid propped open: glowing coals under a wire grate, two sausages on it, a side shelf with a bun on a plate and the sauces, a sack of charcoal beside it.",
+ "source": "models/garden/furniture.js",
+ "stats": {
+  "tris": 489,
+  "culled": 93,
+  "source": 582
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.281,
+  0.268,
+  0.246
+ ],
+ "renders": {
+  "hero": "renders/barbecue/hero.png",
+  "front": "renders/barbecue/front.png",
+  "right": "renders/barbecue/right.png",
+  "back": "renders/barbecue/back.png",
+  "left": "renders/barbecue/left.png",
+  "top": "renders/barbecue/top.png",
+  "low": "renders/barbecue/low.png",
+  "wire": "renders/barbecue/wire.png"
+ },
+ "exported": {
+  "triangles": 489,
+  "degenerate": 0
+ }
+}

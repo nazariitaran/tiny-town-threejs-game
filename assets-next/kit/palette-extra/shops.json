@@ -1,0 +1,9 @@
+{ "slot": 2, "swatches": [
+  ["shopGlossPink", "#f3a6c0", "#de7fa3", 0.2, 0],
+  ["shopGlossDough", "#e0a85e", "#bd8239", 0.3, 0],
+  ["shopGlossPatty", "#774938", "#553024", 0.38, 0],
+  ["shopGlossCheese", "#f6c33c", "#dba526", 0.28, 0],
+  ["shopGlossLettuce", "#7dbd57", "#5a9a3f", 0.32, 0],
+  ["shopGlossTomato", "#d8493b", "#b5352c", 0.25, 0],
+  ["shopEnamelRed", "#c23b33", "#a02c27", 0.25, 0.1]
+] }

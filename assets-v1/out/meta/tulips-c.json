@@ -1,0 +1,41 @@
+{
+ "id": "tulips-c",
+ "title": "Tulips: purple and orange",
+ "category": "plants",
+ "replaces": [
+  "tulips-c"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 22,
+ "notes": "Three double tulips, an open bowl of petals around a closed heart, two purple and one orange.",
+ "source": "models/plants/tulips.js",
+ "stats": {
+  "tris": 144,
+  "culled": 0,
+  "source": 144
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.255,
+  0.197,
+  0.23
+ ],
+ "renders": {
+  "hero": "renders/tulips-c/hero.png",
+  "front": "renders/tulips-c/front.png",
+  "right": "renders/tulips-c/right.png",
+  "back": "renders/tulips-c/back.png",
+  "left": "renders/tulips-c/left.png",
+  "top": "renders/tulips-c/top.png",
+  "low": "renders/tulips-c/low.png",
+  "wire": "renders/tulips-c/wire.png"
+ },
+ "exported": {
+  "triangles": 144,
+  "degenerate": 0
+ }
+}

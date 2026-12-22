@@ -1,0 +1,46 @@
+{
+ "id": "oak",
+ "title": "Oak",
+ "category": "trees",
+ "replaces": [
+  "oak"
+ ],
+ "footprint": [
+  2,
+  2
+ ],
+ "order": 10,
+ "notes": "A broad oak about 13 m tall: a stout, rooted bole forking into five limbs, a wide irregular dome of dark inner masses wrapped in cut-out leaf sprays, two outlying boughs below it.",
+ "source": "models/trees/oak.js",
+ "stats": {
+  "tris": 1105,
+  "culled": 44,
+  "source": 1073,
+  "materials": [
+   "bark",
+   "leafcard",
+   "leaves"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.928,
+  1.634,
+  0.931
+ ],
+ "renders": {
+  "hero": "renders/oak/hero.png",
+  "front": "renders/oak/front.png",
+  "right": "renders/oak/right.png",
+  "back": "renders/oak/back.png",
+  "left": "renders/oak/left.png",
+  "top": "renders/oak/top.png",
+  "low": "renders/oak/low.png",
+  "wire": "renders/oak/wire.png"
+ },
+ "exported": {
+  "triangles": 1105,
+  "degenerate": 0
+ }
+}

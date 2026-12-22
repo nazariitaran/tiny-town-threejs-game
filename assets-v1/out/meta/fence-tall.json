@@ -1,0 +1,38 @@
+{
+ "id": "fence-tall",
+ "title": "Close-board fence",
+ "category": "garden",
+ "replaces": [
+  "fence-tall"
+ ],
+ "footprint": null,
+ "order": 12,
+ "notes": "A tall close-boarded timber fence section: lapped feather-edge boards on a gravel board under a capping rail; the back shows the arris rails and the post.",
+ "source": "models/garden/edges.js",
+ "stats": {
+  "tris": 117,
+  "culled": 12,
+  "source": 105
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.5,
+  0.298,
+  0.067
+ ],
+ "renders": {
+  "hero": "renders/fence-tall/hero.png",
+  "front": "renders/fence-tall/front.png",
+  "right": "renders/fence-tall/right.png",
+  "back": "renders/fence-tall/back.png",
+  "left": "renders/fence-tall/left.png",
+  "top": "renders/fence-tall/top.png",
+  "low": "renders/fence-tall/low.png",
+  "wire": "renders/fence-tall/wire.png"
+ },
+ "exported": {
+  "triangles": 117,
+  "degenerate": 0
+ }
+}

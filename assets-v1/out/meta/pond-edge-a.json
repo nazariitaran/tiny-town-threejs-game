@@ -1,0 +1,38 @@
+{
+ "id": "pond-edge-a",
+ "title": "Bank, plain",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-a"
+ ],
+ "footprint": null,
+ "order": 10,
+ "notes": "The plain straight bank: flat grass, a dry sand slope and a dark wet strip that runs under the water. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 8,
+  "culled": 0,
+  "source": 8
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.02,
+  0.066
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-a/hero.png",
+  "front": "renders/pond-edge-a/front.png",
+  "right": "renders/pond-edge-a/right.png",
+  "back": "renders/pond-edge-a/back.png",
+  "left": "renders/pond-edge-a/left.png",
+  "top": "renders/pond-edge-a/top.png",
+  "low": "renders/pond-edge-a/low.png",
+  "wire": "renders/pond-edge-a/wire.png"
+ },
+ "exported": {
+  "triangles": 8,
+  "degenerate": 0
+ }
+}

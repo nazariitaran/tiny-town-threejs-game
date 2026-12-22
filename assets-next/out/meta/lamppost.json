@@ -1,0 +1,47 @@
+{
+ "id": "lamppost",
+ "title": "Lamppost",
+ "category": "street",
+ "replaces": [
+  "lamppost"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 20,
+ "notes": "A heritage street lamp, 5.4 m tall: a slender black cast-iron column on a moulded base, a swan-neck bracket with a scroll curving toward −y and a pendant lantern with an opal bowl (lampGlass). A ladder bar and a hanging flower basket on the pavement side.",
+ "source": "models/street/lamppost.js",
+ "stats": {
+  "tris": 421,
+  "culled": 15,
+  "source": 436,
+  "materials": [
+   "leafcard",
+   "leaves",
+   "planks",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.085,
+  0.676,
+  0.276
+ ],
+ "renders": {
+  "hero": "renders/lamppost/hero.png",
+  "front": "renders/lamppost/front.png",
+  "right": "renders/lamppost/right.png",
+  "back": "renders/lamppost/back.png",
+  "left": "renders/lamppost/left.png",
+  "top": "renders/lamppost/top.png",
+  "low": "renders/lamppost/low.png",
+  "wire": "renders/lamppost/wire.png"
+ },
+ "exported": {
+  "triangles": 421,
+  "degenerate": 0
+ }
+}

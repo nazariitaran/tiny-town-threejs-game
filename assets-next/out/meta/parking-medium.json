@@ -1,0 +1,51 @@
+{
+ "id": "parking-medium",
+ "title": "Car park: medium",
+ "category": "roads",
+ "replaces": [
+  "parking-medium"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 51,
+ "notes": "Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station at the back and the P sign on a rounded nub between the two gates.",
+ "source": "models/roads/parking.js",
+ "stats": {
+  "tris": 523,
+  "culled": 10,
+  "source": 533,
+  "materials": [
+   "asphalt",
+   "cobble",
+   "concrete",
+   "leafcard",
+   "leaves",
+   "paving",
+   "soil",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  2,
+  0.3,
+  2
+ ],
+ "renders": {
+  "hero": "renders/parking-medium/hero.png",
+  "front": "renders/parking-medium/front.png",
+  "right": "renders/parking-medium/right.png",
+  "back": "renders/parking-medium/back.png",
+  "left": "renders/parking-medium/left.png",
+  "top": "renders/parking-medium/top.png",
+  "low": "renders/parking-medium/low.png",
+  "wire": "renders/parking-medium/wire.png"
+ },
+ "exported": {
+  "triangles": 523,
+  "degenerate": 0
+ }
+}

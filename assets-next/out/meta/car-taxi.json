@@ -1,0 +1,39 @@
+{
+ "id": "car-taxi",
+ "title": "Taxi",
+ "category": "vehicles",
+ "replaces": [],
+ "footprint": null,
+ "order": 12,
+ "notes": "A yellow taxi on the saloon body: an unlit white roof sign and the doors lettered TAXI, steel wheels with trims, a black grille. Replaces public/assets/models/cars/taxi.glb.",
+ "source": "models/vehicles/cars.js",
+ "stats": {
+  "tris": 1266,
+  "culled": 40,
+  "source": 1290,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.236,
+  0.197,
+  0.49
+ ],
+ "renders": {
+  "hero": "renders/car-taxi/hero.png",
+  "front": "renders/car-taxi/front.png",
+  "right": "renders/car-taxi/right.png",
+  "back": "renders/car-taxi/back.png",
+  "left": "renders/car-taxi/left.png",
+  "top": "renders/car-taxi/top.png",
+  "low": "renders/car-taxi/low.png",
+  "wire": "renders/car-taxi/wire.png"
+ },
+ "exported": {
+  "triangles": 1266,
+  "degenerate": 0
+ }
+}

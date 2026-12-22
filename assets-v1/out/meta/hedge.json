@@ -1,0 +1,38 @@
+{
+ "id": "hedge",
+ "title": "Hedge",
+ "category": "garden",
+ "replaces": [
+  "hedge"
+ ],
+ "footprint": null,
+ "order": 10,
+ "notes": "A clipped box-hedge section, one cell edge long: a soft, slightly uneven top, lighter new growth in clumps, flat ends that close up in runs and at corners.",
+ "source": "models/garden/edges.js",
+ "stats": {
+  "tris": 113,
+  "culled": 17,
+  "source": 130
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.5,
+  0.204,
+  0.111
+ ],
+ "renders": {
+  "hero": "renders/hedge/hero.png",
+  "front": "renders/hedge/front.png",
+  "right": "renders/hedge/right.png",
+  "back": "renders/hedge/back.png",
+  "left": "renders/hedge/left.png",
+  "top": "renders/hedge/top.png",
+  "low": "renders/hedge/low.png",
+  "wire": "renders/hedge/wire.png"
+ },
+ "exported": {
+  "triangles": 113,
+  "degenerate": 0
+ }
+}

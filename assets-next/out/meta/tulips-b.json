@@ -1,0 +1,44 @@
+{
+ "id": "tulips-b",
+ "title": "Tulips: pink and white",
+ "category": "plants",
+ "replaces": [
+  "tulips-b"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 21,
+ "notes": "Three lily-flowered tulips with pointed, flared petals, two pink and one white, at true size (about 45 cm tall), each on a slender stem with two folded grey-green leaves.",
+ "source": "models/plants/tulips.js",
+ "stats": {
+  "tris": 126,
+  "culled": 0,
+  "source": 126,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.061,
+  0.069,
+  0.059
+ ],
+ "renders": {
+  "hero": "renders/tulips-b/hero.png",
+  "front": "renders/tulips-b/front.png",
+  "right": "renders/tulips-b/right.png",
+  "back": "renders/tulips-b/back.png",
+  "left": "renders/tulips-b/left.png",
+  "top": "renders/tulips-b/top.png",
+  "low": "renders/tulips-b/low.png",
+  "wire": "renders/tulips-b/wire.png"
+ },
+ "exported": {
+  "triangles": 126,
+  "degenerate": 0
+ }
+}

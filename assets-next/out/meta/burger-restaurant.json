@@ -1,0 +1,54 @@
+{
+ "id": "burger-restaurant",
+ "title": "Burger bar",
+ "category": "shops",
+ "replaces": [
+  "burger-restaurant"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 40,
+ "notes": "A 1950s roadside diner: a dining car with rounded glazed street corners, a band of windows between chrome trims over fluted steel, cream enamel with red speed stripes above and BURGERS in red channel letters on the roof; a glazed vestibule, a patio with tables under parasols, and a glossy fibreglass burger on a pole over an arrow board as its landmark. A rendered kitchen block behind with a take-away hatch on the drive-through lane, an extract riser, gas cylinders, bins and crates in the yard.",
+ "source": "models/shops/burger-restaurant.js",
+ "stats": {
+  "tris": 4951,
+  "culled": 1179,
+  "source": 5465,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "fabric",
+   "leafcard",
+   "leaves",
+   "metal",
+   "paving",
+   "plaster",
+   "seam",
+   "soil",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.94,
+  0.854,
+  1.94
+ ],
+ "renders": {
+  "hero": "renders/burger-restaurant/hero.png",
+  "front": "renders/burger-restaurant/front.png",
+  "right": "renders/burger-restaurant/right.png",
+  "back": "renders/burger-restaurant/back.png",
+  "left": "renders/burger-restaurant/left.png",
+  "top": "renders/burger-restaurant/top.png",
+  "low": "renders/burger-restaurant/low.png",
+  "wire": "renders/burger-restaurant/wire.png"
+ },
+ "exported": {
+  "triangles": 4951,
+  "degenerate": 0
+ }
+}

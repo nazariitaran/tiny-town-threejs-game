@@ -1,0 +1,48 @@
+{
+ "id": "tiered-fountain",
+ "title": "Town-square fountain",
+ "category": "garden",
+ "replaces": [
+  "tiered-fountain"
+ ],
+ "footprint": [
+  3,
+  3
+ ],
+ "order": 61,
+ "notes": "The town-square fountain, 4.8 m tall: a wide stone basin with a heavy coping on a paved step, three cast-stone bowls of falling size on turned balusters, water in each and thin streams falling from lip to lip, a green bronze finial, two pigeons on the coping.",
+ "source": "models/garden/water.js",
+ "stats": {
+  "tris": 1090,
+  "culled": 110,
+  "source": 1200,
+  "materials": [
+   "concrete",
+   "paving",
+   "stone",
+   "tt-palette",
+   "water"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.079,
+  0.6,
+  1.079
+ ],
+ "renders": {
+  "hero": "renders/tiered-fountain/hero.png",
+  "front": "renders/tiered-fountain/front.png",
+  "right": "renders/tiered-fountain/right.png",
+  "back": "renders/tiered-fountain/back.png",
+  "left": "renders/tiered-fountain/left.png",
+  "top": "renders/tiered-fountain/top.png",
+  "low": "renders/tiered-fountain/low.png",
+  "wire": "renders/tiered-fountain/wire.png"
+ },
+ "exported": {
+  "triangles": 1090,
+  "degenerate": 0
+ }
+}

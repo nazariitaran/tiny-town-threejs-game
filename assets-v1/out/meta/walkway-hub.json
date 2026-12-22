@@ -1,0 +1,38 @@
+{
+ "id": "walkway-hub",
+ "title": "Garden path: hub",
+ "category": "roads",
+ "replaces": [
+  "walkway-hub"
+ ],
+ "footprint": null,
+ "order": 90,
+ "notes": "Where path runs meet: a stone threshold of four slabs laid as a pinwheel round a pocket of gravel. 0.25 square, 0.012 thick.",
+ "source": "models/roads/paths.js",
+ "stats": {
+  "tris": 38,
+  "culled": 0,
+  "source": 38
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.25,
+  0.012,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/walkway-hub/hero.png",
+  "front": "renders/walkway-hub/front.png",
+  "right": "renders/walkway-hub/right.png",
+  "back": "renders/walkway-hub/back.png",
+  "left": "renders/walkway-hub/left.png",
+  "top": "renders/walkway-hub/top.png",
+  "low": "renders/walkway-hub/low.png",
+  "wire": "renders/walkway-hub/wire.png"
+ },
+ "exported": {
+  "triangles": 38,
+  "degenerate": 0
+ }
+}

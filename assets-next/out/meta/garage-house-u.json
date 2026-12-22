@@ -1,0 +1,58 @@
+{
+ "id": "garage-house-u",
+ "title": "Suburban D",
+ "category": "homes",
+ "replaces": [
+  "garage-house-u"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 53,
+ "notes": "A dark-brick house with a stone plinth, band and lintels under hipped slate roofs: a gabled porch on brick piers with a hanging lantern, a dormer, a tall stack and a weathervane, ivy on the side wall, and a set-back double garage. Asphalt drive edged in setts, paved path, clipped hedges and potted cones in front; a greenhouse, a log store and a bench on a terrace behind.",
+ "source": "models/homes/garage-house-u.js",
+ "stats": {
+  "tris": 2308,
+  "culled": 989,
+  "source": 2759,
+  "materials": [
+   "asphalt",
+   "bark",
+   "brickDark",
+   "cobble",
+   "concrete",
+   "leafcard",
+   "leaves",
+   "paving",
+   "shingle",
+   "siding",
+   "slate",
+   "soil",
+   "stone",
+   "tt-palette",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.764,
+  1.231,
+  1.948
+ ],
+ "renders": {
+  "hero": "renders/garage-house-u/hero.png",
+  "front": "renders/garage-house-u/front.png",
+  "right": "renders/garage-house-u/right.png",
+  "back": "renders/garage-house-u/back.png",
+  "left": "renders/garage-house-u/left.png",
+  "top": "renders/garage-house-u/top.png",
+  "low": "renders/garage-house-u/low.png",
+  "wire": "renders/garage-house-u/wire.png"
+ },
+ "exported": {
+  "triangles": 2308,
+  "degenerate": 0
+ }
+}

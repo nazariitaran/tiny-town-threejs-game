@@ -1,0 +1,38 @@
+{
+ "id": "pond-edge-c-lawn",
+ "title": "Bank, bulge (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-c-lawn"
+ ],
+ "footprint": null,
+ "order": 42,
+ "notes": "A lobe of bank pushed into the pond, with a tuft of sedge on it. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 40,
+  "culled": 0,
+  "source": 40
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.09,
+  0.105
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-c-lawn/hero.png",
+  "front": "renders/pond-edge-c-lawn/front.png",
+  "right": "renders/pond-edge-c-lawn/right.png",
+  "back": "renders/pond-edge-c-lawn/back.png",
+  "left": "renders/pond-edge-c-lawn/left.png",
+  "top": "renders/pond-edge-c-lawn/top.png",
+  "low": "renders/pond-edge-c-lawn/low.png",
+  "wire": "renders/pond-edge-c-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 40,
+  "degenerate": 0
+ }
+}

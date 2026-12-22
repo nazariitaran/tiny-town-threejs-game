@@ -1,0 +1,44 @@
+{
+ "id": "lily-pads-b",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Lily pads, in bud",
+ "replaces": [
+  "lily-pads-b"
+ ],
+ "order": 61,
+ "notes": "Fifteen smaller pads with two closed buds standing clear of the water on their stalks.",
+ "source": "models/pond/lily-pads.js",
+ "stats": {
+  "tris": 230,
+  "culled": 6,
+  "source": 236,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.238,
+  0.028,
+  0.348
+ ],
+ "renders": {
+  "hero": "renders/lily-pads-b/hero.png",
+  "front": "renders/lily-pads-b/front.png",
+  "right": "renders/lily-pads-b/right.png",
+  "back": "renders/lily-pads-b/back.png",
+  "left": "renders/lily-pads-b/left.png",
+  "top": "renders/lily-pads-b/top.png",
+  "low": "renders/lily-pads-b/low.png",
+  "wire": "renders/lily-pads-b/wire.png"
+ },
+ "exported": {
+  "triangles": 230,
+  "degenerate": 0
+ }
+}

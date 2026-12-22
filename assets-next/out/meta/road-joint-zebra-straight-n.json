@@ -1,0 +1,44 @@
+{
+ "id": "road-joint-zebra-straight-n",
+ "title": "Car-park joint: zebra-straight N",
+ "category": "roads",
+ "replaces": [
+  "road-joint-zebra-straight-n"
+ ],
+ "footprint": null,
+ "order": 78,
+ "notes": "The zebra-straight without its centre line on the side N, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 124,
+  "culled": 0,
+  "source": 124,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "paving",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-zebra-straight-n/hero.png",
+  "front": "renders/road-joint-zebra-straight-n/front.png",
+  "right": "renders/road-joint-zebra-straight-n/right.png",
+  "back": "renders/road-joint-zebra-straight-n/back.png",
+  "left": "renders/road-joint-zebra-straight-n/left.png",
+  "top": "renders/road-joint-zebra-straight-n/top.png",
+  "low": "renders/road-joint-zebra-straight-n/low.png",
+  "wire": "renders/road-joint-zebra-straight-n/wire.png"
+ },
+ "exported": {
+  "triangles": 124,
+  "degenerate": 0
+ }
+}

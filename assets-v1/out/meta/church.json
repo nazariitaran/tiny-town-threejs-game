@@ -1,0 +1,63 @@
+{
+ "id": "church",
+ "title": "Church",
+ "category": "civic",
+ "replaces": [
+  "church"
+ ],
+ "footprint": [
+  3,
+  4
+ ],
+ "order": 10,
+ "notes": "Parish church: a white nave on a stone plinth under a steep red-tiled roof, stone buttresses between lancet windows (dark glass, so it stays dark at night), a tower over the front door with a clock, an open belfry with a brass bell and louvres, corner pinnacles and a tiled spire with a gold cross, a timber porch with a lantern, an apse and a vestry with a stove flue at the back, a noticeboard, a low churchyard wall, four gravestones and a yew.",
+ "peekViews": [
+  [
+   "hero",
+   38,
+   30
+  ],
+  [
+   "low",
+   -32,
+   14
+  ],
+  [
+   "right",
+   90,
+   12
+  ],
+  [
+   "back",
+   180,
+   20
+  ]
+ ],
+ "source": "models/civic/church.js",
+ "stats": {
+  "tris": 4432,
+  "culled": 1338,
+  "source": 4398
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.442,
+  2.322,
+  1.95
+ ],
+ "renders": {
+  "hero": "renders/church/hero.png",
+  "front": "renders/church/front.png",
+  "right": "renders/church/right.png",
+  "back": "renders/church/back.png",
+  "left": "renders/church/left.png",
+  "top": "renders/church/top.png",
+  "low": "renders/church/low.png",
+  "wire": "renders/church/wire.png"
+ },
+ "exported": {
+  "triangles": 4432,
+  "degenerate": 0
+ }
+}

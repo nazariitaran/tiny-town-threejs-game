@@ -1,0 +1,41 @@
+{
+ "id": "lily-pads-b",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Lily pads, five",
+ "replaces": [
+  "lily-pads-b"
+ ],
+ "order": 61,
+ "notes": "Five smaller pads in a loose ring with a pink bud rising between them.",
+ "source": "models/pond/lily-pads.js",
+ "stats": {
+  "tris": 155,
+  "culled": 2,
+  "source": 157
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.344,
+  0.046,
+  0.326
+ ],
+ "renders": {
+  "hero": "renders/lily-pads-b/hero.png",
+  "front": "renders/lily-pads-b/front.png",
+  "right": "renders/lily-pads-b/right.png",
+  "back": "renders/lily-pads-b/back.png",
+  "left": "renders/lily-pads-b/left.png",
+  "top": "renders/lily-pads-b/top.png",
+  "low": "renders/lily-pads-b/low.png",
+  "wire": "renders/lily-pads-b/wire.png"
+ },
+ "exported": {
+  "triangles": 155,
+  "degenerate": 0
+ }
+}

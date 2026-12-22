@@ -1,0 +1,48 @@
+{
+ "id": "planter",
+ "title": "Planter",
+ "category": "garden",
+ "replaces": [
+  "planter"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 20,
+ "notes": "A raised timber planter trough, 2 m long: four courses of oak boards between corner posts under a pale capping, planted with two flowering shrubs and a leafy one, ivy trailing over the front, a trowel left in the soil.",
+ "source": "models/garden/furniture.js",
+ "stats": {
+  "tris": 226,
+  "culled": 44,
+  "source": 258,
+  "materials": [
+   "leafcard",
+   "leaves",
+   "planks",
+   "soil",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.269,
+  0.157,
+  0.137
+ ],
+ "renders": {
+  "hero": "renders/planter/hero.png",
+  "front": "renders/planter/front.png",
+  "right": "renders/planter/right.png",
+  "back": "renders/planter/back.png",
+  "left": "renders/planter/left.png",
+  "top": "renders/planter/top.png",
+  "low": "renders/planter/low.png",
+  "wire": "renders/planter/wire.png"
+ },
+ "exported": {
+  "triangles": 226,
+  "degenerate": 0
+ }
+}

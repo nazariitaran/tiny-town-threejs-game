@@ -1,0 +1,44 @@
+{
+ "id": "lily-pads-a",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Lily pads",
+ "replaces": [
+  "lily-pads-a"
+ ],
+ "order": 60,
+ "notes": "A raft of twelve water-lily pads at true size, none touching: thin cupped discs slit to the heart, paler at the heart, their sectors in two greens for the veins; one young bronze pad and two with a curled edge. Floats: the pads lie 0.003 above the base.",
+ "source": "models/pond/lily-pads.js",
+ "stats": {
+  "tris": 127,
+  "culled": 0,
+  "source": 127,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.286,
+  0.007,
+  0.302
+ ],
+ "renders": {
+  "hero": "renders/lily-pads-a/hero.png",
+  "front": "renders/lily-pads-a/front.png",
+  "right": "renders/lily-pads-a/right.png",
+  "back": "renders/lily-pads-a/back.png",
+  "left": "renders/lily-pads-a/left.png",
+  "top": "renders/lily-pads-a/top.png",
+  "low": "renders/lily-pads-a/low.png",
+  "wire": "renders/lily-pads-a/wire.png"
+ },
+ "exported": {
+  "triangles": 127,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "id": "car-taxi",
+ "title": "Taxi",
+ "category": "vehicles",
+ "replaces": [],
+ "footprint": null,
+ "order": 12,
+ "notes": "A yellow taxi: the saloon body with a checker band along the doors and a TAXI roof sign (lampGlass, so it can glow at night). Replaces public/assets/models/cars/taxi.glb.",
+ "source": "models/vehicles/cars.js",
+ "stats": {
+  "tris": 1050,
+  "culled": 66,
+  "source": 1110
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.242,
+  0.22,
+  0.471
+ ],
+ "renders": {
+  "hero": "renders/car-taxi/hero.png",
+  "front": "renders/car-taxi/front.png",
+  "right": "renders/car-taxi/right.png",
+  "back": "renders/car-taxi/back.png",
+  "left": "renders/car-taxi/left.png",
+  "top": "renders/car-taxi/top.png",
+  "low": "renders/car-taxi/low.png",
+  "wire": "renders/car-taxi/wire.png"
+ },
+ "exported": {
+  "triangles": 1050,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "id": "pond-outer-a-lawn",
+ "title": "Corner, plain (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-outer-a-lawn"
+ ],
+ "footprint": null,
+ "order": 44,
+ "notes": "The rounded convex corner; its land keeps to the rim of the cell. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 46,
+  "culled": 0,
+  "source": 46,
+  "materials": [
+   "sand",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.02,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/pond-outer-a-lawn/hero.png",
+  "front": "renders/pond-outer-a-lawn/front.png",
+  "right": "renders/pond-outer-a-lawn/right.png",
+  "back": "renders/pond-outer-a-lawn/back.png",
+  "left": "renders/pond-outer-a-lawn/left.png",
+  "top": "renders/pond-outer-a-lawn/top.png",
+  "low": "renders/pond-outer-a-lawn/low.png",
+  "wire": "renders/pond-outer-a-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 46,
+  "degenerate": 0
+ }
+}

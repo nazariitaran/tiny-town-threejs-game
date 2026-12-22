@@ -1,0 +1,41 @@
+{
+ "id": "reeds-a",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Reeds",
+ "replaces": [
+  "reeds-a"
+ ],
+ "order": 70,
+ "notes": "A clump of arching reed blades in two greens, tallest in the middle, with one snapped blade hanging from its kink.",
+ "source": "models/pond/reeds.js",
+ "stats": {
+  "tris": 126,
+  "culled": 0,
+  "source": 126
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.334,
+  0.291,
+  0.325
+ ],
+ "renders": {
+  "hero": "renders/reeds-a/hero.png",
+  "front": "renders/reeds-a/front.png",
+  "right": "renders/reeds-a/right.png",
+  "back": "renders/reeds-a/back.png",
+  "left": "renders/reeds-a/left.png",
+  "top": "renders/reeds-a/top.png",
+  "low": "renders/reeds-a/low.png",
+  "wire": "renders/reeds-a/wire.png"
+ },
+ "exported": {
+  "triangles": 126,
+  "degenerate": 0
+ }
+}

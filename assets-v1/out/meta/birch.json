@@ -1,0 +1,41 @@
+{
+ "id": "birch",
+ "title": "Birch",
+ "category": "trees",
+ "replaces": [
+  "birch"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 30,
+ "notes": "A slender birch: a white trunk with dark lens marks, two thin boughs and an airy crown of small yellow-green leaf clumps that hang a little.",
+ "source": "models/trees/birch.js",
+ "stats": {
+  "tris": 497,
+  "culled": 9,
+  "source": 492
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.443,
+  0.881,
+  0.453
+ ],
+ "renders": {
+  "hero": "renders/birch/hero.png",
+  "front": "renders/birch/front.png",
+  "right": "renders/birch/right.png",
+  "back": "renders/birch/back.png",
+  "left": "renders/birch/left.png",
+  "top": "renders/birch/top.png",
+  "low": "renders/birch/low.png",
+  "wire": "renders/birch/wire.png"
+ },
+ "exported": {
+  "triangles": 497,
+  "degenerate": 0
+ }
+}

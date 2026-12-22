@@ -1,0 +1,41 @@
+{
+ "id": "family-home",
+ "title": "Family home",
+ "category": "homes",
+ "replaces": [
+  "family-home"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 40,
+ "notes": "Two-storey family house in sky-blue weatherboard with white corner boards and gables under a slate-blue roof: a gabled bay with the attic window, a white porch with a bench and a red door, a shouldered brick chimney; a swing and a sandpit behind, hydrangeas, a letterbox and a ball in front.",
+ "source": "models/homes/family-home.js",
+ "stats": {
+  "tris": 2781,
+  "culled": 1042,
+  "source": 2484
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.898,
+  1.681,
+  1.915
+ ],
+ "renders": {
+  "hero": "renders/family-home/hero.png",
+  "front": "renders/family-home/front.png",
+  "right": "renders/family-home/right.png",
+  "back": "renders/family-home/back.png",
+  "left": "renders/family-home/left.png",
+  "top": "renders/family-home/top.png",
+  "low": "renders/family-home/low.png",
+  "wire": "renders/family-home/wire.png"
+ },
+ "exported": {
+  "triangles": 2781,
+  "degenerate": 0
+ }
+}

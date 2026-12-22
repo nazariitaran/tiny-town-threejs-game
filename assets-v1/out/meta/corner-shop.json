@@ -1,0 +1,41 @@
+{
+ "id": "corner-shop",
+ "title": "Corner shop",
+ "category": "shops",
+ "replaces": [
+  "corner-shop"
+ ],
+ "footprint": [
+  3,
+  3
+ ],
+ "order": 10,
+ "notes": "Brick corner shop with a flat above under a slate hip roof: a green timber shop front on two sides, the door on the cut corner under a cast-iron post, a striped awning, a hanging apple sign, fruit crates, flower buckets and a news rack outside, the flat's red door on the side street, bins by the back door and a painted wall sign on the gable.",
+ "source": "models/shops/corner-shop.js",
+ "stats": {
+  "tris": 4407,
+  "culled": 1373,
+  "source": 4695
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.44,
+  1.449,
+  1.44
+ ],
+ "renders": {
+  "hero": "renders/corner-shop/hero.png",
+  "front": "renders/corner-shop/front.png",
+  "right": "renders/corner-shop/right.png",
+  "back": "renders/corner-shop/back.png",
+  "left": "renders/corner-shop/left.png",
+  "top": "renders/corner-shop/top.png",
+  "low": "renders/corner-shop/low.png",
+  "wire": "renders/corner-shop/wire.png"
+ },
+ "exported": {
+  "triangles": 4407,
+  "degenerate": 0
+ }
+}

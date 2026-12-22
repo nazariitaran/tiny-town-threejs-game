@@ -1,0 +1,41 @@
+{
+ "id": "walkway-stones-hub",
+ "title": "Stepping stones: hub",
+ "category": "roads",
+ "replaces": [
+  "walkway-stones-hub"
+ ],
+ "footprint": null,
+ "order": 92,
+ "notes": "One large riven stepping stone with two small ones beside it, for where stone paths meet.",
+ "source": "models/roads/paths.js",
+ "stats": {
+  "tris": 57,
+  "culled": 0,
+  "source": 57,
+  "materials": [
+   "concrete"
+  ]
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.231,
+  0.012,
+  0.203
+ ],
+ "renders": {
+  "hero": "renders/walkway-stones-hub/hero.png",
+  "front": "renders/walkway-stones-hub/front.png",
+  "right": "renders/walkway-stones-hub/right.png",
+  "back": "renders/walkway-stones-hub/back.png",
+  "left": "renders/walkway-stones-hub/left.png",
+  "top": "renders/walkway-stones-hub/top.png",
+  "low": "renders/walkway-stones-hub/low.png",
+  "wire": "renders/walkway-stones-hub/wire.png"
+ },
+ "exported": {
+  "triangles": 57,
+  "degenerate": 0
+ }
+}

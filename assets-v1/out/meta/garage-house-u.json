@@ -1,0 +1,41 @@
+{
+ "id": "garage-house-u",
+ "title": "Suburban D",
+ "category": "homes",
+ "replaces": [
+  "garage-house-u"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 53,
+ "notes": "Dark-brick house with stone bands and lintels under hipped charcoal roofs: a double garage, a gabled porch on brick piers with a hanging lantern, a dormer and a tall stack. Tarmac drive, clipped hedges and potted cones in front; a greenhouse, a wood pile and a bench behind.",
+ "source": "models/homes/garage-house-u.js",
+ "stats": {
+  "tris": 2380,
+  "culled": 943,
+  "source": 2341
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.87,
+  1.639,
+  1.862
+ ],
+ "renders": {
+  "hero": "renders/garage-house-u/hero.png",
+  "front": "renders/garage-house-u/front.png",
+  "right": "renders/garage-house-u/right.png",
+  "back": "renders/garage-house-u/back.png",
+  "left": "renders/garage-house-u/left.png",
+  "top": "renders/garage-house-u/top.png",
+  "low": "renders/garage-house-u/low.png",
+  "wire": "renders/garage-house-u/wire.png"
+ },
+ "exported": {
+  "triangles": 2380,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "id": "stadium",
+ "title": "Stadium",
+ "category": "civic",
+ "replaces": [
+  "stadium"
+ ],
+ "footprint": [
+  14,
+  11
+ ],
+ "order": 30,
+ "notes": "A football ground on a paved slab that fills its lot (top at 0.02, a concrete kerb round the edge): an eight-sided bowl of two tiers in stepped concrete, rows of red seats with a white band, aisles, vomitory doorways onto the mid walkway and a rail on the upper tier, round a pitch in two tints of mown grass with every marking cut into the surface (centre circle and spot, penalty and six-yard boxes, penalty spots and arcs, corner arcs), goals with nets, corner flags, dugouts, the players' tunnel, advertising boards and a terracotta perimeter track with a lane line. The main stand at the back has glazed boxes between the tiers, a clad rear wall with a press-room window strip, and a deep standing-seam roof hung from nine steel cantilever trusses, with a camera gantry under it. Outside: a brick base with concrete columns, seam cladding, a window band and a red rim; exit gates under canopies on three sides, stair cores on the corners, and on the street side (-y) the brick club building with eight turnstiles, glazed doors under a canopy, office windows, STADIUM lettered on a red fascia and three flags; a snack kiosk, the club statue, benches and trees in planters. A scoreboard stands on the west rim (digits in screenAmber, used nowhere else). Four tubular floodlight masts, one per corner, each with ONE bank of fifteen lamps in the floodlight swatch (used nowhere else) tilted at the pitch.",
+ "peekViews": [
+  [
+   "hero",
+   38,
+   30
+  ],
+  [
+   "front",
+   0,
+   14
+  ],
+  [
+   "back-left",
+   215,
+   28
+  ],
+  [
+   "top",
+   0,
+   89
+  ]
+ ],
+ "source": "models/civic/stadium.js",
+ "stats": {
+  "tris": 12455,
+  "culled": 2051,
+  "source": 9668,
+  "materials": [
+   "asphalt",
+   "bark",
+   "brick",
+   "concrete",
+   "fabric",
+   "grass",
+   "leafcard",
+   "leaves",
+   "metal",
+   "paving",
+   "planks",
+   "seam",
+   "siding",
+   "soil",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  7,
+  2.797,
+  5.5
+ ],
+ "renders": {
+  "hero": "renders/stadium/hero.png",
+  "front": "renders/stadium/front.png",
+  "right": "renders/stadium/right.png",
+  "back": "renders/stadium/back.png",
+  "left": "renders/stadium/left.png",
+  "top": "renders/stadium/top.png",
+  "low": "renders/stadium/low.png",
+  "wire": "renders/stadium/wire.png"
+ },
+ "exported": {
+  "triangles": 12455,
+  "degenerate": 0
+ }
+}

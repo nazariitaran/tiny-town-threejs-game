@@ -1,0 +1,42 @@
+{
+ "id": "pond-inner",
+ "title": "Inner notch",
+ "category": "pond",
+ "replaces": [
+  "pond-inner"
+ ],
+ "footprint": null,
+ "order": 30,
+ "notes": "The concave notch round a corner point of land. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 25,
+  "culled": 0,
+  "source": 25,
+  "materials": [
+   "sand",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.066,
+  0.02,
+  0.066
+ ],
+ "renders": {
+  "hero": "renders/pond-inner/hero.png",
+  "front": "renders/pond-inner/front.png",
+  "right": "renders/pond-inner/right.png",
+  "back": "renders/pond-inner/back.png",
+  "left": "renders/pond-inner/left.png",
+  "top": "renders/pond-inner/top.png",
+  "low": "renders/pond-inner/low.png",
+  "wire": "renders/pond-inner/wire.png"
+ },
+ "exported": {
+  "triangles": 25,
+  "degenerate": 0
+ }
+}

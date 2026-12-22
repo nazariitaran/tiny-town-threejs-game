@@ -1,0 +1,41 @@
+{
+ "id": "bungalow-l",
+ "title": "Bungalow (L-plan)",
+ "category": "homes",
+ "replaces": [
+  "bungalow-l"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 31,
+ "notes": "L-shaped single storey in ochre render under low brown roofs, blue shutters and door; the angle holds a paved courtyard with a vine-covered pergola, a bench, a potted lemon tree and a small fountain; lavender, cypresses and a log store round it.",
+ "source": "models/homes/bungalow-l.js",
+ "stats": {
+  "tris": 2744,
+  "culled": 796,
+  "source": 2435
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.898,
+  1.087,
+  1.907
+ ],
+ "renders": {
+  "hero": "renders/bungalow-l/hero.png",
+  "front": "renders/bungalow-l/front.png",
+  "right": "renders/bungalow-l/right.png",
+  "back": "renders/bungalow-l/back.png",
+  "left": "renders/bungalow-l/left.png",
+  "top": "renders/bungalow-l/top.png",
+  "low": "renders/bungalow-l/low.png",
+  "wire": "renders/bungalow-l/wire.png"
+ },
+ "exported": {
+  "triangles": 2744,
+  "degenerate": 0
+ }
+}

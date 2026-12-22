@@ -1,0 +1,41 @@
+{
+ "id": "swimming-pool",
+ "title": "Swimming pool",
+ "category": "garden",
+ "replaces": [
+  "swimming-pool"
+ ],
+ "footprint": [
+  4,
+  3
+ ],
+ "order": 70,
+ "notes": "A garden pool on a tiled terrace that fills its lot: a stone coping round blue water that deepens towards the diving board, steps, a chrome ladder, a rope across the deep end and a floating ring; two loungers under a striped parasol, a drink, a towel, a ball and two potted shrubs.",
+ "source": "models/garden/water.js",
+ "stats": {
+  "tris": 1055,
+  "culled": 161,
+  "source": 1062
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  2,
+  0.471,
+  1.5
+ ],
+ "renders": {
+  "hero": "renders/swimming-pool/hero.png",
+  "front": "renders/swimming-pool/front.png",
+  "right": "renders/swimming-pool/right.png",
+  "back": "renders/swimming-pool/back.png",
+  "left": "renders/swimming-pool/left.png",
+  "top": "renders/swimming-pool/top.png",
+  "low": "renders/swimming-pool/low.png",
+  "wire": "renders/swimming-pool/wire.png"
+ },
+ "exported": {
+  "triangles": 1055,
+  "degenerate": 0
+ }
+}

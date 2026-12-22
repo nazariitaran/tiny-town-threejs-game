@@ -1,0 +1,38 @@
+{
+ "id": "pond-edge-b-lawn",
+ "title": "Bank, stones (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-b-lawn"
+ ],
+ "footprint": null,
+ "order": 41,
+ "notes": "Two water-worn stones and two pebbles at the waterline. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 39,
+  "culled": 0,
+  "source": 39
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.025,
+  0.075
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-b-lawn/hero.png",
+  "front": "renders/pond-edge-b-lawn/front.png",
+  "right": "renders/pond-edge-b-lawn/right.png",
+  "back": "renders/pond-edge-b-lawn/back.png",
+  "left": "renders/pond-edge-b-lawn/left.png",
+  "top": "renders/pond-edge-b-lawn/top.png",
+  "low": "renders/pond-edge-b-lawn/low.png",
+  "wire": "renders/pond-edge-b-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 39,
+  "degenerate": 0
+ }
+}

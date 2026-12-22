@@ -1,0 +1,54 @@
+{
+ "id": "big-house-n",
+ "title": "Big house (lodge)",
+ "category": "homes",
+ "replaces": [
+  "big-house-n"
+ ],
+ "footprint": [
+  5,
+  4
+ ],
+ "order": 61,
+ "notes": "A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. Gravel path, a fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.",
+ "source": "models/homes/big-house-n.js",
+ "stats": {
+  "tris": 2425,
+  "culled": 816,
+  "source": 2721,
+  "materials": [
+   "bark",
+   "concrete",
+   "gravel",
+   "leafcard",
+   "leaves",
+   "planks",
+   "shingle",
+   "stone",
+   "tt-palette",
+   "water",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  2.351,
+  1.124,
+  1.93
+ ],
+ "renders": {
+  "hero": "renders/big-house-n/hero.png",
+  "front": "renders/big-house-n/front.png",
+  "right": "renders/big-house-n/right.png",
+  "back": "renders/big-house-n/back.png",
+  "left": "renders/big-house-n/left.png",
+  "top": "renders/big-house-n/top.png",
+  "low": "renders/big-house-n/low.png",
+  "wire": "renders/big-house-n/wire.png"
+ },
+ "exported": {
+  "triangles": 2425,
+  "degenerate": 0
+ }
+}

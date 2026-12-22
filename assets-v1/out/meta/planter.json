@@ -1,0 +1,41 @@
+{
+ "id": "planter",
+ "title": "Planter",
+ "category": "garden",
+ "replaces": [
+  "planter"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 20,
+ "notes": "A raised timber planter: three plank courses between corner posts under a pale capping, overflowing with geraniums, marigolds, ivy and two tulips, a trowel left in the soil.",
+ "source": "models/garden/furniture.js",
+ "stats": {
+  "tris": 489,
+  "culled": 77,
+  "source": 500
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.414,
+  0.325,
+  0.314
+ ],
+ "renders": {
+  "hero": "renders/planter/hero.png",
+  "front": "renders/planter/front.png",
+  "right": "renders/planter/right.png",
+  "back": "renders/planter/back.png",
+  "left": "renders/planter/left.png",
+  "top": "renders/planter/top.png",
+  "low": "renders/planter/low.png",
+  "wire": "renders/planter/wire.png"
+ },
+ "exported": {
+  "triangles": 489,
+  "degenerate": 0
+ }
+}

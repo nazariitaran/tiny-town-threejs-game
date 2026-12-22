@@ -1,0 +1,43 @@
+{
+ "id": "pond-edge-b",
+ "title": "Bank, boulders",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-b"
+ ],
+ "footprint": null,
+ "order": 11,
+ "notes": "Two rounded boulders bedded in the wet sand at the waterline, and two pebbles. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 40,
+  "culled": 0,
+  "source": 40,
+  "materials": [
+   "sand",
+   "stone",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.026,
+  0.079
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-b/hero.png",
+  "front": "renders/pond-edge-b/front.png",
+  "right": "renders/pond-edge-b/right.png",
+  "back": "renders/pond-edge-b/back.png",
+  "left": "renders/pond-edge-b/left.png",
+  "top": "renders/pond-edge-b/top.png",
+  "low": "renders/pond-edge-b/low.png",
+  "wire": "renders/pond-edge-b/wire.png"
+ },
+ "exported": {
+  "triangles": 40,
+  "degenerate": 0
+ }
+}

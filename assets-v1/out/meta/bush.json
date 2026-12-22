@@ -1,0 +1,41 @@
+{
+ "id": "bush",
+ "title": "Bush",
+ "category": "plants",
+ "replaces": [
+  "bush"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 10,
+ "notes": "A round garden bush of soft clumps, shaded as one volume, in bloom with pink and white blossoms.",
+ "source": "models/plants/bush.js",
+ "stats": {
+  "tris": 189,
+  "culled": 93,
+  "source": 282
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.451,
+  0.336,
+  0.4
+ ],
+ "renders": {
+  "hero": "renders/bush/hero.png",
+  "front": "renders/bush/front.png",
+  "right": "renders/bush/right.png",
+  "back": "renders/bush/back.png",
+  "left": "renders/bush/left.png",
+  "top": "renders/bush/top.png",
+  "low": "renders/bush/low.png",
+  "wire": "renders/bush/wire.png"
+ },
+ "exported": {
+  "triangles": 189,
+  "degenerate": 0
+ }
+}

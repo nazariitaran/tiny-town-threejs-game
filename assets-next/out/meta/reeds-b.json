@@ -1,0 +1,44 @@
+{
+ "id": "reeds-b",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Reeds, in flower",
+ "replaces": [
+  "reeds-b"
+ ],
+ "order": 71,
+ "notes": "A stand of reeds with six canes carrying nodding, feathery flower heads in buff and mauve.",
+ "source": "models/pond/reeds.js",
+ "stats": {
+  "tris": 352,
+  "culled": 0,
+  "source": 322,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.25,
+  0.273,
+  0.231
+ ],
+ "renders": {
+  "hero": "renders/reeds-b/hero.png",
+  "front": "renders/reeds-b/front.png",
+  "right": "renders/reeds-b/right.png",
+  "back": "renders/reeds-b/back.png",
+  "left": "renders/reeds-b/left.png",
+  "top": "renders/reeds-b/top.png",
+  "low": "renders/reeds-b/low.png",
+  "wire": "renders/reeds-b/wire.png"
+ },
+ "exported": {
+  "triangles": 352,
+  "degenerate": 0
+ }
+}

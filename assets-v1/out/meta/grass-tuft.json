@@ -1,0 +1,41 @@
+{
+ "id": "grass-tuft",
+ "title": "Grass tuft",
+ "category": "plants",
+ "replaces": [
+  "grass-tuft"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 30,
+ "notes": "One clump of eight folded grass blades, the tall ones arching over: scattered on every lawn cell.",
+ "source": "models/plants/scatter.js",
+ "stats": {
+  "tris": 36,
+  "culled": 0,
+  "source": 36
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.142,
+  0.1,
+  0.162
+ ],
+ "renders": {
+  "hero": "renders/grass-tuft/hero.png",
+  "front": "renders/grass-tuft/front.png",
+  "right": "renders/grass-tuft/right.png",
+  "back": "renders/grass-tuft/back.png",
+  "left": "renders/grass-tuft/left.png",
+  "top": "renders/grass-tuft/top.png",
+  "low": "renders/grass-tuft/low.png",
+  "wire": "renders/grass-tuft/wire.png"
+ },
+ "exported": {
+  "triangles": 36,
+  "degenerate": 0
+ }
+}

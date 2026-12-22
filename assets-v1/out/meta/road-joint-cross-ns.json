@@ -1,0 +1,38 @@
+{
+ "id": "road-joint-cross-ns",
+ "title": "Car-park joint: cross NS",
+ "category": "roads",
+ "replaces": [
+  "road-joint-cross-ns"
+ ],
+ "footprint": null,
+ "order": 74,
+ "notes": "The cross without its centre line on the sides N, S, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 138,
+  "culled": 0,
+  "source": 138
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.01,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-cross-ns/hero.png",
+  "front": "renders/road-joint-cross-ns/front.png",
+  "right": "renders/road-joint-cross-ns/right.png",
+  "back": "renders/road-joint-cross-ns/back.png",
+  "left": "renders/road-joint-cross-ns/left.png",
+  "top": "renders/road-joint-cross-ns/top.png",
+  "low": "renders/road-joint-cross-ns/low.png",
+  "wire": "renders/road-joint-cross-ns/wire.png"
+ },
+ "exported": {
+  "triangles": 138,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "id": "road-joint-cross-ne",
+ "title": "Car-park joint: cross NE",
+ "category": "roads",
+ "replaces": [
+  "road-joint-cross-ne"
+ ],
+ "footprint": null,
+ "order": 73,
+ "notes": "The cross without its centre line on the sides N, E, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 138,
+  "culled": 0,
+  "source": 138
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.01,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-cross-ne/hero.png",
+  "front": "renders/road-joint-cross-ne/front.png",
+  "right": "renders/road-joint-cross-ne/right.png",
+  "back": "renders/road-joint-cross-ne/back.png",
+  "left": "renders/road-joint-cross-ne/left.png",
+  "top": "renders/road-joint-cross-ne/top.png",
+  "low": "renders/road-joint-cross-ne/low.png",
+  "wire": "renders/road-joint-cross-ne/wire.png"
+ },
+ "exported": {
+  "triangles": 138,
+  "degenerate": 0
+ }
+}

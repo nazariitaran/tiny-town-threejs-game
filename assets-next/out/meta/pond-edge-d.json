@@ -1,0 +1,44 @@
+{
+ "id": "pond-edge-d",
+ "title": "Bank, cove",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-d"
+ ],
+ "footprint": null,
+ "order": 13,
+ "notes": "A cove with a strand of shingle, a point beside it and a pebble washed into the cove. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 38,
+  "culled": 0,
+  "source": 38,
+  "materials": [
+   "cobble",
+   "sand",
+   "stone",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.02,
+  0.106
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-d/hero.png",
+  "front": "renders/pond-edge-d/front.png",
+  "right": "renders/pond-edge-d/right.png",
+  "back": "renders/pond-edge-d/back.png",
+  "left": "renders/pond-edge-d/left.png",
+  "top": "renders/pond-edge-d/top.png",
+  "low": "renders/pond-edge-d/low.png",
+  "wire": "renders/pond-edge-d/wire.png"
+ },
+ "exported": {
+  "triangles": 38,
+  "degenerate": 0
+ }
+}

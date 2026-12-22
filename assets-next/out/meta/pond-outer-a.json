@@ -1,0 +1,42 @@
+{
+ "id": "pond-outer-a",
+ "title": "Corner, plain",
+ "category": "pond",
+ "replaces": [
+  "pond-outer-a"
+ ],
+ "footprint": null,
+ "order": 20,
+ "notes": "The rounded convex corner; its land keeps to the rim of the cell. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 46,
+  "culled": 0,
+  "source": 46,
+  "materials": [
+   "sand",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.02,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/pond-outer-a/hero.png",
+  "front": "renders/pond-outer-a/front.png",
+  "right": "renders/pond-outer-a/right.png",
+  "back": "renders/pond-outer-a/back.png",
+  "left": "renders/pond-outer-a/left.png",
+  "top": "renders/pond-outer-a/top.png",
+  "low": "renders/pond-outer-a/low.png",
+  "wire": "renders/pond-outer-a/wire.png"
+ },
+ "exported": {
+  "triangles": 46,
+  "degenerate": 0
+ }
+}

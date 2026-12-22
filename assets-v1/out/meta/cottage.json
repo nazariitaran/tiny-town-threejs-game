@@ -1,0 +1,41 @@
+{
+ "id": "cottage",
+ "title": "Cottage",
+ "category": "homes",
+ "replaces": [
+  "cottage"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 10,
+ "notes": "Storybook cottage: cream render on a stone plinth, terracotta tile courses, a gabled entrance bay, shuttered windows with flower boxes, a brick stack with two pots, stepping stones and shrubs in the front yard.",
+ "source": "models/homes/cottage.js",
+ "stats": {
+  "tris": 2250,
+  "culled": 1176,
+  "source": 2462
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.591,
+  1.159,
+  1.64
+ ],
+ "renders": {
+  "hero": "renders/cottage/hero.png",
+  "front": "renders/cottage/front.png",
+  "right": "renders/cottage/right.png",
+  "back": "renders/cottage/back.png",
+  "left": "renders/cottage/left.png",
+  "top": "renders/cottage/top.png",
+  "low": "renders/cottage/low.png",
+  "wire": "renders/cottage/wire.png"
+ },
+ "exported": {
+  "triangles": 2250,
+  "degenerate": 0
+ }
+}

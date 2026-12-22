@@ -1,0 +1,44 @@
+{
+ "id": "road-joint-tee-e",
+ "title": "Car-park joint: tee E",
+ "category": "roads",
+ "replaces": [
+  "road-joint-tee-e"
+ ],
+ "footprint": null,
+ "order": 65,
+ "notes": "The tee without its centre line on the side E, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 122,
+  "culled": 0,
+  "source": 122,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "paving",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-tee-e/hero.png",
+  "front": "renders/road-joint-tee-e/front.png",
+  "right": "renders/road-joint-tee-e/right.png",
+  "back": "renders/road-joint-tee-e/back.png",
+  "left": "renders/road-joint-tee-e/left.png",
+  "top": "renders/road-joint-tee-e/top.png",
+  "low": "renders/road-joint-tee-e/low.png",
+  "wire": "renders/road-joint-tee-e/wire.png"
+ },
+ "exported": {
+  "triangles": 122,
+  "degenerate": 0
+ }
+}

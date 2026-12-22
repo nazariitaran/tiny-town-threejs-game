@@ -1,0 +1,44 @@
+{
+ "id": "road-cross-zebra",
+ "title": "Zebra crossing: crossroads",
+ "category": "roads",
+ "replaces": [
+  "road-cross-zebra"
+ ],
+ "footprint": null,
+ "order": 22,
+ "notes": "The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road and laid in blister paving.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 154,
+  "culled": 0,
+  "source": 154,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "paving",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.01,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-cross-zebra/hero.png",
+  "front": "renders/road-cross-zebra/front.png",
+  "right": "renders/road-cross-zebra/right.png",
+  "back": "renders/road-cross-zebra/back.png",
+  "left": "renders/road-cross-zebra/left.png",
+  "top": "renders/road-cross-zebra/top.png",
+  "low": "renders/road-cross-zebra/low.png",
+  "wire": "renders/road-cross-zebra/wire.png"
+ },
+ "exported": {
+  "triangles": 154,
+  "degenerate": 0
+ }
+}

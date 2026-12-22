@@ -1,0 +1,41 @@
+{
+ "id": "fence-low",
+ "title": "Picket fence",
+ "category": "garden",
+ "replaces": [
+  "fence-low"
+ ],
+ "footprint": null,
+ "order": 11,
+ "notes": "A white-painted picket fence section, just under a metre tall: twenty slender pointed pickets on two rails that end flush, and one capped post in the middle of the piece.",
+ "source": "models/garden/edges.js",
+ "stats": {
+  "tris": 318,
+  "culled": 2,
+  "source": 320,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.5,
+  0.125,
+  0.014
+ ],
+ "renders": {
+  "hero": "renders/fence-low/hero.png",
+  "front": "renders/fence-low/front.png",
+  "right": "renders/fence-low/right.png",
+  "back": "renders/fence-low/back.png",
+  "left": "renders/fence-low/left.png",
+  "top": "renders/fence-low/top.png",
+  "low": "renders/fence-low/low.png",
+  "wire": "renders/fence-low/wire.png"
+ },
+ "exported": {
+  "triangles": 318,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "id": "pavement-tile",
+ "title": "Pavement tile",
+ "category": "roads",
+ "replaces": [
+  "pavement-tile"
+ ],
+ "footprint": null,
+ "order": 30,
+ "notes": "One 0.5 cell of pavement in paving slabs (1 m flags in courses), one repeat of the texture, so the slabs carry on from tile to tile in both directions.",
+ "source": "models/roads/paths.js",
+ "stats": {
+  "tris": 10,
+  "culled": 0,
+  "source": 10,
+  "materials": [
+   "paving"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.5,
+  0.02,
+  0.5
+ ],
+ "renders": {
+  "hero": "renders/pavement-tile/hero.png",
+  "front": "renders/pavement-tile/front.png",
+  "right": "renders/pavement-tile/right.png",
+  "back": "renders/pavement-tile/back.png",
+  "left": "renders/pavement-tile/left.png",
+  "top": "renders/pavement-tile/top.png",
+  "low": "renders/pavement-tile/low.png",
+  "wire": "renders/pavement-tile/wire.png"
+ },
+ "exported": {
+  "triangles": 10,
+  "degenerate": 0
+ }
+}

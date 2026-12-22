@@ -1,0 +1,44 @@
+{
+ "id": "road-single",
+ "title": "Road: lone block",
+ "category": "roads",
+ "replaces": [
+  "road-single"
+ ],
+ "footprint": null,
+ "order": 16,
+ "notes": "A lone road block closed on all sides: a rounded square of asphalt inside a kerb and flags, with a manhole cover.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 154,
+  "culled": 0,
+  "source": 154,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "paving",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-single/hero.png",
+  "front": "renders/road-single/front.png",
+  "right": "renders/road-single/right.png",
+  "back": "renders/road-single/back.png",
+  "left": "renders/road-single/left.png",
+  "top": "renders/road-single/top.png",
+  "low": "renders/road-single/low.png",
+  "wire": "renders/road-single/wire.png"
+ },
+ "exported": {
+  "triangles": 154,
+  "degenerate": 0
+ }
+}

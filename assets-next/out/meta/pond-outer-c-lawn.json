@@ -1,0 +1,44 @@
+{
+ "id": "pond-outer-c-lawn",
+ "title": "Corner, wide (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-outer-c-lawn"
+ ],
+ "footprint": null,
+ "order": 46,
+ "notes": "A wider cut across the corner with shingle at the waterline, sedge on the bank and a pebble. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 61,
+  "culled": 0,
+  "source": 61,
+  "materials": [
+   "cobble",
+   "sand",
+   "stone",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.094,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/pond-outer-c-lawn/hero.png",
+  "front": "renders/pond-outer-c-lawn/front.png",
+  "right": "renders/pond-outer-c-lawn/right.png",
+  "back": "renders/pond-outer-c-lawn/back.png",
+  "left": "renders/pond-outer-c-lawn/left.png",
+  "top": "renders/pond-outer-c-lawn/top.png",
+  "low": "renders/pond-outer-c-lawn/low.png",
+  "wire": "renders/pond-outer-c-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 61,
+  "degenerate": 0
+ }
+}

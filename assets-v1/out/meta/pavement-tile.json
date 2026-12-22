@@ -1,0 +1,38 @@
+{
+ "id": "pavement-tile",
+ "title": "Pavement tile",
+ "category": "roads",
+ "replaces": [
+  "pavement-tile"
+ ],
+ "footprint": null,
+ "order": 30,
+ "notes": "One 0.5 cell of pavement: 0.25 slabs in two tones laid in running bond, which carries on from tile to tile in both directions.",
+ "source": "models/roads/paths.js",
+ "stats": {
+  "tris": 37,
+  "culled": 0,
+  "source": 37
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.5,
+  0.02,
+  0.5
+ ],
+ "renders": {
+  "hero": "renders/pavement-tile/hero.png",
+  "front": "renders/pavement-tile/front.png",
+  "right": "renders/pavement-tile/right.png",
+  "back": "renders/pavement-tile/back.png",
+  "left": "renders/pavement-tile/left.png",
+  "top": "renders/pavement-tile/top.png",
+  "low": "renders/pavement-tile/low.png",
+  "wire": "renders/pavement-tile/wire.png"
+ },
+ "exported": {
+  "triangles": 37,
+  "degenerate": 0
+ }
+}

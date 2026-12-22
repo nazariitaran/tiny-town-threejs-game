@@ -1,0 +1,41 @@
+{
+ "id": "fountain",
+ "title": "Garden fountain",
+ "category": "garden",
+ "replaces": [
+  "fountain"
+ ],
+ "footprint": [
+  2,
+  2
+ ],
+ "order": 60,
+ "notes": "A low round garden fountain: a stone basin with a pale coping, water with lily pads, and a stemmed bowl in the middle whose bubbling jet spills over in four arcs.",
+ "source": "models/garden/water.js",
+ "stats": {
+  "tris": 462,
+  "culled": 32,
+  "source": 494
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.802,
+  0.366,
+  0.802
+ ],
+ "renders": {
+  "hero": "renders/fountain/hero.png",
+  "front": "renders/fountain/front.png",
+  "right": "renders/fountain/right.png",
+  "back": "renders/fountain/back.png",
+  "left": "renders/fountain/left.png",
+  "top": "renders/fountain/top.png",
+  "low": "renders/fountain/low.png",
+  "wire": "renders/fountain/wire.png"
+ },
+ "exported": {
+  "triangles": 462,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "id": "road-joint-end-s",
+ "title": "Car-park joint: end S",
+ "category": "roads",
+ "replaces": [
+  "road-joint-end-s"
+ ],
+ "footprint": null,
+ "order": 77,
+ "notes": "The end without its centre line on the side S, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 147,
+  "culled": 0,
+  "source": 147
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-end-s/hero.png",
+  "front": "renders/road-joint-end-s/front.png",
+  "right": "renders/road-joint-end-s/right.png",
+  "back": "renders/road-joint-end-s/back.png",
+  "left": "renders/road-joint-end-s/left.png",
+  "top": "renders/road-joint-end-s/top.png",
+  "low": "renders/road-joint-end-s/low.png",
+  "wire": "renders/road-joint-end-s/wire.png"
+ },
+ "exported": {
+  "triangles": 147,
+  "degenerate": 0
+ }
+}

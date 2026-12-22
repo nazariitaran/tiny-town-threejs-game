@@ -1,0 +1,47 @@
+{
+ "id": "postbox",
+ "title": "Postbox",
+ "category": "street",
+ "replaces": [
+  "postbox",
+  "postbox-vr",
+  "postbox-evii",
+  "postbox-gr",
+  "postbox-eviii",
+  "postbox-gvir",
+  "postbox-ciiir"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40,
+ "notes": "A British pillar box: a round red pillar on a black base, a rimmed domed cap, a hooded posting slot and a pale collection plate on the front. A dandelion grows at the back of the base. The front is plain between z 0.07 and 0.13: the seven royal cypher reliefs are re-attached there at integration.",
+ "source": "models/street/postbox.js",
+ "stats": {
+  "tris": 315,
+  "culled": 35,
+  "source": 350
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.118,
+  0.24,
+  0.142
+ ],
+ "renders": {
+  "hero": "renders/postbox/hero.png",
+  "front": "renders/postbox/front.png",
+  "right": "renders/postbox/right.png",
+  "back": "renders/postbox/back.png",
+  "left": "renders/postbox/left.png",
+  "top": "renders/postbox/top.png",
+  "low": "renders/postbox/low.png",
+  "wire": "renders/postbox/wire.png"
+ },
+ "exported": {
+  "triangles": 315,
+  "degenerate": 0
+ }
+}

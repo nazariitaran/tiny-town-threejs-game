@@ -1,0 +1,44 @@
+{
+ "id": "meadow-flowers-tall",
+ "title": "Meadow flowers, tall",
+ "category": "plants",
+ "replaces": [
+  "meadow-flowers-tall"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 32,
+ "notes": "A taller wildflower clump, about 65 cm: two purple flower spikes, an ox-eye daisy, a poppy and a buttercup among long grass.",
+ "source": "models/plants/scatter.js",
+ "stats": {
+  "tris": 59,
+  "culled": 0,
+  "source": 59,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.083,
+  0.094,
+  0.084
+ ],
+ "renders": {
+  "hero": "renders/meadow-flowers-tall/hero.png",
+  "front": "renders/meadow-flowers-tall/front.png",
+  "right": "renders/meadow-flowers-tall/right.png",
+  "back": "renders/meadow-flowers-tall/back.png",
+  "left": "renders/meadow-flowers-tall/left.png",
+  "top": "renders/meadow-flowers-tall/top.png",
+  "low": "renders/meadow-flowers-tall/low.png",
+  "wire": "renders/meadow-flowers-tall/wire.png"
+ },
+ "exported": {
+  "triangles": 59,
+  "degenerate": 0
+ }
+}

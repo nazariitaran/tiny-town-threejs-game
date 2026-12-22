@@ -1,0 +1,42 @@
+{
+ "id": "walkway-arm",
+ "title": "Garden path: run",
+ "category": "roads",
+ "replaces": [
+  "walkway-arm"
+ ],
+ "footprint": null,
+ "order": 91,
+ "notes": "A run of gravel path, 0.25 wide and 0.5 long, between two raised concrete edgings.",
+ "source": "models/roads/paths.js",
+ "stats": {
+  "tris": 26,
+  "culled": 0,
+  "source": 26,
+  "materials": [
+   "concrete",
+   "gravel"
+  ]
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.25,
+  0.012,
+  0.5
+ ],
+ "renders": {
+  "hero": "renders/walkway-arm/hero.png",
+  "front": "renders/walkway-arm/front.png",
+  "right": "renders/walkway-arm/right.png",
+  "back": "renders/walkway-arm/back.png",
+  "left": "renders/walkway-arm/left.png",
+  "top": "renders/walkway-arm/top.png",
+  "low": "renders/walkway-arm/low.png",
+  "wire": "renders/walkway-arm/wire.png"
+ },
+ "exported": {
+  "triangles": 26,
+  "degenerate": 0
+ }
+}

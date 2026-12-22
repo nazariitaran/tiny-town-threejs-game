@@ -1,0 +1,63 @@
+{
+ "id": "stadium",
+ "title": "Stadium",
+ "category": "civic",
+ "replaces": [
+  "stadium"
+ ],
+ "footprint": [
+  14,
+  11
+ ],
+ "order": 30,
+ "notes": "Football ground on a paved slab that fills its lot (top at 0.02): an eight-sided bowl of two tiers, red seat blocks with a white stripe, white corner blocks, aisles and vomitories, round a striped pitch with cut-in markings, two goals, corner flags, dugouts, a players' tunnel and a lane-marked running track behind advertising boards. A main stand at the back under a deep ribbed cantilever roof with hospitality boxes and a camera gantry; a gate at the front with red doors, four turnstiles, ticket windows and a STADIUM sign; stair towers on the corners, exit doors on the other sides, a scoreboard on the west rim (digits in screenAmber), flags on the rim, a snack stand, a statue, benches and planters outside. Four floodlight masts, one in each corner, each with one bank of twelve lamps in the floodlight swatch tilted at the pitch; floodlight and screenAmber are used nowhere else.",
+ "peekViews": [
+  [
+   "hero",
+   38,
+   30
+  ],
+  [
+   "front",
+   0,
+   14
+  ],
+  [
+   "back-left",
+   215,
+   28
+  ],
+  [
+   "top",
+   0,
+   89
+  ]
+ ],
+ "source": "models/civic/stadium.js",
+ "stats": {
+  "tris": 12786,
+  "culled": 2960,
+  "source": 10444
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  7,
+  2.832,
+  5.5
+ ],
+ "renders": {
+  "hero": "renders/stadium/hero.png",
+  "front": "renders/stadium/front.png",
+  "right": "renders/stadium/right.png",
+  "back": "renders/stadium/back.png",
+  "left": "renders/stadium/left.png",
+  "top": "renders/stadium/top.png",
+  "low": "renders/stadium/low.png",
+  "wire": "renders/stadium/wire.png"
+ },
+ "exported": {
+  "triangles": 12786,
+  "degenerate": 0
+ }
+}

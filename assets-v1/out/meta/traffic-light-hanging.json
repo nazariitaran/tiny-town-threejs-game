@@ -1,0 +1,41 @@
+{
+ "id": "traffic-light-hanging",
+ "title": "Traffic light (mast arm)",
+ "category": "street",
+ "replaces": [
+  "traffic-light-hanging"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 11,
+ "notes": "The mast-arm signal: a tapered pole with a braced arm reaching toward −x, the three-lens head hung from its end facing −y, and a green street-name blade on the mast.",
+ "source": "models/street/traffic-light.js",
+ "stats": {
+  "tris": 372,
+  "culled": 76,
+  "source": 448
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.351,
+  0.51,
+  0.103
+ ],
+ "renders": {
+  "hero": "renders/traffic-light-hanging/hero.png",
+  "front": "renders/traffic-light-hanging/front.png",
+  "right": "renders/traffic-light-hanging/right.png",
+  "back": "renders/traffic-light-hanging/back.png",
+  "left": "renders/traffic-light-hanging/left.png",
+  "top": "renders/traffic-light-hanging/top.png",
+  "low": "renders/traffic-light-hanging/low.png",
+  "wire": "renders/traffic-light-hanging/wire.png"
+ },
+ "exported": {
+  "triangles": 372,
+  "degenerate": 0
+ }
+}

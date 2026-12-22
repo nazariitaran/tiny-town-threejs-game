@@ -1,0 +1,49 @@
+{
+ "id": "birch-small",
+ "title": "Young birch",
+ "category": "trees",
+ "replaces": [
+  "birch-small"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 31,
+ "notes": "A young birch about 6 m tall, a few years after planting: a thin white stem between two round stakes with a rubber tie, in a mulched pit, with short upswept twigs and a small upright crown.",
+ "source": "models/trees/birch.js",
+ "stats": {
+  "tris": 440,
+  "culled": 8,
+  "source": 442,
+  "materials": [
+   "bark",
+   "leafcard",
+   "leaves",
+   "plaster",
+   "soil",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.409,
+  0.783,
+  0.374
+ ],
+ "renders": {
+  "hero": "renders/birch-small/hero.png",
+  "front": "renders/birch-small/front.png",
+  "right": "renders/birch-small/right.png",
+  "back": "renders/birch-small/back.png",
+  "left": "renders/birch-small/left.png",
+  "top": "renders/birch-small/top.png",
+  "low": "renders/birch-small/low.png",
+  "wire": "renders/birch-small/wire.png"
+ },
+ "exported": {
+  "triangles": 440,
+  "degenerate": 0
+ }
+}

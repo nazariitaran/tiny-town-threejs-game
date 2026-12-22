@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Tiny Town model runner.
+#   TT_SESSION=<name> kit/tt init                      start (or reset) this session's Blender
+#   TT_SESSION=<name> kit/tt peek homes/cottage ...    build + one 4-view check sheet per model (scratch/peek/<id>.png)
+#   TT_SESSION=<name> kit/tt publish homes/cottage ... build + sheet renders + GLB + manifest entry
+#   TT_SESSION=<name> kit/tt lineup <name> homes/cottage homes/townhouse ...   one family photo (renders/_lineup/<name>.png)
+# A model is "<file under models/, no .js>" or "<file>#<id>" for one model of a file.
+# TT_TILE=640 kit/tt peek ... makes the check sheet's four views bigger (default 480 px each).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+: "${TT_SESSION:?set TT_SESSION to your own session name}"
+mode="$1"; shift
+if [ "$mode" = init ]; then
+  ba --session "$TT_SESSION" session.reset --width 900 --height 900 --samples 32
+  exit 0
+fi
+name=""
+if [ "$mode" = lineup ]; then name="$1"; shift; fi
+mkdir -p "$ROOT/scratch/peek" "$ROOT/out/raw" "$ROOT/out/meta" "$ROOT/renders/_lineup"
+list=$(node -e 'console.log(JSON.stringify(process.argv.slice(1)))' "$@")
+ba --session "$TT_SESSION" script "$ROOT/kit/run.js" --root "$ROOT" --module_paths "$ROOT" \
+  --params "{\"root\":\"$ROOT\",\"mode\":\"$mode\",\"name\":\"$name\",\"tile\":${TT_TILE:-480},\"models\":$list}" --timeout_ms 900000 2>&1 \
+  | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);if(j.error){console.error(j.error.message);if(j.error.details&&j.error.details.stack)console.error(j.error.details.stack.join("\n"));process.exit(1)}for(const r of j.result)console.log(JSON.stringify(r));if(j.warnings)console.log("warnings:",j.warnings.join(" | "))})'
+if [ "$mode" = publish ]; then node "$ROOT/kit/pack.mjs"; fi

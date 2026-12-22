@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Tiny Town model sheet</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#view">Skip to the models</a>
+    <header class="top" id="top"></header>
+    <main id="view" tabindex="-1"></main>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript>The model sheet needs JavaScript.</noscript>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

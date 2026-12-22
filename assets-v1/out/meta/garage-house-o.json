@@ -1,0 +1,41 @@
+{
+ "id": "garage-house-o",
+ "title": "Suburban B",
+ "category": "homes",
+ "replaces": [
+  "garage-house-o"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 51,
+ "notes": "Modern house in light grey render: a jutting upper floor under a navy mono-pitch roof with solar panels, a frameless corner window, a timber-clad entrance, and a flat garage with a slatted door and a planted roof. Pavers, clipped balls and a bike in front; a plank deck, vegetable boxes and bins behind.",
+ "source": "models/homes/garage-house-o.js",
+ "stats": {
+  "tris": 2478,
+  "culled": 741,
+  "source": 2068
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.815,
+  1.472,
+  1.905
+ ],
+ "renders": {
+  "hero": "renders/garage-house-o/hero.png",
+  "front": "renders/garage-house-o/front.png",
+  "right": "renders/garage-house-o/right.png",
+  "back": "renders/garage-house-o/back.png",
+  "left": "renders/garage-house-o/left.png",
+  "top": "renders/garage-house-o/top.png",
+  "low": "renders/garage-house-o/low.png",
+  "wire": "renders/garage-house-o/wire.png"
+ },
+ "exported": {
+  "triangles": 2478,
+  "degenerate": 0
+ }
+}

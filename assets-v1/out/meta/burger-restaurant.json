@@ -1,0 +1,41 @@
+{
+ "id": "burger-restaurant",
+ "title": "Burger bar",
+ "category": "shops",
+ "replaces": [
+  "burger-restaurant"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 40,
+ "notes": "Cream 1950s diner with rounded, glazed street corners, a mint dado, red speed stripes and chrome trim; a big burger on a chrome stand on the roof (sesame bun, tomato, melting cheese, patty, lettuce frill), BURGERS in raised letters on a red sign, a mint and white awning over porthole doors, a take-away hatch on the side, a patio with two tables under red and white parasols, and a kitchen door, extract duct, bins, crates and gas bottles at the back.",
+ "source": "models/shops/burger-restaurant.js",
+ "stats": {
+  "tris": 4814,
+  "culled": 1509,
+  "source": 5232
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.86,
+  1.354,
+  1.908
+ ],
+ "renders": {
+  "hero": "renders/burger-restaurant/hero.png",
+  "front": "renders/burger-restaurant/front.png",
+  "right": "renders/burger-restaurant/right.png",
+  "back": "renders/burger-restaurant/back.png",
+  "left": "renders/burger-restaurant/left.png",
+  "top": "renders/burger-restaurant/top.png",
+  "low": "renders/burger-restaurant/low.png",
+  "wire": "renders/burger-restaurant/wire.png"
+ },
+ "exported": {
+  "triangles": 4814,
+  "degenerate": 0
+ }
+}

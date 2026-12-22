@@ -1,0 +1,41 @@
+{
+ "id": "decor-rocks",
+ "title": "Rocks",
+ "category": "plants",
+ "replaces": [
+  "decor-rocks"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40,
+ "notes": "Three faceted boulders for the edge of the world, the largest with a cushion of moss on its shoulder and grass at its foot.",
+ "source": "models/plants/rocks.js",
+ "stats": {
+  "tris": 128,
+  "culled": 42,
+  "source": 170
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.358,
+  0.169,
+  0.317
+ ],
+ "renders": {
+  "hero": "renders/decor-rocks/hero.png",
+  "front": "renders/decor-rocks/front.png",
+  "right": "renders/decor-rocks/right.png",
+  "back": "renders/decor-rocks/back.png",
+  "left": "renders/decor-rocks/left.png",
+  "top": "renders/decor-rocks/top.png",
+  "low": "renders/decor-rocks/low.png",
+  "wire": "renders/decor-rocks/wire.png"
+ },
+ "exported": {
+  "triangles": 128,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "decor-rocks",
+ "title": "Rocks",
+ "category": "plants",
+ "replaces": [
+  "decor-rocks"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40,
+ "notes": "Three weathered boulders half sunk in the ground, the largest about 1.9 m long with a cushion of moss on its shoulder, and grass growing in their lee.",
+ "source": "models/plants/rocks.js",
+ "stats": {
+  "tris": 185,
+  "culled": 63,
+  "source": 248,
+  "materials": [
+   "concrete",
+   "leaves",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.364,
+  0.157,
+  0.299
+ ],
+ "renders": {
+  "hero": "renders/decor-rocks/hero.png",
+  "front": "renders/decor-rocks/front.png",
+  "right": "renders/decor-rocks/right.png",
+  "back": "renders/decor-rocks/back.png",
+  "left": "renders/decor-rocks/left.png",
+  "top": "renders/decor-rocks/top.png",
+  "low": "renders/decor-rocks/low.png",
+  "wire": "renders/decor-rocks/wire.png"
+ },
+ "exported": {
+  "triangles": 185,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "id": "slide",
+ "title": "Slide",
+ "category": "garden",
+ "replaces": [
+  "slide"
+ ],
+ "footprint": [
+  2,
+  1
+ ],
+ "order": 51,
+ "notes": "A playground slide along x: a ladder with red rungs up to a planked tower with yellow rails and a little red roof, a curved yellow chute on a blue trestle, and a sand pit to land in.",
+ "source": "models/garden/play.js",
+ "stats": {
+  "tris": 368,
+  "culled": 138,
+  "source": 430
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.943,
+  0.475,
+  0.342
+ ],
+ "renders": {
+  "hero": "renders/slide/hero.png",
+  "front": "renders/slide/front.png",
+  "right": "renders/slide/right.png",
+  "back": "renders/slide/back.png",
+  "left": "renders/slide/left.png",
+  "top": "renders/slide/top.png",
+  "low": "renders/slide/low.png",
+  "wire": "renders/slide/wire.png"
+ },
+ "exported": {
+  "triangles": 368,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "id": "pond-edge-d-lawn",
+ "title": "Bank, cove (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-d-lawn"
+ ],
+ "footprint": null,
+ "order": 43,
+ "notes": "A cove with a strand of shingle, a point beside it and a pebble washed into the cove. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 38,
+  "culled": 0,
+  "source": 38,
+  "materials": [
+   "cobble",
+   "sand",
+   "stone",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.02,
+  0.106
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-d-lawn/hero.png",
+  "front": "renders/pond-edge-d-lawn/front.png",
+  "right": "renders/pond-edge-d-lawn/right.png",
+  "back": "renders/pond-edge-d-lawn/back.png",
+  "left": "renders/pond-edge-d-lawn/left.png",
+  "top": "renders/pond-edge-d-lawn/top.png",
+  "low": "renders/pond-edge-d-lawn/low.png",
+  "wire": "renders/pond-edge-d-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 38,
+  "degenerate": 0
+ }
+}

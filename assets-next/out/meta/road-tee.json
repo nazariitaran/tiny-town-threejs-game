@@ -1,0 +1,44 @@
+{
+ "id": "road-tee",
+ "title": "Road: tee",
+ "category": "roads",
+ "replaces": [
+  "road-tee"
+ ],
+ "footprint": null,
+ "order": 12,
+ "notes": "East-south-west junction: the through road keeps its centre line, the side road gives way (broken line and triangle), concrete quadrants at the kerb corners, a manhole cover.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 124,
+  "culled": 0,
+  "source": 124,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "paving",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-tee/hero.png",
+  "front": "renders/road-tee/front.png",
+  "right": "renders/road-tee/right.png",
+  "back": "renders/road-tee/back.png",
+  "left": "renders/road-tee/left.png",
+  "top": "renders/road-tee/top.png",
+  "low": "renders/road-tee/low.png",
+  "wire": "renders/road-tee/wire.png"
+ },
+ "exported": {
+  "triangles": 124,
+  "degenerate": 0
+ }
+}

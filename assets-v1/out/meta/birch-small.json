@@ -1,0 +1,41 @@
+{
+ "id": "birch-small",
+ "title": "Young birch",
+ "category": "trees",
+ "replaces": [
+  "birch-small"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 31,
+ "notes": "A young birch a few years after planting: a thin white trunk still tied to its wooden stake, two twigs and a small upright crown.",
+ "source": "models/trees/birch.js",
+ "stats": {
+  "tris": 376,
+  "culled": 18,
+  "source": 388
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.337,
+  0.64,
+  0.272
+ ],
+ "renders": {
+  "hero": "renders/birch-small/hero.png",
+  "front": "renders/birch-small/front.png",
+  "right": "renders/birch-small/right.png",
+  "back": "renders/birch-small/back.png",
+  "left": "renders/birch-small/left.png",
+  "top": "renders/birch-small/top.png",
+  "low": "renders/birch-small/low.png",
+  "wire": "renders/birch-small/wire.png"
+ },
+ "exported": {
+  "triangles": 376,
+  "degenerate": 0
+ }
+}

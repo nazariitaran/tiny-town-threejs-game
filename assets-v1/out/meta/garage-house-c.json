@@ -1,0 +1,41 @@
+{
+ "id": "garage-house-c",
+ "title": "Suburban A",
+ "category": "homes",
+ "replaces": [
+  "garage-house-c"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 50,
+ "notes": "Peach-rendered family house under a brown tiled gable, with a single garage wing, a porch with a lantern, a concrete driveway with a basketball hoop, a flower bed and mailbox in front, and a patio with a parasol, a barbecue and a washing line at the back.",
+ "source": "models/homes/garage-house-c.js",
+ "stats": {
+  "tris": 2749,
+  "culled": 894,
+  "source": 2458
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.873,
+  1.559,
+  1.885
+ ],
+ "renders": {
+  "hero": "renders/garage-house-c/hero.png",
+  "front": "renders/garage-house-c/front.png",
+  "right": "renders/garage-house-c/right.png",
+  "back": "renders/garage-house-c/back.png",
+  "left": "renders/garage-house-c/left.png",
+  "top": "renders/garage-house-c/top.png",
+  "low": "renders/garage-house-c/low.png",
+  "wire": "renders/garage-house-c/wire.png"
+ },
+ "exported": {
+  "triangles": 2749,
+  "degenerate": 0
+ }
+}

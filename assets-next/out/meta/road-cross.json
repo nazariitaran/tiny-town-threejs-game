@@ -1,0 +1,43 @@
+{
+ "id": "road-cross",
+ "title": "Road: crossroads",
+ "category": "roads",
+ "replaces": [
+  "road-cross"
+ ],
+ "footprint": null,
+ "order": 13,
+ "notes": "Four-way junction: a stop line on the approach lane of every arm, concrete quadrants at the kerb corners, a manhole cover in the middle.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 146,
+  "culled": 0,
+  "source": 146,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.01,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-cross/hero.png",
+  "front": "renders/road-cross/front.png",
+  "right": "renders/road-cross/right.png",
+  "back": "renders/road-cross/back.png",
+  "left": "renders/road-cross/left.png",
+  "top": "renders/road-cross/top.png",
+  "low": "renders/road-cross/low.png",
+  "wire": "renders/road-cross/wire.png"
+ },
+ "exported": {
+  "triangles": 146,
+  "degenerate": 0
+ }
+}

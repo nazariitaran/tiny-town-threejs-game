@@ -1,0 +1,54 @@
+{
+ "id": "donut-shop",
+ "title": "Donut shop",
+ "category": "shops",
+ "replaces": [
+  "donut-shop"
+ ],
+ "footprint": [
+  3,
+  3
+ ],
+ "order": 20,
+ "notes": "A small flat-roofed bakery kiosk: white render over a pink tiled dado, a pink parapet band with DONUTS in raised letters, a glazed serving hatch with a steel counter under a striped canvas awning, a glazed door and a wall menu. Its landmark is a glossy fibreglass iced doughnut with sprinkles in a steel cradle on the roof. A table for two under a parasol, planters and a board out front; the oven flue, gas cylinders, bread trays and a bin behind.",
+ "source": "models/shops/donut-shop.js",
+ "stats": {
+  "tris": 3829,
+  "culled": 993,
+  "source": 4452,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "fabric",
+   "leafcard",
+   "leaves",
+   "paving",
+   "planks",
+   "plaster",
+   "pooltile",
+   "soil",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.36,
+  0.758,
+  1.41
+ ],
+ "renders": {
+  "hero": "renders/donut-shop/hero.png",
+  "front": "renders/donut-shop/front.png",
+  "right": "renders/donut-shop/right.png",
+  "back": "renders/donut-shop/back.png",
+  "left": "renders/donut-shop/left.png",
+  "top": "renders/donut-shop/top.png",
+  "low": "renders/donut-shop/low.png",
+  "wire": "renders/donut-shop/wire.png"
+ },
+ "exported": {
+  "triangles": 3829,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "id": "big-house-n",
+ "title": "Big house (lodge)",
+ "category": "homes",
+ "replaces": [
+  "big-house-n"
+ ],
+ "footprint": [
+  5,
+  4
+ ],
+ "order": 61,
+ "notes": "A rambling lodge: stone ground floor, lapped boards above and plum roofs with dark timber bargeboards, a big trussed gable wing, a gabled porch and dormer, a river-stone chimney and a wide deck with rails and red chairs. A fire ring with log seats, a canoe and firs in front; a barrel hot tub and a wood store behind.",
+ "source": "models/homes/big-house-n.js",
+ "stats": {
+  "tris": 2762,
+  "culled": 1171,
+  "source": 2219
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  2.336,
+  1.659,
+  1.884
+ ],
+ "renders": {
+  "hero": "renders/big-house-n/hero.png",
+  "front": "renders/big-house-n/front.png",
+  "right": "renders/big-house-n/right.png",
+  "back": "renders/big-house-n/back.png",
+  "left": "renders/big-house-n/left.png",
+  "top": "renders/big-house-n/top.png",
+  "low": "renders/big-house-n/low.png",
+  "wire": "renders/big-house-n/wire.png"
+ },
+ "exported": {
+  "triangles": 2762,
+  "degenerate": 0
+ }
+}

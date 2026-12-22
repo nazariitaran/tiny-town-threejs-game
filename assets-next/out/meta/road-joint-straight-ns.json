@@ -1,0 +1,44 @@
+{
+ "id": "road-joint-straight-ns",
+ "title": "Car-park joint: straight NS",
+ "category": "roads",
+ "replaces": [
+  "road-joint-straight-ns"
+ ],
+ "footprint": null,
+ "order": 61,
+ "notes": "The straight without its centre line on the sides N, S, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 54,
+  "culled": 0,
+  "source": 54,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "paving",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-straight-ns/hero.png",
+  "front": "renders/road-joint-straight-ns/front.png",
+  "right": "renders/road-joint-straight-ns/right.png",
+  "back": "renders/road-joint-straight-ns/back.png",
+  "left": "renders/road-joint-straight-ns/left.png",
+  "top": "renders/road-joint-straight-ns/top.png",
+  "low": "renders/road-joint-straight-ns/low.png",
+  "wire": "renders/road-joint-straight-ns/wire.png"
+ },
+ "exported": {
+  "triangles": 54,
+  "degenerate": 0
+ }
+}

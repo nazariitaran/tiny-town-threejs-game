@@ -1,0 +1,41 @@
+{
+ "id": "tiered-fountain",
+ "title": "Town-square fountain",
+ "category": "garden",
+ "replaces": [
+  "tiered-fountain"
+ ],
+ "footprint": [
+  3,
+  3
+ ],
+ "order": 61,
+ "notes": "The town-square fountain: an octagonal basin with a pale coping on a dark step, a turned column carrying two bowls and a copper finial, water falling from bowl to bowl in arcs, and two pigeons on the coping.",
+ "source": "models/garden/water.js",
+ "stats": {
+  "tris": 875,
+  "culled": 23,
+  "source": 898
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.404,
+  0.932,
+  1.404
+ ],
+ "renders": {
+  "hero": "renders/tiered-fountain/hero.png",
+  "front": "renders/tiered-fountain/front.png",
+  "right": "renders/tiered-fountain/right.png",
+  "back": "renders/tiered-fountain/back.png",
+  "left": "renders/tiered-fountain/left.png",
+  "top": "renders/tiered-fountain/top.png",
+  "low": "renders/tiered-fountain/low.png",
+  "wire": "renders/tiered-fountain/wire.png"
+ },
+ "exported": {
+  "triangles": 875,
+  "degenerate": 0
+ }
+}
