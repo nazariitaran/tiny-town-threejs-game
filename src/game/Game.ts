@@ -230,6 +230,7 @@ export class Game {
     this.bus.on('town:resized', () => this.resizeWorld());
     this.bus.on('intent:start', ({ mode, name, size }) => {
       void this.audio.unlock(); // must stay inside the click's call stack
+      const returning = this.saves.has();
       const save = mode === 'continue' ? this.saves.read() : null;
       if (save) this.editor.load(save);
       else this.editor.reset(name, size ?? DEFAULT_TOWN_SIZE); // 'new': cause 'reset' also clears the stored save
@@ -238,6 +239,7 @@ export class Game {
       this.clock.startDay(); // Auto starts in the morning; the time of day is never saved
       this.match.start(this.clock.t);
       this.applyDaylight();
+      this.settleLook(returning);
     });
     this.bus.on('intent:set-time-mode', ({ mode }) => this.setTimeMode(mode));
     this.bus.on('intent:cycle-time-mode', () => {
@@ -495,6 +497,13 @@ export class Game {
     this.announceLook();
   }
 
+  /** A player's first town fixes their look. One who already has a town, but no look, knew the game before looks. */
+  private settleLook(returning: boolean): void {
+    if (this.saves.hasLook || lookOverride()) return;
+    this.saves.setSettings({ look: this.look });
+    if (returning) this.bus.emit('look:introduced', { look: this.look });
+  }
+
   private announceLook(): void {
     this.bus.emit('look:changed', { look: this.look, reloadRequired: this.look !== this.bootLook });
   }
@@ -605,6 +614,7 @@ export class Game {
    */
   private openTown(save: SavedTown): void {
     const fromTitle = this.phase === 'title';
+    const returning = this.saves.has();
     if (!fromTitle && this.phase !== 'menu') return;
     if (fromTitle) void this.audio.unlock(); // must stay inside the click's call stack
     this.editor.load(save);
@@ -616,6 +626,7 @@ export class Game {
     if (fromTitle) {
       this.clock.startDay();
       this.match.start(this.clock.t);
+      this.settleLook(returning);
     }
     this.applyDaylight();
   }

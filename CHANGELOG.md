@@ -5,7 +5,7 @@ Player-facing release notes for Tiny Town. How things behave is in `docs/game-de
 ## Unreleased
 
 ### Added
-- A new look for the whole town: buildings, trees, cars and streets at true scale, with real materials, textured grass and lights at night. Turn it on in Menu → Graphics → Style → New; Classic is still the default. The game reloads to switch, and your town stays as it is.
+- A new look for the whole town: buildings, trees, cars and streets at true scale, with real materials, textured grass and lights at night. Every town opens in it, and yours stays as you built it. To get the old look back, pick Menu → Graphics → Style → Classic; the game reloads to switch.
 
 ## v0.9.4 — 2026-11-19
 

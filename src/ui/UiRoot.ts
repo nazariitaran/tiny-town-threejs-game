@@ -29,6 +29,8 @@ const HINT_MAX_USES = 3;
 /** The counter's text until the first reading. */
 const FPS_PENDING = '-- FPS';
 const HINT_MS = 3500;
+const NOTICE_MS = 10_000;
+const LOOK_NOTICE = 'Your town has a new look · the old one is in Menu → Graphics → Style';
 const PICK_HINT_MOUSE = 'Pick something below, then click the map to build';
 const PICK_HINT_TOUCH = 'Pick an item below · two fingers move the view';
 /** Move tool while carrying; the FIXED ones are for trees and plants, which can't be turned. */
@@ -139,6 +141,8 @@ export class UiRoot {
   private pendingView: ModalView | null = null;
   private readonly toolUses = new Map<ToolId, number>();
   private hintTimer = 0;
+  /** The hint pill shows a one-time notice, which tool hints must not replace. */
+  private noticeUp = false;
   private tooltipTimer = 0;
   private hoverReason: string | null = null;
   private flashReason: string | null = null;
@@ -263,6 +267,7 @@ export class UiRoot {
         this.look = { id: look, reloadRequired };
         this.renderGraphics();
       }),
+      bus.on('look:introduced', () => this.showNotice(LOOK_NOTICE)),
     );
     this.renderTownName();
     this.renderTray();
@@ -1347,15 +1352,27 @@ export class UiRoot {
     this.root.querySelector<HTMLElement>('.ui-graphics-reload')!.hidden = !(this.graphics.reloadRequired || this.look.reloadRequired);
   }
 
-  private showHint(text: string): void {
+  private showNotice(text: string): void {
+    this.clearHint();
+    this.showHint(text, NOTICE_MS);
+    this.noticeUp = true;
+  }
+
+  private showHint(text: string, ms = HINT_MS): void {
+    if (this.noticeUp) return;
     const hint = this.el(UI_TEST_IDS.hint);
     hint.textContent = text;
     hint.classList.add('is-visible');
     window.clearTimeout(this.hintTimer);
-    this.hintTimer = window.setTimeout(() => this.hideHint(), HINT_MS);
+    this.hintTimer = window.setTimeout(() => this.clearHint(), ms);
   }
 
   private hideHint(): void {
+    if (!this.noticeUp) this.clearHint();
+  }
+
+  private clearHint(): void {
+    this.noticeUp = false;
     window.clearTimeout(this.hintTimer);
     this.el(UI_TEST_IDS.hint).classList.remove('is-visible');
   }
@@ -1426,7 +1443,7 @@ export class UiRoot {
   }
 
   private hideTransient(): void {
-    this.hideHint();
+    this.clearHint();
     this.clearTooltip();
   }
 

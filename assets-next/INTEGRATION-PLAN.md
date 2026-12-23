@@ -1,6 +1,6 @@
 # Putting the rebuilt look in the game: plan
 
-Status: approved, with the recommended answer to every open question. Steps 1 to 10 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 7, which were measured in the game.
+Status: approved, with the recommended answer to every open question. All steps are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 7, which were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -67,7 +67,7 @@ Each step leaves the game working. The default stays `classic` until the last on
    - pine: drawn at 90 % (13 m), so the tallest stays under the church tower; the background ring keeps its size;
    - birch: marks and cracks follow the trunk and run into the bark; the audit finds nothing see-through any more.
 10. **Tests, baselines, docs.** Done; the new-look project runs the six specs that depend on how the town is drawn. As planned: The existing e2e suite pinned to `look=classic`, plus a new-look project with its own baselines. Docs: `architecture.md`, `assets.md`, `release.md` budgets per look, `CHANGELOG.md`, `CREDITS.md`, a `mobile-backlog.md` entry.
-11. **Flip `DEFAULT_LOOK`.** One small commit.
+11. **Flip `DEFAULT_LOOK`.** Done, with the one-time notice for players whose town is older than the choice.
 
 Only the integrator edits the shared-contract files (`src/catalog/{models,objects,tools,looks}.ts`, `src/game/{events,config,graphics}.ts`, `src/vite-env.d.ts`, the `dayCycle` exports) and the `Game.ts` wiring. The packer, the material, ground and lighting, test parametrisation, modelling and UI can run in parallel.
 

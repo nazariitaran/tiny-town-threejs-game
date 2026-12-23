@@ -4,8 +4,8 @@ import { DEFAULT_LOOK, isLookId, LOOK_IDS, LOOKS } from './looks';
 import { MODELS } from './models';
 
 describe('looks', () => {
-  it('players start on the classic look', () => {
-    expect(DEFAULT_LOOK).toBe('classic');
+  it('players start on the town look', () => {
+    expect(DEFAULT_LOOK).toBe('town');
   });
 
   it('every look has every model and one file per traffic model', () => {

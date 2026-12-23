@@ -4,7 +4,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { LOOK_CHOICES, type LookId } from '../src/catalog/looks';
+import { DEFAULT_LOOK, LOOK_CHOICES, type LookId } from '../src/catalog/looks';
 import { SETTINGS_STORAGE_KEY } from '../src/game/config';
 import { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_UI, type GraphicsPreset } from '../src/game/graphics';
 import {
@@ -16,6 +16,7 @@ import {
   expectDiagnostics,
   gotoTitle,
   openMenuTab,
+  openTitle,
   selectTool,
   startBuilding,
   trackErrors,
@@ -238,5 +239,42 @@ test('Style: New → Reload now → the same town in the new look, with its own 
   await pick('classic', 'town');
   await reloadNow(page, info);
   await expectLook('classic', '/assets/icons/');
+  errors.expectNone();
+});
+
+test('a town from before the new look gets one notice, which tool hints do not replace; a new player gets none', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = trackErrors(page);
+  const hint = byId(page, ids.hint);
+  const NOTICE = /new look.*Menu → Graphics → Style/;
+  const stored = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>, SETTINGS_STORAGE_KEY);
+
+  await openTitle(page, '/');
+  await startBuilding(page);
+  await expect(hint).toHaveText(/Pick something below/);
+  expect((await stored()).look).toBe(DEFAULT_LOOK);
+  await selectTool(page, 'cottage');
+  await clickFootprint(page, 'cottage', { x: 22, z: 20 });
+  await expectDiagnostics(page, { objects: 1, town: { homes: 1 } }, 'a cottage');
+
+  // Settings as the game wrote them before there was a look to choose, with the switch that is synced at boot.
+  await openTitle(page, '/');
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ muted: false, grid: false })), SETTINGS_STORAGE_KEY);
+  await openTitle(page, '/');
+  expect(await stored(), 'booting settles nothing').not.toHaveProperty('look');
+  await clickStart(page);
+  await expectDiagnostics(page, { objects: 1, town: { homes: 1 } }, 'the same town');
+  await expect(hint).toHaveText(NOTICE);
+  await selectTool(page, 'cottage');
+  await expect(hint).toHaveText(NOTICE);
+  await expect(hint).toHaveClass(/is-visible/);
+  await page.screenshot({ path: `${OUT}/look-notice.png` });
+  await openMenuTab(page, 'graphics');
+  await expect(hint).not.toHaveClass(/is-visible/);
+  expect((await stored()).look).toBe(DEFAULT_LOOK);
+
+  await openTitle(page, '/');
+  await clickStart(page);
+  await expect(hint).toHaveText(/Pick something below/);
   errors.expectNone();
 });

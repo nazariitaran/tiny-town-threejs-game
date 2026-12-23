@@ -17,7 +17,7 @@ Full phone support is not a priority; the existing phone infrastructure is left 
 - **Ponds and ducks**: pond plants are 1 × 1 and small; at the phone start pose (a cell ≈ 10.6 px) lily pads and ducks are a few pixels and need a pinch-zoom. Check the pond ghost and shore read at that size.
 
 ## Looks
-- **The town look on a phone** is unmeasured. A full town has more than twice the classic look's triangles (764k against 331k; the phone target is 320k). Measure a real phone GPU on Low, and thin the trees or start phones in Classic if it is too slow. There are no phone baselines in this look.
+- **The town look on a phone** is the default there too, and unmeasured. A full town has more than twice the classic look's triangles (764k against 331k; the phone target is 320k). Measure a real phone GPU on Low, and thin the trees or start phones in Classic if it is too slow. There are no phone baselines in this look.
 - **The Style choice** (Menu → Graphics) has only been checked at desktop size: check that its two options are easy to tap and that Reload now stays on screen.
 
 ## Rain

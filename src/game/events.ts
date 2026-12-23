@@ -106,6 +106,8 @@ export type GameEvents = {
   'graphics:changed': { preset: GraphicsPreset; reloadRequired: boolean };
   /** At boot and on every change. reloadRequired: the page is drawn in another look than `look`. */
   'look:changed': { look: LookId; reloadRequired: boolean };
+  /** Once, when a player whose town was built in another default look starts building. */
+  'look:introduced': { look: LookId };
   /** Rendered frames per second, about twice a second while the counter is shown. */
   'fps:measured': { fps: number };
   /** On a rain mode change and once at boot. */

@@ -9,7 +9,7 @@ export type LookId = 'classic' | 'town';
 
 export const LOOK_IDS: readonly LookId[] = ['classic', 'town'];
 
-export const DEFAULT_LOOK: LookId = 'classic';
+export const DEFAULT_LOOK: LookId = 'town';
 
 /** Average colours of the textured ground, '#rrggbb'. */
 export interface GroundColours {

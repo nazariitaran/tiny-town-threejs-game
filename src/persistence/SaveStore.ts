@@ -219,6 +219,15 @@ export class SaveStore {
     this.timer = null;
   }
 
+  /** False until a look is set: until then `getSettings` gives the default one. */
+  get hasLook(): boolean {
+    try {
+      return isLookId((JSON.parse(this.getItem(this.settingsKey) ?? 'null') as { look?: unknown } | null)?.look);
+    } catch {
+      return false;
+    }
+  }
+
   /** Invalid fields fall back to DEFAULT_SETTINGS. */
   getSettings(): GameSettings {
     const settings: GameSettings = { ...DEFAULT_SETTINGS };
@@ -246,7 +255,9 @@ export class SaveStore {
     return settings;
   }
 
+  /** Stores every setting, but the look only once one has been set (`hasLook`). */
   setSettings(patch: Partial<GameSettings>): GameSettings {
+    const hasLook = this.hasLook || isLookId(patch.look);
     const next = { ...this.getSettings() };
     if (typeof patch.muted === 'boolean') next.muted = patch.muted;
     if (typeof patch.volume === 'number' && Number.isFinite(patch.volume)) next.volume = Math.min(1, Math.max(0, patch.volume));
@@ -258,7 +269,7 @@ export class SaveStore {
     if (isRainMode(patch.rainMode)) next.rainMode = patch.rainMode;
     if (isGraphicsPreset(patch.graphics)) next.graphics = patch.graphics;
     if (isLookId(patch.look)) next.look = patch.look;
-    this.setItem(this.settingsKey, JSON.stringify(next));
+    this.setItem(this.settingsKey, JSON.stringify(hasLook ? next : { ...next, look: undefined }));
     return next;
   }
 

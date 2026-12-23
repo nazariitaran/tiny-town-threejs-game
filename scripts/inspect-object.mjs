@@ -9,7 +9,7 @@
  *   PORT=5203 npm run inspect:object -- --town saved.tinytown.json [--look x0,z0,x1,z1 ...] [--out DIR]
  *   npm run inspect:object -- --list            (kinds and their scenes; still needs the dev server)
  *
- * --style town                                stage it in that look's art (src/catalog/looks.ts); default classic
+ * --style classic                             stage it in that look's art (src/catalog/looks.ts); default town
  *
  * One scene of your own (any of these flags with --kind replaces the staged scenes with a single `custom` one):
  *   --ground meadow            the tile under and round the object (field, grass, meadow, pavement, walkway)
@@ -96,7 +96,7 @@ function parseNeighbour(text) {
 function parseArgs(argv) {
   const args = {
     kind: null, variant: '0', recipe: null, town: null, looks: [], out: null, scenes: null, list: false, port: Number(process.env.PORT ?? 5188),
-    ground: null, around: null, neighbours: [], edge: null, rotation: 0, street: false, night: false, sweep: false, name: null, style: 'classic',
+    ground: null, around: null, neighbours: [], edge: null, rotation: 0, street: false, night: false, sweep: false, name: null, style: 'town',
   };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
