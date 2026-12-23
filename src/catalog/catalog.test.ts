@@ -630,7 +630,7 @@ describe('the town look\'s pack', () => {
   };
 
   it('describes every material its models name, and holds exactly the textures it lists', () => {
-    const known = new Set([pack.palette.name, ...pack.materials.map((m) => m.name)]);
+    const known = new Set([pack.palette.name, ...pack.materials.map((m) => m.name), 'ground-field', 'ground-lawn']);
     for (const [id, root] of art.get(LOOKS.town)!.roots) {
       const slots = LOOKS.town.models[id].posters?.slots ?? [];
       const names = new Set<string>();

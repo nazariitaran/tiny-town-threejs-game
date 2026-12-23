@@ -34,6 +34,8 @@ src/
   render/TownRenderer.ts      incremental instanced drawing; pop-in, shrink-out and move tweens
   render/InstancePool.ts, tween.ts   one InstancedMesh per (model, part); easing curves
   render/objectPose.ts        object and edge poses, shared by TownRenderer and the ghost
+  render/groundMaterial.ts    the shader patch that lays a texture on the world's x and z (textured ground)
+  world/skyEnvironment.ts     fill light and reflections from a sky, for a look with SkyLighting
   render/lookMaterials.ts     LookMaterials: the named materials of a look whose GLBs carry names only (look.json)
   render/modelStyles.ts       MODEL_STYLES: the classic look's per-model overrides (tint, warm atlas, non-uniform scale)
   render/materials.ts         Standard → Lambert conversion (toLambert), materialFamily
@@ -208,11 +210,14 @@ Menu → Graphics: **Low / Medium / High**, saved in the settings; every device 
 - **Events:** `intent:set-graphics { preset }` → save at once, apply live parts, `graphics:changed { preset, reloadRequired }` (also emitted once at boot; the menu radios render only from it). `intent:reload-graphics` → `saves.flush()`, then reload; a `?graphics=` override is dropped from the URL first.
 
 ## Looks
-A look (`LookDef`, `catalog/looks.ts`) is a complete set of art, pure data: the model table, per-model styles, car files, background-ring heights, rain-ring surfaces (`SplashTable`, `weather/splashSurface.ts`) and, for a look whose GLBs name their materials, the material table's URL. `classic` is the default. `town` draws by day behind `?look=town`: no menu offers it, and the ground, the lighting and the night glows are still the classic ones (lamps light in the wrong spot, windows and car lamps stay dark).
+A look (`LookDef`, `catalog/looks.ts`) is a complete set of art, pure data: the model table, per-model styles, car files, background-ring heights, rain-ring surfaces (`SplashTable`, `weather/splashSurface.ts`) and, optionally, a material table's URL, textured ground colours, sky lighting and a camera near-plane rule. `classic` is the default. `town` draws by day behind `?look=town`: no menu offers it, and the night glows are still the classic ones (lamps light in the wrong spot, windows and car lamps stay dark).
 - **Boot look:** `?look=classic|town` (not saved; invalid ignored), else the saved setting, else `DEFAULT_LOOK`. Fixed until a reload, so only its files are downloaded.
 - **The town pack** (`public/assets/looks/town/`, written by `assets-next/kit/pack-game.mjs` together with `catalog/models.town.ts`): GLBs whose materials carry names only, their textures, and `look.json`: settings per material (in texture-array layer order), the palette's glow cells and the light anchors (lamp head, stadium masts). Its models are in the game's frame at true scale, so every spec has `nativeOrigin` and no turn.
 - **Tests:** `catalog`, `roadModels`, `parkingLayout` and `splashSurface.glb` check both looks against what the game relies on (footprints, road and pond seams, stalls, swept car routes, rain surfaces); proportions are checked per look.
 - **Named materials:** `ModelLibrary.named` (`LookMaterials`) builds one material per name in `look.json`, shared by every model that uses it; sway models and the cars take clones. Lambert (Low) loads the colour maps alone. Each model draws once per material: the sample town takes about 330 draw calls against 113 in the classic look, over the 150 budget.
+- **Textured ground** (`LookDef.ground`): `LookMaterials.ground(surface)` gives one shared material each for field, lawn, path, water and the meadow round the plot. UVs come from world x and z, and the texture's average is divided out, so a surface shows the colour the look names and pieces meet without a seam. The packer splits the models' level grass into `ground-field` / `ground-lawn` parts, so pond banks and road fillers use the same materials, untinted. `Environment` starts with flat ground and swaps it in `populate`.
+- **Sky lighting** (`LookDef.lighting`): a sky environment map replaces the room one. The day keyframes are shared: `Environment` reads `envIntensity` as how far it is from night to afternoon and blends the look's two ends, so weather still dims it.
+- **Near plane** (`LookDef.cameraNear`): it moves out with the camera (`Game.fitNearPlane`), so fine relief doesn't flicker from afar. Classic keeps 0.1.
 - **Reading it:** `ModelLibrary.look` for whatever draws library models (`TownRenderer`, `GhostPreview`, `NightLights`, `DecorRing`); `LifeSystem` takes the library for the cars' files and material. Don't read `MODELS` or `MODEL_STYLES` directly in runtime drawing code.
 - **Events:** `intent:set-look { look }` → saved, `look:changed { look, reloadRequired }` (also emitted once at boot). `intent:reload-graphics` applies it; a `?look=` override is dropped from the URL only when another look was picked.
 

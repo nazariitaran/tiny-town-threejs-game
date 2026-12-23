@@ -10,6 +10,25 @@ export const LOOK_IDS: readonly LookId[] = ['classic', 'town'];
 
 export const DEFAULT_LOOK: LookId = 'classic';
 
+/** Average colours of the textured ground, '#rrggbb'. */
+export interface GroundColours {
+  field: string;
+  lawn: string;
+  path: string;
+  water: string;
+  /** Round the plot: two greens in patches, a dry one, and the far hills. */
+  meadow: { a: string; b: string; dry: string; far: string };
+}
+
+/** Fill light and reflections from a sky instead of a room. */
+export interface SkyLighting {
+  /** scene.environmentIntensity at night and in the afternoon. */
+  env: readonly [night: number, day: number];
+  /** Multiplies the hemisphere light at night and in the afternoon. */
+  hemi: readonly [night: number, day: number];
+  shadowRadius: number;
+}
+
 export interface LookDef {
   id: LookId;
   models: Readonly<Record<ModelId, ModelSpec>>;
@@ -20,6 +39,11 @@ export interface LookDef {
   ringHeights: Readonly<Record<'oak' | 'pine' | 'decor-rocks', number>>;
   /** The look's material table, when its GLBs carry material names only. */
   materials?: string;
+  /** Textured ground, from `materials`; without it the ground is flat colour. */
+  ground?: GroundColours;
+  lighting?: SkyLighting;
+  /** The camera's near plane as a share of its distance to the ground, within limits; without it, fixed. */
+  cameraNear?: { share: number; min: number; max: number };
   /** Where rain rings lie on the models. */
   splash: SplashTable;
 }
@@ -50,6 +74,15 @@ const TOWN: LookDef = {
   cars: { urls: [TOWN_CAR('sedan'), TOWN_CAR('hatchback'), TOWN_CAR('van'), TOWN_CAR('taxi')], scale: 1 },
   ringHeights: { oak: 0.59, pine: 0.65, 'decor-rocks': 0.16 },
   materials: '/assets/looks/town/look.json',
+  ground: {
+    field: '#84a95c',
+    lawn: '#6a9348',
+    path: '#c2b08e',
+    water: '#3d7f96',
+    meadow: { a: '#6a934c', b: '#7ea058', dry: '#a7ae6c', far: '#93ad7c' },
+  },
+  lighting: { env: [0.035, 0.7], hemi: [1, 0.31], shadowRadius: 4.5 },
+  cameraNear: { share: 1 / 30, min: 0.2, max: 2 },
   splash: TOWN_SPLASH,
 };
 

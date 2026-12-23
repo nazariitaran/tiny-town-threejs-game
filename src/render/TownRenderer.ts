@@ -18,6 +18,7 @@ import { cellKey, edgeKey, footprintCells, NEIGHBOURS, ROAD_BLOCK, roadBlockAnch
 import type { Cell, GroundKind, PlacedEdge, PlacedObject, TownChange, TownStateReader } from '../town/types';
 import { InstancePool, type PoolSlot } from './InstancePool';
 import { createLitMaterial, type LitMaterial } from './materials';
+import type { GroundSurface } from './lookMaterials';
 import type { ModelLibrary } from './ModelLibrary';
 import { featureCornerIndex, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
@@ -559,9 +560,9 @@ export class TownRenderer {
     // A lone walkway still reads as a short path (north–south) rather than a square pad.
     const arms = mask === 0 ? 0b0101 : mask;
     const color = GROUND_MODELS.walkway.type === 'flat' ? GROUND_MODELS.walkway.color : '#c9b99a';
-    const hub = this.sheetSource('walkway-hub', color, WALKWAY_WIDTH, WALKWAY_WIDTH, WALKWAY_HEIGHT, true);
+    const hub = this.sheetSource('walkway-hub', 'path', color, WALKWAY_WIDTH, WALKWAY_WIDTH, WALKWAY_HEIGHT, true);
     const armLength = (CELL_SIZE - WALKWAY_WIDTH) / 2;
-    const arm = this.sheetSource('walkway-arm', color, WALKWAY_WIDTH, armLength, WALKWAY_HEIGHT, true);
+    const arm = this.sheetSource('walkway-arm', 'path', color, WALKWAY_WIDTH, armLength, WALKWAY_HEIGHT, true);
     const pieces: PieceSpec[] = [{ source: hub, local: new THREE.Matrix4() }];
     // Arms run along Z, from the hub edge to the cell edge, towards each connected neighbour (N, E, S, W).
     const reach = WALKWAY_WIDTH / 2 + armLength / 2;
@@ -579,7 +580,7 @@ export class TownRenderer {
     const water = GROUND_MODELS.pond;
     const height = water.type === 'flat' ? water.height : 0.008;
     const color = water.type === 'flat' ? water.color : '#5bb3d9';
-    const pieces: PieceSpec[] = [{ source: this.sheetSource('pond-water', color, CELL_SIZE, CELL_SIZE, height), local: new THREE.Matrix4() }];
+    const pieces: PieceSpec[] = [{ source: this.sheetSource('pond-water', 'water', color, CELL_SIZE, CELL_SIZE, height), local: new THREE.Matrix4() }];
     let sig = 'pond:';
     POND_QUARTERS.forEach(([sx, sz], q) => {
       const quarter = pondQuarter(this.town, cell, q);
@@ -821,7 +822,8 @@ export class TownRenderer {
         parts,
         castShadow,
         triangles: template.parts.map((p) => (p.geometry.index ? p.geometry.index.count : p.geometry.getAttribute('position').count) / 3),
-        tinted: FIELD_FILLER_MODELS.has(id),
+        // Textured ground has one colour everywhere, so its fillers need no tint.
+        tinted: FIELD_FILLER_MODELS.has(id) && !this.library.look.ground,
       };
       this.modelSources.set(id, source);
     }
@@ -830,28 +832,33 @@ export class TownRenderer {
 
   /** Procedural lawn: a flat sheet at ground level, flush with the field round it. */
   private lawnSource(kind: string, color: string): PieceSource {
-    return this.sheetSource(`lawn-${kind}`, color, CELL_SIZE, CELL_SIZE, LAWN_HEIGHT);
+    return this.sheetSource(`lawn-${kind}`, 'lawn', color, CELL_SIZE, CELL_SIZE, LAWN_HEIGHT);
   }
 
   /** A flat sheet (a top face only) at height `y`; `decal` biases its depth so it never flickers against the surface just under it. Cached by key. */
-  private sheetSource(key: string, color: string, width: number, depth: number, y: number, decal = false): PieceSource {
+  private sheetSource(key: string, surface: GroundSurface, color: string, width: number, depth: number, y: number, decal = false): PieceSource {
     let source = this.lawnSources.get(key);
     if (!source) {
       const geometry = new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2).translate(0, y, 0);
       geometry.name = `slab:${key}`;
       this.ownedGeometries.push(geometry);
-      const material = createLitMaterial({ color, roughness: 1 }, this.library.materialMode);
-      material.name = `slab:${key}`;
-      if (decal) {
-        material.polygonOffset = true;
-        material.polygonOffsetFactor = -2;
-        material.polygonOffsetUnits = -2;
-      }
-      this.ownedMaterials.push(material);
+      const material = this.library.named?.ground(surface) ?? this.flatMaterial(key, color, decal);
       source = { key, parts: [{ geometry, material }], castShadow: false, triangles: [2] };
       this.lawnSources.set(key, source);
     }
     return source;
+  }
+
+  private flatMaterial(key: string, color: string, decal: boolean): LitMaterial {
+    const material = createLitMaterial({ color, roughness: 1 }, this.library.materialMode);
+    material.name = `slab:${key}`;
+    if (decal) {
+      material.polygonOffset = true;
+      material.polygonOffsetFactor = -2;
+      material.polygonOffsetUnits = -2;
+    }
+    this.ownedMaterials.push(material);
+    return material;
   }
 
   /**

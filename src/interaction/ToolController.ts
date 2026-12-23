@@ -167,7 +167,7 @@ export class ToolController {
     private readonly bus: GameBus,
     scene: THREE.Scene,
     /** Templates are ready once the phase leaves 'loading'. */
-    library: ModelLibrary,
+    private readonly library: ModelLibrary,
     /** The gameplay RNG: models rolled by weight (the postbox's cypher) come from it. */
     private readonly rng: () => number,
     debug?: DebugTools,
@@ -1024,17 +1024,24 @@ export class ToolController {
     const visual = GROUND_MODELS[kind];
     if (visual.type === 'model') return { parts: [{ model: visual.model }] };
     // One clump per cell, like the renderer's meadow scatter.
-    if (kind === 'meadow') return { fill: visual.color, parts: [{ model: 'meadow-flowers', y: LAWN_TOP }] };
+    if (kind === 'meadow') return { fill: this.flatColour(kind, visual.color), parts: [{ model: 'meadow-flowers', y: LAWN_TOP }] };
     // Water: the fill alone (the shore joins up once it is dug).
-    if (kind === 'pond') return { fill: visual.color, parts: [] };
-    return { fill: visual.color, parts: [{ model: 'grass-tuft', y: LAWN_TOP, scale: 0.9 }] };
+    if (kind === 'pond') return { fill: this.flatColour(kind, visual.color), parts: [] };
+    return { fill: this.flatColour(kind, visual.color), parts: [{ model: 'grass-tuft', y: LAWN_TOP, scale: 0.9 }] };
+  }
+
+  /** A flat ground kind's colour in this look, else the catalog's. */
+  private flatColour(kind: Exclude<GroundKind, 'field' | 'road'>, fallback: string): string {
+    const colours = this.library.look.ground;
+    if (!colours) return fallback;
+    return kind === 'pond' ? colours.water : kind === 'walkway' ? colours.path : colours.lawn;
   }
 
   /** Flat fill colour of a ground kind (for block ghosts that show no model). */
   private groundFill(kind: Exclude<GroundKind, 'field'>): string | undefined {
     if (kind === 'road') return undefined;
     const visual = GROUND_MODELS[kind];
-    return visual.type === 'flat' ? visual.color : PAVEMENT_FILL;
+    return visual.type === 'flat' ? this.flatColour(kind, visual.color) : PAVEMENT_FILL;
   }
 
   private nearestEdge(point: GridPoint): Edge {

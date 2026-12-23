@@ -193,7 +193,7 @@ export class Game {
     });
 
     this.editor = new TownEditor(this.town, this.bus, rand);
-    this.environment = new Environment(this.scene, this.renderer, this.debug, boot.material);
+    this.environment = new Environment(this.scene, this.renderer, this.debug, boot.material, this.library.look);
     this.cameraController = new CameraController(this.camera, canvas, this.debug);
     this.picker = new GridPicker(this.camera, canvas);
     this.tools = new ToolController(canvas, this.picker, this.editor, this.cameraController, this.bus, this.scene, this.library, () => this.rng(), this.debug);
@@ -421,7 +421,18 @@ export class Game {
       cars: moving && this.life.castsShadows,
       birds: moving && this.birds.castsShadows,
     });
+    this.fitNearPlane();
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Depth precision falls with the near plane, so a look with fine relief moves it out with the camera. */
+  private fitNearPlane(): void {
+    const rule = this.library.look.cameraNear;
+    if (!rule) return;
+    const near = THREE.MathUtils.clamp(this.camera.position.distanceTo(this.cameraController.target) * rule.share, rule.min, rule.max);
+    if (Math.abs(near - this.camera.near) < this.camera.near * 0.02) return;
+    this.camera.near = near;
+    this.camera.updateProjectionMatrix();
   }
 
   /** One-off render from a test hook: state may have jumped, so the shadow map is redrawn too. */

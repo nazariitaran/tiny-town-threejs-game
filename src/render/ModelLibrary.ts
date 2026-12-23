@@ -62,7 +62,7 @@ export class ModelLibrary {
     readonly materialMode: MaterialMode = 'standard',
     readonly look: LookDef = LOOKS[DEFAULT_LOOK],
   ) {
-    this.named = look.materials ? new LookMaterials(look.materials, materialMode) : null;
+    this.named = look.materials ? new LookMaterials(look.materials, materialMode, look.ground) : null;
   }
 
   async loadAll(onProgress?: (loaded: number, total: number, label: string) => void): Promise<void> {

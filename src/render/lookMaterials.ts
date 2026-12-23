@@ -3,7 +3,9 @@
  * textures and settings each name stands for; every model that names a material shares the one instance.
  */
 import * as THREE from 'three';
+import type { GroundColours } from '../catalog/looks';
 import { assetUrl } from '../game/config';
+import { applyGroundMapping } from './groundMaterial';
 import { createLitMaterial, type LitMaterial, type MaterialMode } from './materials';
 
 /** One row of the table; file names are relative to its `tex/` folder. */
@@ -22,6 +24,17 @@ export interface LookFile {
   palette: NamedMaterialSpec;
   materials: readonly NamedMaterialSpec[];
 }
+
+export type GroundSurface = 'field' | 'lawn' | 'path' | 'water' | 'meadow';
+
+/** The texture each ground surface takes and the world units one repeat of it covers. */
+const GROUND: Readonly<Record<GroundSurface, { from: string; repeat: number }>> = {
+  field: { from: 'grass', repeat: 2 },
+  lawn: { from: 'grass', repeat: 2 },
+  path: { from: 'gravel', repeat: 0.8 },
+  water: { from: 'water', repeat: 1.8 },
+  meadow: { from: 'grass', repeat: 4 },
+};
 
 const ANISOTROPY = 8;
 
@@ -56,10 +69,11 @@ export class LookMaterials {
   private readonly textures: THREE.Texture[] = [];
   private loading: Promise<void> | null = null;
 
-  /** `url`: the look's table, as in LookDef.materials. */
+  /** `url`, `colours`: LookDef.materials and LookDef.ground. */
   constructor(
     private readonly url: string,
     private readonly mode: MaterialMode,
+    private readonly colours?: GroundColours,
   ) {}
 
   /** Loads the table and every texture the family uses, once. */
@@ -72,6 +86,11 @@ export class LookMaterials {
     const material = this.materials.get(name);
     if (!material) throw new Error(`Material not in the look: ${name}`);
     return material;
+  }
+
+  /** The world-mapped material of a ground surface, or null in a look with flat ground. Shared: never dispose it. */
+  ground(surface: GroundSurface): LitMaterial | null {
+    return this.materials.get(`ground-${surface}`) ?? null;
   }
 
   get size(): number {
@@ -114,6 +133,27 @@ export class LookMaterials {
     };
     add(table.palette, THREE.ClampToEdgeWrapping);
     for (const spec of table.materials) add(spec, THREE.RepeatWrapping);
+    if (this.colours) this.addGround(this.colours);
     await Promise.all(images);
+  }
+
+  /** Models name `ground-field` and `ground-lawn` for the flat grass they bring. */
+  private addGround(colours: GroundColours): void {
+    for (const surface of Object.keys(GROUND) as GroundSurface[]) {
+      const { from, repeat } = GROUND[surface];
+      const material = this.get(from).clone();
+      material.name = `ground-${surface}`;
+      // The meadow is one mesh whose vertices carry its colours.
+      material.vertexColors = surface === 'meadow';
+      if (surface !== 'meadow') material.color.set(colours[surface]);
+      material.side = THREE.FrontSide;
+      if (surface === 'path') {
+        // Laid a hair above the field.
+        material.polygonOffset = true;
+        material.polygonOffsetFactor = material.polygonOffsetUnits = -2;
+      }
+      applyGroundMapping(material, repeat);
+      this.materials.set(material.name, material);
+    }
   }
 }

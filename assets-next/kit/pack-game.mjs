@@ -44,7 +44,10 @@ const ANCHORS = {
   stadium: { floodlight: { swatch: 'floodlight', groups: 4, group: quadrant } },
 };
 /** Materials the game's own ground and water use, whether or not a model does. */
-const GROUND_MATERIALS = ['grass', 'water'];
+const GROUND_MATERIALS = ['grass', 'gravel', 'water'];
+/** Flat grass a model brings at ground level takes the game's own ground material, so it runs into the field or lawn round it. */
+const GROUND_SWATCHES = { 'ground-field': 'grassField', 'ground-lawn': 'grassLawn' };
+const GROUND_Y = 0.02;
 
 const palette = JSON.parse(fs.readFileSync(path.join(out, 'palette.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
@@ -115,6 +118,27 @@ function takePoster(id, prims, slot, swatch) {
     color: new Uint8Array(vertices.length * 4).fill(255),
     index: Uint16Array.from(mine, (v) => vertices.indexOf(v)),
   });
+}
+
+/** Moves the palette's level grass into primitives of its own. */
+function takeGround(prims) {
+  const source = prims.find((p) => p.material === PALETTE);
+  if (!source) return prims;
+  for (const [material, swatch] of Object.entries(GROUND_SWATCHES)) {
+    const mine = [];
+    const rest = [];
+    for (let t = 0; t < source.index.length; t += 3) {
+      const corners = source.index.subarray(t, t + 3);
+      const level = corners.every((v) => Math.abs(source.position[v * 3 + 1] - GROUND_Y) < 1e-4);
+      (level && inSwatch(source, t, swatch) ? mine : rest).push(...corners);
+    }
+    if (!mine.length) continue;
+    source.index = Uint16Array.from(rest);
+    const vertices = [...new Set(mine)];
+    const pick = (array, n) => array.constructor.from(vertices.flatMap((v) => [...array.subarray(v * n, v * n + n)]));
+    prims.push({ material, position: pick(source.position, 3), normal: pick(source.normal, 3), uv: pick(source.uv, 2), color: pick(source.color, 4), index: Uint16Array.from(mine, (v) => vertices.indexOf(v)) });
+  }
+  return prims.filter((p) => p.index.length);
 }
 
 /** Area centroid of a swatch's faces, one per group. */
@@ -204,7 +228,7 @@ const anchors = {};
 const specs = [];
 let bytes = 0;
 for (const model of [...manifest.models].sort((a, b) => a.id.localeCompare(b.id))) {
-  const prims = readGlb(path.join(out, `${model.id}.glb`));
+  const prims = takeGround(readGlb(path.join(out, `${model.id}.glb`)));
   for (const [slot, swatch] of Object.entries(POSTERS[model.id]?.slots ?? {})) takePoster(model.id, prims, slot, swatch);
   for (const p of prims) if (texInfo.materials[p.material]) used.add(p.material);
   for (const [kind, rule] of Object.entries(ANCHORS[model.id] ?? {})) (anchors[model.id] ??= {})[kind] = anchor(model.id, prims, rule);

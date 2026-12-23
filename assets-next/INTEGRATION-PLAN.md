@@ -1,6 +1,6 @@
 # Putting the rebuilt look in the game: plan
 
-Status: approved, with the recommended answer to every open question. Steps 1 to 3 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in step 3, which were measured in the game.
+Status: approved, with the recommended answer to every open question. Steps 1 to 4 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 and 4, which were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -39,7 +39,7 @@ Each step leaves the game working. The default stays `classic` until the last on
    - stress town 33 / 331k / 30 → 151 / 902k / 67. About 310k of every town total lies outside the town, mostly the background ring (120k in classic).
    - Every state held the screen's 120 fps. First load from the dev server 1.3 s against 0.4 s (one run each).
    - Low downloads none of the normal and ORM maps (2.2 of the pack's 8.9 MiB).
-4. **Ground, lighting, depth (new look only).** One grass material with world-space UVs for terrain, lawns and grass fillers; lighting per look in `Environment`; camera near plane follows distance (0.2–2). Check: z-fight sweep, dawn/day/dusk/night shots, classic baselines unchanged.
+4. **Ground, lighting, depth (new look only).** Done. World-mapped materials for field, lawns, paths, water and the surrounding meadow (`src/render/groundMaterial.ts`); the model sheet's sky lighting, blended over the existing day keyframes; the near plane runs from 0.2 to 2. No shot flagged for flicker in 108 (distances 6 to 60). The plot's kerb and soil sides are still flat colour. As planned: one grass material with world-space UVs for terrain, lawns and grass fillers; lighting per look in `Environment`; camera near plane follows distance (0.2–2). Check: z-fight sweep, dawn/day/dusk/night shots, classic baselines unchanged.
 5. **Option (b).** A spike first, then the packer merge and `src/render/townMaterial.ts` (Standard, Lambert, depth and ghost variants). Check: pixel diff against step 3, sample town ≤ 150 draw calls, frame time, GPU memory. The riskiest step.
 6. **Night and convention features** (table below). Check: glow tests for the new look; `daynight`, `stadium-match`, `weather`, `pond`, `parking-cars` specs with `?look=town`.
 7. **Download.** Quantisation and meshopt in the packer; normal and ORM maps at 256². Check: preview download ≤ 8 MB (estimate about 5 MB).

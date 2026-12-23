@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { CELL_SIZE, GROUND_Y, plot, PLOT_DEPTH, PLOT_WIDTH, setPlotSize } from '../game/config';
-import { createPlotBase, setFieldRaised } from './Terrain';
+import { createPlotBase, setFieldRaised, texturePlotBase } from './Terrain';
 import { FIELD_Y, plotHalfX, plotHalfZ } from './terrainShape';
 
 /** Heights of the six vertices of a cell's field quad, with the quad's XZ bounds. */
@@ -41,6 +41,18 @@ describe('plot field', () => {
     for (const [x, z] of [[4, 9], [6, 9], [5, 8], [5, 10]]) expect(cellQuad(mesh, x, z).ys.every((y) => Math.abs(y - GROUND_Y) < 1e-6), `${x},${z}`).toBe(true);
     setFieldRaised(mesh, 5, 9, true);
     expect(cellQuad(mesh, 5, 9).ys.every((y) => Math.abs(y - GROUND_Y) < 1e-6)).toBe(true);
+  });
+
+  it('textured: every cell and the soil under them take the grass, the kerb and sides keep their own material', () => {
+    const mesh = createPlotBase();
+    const own = mesh.material;
+    const grass = new THREE.MeshStandardMaterial();
+    texturePlotBase(mesh, grass);
+    expect(mesh.material).toEqual([grass, own]);
+    const [field, sides] = mesh.geometry.groups;
+    expect([field.start, field.count]).toEqual([0, (PLOT_WIDTH * PLOT_DEPTH + 1) * 6]);
+    expect(sides.start).toBe(field.count);
+    expect(field.count + sides.count).toBe(mesh.geometry.getAttribute('position').count);
   });
 });
 
