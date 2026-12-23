@@ -29,7 +29,7 @@ function flatQuads(points, size, y) {
  * The town's ground: grass cells (none under roads, water and slabs), then grass out to the horizon.
  * setTextured switches the grass between the game's flat green and the kit's grass texture.
  */
-function buildGround(layout) {
+export function buildGround(layout) {
   const group = new THREE.Group();
   const grass = new THREE.MeshStandardMaterial({ color: GAME.grass, roughness: 1, metalness: 0 });
   const lawns = [];
@@ -68,7 +68,7 @@ function buildGround(layout) {
   return group;
 }
 
-function disposeTree(group) {
+export function disposeTree(group) {
   const shared = texturedGrass();
   group.traverse((object) => {
     if (!object.isMesh || object.isInstancedMesh) return;

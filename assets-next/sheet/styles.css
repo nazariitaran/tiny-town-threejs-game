@@ -1311,6 +1311,83 @@ select {
   margin-top: 8px;
 }
 
+/* ---------- pavement options ---------- */
+
+.pave-list {
+  margin-top: 40px;
+}
+
+.pave-card {
+  display: grid;
+  grid-template-columns: minmax(270px, 1fr) minmax(0, 2.6fr);
+  gap: 20px clamp(20px, 2.4vw, 40px);
+  padding: 22px 0 34px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.pave-card[data-shown] {
+  border-top-color: var(--accent);
+  box-shadow: 0 -2px 0 var(--accent);
+}
+
+.pave-text h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.pave-text > p,
+.pave-text > .button {
+  margin-top: 10px;
+}
+
+.pave-text .review {
+  margin-top: 16px;
+}
+
+.pave-text .verdict {
+  gap: 5px;
+  height: 38px;
+  padding: 0 4px;
+  font-size: 0.8rem;
+}
+
+.pave-text .note {
+  min-height: 56px;
+}
+
+.pave-watch {
+  color: var(--ink-2);
+}
+
+.pave-tag {
+  color: var(--approved);
+  font: 600 0.83rem var(--sans);
+  letter-spacing: 0;
+}
+
+.pave-stills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+
+.pave-pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pave-stills .material-pic canvas {
+  aspect-ratio: 8 / 5;
+}
+
+@media (max-width: 1000px) {
+  .pave-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- materials ---------- */
 
 .material-list {

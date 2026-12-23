@@ -1,4 +1,4 @@
-// Boot, routing (#/, #/model/<id>, #/materials[/<name>], #/town, #/probe), the header and the review export.
+// Boot, routing (#/, #/model/<id>, #/materials[/<name>], #/town, #/pavement, #/probe), the header and the review export.
 import { h, icon, toast } from './dom.js';
 import { loadData } from './data.js';
 import { counts, download, exportJson, exportMarkdown, loadReview, onReviewChange, reviewOnline } from './review.js';
@@ -27,6 +27,7 @@ function parseRoute() {
   if (parts[0] === 'model' && parts[1]) return { name: 'model', id: parts[1] };
   if (parts[0] === 'materials') return { name: 'materials', focus: parts[1] || null };
   if (parts[0] === 'town') return { name: 'town' };
+  if (parts[0] === 'pavement') return { name: 'pavement' };
   if (parts[0] === 'probe') return { name: 'probe' };
   return { name: 'overview' };
 }
@@ -39,6 +40,7 @@ const NAV = [
   ['overview', '#/', 'Models'],
   ['materials', '#/materials', 'Materials'],
   ['town', '#/town', 'Town preview'],
+  ['pavement', '#/pavement', 'Pavement options'],
   ['probe', '#/probe', 'Performance'],
 ];
 
@@ -128,11 +130,12 @@ async function render() {
   if (!ctx.data) return;
   try {
     const lazy =
-      route.name === 'town' ? await import('./town.js') : route.name === 'probe' ? await import('./probe.js') : route.name === 'materials' ? await import('./materials.js') : null;
+      route.name === 'town' ? await import('./town.js') : route.name === 'pavement' ? await import('./pavement.js') : route.name === 'probe' ? await import('./probe.js') : route.name === 'materials' ? await import('./materials.js') : null;
     if (token !== renderToken) return;
     if (route.name === 'model') view = mountModel(viewRoot, ctx, route.id);
     else if (route.name === 'materials') view = lazy.mountMaterials(viewRoot, ctx, route.focus);
     else if (route.name === 'town') view = lazy.mountTown(viewRoot, ctx);
+    else if (route.name === 'pavement') view = lazy.mountPavement(viewRoot, ctx);
     else if (route.name === 'probe') view = lazy.mountProbe(viewRoot, ctx);
     else view = mountOverview(viewRoot, ctx);
   } catch (error) {
