@@ -48,6 +48,7 @@ export class ModelLibrary {
   private readonly templates = new Map<ModelId, ModelTemplate>();
   private readonly ringTemplates = new Map<ModelId, ModelTemplate>();
   private readonly roadExtras = new Map<RoadExtra, ModelTemplate>();
+  private henTemplate: ModelTemplate | undefined;
   private readonly loader = createModelLoader();
   private readonly textureLoader = new THREE.TextureLoader();
   /** Shared materials keyed by texture source + parameters. */
@@ -94,11 +95,14 @@ export class ModelLibrary {
         return { kind, spec, url, gltf: await this.loader.loadAsync(url) };
       }),
     );
-    const [results, ringResults, extraResults] = await Promise.all([models, ring, extras, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
+    const henSpec = this.look.hen;
+    const hen = henSpec ? this.loader.loadAsync(assetUrl(henSpec.url)) : null;
+    const [results, ringResults, extraResults, henGltf] = await Promise.all([models, ring, extras, hen, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
     // Normalise in catalog order (not network order) so the shared-material choice is deterministic.
     for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, this.look.models[id], gltf, url));
     for (const { id, spec, gltf, url } of ringResults) this.ringTemplates.set(id, this.normalise(id, spec, gltf, url));
     for (const { kind, spec, gltf, url } of extraResults) this.roadExtras.set(kind, this.normalise(kind === 'armEnd' ? 'roundabout' : 'road-corner', spec, gltf, url));
+    if (henSpec && henGltf) this.henTemplate = this.normalise('duck', henSpec, henGltf, assetUrl(henSpec.url));
   }
 
   /** Hands the look's array textures to `renderer`: after loadAll, and again when its context is restored. */
@@ -126,6 +130,11 @@ export class ModelLibrary {
     return this.roadExtras.get(kind);
   }
 
+  /** The hen's own model, or undefined in a look that tints the duck. */
+  get hen(): ModelTemplate | undefined {
+    return this.henTemplate;
+  }
+
   /** Distinct materials in use (shared + sway clones + glow clones), for diagnostics. */
   get materialCount(): number {
     return (this.named?.size ?? 0) + this.materials.size + this.swayMaterials.size + this.glowMaterials.size;
@@ -151,7 +160,7 @@ export class ModelLibrary {
   }
 
   dispose(): void {
-    for (const template of [...this.templates.values(), ...this.ringTemplates.values(), ...this.roadExtras.values()]) for (const part of template.parts) part.geometry.dispose();
+    for (const template of [...this.templates.values(), ...this.ringTemplates.values(), ...this.roadExtras.values(), ...(this.henTemplate ? [this.henTemplate] : [])]) for (const part of template.parts) part.geometry.dispose();
     for (const material of this.materials.values()) material.dispose();
     for (const material of this.swayMaterials) material.dispose();
     for (const material of this.glowMaterials.values()) material.dispose();
@@ -161,6 +170,7 @@ export class ModelLibrary {
     this.templates.clear();
     this.ringTemplates.clear();
     this.roadExtras.clear();
+    this.henTemplate = undefined;
     this.materials.clear();
     this.swayMaterials.clear();
     this.glowMaterials.clear();

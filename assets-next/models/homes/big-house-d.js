@@ -70,8 +70,7 @@ function villa() {
   m.box(0.02, 0.02, 0.032, { c: 'lampGlass', at: [0, FY - 0.17, COL - 0.07] });
   m.rod([0, FY - 0.17, COL - 0.04], [0, FY - 0.17, COL], 0.002, { c: 'metalBlack', sides: 3 });
 
-  // Forecourt: a gravel walk between lamp piers, clipped hedges, two rose beds and potted cones by the steps.
-  pad(m, -0.11, -1, 0.11, PY - 0.06, { c: 'gravel', tint: '#d6cbb0' }, -0.002);
+  // Forecourt: lamp piers, clipped hedges, two rose beds and potted cones by the steps.
   for (const s of [-1, 1]) {
     hedge(m, [s * 0.2, -0.93], [s * 1.18, -0.93], { h: 0.12, seed: 3 + s });
     m.box(0.05, 0.05, 0.15, { ...STONE, at: [s * 0.15, -0.93, 0], open: 'b' });
@@ -103,7 +102,7 @@ export const models = [
     replaces: ['big-house-d'],
     footprint: [5, 4],
     order: 60,
-    notes: 'The grandest home in town: a wide symmetrical two-storey villa in white render on a stone base, under a hipped clay-tile roof with two rendered stacks. A four-column portico with a pediment and an oculus shelters a navy double-height entrance with an iron balcony; tall navy-shuttered windows. Gravel walk between lamp piers, clipped hedges, standard roses and potted cones in the forecourt; a paved terrace with a parasol and a climbing rose behind.',
+    notes: 'The grandest home in town: a wide symmetrical two-storey villa in white render on a stone base, under a hipped clay-tile roof with two rendered stacks. A four-column portico with a pediment and an oculus shelters a navy double-height entrance with an iron balcony; tall navy-shuttered windows. Lamp piers, clipped hedges, standard roses and potted cones in the forecourt; a paved terrace with a parasol and a climbing rose behind.',
     build: villa,
   },
 ];

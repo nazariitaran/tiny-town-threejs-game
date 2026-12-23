@@ -77,11 +77,7 @@ function suburbanD() {
   });
   roof(m, { type: 'hip', w: GW + 0.7, d: GD, rise: 0.2, c: 'slate', tint: SLATE, at: [GX - 0.35, GY, GROUND + GH], over: 0.045, trim: 'trimCream', gutter: 'metalBlack' });
 
-  // Front: an asphalt drive edged in setts, a paved path, clipped hedges and two cones in pots.
-  const DY = GY - GD / 2;
-  pad(m, GX - 0.31, -1, GX + 0.31, DY + 0.03, { c: 'asphalt', tint: '#5d6068' });
-  pad(m, GX - 0.35, -1, GX - 0.31, DY - 0.02, { c: 'cobble', tint: '#bdb6a8', uv: { scale: 0.5 } }, 0.004);
-  pad(m, PX - 0.07, -1, PX + 0.07, FY - PD - 0.01, { c: 'paving', tint: '#cfc6b3', uv: { scale: 0.5 } }, 0.002);
+  // Front: clipped hedges and two cones in pots.
   hedge(m, [-0.9, -0.92], [PX - 0.12, -0.92], { h: 0.11, seed: 2 });
   for (const s of [-1, 1]) {
     m.cyl(0.03, 0.045, { c: 'terracottaPot', sides: 6, r2: 0.036, at: [PX + s * 0.13, FY - PD - 0.07, GROUND - 0.005] });
@@ -142,7 +138,7 @@ export const models = [
     replaces: ['garage-house-u'],
     footprint: [4, 4],
     order: 53,
-    notes: 'A dark-brick house with a stone plinth, band and lintels under hipped slate roofs: a gabled porch on brick piers with a hanging lantern, a dormer, a tall stack and a weathervane, ivy on the side wall, and a set-back double garage. Asphalt drive edged in setts, paved path, clipped hedges and potted cones in front; a greenhouse, a log store and a bench on a terrace behind.',
+    notes: 'A dark-brick house with a stone plinth, band and lintels under hipped slate roofs: a gabled porch on brick piers with a hanging lantern, a dormer, a tall stack and a weathervane, ivy on the side wall, and a set-back double garage. Clipped hedges and potted cones in front; a greenhouse, a log store and a bench on a terrace behind.',
     build: suburbanD,
   },
 ];

@@ -1,15 +1,45 @@
-import { Mesh } from 'kit/mesh.js';
+import { Mesh, V } from 'kit/mesh.js';
 import { leafMass } from 'kit/flora.js';
 import { ring, polar, face5, rectLathe, spray, pot, inlay, dropFace } from 'models/garden/_lib.js';
 
 const CAST = { c: 'concrete', tint: '#dbd2c0' };
-const FOAM = 'waterFoam';
 const WATER = '#7fb6c8', WATER_BOWL = '#93c4d2';
 
-/** Water that leaves a lip at r0, z0 on bearing `deg` and falls to r1, z1; knees: the points in between (0..1). */
-function stream(m, deg, r0, z0, r1, z1, th, knees = []) {
-  const at = (t) => polar(r0 + (r1 - r0) * Math.sqrt(t), deg, z0 + (z1 - z0) * t);
-  m.pipe([at(0), ...knees.map(at), at(1)], th, { c: FOAM, sides: 3, g: [0.4, 1] });
+/**
+ * A surface of revolution of moving water through `rows`, [r, z, v] each: the game runs its streaks along +v,
+ * one strand to a unit of u, and spreads rings over a level one, where v goes 0..1 (src/render/movingWater.ts).
+ */
+function flow(m, rows, { sides, strands, level = false }) {
+  const a = (i) => ((i / sides) * 360 + 90) % 360;
+  const normal = (i) => (level ? [0, 0, 1] : V.norm(V.add(polar(0.7, a(i)), [0, 0, 0.7])));
+  m._prim({ c: 'falls', g: 1 }, (emit) => {
+    for (let k = 0; k < rows.length - 1; k++) {
+      for (let i = 0; i < sides; i++) {
+        // Lower edge first, so that the faces look outwards (or up).
+        const lower = rows[k + 1], upper = rows[k], corners = [[lower, i], [lower, i + 1], [upper, i + 1], [upper, i]];
+        emit(corners.map(([[r, z], j]) => polar(r, a(j), z)), corners.map(([, j]) => normal(j)), corners.map(([[, , v], j]) => [(j / sides) * strands, -v]));
+      }
+    }
+  });
+}
+
+/** How far the streaks travel while water falls `h`. */
+const drop = (h) => 6 * Math.sqrt(h);
+
+/** Water spilling over a round lip at r0, z0 and landing at r1, z1, and the rings it raises there out to r2. */
+function spill(m, r0, z0, r1, z1, r2, { sides, strands, steps = 4 }) {
+  const rows = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    return [r0 + (r1 - r0) * t, z0 - (z0 - z1) * t * t, drop(z0 - z1) * t];
+  });
+  flow(m, rows, { sides, strands });
+  flow(m, [[r1 - 0.012, z1 + 0.004, 0], [r2, z1 + 0.004, 1]], { sides, strands, level: true });
+}
+
+/** A jet from z0 up to z1 that opens and falls to r, z2, with its rings out to r2. */
+function jet(m, z0, z1, r, z2, r2) {
+  flow(m, [[0.007, z1, drop(z1 - z0)], [0.005, z0, 0]], { sides: 5, strands: 4 });
+  spill(m, 0.005, z1 + 0.002, r, z2, r2, { sides: 10, strands: 14, steps: 5 });
 }
 
 /** A level water surface as one many-cornered face. */
@@ -24,19 +54,16 @@ function fountain() {
   m.lathe([[0.288, 0], [0.284, 0.062]], { c: 'stone', uv: { scale: 0.5 }, sides: N, capTop: false });
   m.lathe([[0.284, 0.062], [0.298, 0.062], [0.3, 0.076], [0.294, 0.08], [0.256, 0.08], [0.256, 0.05]], { ...CAST, sides: N, capTop: false, capBottom: false });
   pool(m, 0.256, WZ, N, WATER);
-  // A baluster carrying a shallow bowl; a low jet wells up in it and spills over the lip.
+  // A baluster carrying a shallow bowl; a jet stands in it and spills over the lip.
   m.lathe([[0.058, 0.05], [0.058, 0.078], [0.036, 0.09], [0.026, 0.128], [0.036, 0.142]], { ...CAST, sides: 8, capTop: false });
   m.lathe([[0.036, 0.142], [0.09, 0.152], [0.118, 0.172], [0.109, 0.175], [0.104, 0.166]], { ...CAST, sides: 12, capTop: false, capBottom: false });
   pool(m, 0.104, 0.168, 12, WATER_BOWL);
   m.lathe([[0.012, 0.166], [0.008, 0.186], [0.013, 0.192]], { ...CAST, sides: 5 });
-  m.cone(0.007, 0.014, { c: FOAM, sides: 5, at: [0, 0, 0.192] });
-  for (let k = 0; k < 6; k++) {
-    stream(m, k * 60 + 15, 0.115, 0.1745, 0.134, WZ, 0.0026, [0.22]);
-    ring(m, 0, 0.012, WZ + 0.004, { c: FOAM, sides: 5, at: polar(0.134, k * 60 + 15, 0) });
-  }
+  jet(m, 0.19, 0.262, 0.058, 0.168, 0.1);
+  spill(m, 0.1165, 0.1765, 0.15, WZ, 0.245, { sides: 14, strands: 40 });
   // A lily pad in flower.
-  ring(m, 0, 0.02, WZ + 0.004, { c: 'lilyPad', sides: 6, phase: 0, at: polar(0.2, -35, 0) });
-  m.lathe([[0, -0.003], [0.006, 0], [0, 0.005]], { c: 'flowerPink', sides: 5, smooth: 'all', at: polar(0.203, -33, WZ + 0.008) });
+  ring(m, 0, 0.02, WZ + 0.008, { c: 'lilyPad', sides: 6, phase: 0, at: polar(0.2, -35, 0) });
+  m.lathe([[0, -0.003], [0.006, 0], [0, 0.005]], { c: 'flowerPink', sides: 5, smooth: 'all', at: polar(0.203, -33, WZ + 0.012) });
   return m;
 }
 
@@ -69,16 +96,13 @@ function tieredFountain() {
   m.lathe([[0.03, 0.408], [0.022, 0.42], [0.03, 0.448], [0.024, 0.486]], { ...CAST, sides: 6, capTop: false, capBottom: false });
   m.lathe([[0.024, 0.486], [0.058, 0.494], [0.08, 0.508], [0.073, 0.511], [0.07, 0.503]], { ...CAST, sides: 10, capTop: false, capBottom: false });
   pool(m, 0.07, 0.505, 10, WATER_BOWL);
-  // A bronze finial gone green, with the water welling out of its tip.
+  // A bronze finial gone green, with a jet out of its tip.
   m.lathe([[0.016, 0.503], [0.011, 0.522], [0.024, 0.54], [0.016, 0.566], [0.006, 0.582]], { c: 'roofCopper', sides: 6, smooth: 'all' });
-  m.cone(0.007, 0.019, { c: FOAM, sides: 5, at: [0, 0, 0.581] });
-  // Water falls from lip to lip in thin streams.
-  for (let k = 0; k < 5; k++) stream(m, k * 72 + 20, 0.078, 0.51, 0.09, 0.412, 0.0022);
-  for (let k = 0; k < 6; k++) stream(m, k * 60 + 5, 0.136, 0.419, 0.152, 0.292, 0.0026);
-  for (let k = 0; k < 8; k++) {
-    stream(m, k * 45 + 11, 0.22, 0.301, 0.25, WZ, 0.003, [0.35]);
-    ring(m, 0, 0.016, WZ + 0.004, { c: FOAM, sides: 5, at: polar(0.25, k * 45 + 11, 0) });
-  }
+  jet(m, 0.578, 0.668, 0.045, 0.505, 0.068);
+  // Water spills from bowl to bowl.
+  spill(m, 0.079, 0.513, 0.098, 0.412, 0.123, { sides: 12, strands: 26 });
+  spill(m, 0.137, 0.422, 0.166, 0.292, 0.2, { sides: 14, strands: 44 });
+  spill(m, 0.221, 0.304, 0.274, WZ, 0.41, { sides: 18, strands: 70 });
   pigeon(m, polar(0.459, 205, 0.135), 100);
   pigeon(m, polar(0.456, 229, 0.135), -40, 'greyLight');
   return m;
@@ -212,7 +236,7 @@ export const models = [
     replaces: ['fountain'],
     footprint: [2, 2],
     order: 60,
-    notes: 'A round garden fountain 4.8 m across: a rubble-stone basin under a moulded cast-stone coping, water with a lily in flower set well below the rim, and a baluster carrying a shallow bowl whose low jet spills over the lip in thin streams.',
+    notes: 'A round garden fountain 4.8 m across: a rubble-stone basin under a moulded cast-stone coping, water with a lily in flower set well below the rim, and a baluster carrying a shallow bowl whose jet spills over the lip.',
     build: fountain,
   },
   {
@@ -222,7 +246,7 @@ export const models = [
     replaces: ['tiered-fountain'],
     footprint: [3, 3],
     order: 61,
-    notes: 'The town-square fountain, 4.8 m tall: a wide stone basin with a heavy coping on a paved step, three cast-stone bowls of falling size on turned balusters, water in each and thin streams falling from lip to lip, a green bronze finial, two pigeons on the coping.',
+    notes: 'The town-square fountain, 4.8 m tall: a wide stone basin with a heavy coping on a paved step, three cast-stone bowls of falling size on turned balusters, water spilling from each to the next under a jet, a green bronze finial, two pigeons on the coping.',
     build: tieredFountain,
   },
   {

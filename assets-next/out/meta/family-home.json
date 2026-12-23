@@ -10,15 +10,14 @@
   4
  ],
  "order": 40,
- "notes": "A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; an asphalt drive with the bins, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.",
+ "notes": "A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; the bins at the side, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.",
  "source": "models/homes/family-home.js",
  "stats": {
-  "tris": 2581,
-  "culled": 641,
-  "source": 2429,
+  "tris": 2533,
+  "culled": 633,
+  "source": 2393,
   "overlaps": 39,
   "materials": [
-   "asphalt",
    "bark",
    "brick",
    "concrete",
@@ -39,7 +38,7 @@
  "size": [
   1.903,
   1.235,
-  1.961
+  1.94
  ],
  "renders": {
   "hero": "renders/family-home/hero.png",
@@ -52,7 +51,7 @@
   "wire": "renders/family-home/wire.png"
  },
  "exported": {
-  "triangles": 2581,
+  "triangles": 2533,
   "degenerate": 0
  }
 }

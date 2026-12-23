@@ -86,8 +86,7 @@ function bungalow() {
     for (let j = 0; j < 3; j++) leafMass(m, { at: [0.4 + j * 0.16, 0.71 + i * 0.09, 0.04], r: [0.03, 0.022, 0.018], cards: 3, cell: i === 1 ? 1 : 0, size: 0.05, seed: i * 5 + j, inner: false, dark: '#7d9a66' });
   }
 
-  // Front garden: a flagged path through a white post-and-rail fence, beds under the veranda, a young tree.
-  m.box(0.14, 0.4, 0.012, { c: 'paving', tint: '#d6cdbb', at: [0, -0.8, 0.018] });
+  // Front garden: a white post-and-rail fence with a gap for the gate, beds under the veranda, a young tree.
   railFence(m, [-0.94, -0.93], [-0.13, -0.93]);
   railFence(m, [0.13, -0.93], [0.94, -0.93]);
   letterbox(m, [0.2, -0.9, 0]);

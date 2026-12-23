@@ -10,15 +10,16 @@
   3
  ],
  "order": 61,
- "notes": "The town-square fountain, 4.8 m tall: a wide stone basin with a heavy coping on a paved step, three cast-stone bowls of falling size on turned balusters, water in each and thin streams falling from lip to lip, a green bronze finial, two pigeons on the coping.",
+ "notes": "The town-square fountain, 4.8 m tall: a wide stone basin with a heavy coping on a paved step, three cast-stone bowls of falling size on turned balusters, water spilling from each to the next under a jet, a green bronze finial, two pigeons on the coping.",
  "source": "models/garden/water.js",
  "stats": {
-  "tris": 1090,
-  "culled": 110,
-  "source": 1200,
+  "tris": 1434,
+  "culled": 88,
+  "source": 1522,
   "overlaps": 0,
   "materials": [
    "concrete",
+   "falls",
    "paving",
    "stone",
    "tt-palette",
@@ -29,7 +30,7 @@
  "ground": true,
  "size": [
   1.079,
-  0.6,
+  0.67,
   1.079
  ],
  "renders": {
@@ -43,7 +44,7 @@
   "wire": "renders/tiered-fountain/wire.png"
  },
  "exported": {
-  "triangles": 1090,
+  "triangles": 1434,
   "degenerate": 0
  }
 }

@@ -203,7 +203,7 @@ export class Game {
     // Ambient cars use the cosmetic stream so they never shift gameplay variants.
     this.life = new LifeSystem(this.scene, this.town, this.bus, fxRand, this.debug, this.library);
     this.nightLights = new NightLights(this.scene, this.library, this.town, this.bus, this.life, this.debug);
-    this.birds = new BirdSystem(this.scene, this.town, this.seedValue ^ BIRD_SEED_SALT, this.debug, boot.material);
+    this.birds = new BirdSystem(this.scene, this.town, this.seedValue ^ BIRD_SEED_SALT, this.debug, boot.material, this.library.look.detailedFlocks);
     this.installBirdDebug();
     this.ducks = new DuckSystem(this.scene, this.library, this.town, this.bus, this.seedValue ^ DUCK_SEED_SALT, this.debug);
     // Its own stream, so a quack never shifts the effects' or the town's rolls.

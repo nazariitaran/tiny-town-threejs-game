@@ -77,7 +77,7 @@ Only the integrator edits the shared-contract files (`src/catalog/{models,object
 | Night glow | swatch masks on the atlas (`src/render/nightGlow.ts:44-66`) | Palette emissive × a level per kind from `palette.json`; `window` emissive with the stagger patch. Levels for the new kinds (`shop`, `neon`, `ember`) are a decision. |
 | Lamp head, masts, scoreboard | UV census of lamp cells (`src/render/NightLights.ts:440-515`) | Anchors from `look.json`; the floodlight patch on a private clone of the stadium's material. |
 | Cinema posters | named slot meshes | The packer splits the new cinema's four panels into the same slots. |
-| Postbox cyphers | seven GLBs | One plain postbox; the relief is not modelled yet. All seven ids draw it until it is. |
+| Postbox cyphers | seven GLBs | Seven models, the cyphers retraced finer by `kit/cyphers.py` and folded round the pillar. |
 | Wind sway | a private clone per model | Sway variants of the shared material; the patch is unchanged. |
 | Ducks, floating props | `offset` 0.009 | Lily pads and the duck house need a per-look lift. |
 | Lanes, parking, roundabout | constants plus GLB tests | Pass for both looks. The back strip of the larger car parks must stay flat across the aisle: cars back out over it. |

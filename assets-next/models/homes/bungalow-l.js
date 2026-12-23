@@ -89,8 +89,7 @@ function bungalowL() {
   pot(m, [0.1, -0.42, 0.03], { r: 0.032, h: 0.046, plant: 0.05, cell: 0, tall: 1.3, seed: 12 });
   bin(m, { at: [0.924, 0.24, 0.02], rz: 90, c: 'carBlack', tint: '#9a9da3' });
 
-  // Street side: flags to the courtyard gate, a gravel garden with lavender, an olive tree and cypresses.
-  m.box(0.14, 1 + WY, 0.012, { c: 'paving', tint: '#dccbab', at: [-0.03, (-1 + WY) / 2, 0.016] });
+  // Street side: a gravel garden with lavender, an olive tree and cypresses.
   m.box(0.735, 0.32, 0.012, { c: 'gravel', tint: '#d6cbb4', at: [-0.4875, -0.78, 0.014] });
   const lavender = { cell: 3, light: '#ddd0f2', dark: '#9ea6b4', cards: 6 };
   for (const [x, y, r, seed] of [[-0.28, -0.68, 0.045, 1], [-0.44, -0.69, 0.05, 2], [-0.3, -0.88, 0.045, 3]]) shrub(m, x, y, r, { ...lavender, seed });

@@ -10,13 +10,13 @@
   4
  ],
  "order": 50,
- "notes": "A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. Concrete drive with a hoop, paved path, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.",
+ "notes": "A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. A basketball hoop, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.",
  "source": "models/homes/garage-house-c.js",
  "stats": {
-  "tris": 2353,
-  "culled": 606,
-  "source": 2432,
-  "overlaps": 38,
+  "tris": 2319,
+  "culled": 600,
+  "source": 2412,
+  "overlaps": 37,
   "materials": [
    "bark",
    "brick",
@@ -37,7 +37,7 @@
  "size": [
   1.875,
   1.237,
-  1.95
+  1.939
  ],
  "renders": {
   "hero": "renders/garage-house-c/hero.png",
@@ -50,7 +50,7 @@
   "wire": "renders/garage-house-c/wire.png"
  },
  "exported": {
-  "triangles": 2353,
+  "triangles": 2319,
   "degenerate": 0
  }
 }

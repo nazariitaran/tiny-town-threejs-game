@@ -2031,19 +2031,18 @@
     4
    ],
    "order": 10,
-   "notes": "A rendered one-and-a-half-storey cottage at true scale (1 unit = 8 m): cream plaster on a stone plinth, clay tiles, windows and doors set into the wall, a tiled porch canopy, a brick stack, gutters and downpipes, a paved path and a planted bed.",
+   "notes": "A rendered one-and-a-half-storey cottage at true scale (1 unit = 8 m): cream plaster on a stone plinth, clay tiles, windows and doors set into the wall, a tiled porch canopy, a brick stack, gutters and downpipes and a planted bed.",
    "source": "models/homes/cottage.js",
    "stats": {
-    "tris": 1542,
-    "culled": 298,
-    "source": 1512,
+    "tris": 1528,
+    "culled": 296,
+    "source": 1500,
     "overlaps": 16,
     "materials": [
      "brick",
      "concrete",
      "leafcard",
      "leaves",
-     "paving",
      "plaster",
      "rooftile",
      "soil",
@@ -2057,7 +2056,7 @@
    "size": [
     1.284,
     0.888,
-    1.545
+    1.018
    ],
    "renders": {
     "hero": "renders/cottage/hero.png",
@@ -2070,19 +2069,18 @@
     "wire": "renders/cottage/wire.png"
    },
    "exported": {
-    "triangles": 1542,
+    "triangles": 1528,
     "degenerate": 0
    },
    "glb": "out/cottage.glb",
-   "triangles": 1542,
-   "vertices": 2540,
-   "bytes": 114232,
+   "triangles": 1528,
+   "vertices": 2516,
+   "bytes": 112100,
    "materials": [
     "brick",
     "concrete",
     "leafcard",
     "leaves",
-    "paving",
     "plaster",
     "rooftile",
     "soil",
@@ -2098,7 +2096,7 @@
    "max": [
     0.642,
     0.868,
-    0.97
+    0.4429
    ],
    "current": [
     {
@@ -2134,9 +2132,9 @@
    "notes": "A tall red-brick town house on a stone base: two storeys of sash windows under stone lintels, a slate roof between parapet gables with ridge stacks, a white dormer, steps with iron handrails up to a black door under a stone hood; a walled front yard with a gate, a bed and a bike, a scullery, a shed and the washing line in the brick-walled yard behind.",
    "source": "models/homes/townhouse.js",
    "stats": {
-    "tris": 2698,
-    "culled": 895,
-    "source": 2753,
+    "tris": 2686,
+    "culled": 893,
+    "source": 2741,
     "overlaps": 58,
     "materials": [
      "brick",
@@ -2158,7 +2156,7 @@
    "size": [
     1.428,
     1.342,
-    1.964
+    1.928
    ],
    "renders": {
     "hero": "renders/townhouse/hero.png",
@@ -2171,13 +2169,13 @@
     "wire": "renders/townhouse/wire.png"
    },
    "exported": {
-    "triangles": 2698,
+    "triangles": 2686,
     "degenerate": 0
    },
    "glb": "out/townhouse.glb",
-   "triangles": 2698,
-   "vertices": 4471,
-   "bytes": 191908,
+   "triangles": 2686,
+   "vertices": 4446,
+   "bytes": 190952,
    "materials": [
     "brick",
     "concrete",
@@ -2200,7 +2198,7 @@
    "max": [
     0.714,
     1.323,
-    1
+    0.964
    ],
    "current": [
     {
@@ -2236,9 +2234,9 @@
    "notes": "A gable-fronted town house in sage render under dark slate: a canted bay whose flat roof is an iron-railed balcony, a yellow door under a slated canopy, solar panels and a rooflight, a brick stack; clipped hedges, a bay tree and a small tree in front, a flagged patio with a parasol table inside a board fence behind.",
    "source": "models/homes/townhouse-alt.js",
    "stats": {
-    "tris": 2465,
-    "culled": 478,
-    "source": 2430,
+    "tris": 2455,
+    "culled": 476,
+    "source": 2418,
     "overlaps": 27,
     "materials": [
      "bark",
@@ -2261,7 +2259,7 @@
    "size": [
     1.425,
     1.257,
-    1.969
+    1.948
    ],
    "renders": {
     "hero": "renders/townhouse-alt/hero.png",
@@ -2274,13 +2272,13 @@
     "wire": "renders/townhouse-alt/wire.png"
    },
    "exported": {
-    "triangles": 2465,
+    "triangles": 2455,
     "degenerate": 0
    },
    "glb": "out/townhouse-alt.glb",
-   "triangles": 2465,
-   "vertices": 4116,
-   "bytes": 178944,
+   "triangles": 2455,
+   "vertices": 4096,
+   "bytes": 178184,
    "materials": [
     "bark",
     "brick",
@@ -2304,7 +2302,7 @@
    "max": [
     0.709,
     1.243,
-    1
+    0.9792
    ],
    "current": [
     {
@@ -2340,9 +2338,9 @@
    "notes": "A low, wide weatherboard bungalow under one hipped standing-seam roof that runs out over a veranda: six posts, a balustrade, a gablet over the steps, a bench and hanging baskets; green door and shutters, a brick stack; a white rail fence and planted beds in front, the washing line, a water butt and a vegetable patch behind.",
    "source": "models/homes/bungalow.js",
    "stats": {
-    "tris": 2693,
-    "culled": 677,
-    "source": 2763,
+    "tris": 2681,
+    "culled": 673,
+    "source": 2751,
     "overlaps": 30,
     "materials": [
      "bark",
@@ -2350,7 +2348,6 @@
      "concrete",
      "leafcard",
      "leaves",
-     "paving",
      "planks",
      "seam",
      "siding",
@@ -2364,7 +2361,7 @@
    "size": [
     1.896,
     0.814,
-    1.94
+    1.878
    ],
    "renders": {
     "hero": "renders/bungalow/hero.png",
@@ -2377,20 +2374,19 @@
     "wire": "renders/bungalow/wire.png"
    },
    "exported": {
-    "triangles": 2693,
+    "triangles": 2681,
     "degenerate": 0
    },
    "glb": "out/bungalow.glb",
-   "triangles": 2693,
-   "vertices": 4636,
-   "bytes": 197828,
+   "triangles": 2681,
+   "vertices": 4614,
+   "bytes": 195804,
    "materials": [
     "bark",
     "brick",
     "concrete",
     "leafcard",
     "leaves",
-    "paving",
     "planks",
     "seam",
     "siding",
@@ -2406,7 +2402,7 @@
    "max": [
     0.948,
     0.803,
-    1
+    0.938
    ],
    "current": [
     {
@@ -2442,9 +2438,9 @@
    "notes": "An L-shaped single storey in warm sand render under clay tiles, blue shutters and door: the angle holds a flagged courtyard behind a low wall, with a vine-covered pergola, a bench, a stone fountain and a potted lemon tree; a gravel garden with lavender, an olive tree and two cypresses on the street side.",
    "source": "models/homes/bungalow-l.js",
    "stats": {
-    "tris": 2494,
-    "culled": 704,
-    "source": 2343,
+    "tris": 2484,
+    "culled": 702,
+    "source": 2331,
     "overlaps": 29,
     "materials": [
      "bark",
@@ -2467,7 +2463,7 @@
    "size": [
     1.88,
     0.783,
-    1.925
+    1.883
    ],
    "renders": {
     "hero": "renders/bungalow-l/hero.png",
@@ -2480,13 +2476,13 @@
     "wire": "renders/bungalow-l/wire.png"
    },
    "exported": {
-    "triangles": 2494,
+    "triangles": 2484,
     "degenerate": 0
    },
    "glb": "out/bungalow-l.glb",
-   "triangles": 2494,
-   "vertices": 3969,
-   "bytes": 173748,
+   "triangles": 2484,
+   "vertices": 3950,
+   "bytes": 173020,
    "materials": [
     "bark",
     "concrete",
@@ -2510,7 +2506,7 @@
    "max": [
     0.975,
     0.775,
-    1
+    0.9584
    ],
    "current": [
     {
@@ -2543,15 +2539,14 @@
     4
    ],
    "order": 40,
-   "notes": "A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; an asphalt drive with the bins, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.",
+   "notes": "A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; the bins at the side, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.",
    "source": "models/homes/family-home.js",
    "stats": {
-    "tris": 2581,
-    "culled": 641,
-    "source": 2429,
+    "tris": 2533,
+    "culled": 633,
+    "source": 2393,
     "overlaps": 39,
     "materials": [
-     "asphalt",
      "bark",
      "brick",
      "concrete",
@@ -2572,7 +2567,7 @@
    "size": [
     1.903,
     1.235,
-    1.961
+    1.94
    ],
    "renders": {
     "hero": "renders/family-home/hero.png",
@@ -2585,15 +2580,14 @@
     "wire": "renders/family-home/wire.png"
    },
    "exported": {
-    "triangles": 2581,
+    "triangles": 2533,
     "degenerate": 0
    },
    "glb": "out/family-home.glb",
-   "triangles": 2581,
-   "vertices": 4234,
-   "bytes": 185060,
+   "triangles": 2533,
+   "vertices": 4156,
+   "bytes": 180744,
    "materials": [
-    "asphalt",
     "bark",
     "brick",
     "concrete",
@@ -2616,7 +2610,7 @@
    "max": [
     0.9941,
     1.2172,
-    1
+    0.979
    ],
    "current": [
     {
@@ -2649,13 +2643,13 @@
     4
    ],
    "order": 50,
-   "notes": "A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. Concrete drive with a hoop, paved path, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.",
+   "notes": "A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. A basketball hoop, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.",
    "source": "models/homes/garage-house-c.js",
    "stats": {
-    "tris": 2353,
-    "culled": 606,
-    "source": 2432,
-    "overlaps": 38,
+    "tris": 2319,
+    "culled": 600,
+    "source": 2412,
+    "overlaps": 37,
     "materials": [
      "bark",
      "brick",
@@ -2676,7 +2670,7 @@
    "size": [
     1.875,
     1.237,
-    1.95
+    1.939
    ],
    "renders": {
     "hero": "renders/garage-house-c/hero.png",
@@ -2689,13 +2683,13 @@
     "wire": "renders/garage-house-c/wire.png"
    },
    "exported": {
-    "triangles": 2353,
+    "triangles": 2319,
     "degenerate": 0
    },
    "glb": "out/garage-house-c.glb",
-   "triangles": 2353,
-   "vertices": 3843,
-   "bytes": 167076,
+   "triangles": 2319,
+   "vertices": 3789,
+   "bytes": 164964,
    "materials": [
     "bark",
     "brick",
@@ -2718,7 +2712,7 @@
    "max": [
     0.9551,
     1.218,
-    1
+    0.9894
    ],
    "current": [
     {
@@ -2751,13 +2745,13 @@
     4
    ],
    "order": 51,
-   "notes": "A contemporary house: light grey render below, a cedar-clad upper floor that juts over a timber entrance bay, a glazed corner, and a mono-pitch zinc roof with a solar array and a roof window. Flat-roofed garage with a slatted cedar door and a planted roof and a car charger. Paved drive and path, gravel bed with clipped balls, a corten planter and a bike in front; a cedar deck with loungers, raised vegetable boxes, a heat pump and bins behind.",
+   "notes": "A contemporary house: light grey render below, a cedar-clad upper floor that juts over a timber entrance bay, a glazed corner, and a mono-pitch zinc roof with a solar array and a roof window. Flat-roofed garage with a slatted cedar door and a planted roof and a car charger. Gravel bed with clipped balls, a corten planter and a bike in front; a cedar deck with loungers, raised vegetable boxes, a heat pump and bins behind.",
    "source": "models/homes/garage-house-o.js",
    "stats": {
-    "tris": 1882,
-    "culled": 426,
-    "source": 1976,
-    "overlaps": 32,
+    "tris": 1856,
+    "culled": 418,
+    "source": 1956,
+    "overlaps": 31,
     "materials": [
      "bark",
      "concrete",
@@ -2765,7 +2759,6 @@
      "leafcard",
      "leaves",
      "metal",
-     "paving",
      "planks",
      "plaster",
      "seam",
@@ -2779,7 +2772,7 @@
    "size": [
     1.872,
     1,
-    1.94
+    1.901
    ],
    "renders": {
     "hero": "renders/garage-house-o/hero.png",
@@ -2792,13 +2785,13 @@
     "wire": "renders/garage-house-o/wire.png"
    },
    "exported": {
-    "triangles": 1882,
+    "triangles": 1856,
     "degenerate": 0
    },
    "glb": "out/garage-house-o.glb",
-   "triangles": 1882,
-   "vertices": 3178,
-   "bytes": 141612,
+   "triangles": 1856,
+   "vertices": 3127,
+   "bytes": 138480,
    "materials": [
     "bark",
     "concrete",
@@ -2806,7 +2799,6 @@
     "leafcard",
     "leaves",
     "metal",
-    "paving",
     "planks",
     "plaster",
     "seam",
@@ -2822,7 +2814,7 @@
    "max": [
     0.9134,
     0.9925,
-    1
+    0.9613
    ],
    "current": [
     {
@@ -2855,20 +2847,18 @@
     4
    ],
    "order": 52,
-   "notes": "A buff-brick house under a green-grey slate roof: a gabled bay carries a bedroom whose French door opens onto a railed balcony over the garage, with green boarded garage doors below and planted boxes on the rail; a red front door under a gabled hood, soldier-course lintels. Brick path, gravel drive with paved wheel strips and a white picket fence in front; a swing, a sandpit and a kennel behind.",
+   "notes": "A buff-brick house under a green-grey slate roof: a gabled bay carries a bedroom whose French door opens onto a railed balcony over the garage, with green boarded garage doors below and planted boxes on the rail; a red front door under a gabled hood, soldier-course lintels. A white picket fence in front; a swing, a sandpit and a kennel behind.",
    "source": "models/homes/garage-house-s.js",
    "stats": {
-    "tris": 2480,
-    "culled": 550,
-    "source": 2587,
-    "overlaps": 34,
+    "tris": 2356,
+    "culled": 517,
+    "source": 2482,
+    "overlaps": 32,
     "materials": [
      "bark",
-     "brick",
      "brickBuff",
      "brickDark",
      "concrete",
-     "gravel",
      "leafcard",
      "leaves",
      "paving",
@@ -2886,7 +2876,7 @@
    "size": [
     1.916,
     1.195,
-    1.91
+    1.867
    ],
    "renders": {
     "hero": "renders/garage-house-s/hero.png",
@@ -2899,20 +2889,18 @@
     "wire": "renders/garage-house-s/wire.png"
    },
    "exported": {
-    "triangles": 2480,
+    "triangles": 2356,
     "degenerate": 0
    },
    "glb": "out/garage-house-s.glb",
-   "triangles": 2480,
-   "vertices": 4280,
-   "bytes": 188332,
+   "triangles": 2356,
+   "vertices": 4066,
+   "bytes": 177640,
    "materials": [
     "bark",
-    "brick",
     "brickBuff",
     "brickDark",
     "concrete",
-    "gravel",
     "leafcard",
     "leaves",
     "paving",
@@ -2932,7 +2920,7 @@
    "max": [
     0.958,
     1.178,
-    1
+    0.957
    ],
    "current": [
     {
@@ -2965,18 +2953,16 @@
     4
    ],
    "order": 53,
-   "notes": "A dark-brick house with a stone plinth, band and lintels under hipped slate roofs: a gabled porch on brick piers with a hanging lantern, a dormer, a tall stack and a weathervane, ivy on the side wall, and a set-back double garage. Asphalt drive edged in setts, paved path, clipped hedges and potted cones in front; a greenhouse, a log store and a bench on a terrace behind.",
+   "notes": "A dark-brick house with a stone plinth, band and lintels under hipped slate roofs: a gabled porch on brick piers with a hanging lantern, a dormer, a tall stack and a weathervane, ivy on the side wall, and a set-back double garage. Clipped hedges and potted cones in front; a greenhouse, a log store and a bench on a terrace behind.",
    "source": "models/homes/garage-house-u.js",
    "stats": {
-    "tris": 2408,
-    "culled": 879,
-    "source": 2641,
-    "overlaps": 38,
+    "tris": 2358,
+    "culled": 871,
+    "source": 2611,
+    "overlaps": 37,
     "materials": [
-     "asphalt",
      "bark",
      "brickDark",
-     "cobble",
      "concrete",
      "leafcard",
      "leaves",
@@ -2995,7 +2981,7 @@
    "size": [
     1.764,
     1.231,
-    1.948
+    1.925
    ],
    "renders": {
     "hero": "renders/garage-house-u/hero.png",
@@ -3008,18 +2994,16 @@
     "wire": "renders/garage-house-u/wire.png"
    },
    "exported": {
-    "triangles": 2408,
+    "triangles": 2358,
     "degenerate": 0
    },
    "glb": "out/garage-house-u.glb",
-   "triangles": 2408,
-   "vertices": 4125,
-   "bytes": 181172,
+   "triangles": 2358,
+   "vertices": 4055,
+   "bytes": 176036,
    "materials": [
-    "asphalt",
     "bark",
     "brickDark",
-    "cobble",
     "concrete",
     "leafcard",
     "leaves",
@@ -3040,7 +3024,7 @@
    "max": [
     0.794,
     1.208,
-    1
+    0.9776
    ],
    "current": [
     {
@@ -3073,18 +3057,17 @@
     4
    ],
    "order": 60,
-   "notes": "The grandest home in town: a wide symmetrical two-storey villa in white render on a stone base, under a hipped clay-tile roof with two rendered stacks. A four-column portico with a pediment and an oculus shelters a navy double-height entrance with an iron balcony; tall navy-shuttered windows. Gravel walk between lamp piers, clipped hedges, standard roses and potted cones in the forecourt; a paved terrace with a parasol and a climbing rose behind.",
+   "notes": "The grandest home in town: a wide symmetrical two-storey villa in white render on a stone base, under a hipped clay-tile roof with two rendered stacks. A four-column portico with a pediment and an oculus shelters a navy double-height entrance with an iron balcony; tall navy-shuttered windows. Lamp piers, clipped hedges, standard roses and potted cones in the forecourt; a paved terrace with a parasol and a climbing rose behind.",
    "source": "models/homes/big-house-d.js",
    "stats": {
-    "tris": 2967,
-    "culled": 626,
-    "source": 2904,
+    "tris": 2949,
+    "culled": 624,
+    "source": 2894,
     "overlaps": 20,
     "materials": [
      "bark",
      "concrete",
      "fabric",
-     "gravel",
      "leafcard",
      "leaves",
      "paving",
@@ -3100,7 +3083,7 @@
    "size": [
     2.369,
     1.275,
-    1.95
+    1.94
    ],
    "renders": {
     "hero": "renders/big-house-d/hero.png",
@@ -3113,18 +3096,17 @@
     "wire": "renders/big-house-d/wire.png"
    },
    "exported": {
-    "triangles": 2967,
+    "triangles": 2949,
     "degenerate": 0
    },
    "glb": "out/big-house-d.glb",
-   "triangles": 2967,
-   "vertices": 4981,
-   "bytes": 211780,
+   "triangles": 2949,
+   "vertices": 4955,
+   "bytes": 209596,
    "materials": [
     "bark",
     "concrete",
     "fabric",
-    "gravel",
     "leafcard",
     "leaves",
     "paving",
@@ -3142,7 +3124,7 @@
    "max": [
     1.1848,
     1.273,
-    1
+    0.9897
    ],
    "current": [
     {
@@ -3175,12 +3157,12 @@
     4
    ],
    "order": 61,
-   "notes": "A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. Gravel path, a fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.",
+   "notes": "A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. A fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.",
    "source": "models/homes/big-house-n.js",
    "stats": {
-    "tris": 2506,
-    "culled": 616,
-    "source": 2619,
+    "tris": 2496,
+    "culled": 614,
+    "source": 2609,
     "overlaps": 23,
     "materials": [
      "bark",
@@ -3201,7 +3183,7 @@
    "size": [
     2.351,
     1.124,
-    1.93
+    1.859
    ],
    "renders": {
     "hero": "renders/big-house-n/hero.png",
@@ -3214,13 +3196,13 @@
     "wire": "renders/big-house-n/wire.png"
    },
    "exported": {
-    "triangles": 2506,
+    "triangles": 2496,
     "degenerate": 1
    },
    "glb": "out/big-house-n.glb",
-   "triangles": 2506,
-   "vertices": 4139,
-   "bytes": 177532,
+   "triangles": 2496,
+   "vertices": 4121,
+   "bytes": 176840,
    "materials": [
     "bark",
     "concrete",
@@ -3242,7 +3224,7 @@
    "max": [
     1.1741,
     1.124,
-    1
+    0.9288
    ],
    "current": [
     {
@@ -7972,28 +7954,22 @@
   },
   {
    "id": "postbox",
-   "title": "Postbox",
+   "title": "Postbox (Elizabeth II)",
    "category": "street",
    "replaces": [
-    "postbox",
-    "postbox-vr",
-    "postbox-evii",
-    "postbox-gr",
-    "postbox-eviii",
-    "postbox-gvir",
-    "postbox-ciiir"
+    "postbox"
    ],
    "footprint": [
     1,
     1
    ],
    "order": 40,
-   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y). The front flat is plain between z 0.06 and 0.11: the royal cypher relief goes there at integration (flat at y = −0.0284, 0.0113 wide).",
+   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of Elizabeth II in raised iron, folded round the pillar.",
    "source": "models/street/postbox.js",
    "stats": {
-    "tris": 321,
-    "culled": 4,
-    "source": 325,
+    "tris": 716,
+    "culled": 34,
+    "source": 750,
     "overlaps": 0,
     "materials": [
      "tt-palette"
@@ -8017,13 +7993,13 @@
     "wire": "renders/postbox/wire.png"
    },
    "exported": {
-    "triangles": 321,
+    "triangles": 716,
     "degenerate": 0
    },
    "glb": "out/postbox.glb",
-   "triangles": 321,
-   "vertices": 368,
-   "bytes": 16888,
+   "triangles": 716,
+   "vertices": 999,
+   "bytes": 41980,
    "materials": [
     "tt-palette"
    ],
@@ -8053,7 +8029,71 @@
      "bytes": 41864,
      "meshes": 7,
      "materials": 5
-    },
+    }
+   ]
+  },
+  {
+   "id": "postbox-vr",
+   "title": "Postbox (Victoria)",
+   "category": "street",
+   "replaces": [
+    "postbox-vr"
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "order": 40.1,
+   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of Victoria in raised iron, folded round the pillar.",
+   "source": "models/street/postbox.js",
+   "stats": {
+    "tris": 753,
+    "culled": 20,
+    "source": 773,
+    "overlaps": 0,
+    "materials": [
+     "tt-palette"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.066,
+    0.2,
+    0.08
+   ],
+   "renders": {
+    "hero": "renders/postbox-vr/hero.png",
+    "front": "renders/postbox-vr/front.png",
+    "right": "renders/postbox-vr/right.png",
+    "back": "renders/postbox-vr/back.png",
+    "left": "renders/postbox-vr/left.png",
+    "top": "renders/postbox-vr/top.png",
+    "low": "renders/postbox-vr/low.png",
+    "wire": "renders/postbox-vr/wire.png"
+   },
+   "exported": {
+    "triangles": 753,
+    "degenerate": 0
+   },
+   "glb": "out/postbox-vr.glb",
+   "triangles": 753,
+   "vertices": 1064,
+   "bytes": 44552,
+   "materials": [
+    "tt-palette"
+   ],
+   "min": [
+    -0.0329,
+    0,
+    -0.0434
+   ],
+   "max": [
+    0.0329,
+    0.2,
+    0.0369
+   ],
+   "current": [
     {
      "id": "postbox-vr",
      "url": "/assets/models/postbox/postbox-vr.glb",
@@ -8069,7 +8109,71 @@
      "bytes": 42824,
      "meshes": 7,
      "materials": 5
-    },
+    }
+   ]
+  },
+  {
+   "id": "postbox-evii",
+   "title": "Postbox (Edward VII)",
+   "category": "street",
+   "replaces": [
+    "postbox-evii"
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "order": 40.2,
+   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of Edward VII in raised iron, folded round the pillar.",
+   "source": "models/street/postbox.js",
+   "stats": {
+    "tris": 1048,
+    "culled": 32,
+    "source": 1080,
+    "overlaps": 0,
+    "materials": [
+     "tt-palette"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.066,
+    0.2,
+    0.08
+   ],
+   "renders": {
+    "hero": "renders/postbox-evii/hero.png",
+    "front": "renders/postbox-evii/front.png",
+    "right": "renders/postbox-evii/right.png",
+    "back": "renders/postbox-evii/back.png",
+    "left": "renders/postbox-evii/left.png",
+    "top": "renders/postbox-evii/top.png",
+    "low": "renders/postbox-evii/low.png",
+    "wire": "renders/postbox-evii/wire.png"
+   },
+   "exported": {
+    "triangles": 1048,
+    "degenerate": 0
+   },
+   "glb": "out/postbox-evii.glb",
+   "triangles": 1048,
+   "vertices": 1535,
+   "bytes": 63280,
+   "materials": [
+    "tt-palette"
+   ],
+   "min": [
+    -0.0329,
+    0,
+    -0.0434
+   ],
+   "max": [
+    0.0329,
+    0.2,
+    0.0369
+   ],
+   "current": [
     {
      "id": "postbox-evii",
      "url": "/assets/models/postbox/postbox-evii.glb",
@@ -8085,7 +8189,71 @@
      "bytes": 55788,
      "meshes": 7,
      "materials": 5
-    },
+    }
+   ]
+  },
+  {
+   "id": "postbox-gr",
+   "title": "Postbox (George V)",
+   "category": "street",
+   "replaces": [
+    "postbox-gr"
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "order": 40.3,
+   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of George V in raised iron, folded round the pillar.",
+   "source": "models/street/postbox.js",
+   "stats": {
+    "tris": 647,
+    "culled": 22,
+    "source": 669,
+    "overlaps": 0,
+    "materials": [
+     "tt-palette"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.066,
+    0.2,
+    0.08
+   ],
+   "renders": {
+    "hero": "renders/postbox-gr/hero.png",
+    "front": "renders/postbox-gr/front.png",
+    "right": "renders/postbox-gr/right.png",
+    "back": "renders/postbox-gr/back.png",
+    "left": "renders/postbox-gr/left.png",
+    "top": "renders/postbox-gr/top.png",
+    "low": "renders/postbox-gr/low.png",
+    "wire": "renders/postbox-gr/wire.png"
+   },
+   "exported": {
+    "triangles": 647,
+    "degenerate": 0
+   },
+   "glb": "out/postbox-gr.glb",
+   "triangles": 647,
+   "vertices": 882,
+   "bytes": 37360,
+   "materials": [
+    "tt-palette"
+   ],
+   "min": [
+    -0.0329,
+    0,
+    -0.0434
+   ],
+   "max": [
+    0.0329,
+    0.2,
+    0.0369
+   ],
+   "current": [
     {
      "id": "postbox-gr",
      "url": "/assets/models/postbox/postbox-gr.glb",
@@ -8101,7 +8269,71 @@
      "bytes": 34472,
      "meshes": 7,
      "materials": 5
-    },
+    }
+   ]
+  },
+  {
+   "id": "postbox-eviii",
+   "title": "Postbox (Edward VIII)",
+   "category": "street",
+   "replaces": [
+    "postbox-eviii"
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "order": 40.4,
+   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of Edward VIII in raised iron, folded round the pillar.",
+   "source": "models/street/postbox.js",
+   "stats": {
+    "tris": 772,
+    "culled": 34,
+    "source": 806,
+    "overlaps": 0,
+    "materials": [
+     "tt-palette"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.066,
+    0.2,
+    0.08
+   ],
+   "renders": {
+    "hero": "renders/postbox-eviii/hero.png",
+    "front": "renders/postbox-eviii/front.png",
+    "right": "renders/postbox-eviii/right.png",
+    "back": "renders/postbox-eviii/back.png",
+    "left": "renders/postbox-eviii/left.png",
+    "top": "renders/postbox-eviii/top.png",
+    "low": "renders/postbox-eviii/low.png",
+    "wire": "renders/postbox-eviii/wire.png"
+   },
+   "exported": {
+    "triangles": 772,
+    "degenerate": 0
+   },
+   "glb": "out/postbox-eviii.glb",
+   "triangles": 772,
+   "vertices": 1066,
+   "bytes": 44744,
+   "materials": [
+    "tt-palette"
+   ],
+   "min": [
+    -0.0329,
+    0,
+    -0.0434
+   ],
+   "max": [
+    0.0329,
+    0.2,
+    0.0369
+   ],
+   "current": [
     {
      "id": "postbox-eviii",
      "url": "/assets/models/postbox/postbox-eviii.glb",
@@ -8117,7 +8349,71 @@
      "bytes": 38408,
      "meshes": 7,
      "materials": 5
-    },
+    }
+   ]
+  },
+  {
+   "id": "postbox-gvir",
+   "title": "Postbox (George VI)",
+   "category": "street",
+   "replaces": [
+    "postbox-gvir"
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "order": 40.5,
+   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of George VI in raised iron, folded round the pillar.",
+   "source": "models/street/postbox.js",
+   "stats": {
+    "tris": 909,
+    "culled": 24,
+    "source": 933,
+    "overlaps": 0,
+    "materials": [
+     "tt-palette"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.066,
+    0.2,
+    0.08
+   ],
+   "renders": {
+    "hero": "renders/postbox-gvir/hero.png",
+    "front": "renders/postbox-gvir/front.png",
+    "right": "renders/postbox-gvir/right.png",
+    "back": "renders/postbox-gvir/back.png",
+    "left": "renders/postbox-gvir/left.png",
+    "top": "renders/postbox-gvir/top.png",
+    "low": "renders/postbox-gvir/low.png",
+    "wire": "renders/postbox-gvir/wire.png"
+   },
+   "exported": {
+    "triangles": 909,
+    "degenerate": 0
+   },
+   "glb": "out/postbox-gvir.glb",
+   "triangles": 909,
+   "vertices": 1317,
+   "bytes": 54600,
+   "materials": [
+    "tt-palette"
+   ],
+   "min": [
+    -0.0329,
+    0,
+    -0.0434
+   ],
+   "max": [
+    0.0329,
+    0.2,
+    0.0369
+   ],
+   "current": [
     {
      "id": "postbox-gvir",
      "url": "/assets/models/postbox/postbox-gvir.glb",
@@ -8133,7 +8429,71 @@
      "bytes": 46856,
      "meshes": 7,
      "materials": 5
-    },
+    }
+   ]
+  },
+  {
+   "id": "postbox-ciiir",
+   "title": "Postbox (Charles III)",
+   "category": "street",
+   "replaces": [
+    "postbox-ciiir"
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "order": 40.6,
+   "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of Charles III in raised iron, folded round the pillar.",
+   "source": "models/street/postbox.js",
+   "stats": {
+    "tris": 730,
+    "culled": 40,
+    "source": 770,
+    "overlaps": 0,
+    "materials": [
+     "tt-palette"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.066,
+    0.2,
+    0.08
+   ],
+   "renders": {
+    "hero": "renders/postbox-ciiir/hero.png",
+    "front": "renders/postbox-ciiir/front.png",
+    "right": "renders/postbox-ciiir/right.png",
+    "back": "renders/postbox-ciiir/back.png",
+    "left": "renders/postbox-ciiir/left.png",
+    "top": "renders/postbox-ciiir/top.png",
+    "low": "renders/postbox-ciiir/low.png",
+    "wire": "renders/postbox-ciiir/wire.png"
+   },
+   "exported": {
+    "triangles": 730,
+    "degenerate": 0
+   },
+   "glb": "out/postbox-ciiir.glb",
+   "triangles": 730,
+   "vertices": 1021,
+   "bytes": 42872,
+   "materials": [
+    "tt-palette"
+   ],
+   "min": [
+    -0.0329,
+    0,
+    -0.0434
+   ],
+   "max": [
+    0.0329,
+    0.2,
+    0.0369
+   ],
+   "current": [
     {
      "id": "postbox-ciiir",
      "url": "/assets/models/postbox/postbox-ciiir.glb",
@@ -11688,30 +12048,31 @@
   },
   {
    "id": "duck",
-   "title": "Duck",
+   "title": "Duck (drake)",
    "category": "pond",
    "replaces": [
     "duck"
    ],
    "footprint": null,
    "order": 95,
-   "notes": "A mallard drake afloat, bill to the front, with real proportions: a green head with a sloping forehead and a broad flat bill, a white neck ring, chestnut breast, pale grey flanks, folded wings raised off the back with a blue patch, black rump with curled feathers and a pale tail. Soft-shaded; the game tints it brown for hens.",
+   "notes": "A mallard drake afloat, bill to the front: a glossy green head, white collar, chestnut breast, pale grey flanks and brown-grey back in small overlapping feathers, folded wings with a blue patch between white bars, long flight feathers crossed over a black rump with curled feathers, and a fan of pale tail feathers.",
    "source": "models/pond/duck.js",
    "stats": {
-    "tris": 297,
-    "culled": 8,
-    "source": 305,
+    "tris": 703,
+    "culled": 48,
+    "source": 751,
     "overlaps": 0,
     "materials": [
+     "feathers",
      "tt-palette"
     ]
    },
    "fits": null,
    "ground": false,
    "size": [
-    0.062,
+    0.064,
     0.087,
-    0.144
+    0.153
    ],
    "renders": {
     "hero": "renders/duck/hero.png",
@@ -11724,25 +12085,26 @@
     "wire": "renders/duck/wire.png"
    },
    "exported": {
-    "triangles": 297,
+    "triangles": 703,
     "degenerate": 0
    },
    "glb": "out/duck.glb",
-   "triangles": 297,
-   "vertices": 279,
-   "bytes": 13532,
+   "triangles": 703,
+   "vertices": 763,
+   "bytes": 34580,
    "materials": [
+    "feathers",
     "tt-palette"
    ],
    "min": [
-    -0.031,
+    -0.0319,
     0,
-    -0.066
+    -0.0745
    ],
    "max": [
-    0.031,
+    0.0319,
     0.0868,
-    0.078
+    0.0789
    ],
    "current": [
     {
@@ -11762,6 +12124,66 @@
      "materials": 1
     }
    ]
+  },
+  {
+   "id": "duck-hen",
+   "title": "Duck (hen)",
+   "category": "pond",
+   "replaces": [],
+   "footprint": null,
+   "order": 96,
+   "notes": "The mallard hen: mottled brown feathers with pale fringes, a dark crown and a dark stripe through the eye, a buff throat, an orange bill with a dark saddle, and the same blue wing patch.",
+   "source": "models/pond/duck.js",
+   "stats": {
+    "tris": 687,
+    "culled": 48,
+    "source": 735,
+    "overlaps": 0,
+    "materials": [
+     "feathers",
+     "tt-palette"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    0.064,
+    0.087,
+    0.153
+   ],
+   "renders": {
+    "hero": "renders/duck-hen/hero.png",
+    "front": "renders/duck-hen/front.png",
+    "right": "renders/duck-hen/right.png",
+    "back": "renders/duck-hen/back.png",
+    "left": "renders/duck-hen/left.png",
+    "top": "renders/duck-hen/top.png",
+    "low": "renders/duck-hen/low.png",
+    "wire": "renders/duck-hen/wire.png"
+   },
+   "exported": {
+    "triangles": 687,
+    "degenerate": 0
+   },
+   "glb": "out/duck-hen.glb",
+   "triangles": 687,
+   "vertices": 770,
+   "bytes": 34744,
+   "materials": [
+    "feathers",
+    "tt-palette"
+   ],
+   "min": [
+    -0.0319,
+    0,
+    -0.0745
+   ],
+   "max": [
+    0.0319,
+    0.0868,
+    0.0789
+   ],
+   "current": []
   },
   {
    "id": "hedge",
@@ -12600,15 +13022,16 @@
     2
    ],
    "order": 60,
-   "notes": "A round garden fountain 4.8 m across: a rubble-stone basin under a moulded cast-stone coping, water with a lily in flower set well below the rim, and a baluster carrying a shallow bowl whose low jet spills over the lip in thin streams.",
+   "notes": "A round garden fountain 4.8 m across: a rubble-stone basin under a moulded cast-stone coping, water with a lily in flower set well below the rim, and a baluster carrying a shallow bowl whose jet spills over the lip.",
    "source": "models/garden/water.js",
    "stats": {
-    "tris": 496,
-    "culled": 64,
-    "source": 560,
+    "tris": 653,
+    "culled": 55,
+    "source": 708,
     "overlaps": 0,
     "materials": [
      "concrete",
+     "falls",
      "stone",
      "tt-palette",
      "water"
@@ -12618,7 +13041,7 @@
    "ground": true,
    "size": [
     0.588,
-    0.206,
+    0.264,
     0.588
    ],
    "renders": {
@@ -12632,15 +13055,16 @@
     "wire": "renders/fountain/wire.png"
    },
    "exported": {
-    "triangles": 496,
+    "triangles": 653,
     "degenerate": 0
    },
    "glb": "out/fountain.glb",
-   "triangles": 496,
-   "vertices": 646,
-   "bytes": 31472,
+   "triangles": 653,
+   "vertices": 681,
+   "bytes": 34792,
    "materials": [
     "concrete",
+    "falls",
     "stone",
     "tt-palette",
     "water"
@@ -12652,7 +13076,7 @@
    ],
    "max": [
     0.2942,
-    0.206,
+    0.264,
     0.2942
    ],
    "current": [
@@ -12686,15 +13110,16 @@
     3
    ],
    "order": 61,
-   "notes": "The town-square fountain, 4.8 m tall: a wide stone basin with a heavy coping on a paved step, three cast-stone bowls of falling size on turned balusters, water in each and thin streams falling from lip to lip, a green bronze finial, two pigeons on the coping.",
+   "notes": "The town-square fountain, 4.8 m tall: a wide stone basin with a heavy coping on a paved step, three cast-stone bowls of falling size on turned balusters, water spilling from each to the next under a jet, a green bronze finial, two pigeons on the coping.",
    "source": "models/garden/water.js",
    "stats": {
-    "tris": 1090,
-    "culled": 110,
-    "source": 1200,
+    "tris": 1434,
+    "culled": 88,
+    "source": 1522,
     "overlaps": 0,
     "materials": [
      "concrete",
+     "falls",
      "paving",
      "stone",
      "tt-palette",
@@ -12705,7 +13130,7 @@
    "ground": true,
    "size": [
     1.079,
-    0.6,
+    0.67,
     1.079
    ],
    "renders": {
@@ -12719,15 +13144,16 @@
     "wire": "renders/tiered-fountain/wire.png"
    },
    "exported": {
-    "triangles": 1090,
+    "triangles": 1434,
     "degenerate": 0
    },
    "glb": "out/tiered-fountain.glb",
-   "triangles": 1090,
-   "vertices": 1432,
-   "bytes": 64508,
+   "triangles": 1434,
+   "vertices": 1509,
+   "bytes": 70480,
    "materials": [
     "concrete",
+    "falls",
     "paving",
     "stone",
     "tt-palette",
@@ -12740,7 +13166,7 @@
    ],
    "max": [
     0.5394,
-    0.6,
+    0.67,
     0.5394
    ],
    "current": [

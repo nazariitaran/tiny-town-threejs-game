@@ -812,7 +812,7 @@ export class TownRenderer {
     let pool = this.pools.get(key);
     if (!pool) {
       const layer = source.castShadow ? (EDGE_MODEL_IDS.has(source.key) ? this.edgeLayer : this.objectLayer) : this.groundLayer;
-      pool = new InstancePool(key, geometry, material, layer, source.castShadow, source.triangles[part] ?? 0, source.tinted);
+      pool = new InstancePool(key, geometry, material, layer, source.castShadow && !material.transparent, source.triangles[part] ?? 0, source.tinted);
       this.pools.set(key, pool);
     }
     return pool;

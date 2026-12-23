@@ -262,6 +262,26 @@
    "orm": false,
    "emissive": false
   },
+  "falls": {
+   "scale": 1,
+   "rough": 0.15,
+   "metal": 0,
+   "fit": null,
+   "cutout": true,
+   "normal": false,
+   "orm": false,
+   "emissive": false
+  },
+  "feathers": {
+   "scale": 0.06,
+   "rough": 0.8,
+   "metal": 0,
+   "fit": null,
+   "cutout": false,
+   "normal": true,
+   "orm": false,
+   "emissive": false
+  },
   "leafcard": {
    "scale": 1,
    "rough": 0.78,

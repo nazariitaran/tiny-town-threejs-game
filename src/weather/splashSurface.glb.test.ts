@@ -132,7 +132,8 @@ describe.each(SPLASH_LOOKS)('splash surface shapes of the $id look', (look) => {
             if (!inside(shape, x, z, 0)) continue;
             samples += 1;
             ray.set(from.set(x, 10, z), down);
-            const hit = ray.intersectObject(root(model), true)[0];
+            // Falling water is see-through and lets the rain past.
+            const hit = ray.intersectObject(root(model), true).find(({ object }) => ((object as THREE.Mesh).material as THREE.Material).name !== 'falls');
             if (hit && Math.abs(hit.point.y - surfaces[shape.id].top) < 1e-3) hits += 1;
           }
         }

@@ -63,17 +63,15 @@ function suburbanA() {
   });
   roof(m, { type: 'gable', w: GD, d: GW, rise: GR, c: 'rooftile', tint: TILE, at: [GX, GY, GROUND + GH], rz: 90, over: 0.05, overEnd: 0.04 });
 
-  // Front: concrete drive with a hoop, a paved path, a planted bed, a clipped hedge and a young tree.
-  pad(m, GX - 0.18, -1, GX + 0.18, GY - GD / 2 + 0.03, { c: 'concrete', tint: '#c9c3b6', uv: { scale: 0.6 } });
-  pad(m, 0.04, -1, 0.16, -0.46, { c: 'paving', tint: '#d6ccba', uv: { scale: 0.5 } }, 0.002);
+  // Front: a planted bed, a clipped hedge and a young tree.
   pad(m, 0.3, -0.41, 0.84, -0.3, { c: 'soil', tint: '#8a6a50' }, -0.004);
   for (const [x, r, cell, seed] of [[0.37, 0.05, 3, 1], [0.5, 0.058, 0, 2], [0.63, 0.05, 3, 5], [0.76, 0.055, 1, 4]]) shrub(m, x, -0.355, r, { cell, seed });
   hedge(m, [0.24, -0.93], [0.95, -0.93], { h: 0.1 });
   tree(m, 0.7, -0.66, 0.46, { seed: 3, cell: 1, light: '#eef5cf', dark: '#86a070' });
-  // Mailbox on a post by the path.
+  // Mailbox on a post.
   post(m, 0.2, -0.95, 0, 0.12, { c: 'woodMid', w: 0.012 });
   m.box(0.026, 0.05, 0.03, { c: 'metalRed', at: [0.2, -0.95, 0.12] });
-  // Basketball hoop beside the drive.
+  // Basketball hoop in front of the garage.
   m.group({ at: [GX - 0.24, -0.56, 0] }, () => {
     m.cyl(0.007, 0.36, { c: 'metalDark', sides: 6 });
     m.box(0.05, 0.05, 0.025, { c: 'metalBlack', open: 'b' });
@@ -115,7 +113,7 @@ export const models = [
     replaces: ['garage-house-c'],
     footprint: [4, 4],
     order: 50,
-    notes: 'A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. Concrete drive with a hoop, paved path, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.',
+    notes: 'A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. A basketball hoop, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.',
     build: suburbanA,
   },
 ];

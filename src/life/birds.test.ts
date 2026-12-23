@@ -15,6 +15,7 @@ import {
   TWILIGHT_FACTOR,
   type Bird,
 } from './FlockSim';
+import { createDetailedBird, INNER_HINGE, OUTER_HINGE } from './birdGeometry';
 import { createBirdGeometry, isBirdSpecies } from './BirdSystem';
 
 const DT = 1 / 30;
@@ -286,6 +287,31 @@ describe('bird geometry', () => {
     const parts = new Set(Array.from(geometry.getAttribute('aWing').array));
     expect([...parts].sort()).toEqual([0, 1, 2]);
     expect(geometry.getAttribute('color').count).toBe(position.count);
+  });
+
+  it.each(BIRD_SPECIES)('%s: a detailed bird of the same span, its wings level at the hinges they fold at', (species) => {
+    const geometry = createDetailedBird(species);
+    const position = geometry.getAttribute('position');
+    const part = geometry.getAttribute('aWing');
+    expect(geometry.index!.count / 3).toBeLessThanOrEqual(600);
+    geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox!;
+    expect(max.x - min.x).toBeGreaterThan(BIRD_WINGSPAN * 0.97);
+    expect(max.x - min.x).toBeLessThan(BIRD_WINGSPAN * 1.05);
+    expect(max.x + min.x).toBeCloseTo(0, 5);
+    expect(Array.from(geometry.getAttribute('normal').array).every(Number.isFinite)).toBe(true);
+    const outline = new Map<string, Set<number>>();
+    for (let i = 0; i < position.count; i += 1) {
+      const x = Math.abs(position.getX(i));
+      if (part.getX(i) === 1) expect(x).toBeGreaterThanOrEqual(INNER_HINGE - 1e-6);
+      if (part.getX(i) === 2) expect(x).toBeGreaterThanOrEqual(OUTER_HINGE - 0.012);
+      if (part.getX(i) > 0 && Math.abs(x - OUTER_HINGE) < 1e-6) {
+        const key = position.getZ(i).toFixed(4);
+        outline.set(key, (outline.get(key) ?? new Set()).add(part.getX(i)));
+      }
+    }
+    // The leading edge and the row behind it carry on across the wrist.
+    expect([...outline.values()].filter((parts) => parts.size === 2).length).toBeGreaterThanOrEqual(2);
   });
 
   it('knows its species names', () => {

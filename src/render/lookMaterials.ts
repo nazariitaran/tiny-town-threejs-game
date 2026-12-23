@@ -8,6 +8,7 @@ import type { GroundColours } from '../catalog/looks';
 import { assetUrl } from '../game/config';
 import { applyGroundMapping } from './groundMaterial';
 import { createLitMaterial, type LitMaterial, type MaterialMode } from './materials';
+import { applyFallingWater } from './movingWater';
 import {
   applySurfaceLayers,
   darkGlow,
@@ -60,6 +61,10 @@ const GROUND: Readonly<Record<GroundSurface, { from: string; repeat: number }>> 
   water: { from: 'water', repeat: 1.8 },
   meadow: { from: 'grass', repeat: 4 },
 };
+
+/** What the kit calls its water, level and falling. */
+const WATER = 'water';
+const FALLING_WATER = 'falls';
 
 const ANISOTROPY = 8;
 
@@ -219,7 +224,9 @@ export class LookMaterials {
     };
     const tiled = table.materials.filter((spec) => spec.alphaTest === undefined);
     for (const spec of [table.palette, ...table.materials.filter((spec) => spec.alphaTest !== undefined)]) {
-      this.materials.set(spec.name, createNamedMaterial(spec, texture, this.mode));
+      const material = createNamedMaterial(spec, texture, this.mode);
+      if (spec.name === FALLING_WATER) applyFallingWater(material);
+      this.materials.set(spec.name, material);
     }
 
     const plan = layOutSurfaces(tiled, this.mode);
@@ -245,7 +252,7 @@ export class LookMaterials {
     const [colour, normal, orm] = await Promise.all([layered('surface-colour', plan.colour, true), layered('surface-normal', plan.normal, false), layered('surface-orm', plan.orm, false), ...own]);
     if (!colour) throw new Error(`${this.url}: no tiling materials`);
     for (const layers of [colour, normal, orm]) if (layers) this.layers.push(layers);
-    const arrays: SurfaceArrays = { colour: colour.texture, normal: normal?.texture ?? null, orm: orm?.texture ?? null, glow: { palette: this.glowMap ?? new THREE.Texture(), window } };
+    const arrays: SurfaceArrays = { colour: colour.texture, normal: normal?.texture ?? null, orm: orm?.texture ?? null, glow: { palette: this.glowMap ?? new THREE.Texture(), window }, water: (plan.surfaces.get(WATER)?.[0] ?? -8) - 1 };
     this.shared = this.createMerged(this.get(table.palette.name), arrays);
     this.surfaces = new Map([...plan.surfaces, [table.palette.name, PALETTE_SURFACE]]);
     if (this.colours) this.addGround(this.colours, this.shared, tiled, arrays);
@@ -290,7 +297,7 @@ export class LookMaterials {
         material.polygonOffset = true;
         material.polygonOffsetFactor = material.polygonOffsetUnits = -2;
       }
-      applyGroundMapping(material, repeat, { arrays, colour: place[0] - 1, normal: place[1] - 1 });
+      applyGroundMapping(material, repeat, { arrays, colour: place[0] - 1, normal: place[1] - 1, water: from === WATER });
       this.materials.set(material.name, material);
     }
   }

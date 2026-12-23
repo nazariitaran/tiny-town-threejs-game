@@ -4,9 +4,11 @@
  * The texture only adds detail: its average is divided out, so a surface keeps the colour it is given.
  */
 import type * as THREE from 'three';
+import { WATER_PARS, waterClock } from './movingWater';
 import type { SurfaceArrays } from './surfaceLayers';
 
 export const GROUND_CACHE_KEY = 'tiny-town:ground:v2';
+export const WATER_CACHE_KEY = 'tiny-town:ground-water:v1';
 
 /** Size of the large, faint patches against one repeat of the texture; they hide that it repeats. */
 const PATCH_SCALE = 0.113;
@@ -47,6 +49,20 @@ const FRAGMENT_NORMAL = /* glsl */ `#ifdef USE_NORMALMAP_TANGENTSPACE
 #endif
 `;
 
+const WATER_MAP = /* glsl */ `#ifdef USE_MAP
+  diffuseColor.rgb *= waterShade(uGroundColour, vMapUv, uGroundLayers.x);
+#endif
+`;
+
+const WATER_NORMAL = /* glsl */ `#ifdef USE_NORMALMAP_TANGENTSPACE
+{
+  vec3 mapN = waterRelief(uGroundNormal, vNormalMapUv, uGroundLayers.y);
+  mapN.xy *= normalScale;
+  normal = normalize(tbn * mapN);
+}
+#endif
+`;
+
 const FRAGMENT_PARS = /* glsl */ `uniform sampler2DArray uGroundColour;
 uniform sampler2DArray uGroundNormal;
 uniform vec2 uGroundLayers;
@@ -57,6 +73,8 @@ export interface GroundTexture {
   arrays: SurfaceArrays;
   colour: number;
   normal: number;
+  /** Drifts like water. */
+  water?: boolean;
 }
 
 interface ShaderLike {
@@ -74,12 +92,14 @@ export function patchGroundShader(shader: ShaderLike, repeat: number, texture: G
   shader.uniforms.uGroundNormal = { value: texture.arrays.normal };
   shader.uniforms.uGroundLayers = { value: [texture.colour, texture.normal] };
   shader.vertexShader = `uniform float uGroundRepeat;\n${shader.vertexShader.replace('#include <uv_vertex>', VERTEX_UV)}`;
-  shader.fragmentShader = FRAGMENT_PARS + shader.fragmentShader.replace('#include <map_fragment>', FRAGMENT_MAP).replace('#include <normal_fragment_maps>', FRAGMENT_NORMAL);
+  if (texture.water) shader.uniforms.uWaterTime = waterClock;
+  const [pars, map, normal] = texture.water ? [FRAGMENT_PARS + WATER_PARS, WATER_MAP, WATER_NORMAL] : [FRAGMENT_PARS, FRAGMENT_MAP, FRAGMENT_NORMAL];
+  shader.fragmentShader = pars + shader.fragmentShader.replace('#include <map_fragment>', map).replace('#include <normal_fragment_maps>', normal);
 }
 
 /** Lays a (private) material on the world; it needs some `map`, and some `normalMap` to have relief, for their UVs. One repeat of its texture covers `repeat` world units. */
 export function applyGroundMapping(material: THREE.Material, repeat: number, texture: GroundTexture): void {
   material.onBeforeCompile = (shader) => patchGroundShader(shader, repeat, texture);
-  material.customProgramCacheKey = () => GROUND_CACHE_KEY;
+  material.customProgramCacheKey = () => (texture.water ? WATER_CACHE_KEY : GROUND_CACHE_KEY);
   material.needsUpdate = true;
 }

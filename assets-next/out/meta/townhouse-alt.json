@@ -13,9 +13,9 @@
  "notes": "A gable-fronted town house in sage render under dark slate: a canted bay whose flat roof is an iron-railed balcony, a yellow door under a slated canopy, solar panels and a rooflight, a brick stack; clipped hedges, a bay tree and a small tree in front, a flagged patio with a parasol table inside a board fence behind.",
  "source": "models/homes/townhouse-alt.js",
  "stats": {
-  "tris": 2465,
-  "culled": 478,
-  "source": 2430,
+  "tris": 2455,
+  "culled": 476,
+  "source": 2418,
   "overlaps": 27,
   "materials": [
    "bark",
@@ -38,7 +38,7 @@
  "size": [
   1.425,
   1.257,
-  1.969
+  1.948
  ],
  "renders": {
   "hero": "renders/townhouse-alt/hero.png",
@@ -51,7 +51,7 @@
   "wire": "renders/townhouse-alt/wire.png"
  },
  "exported": {
-  "triangles": 2465,
+  "triangles": 2455,
   "degenerate": 0
  }
 }

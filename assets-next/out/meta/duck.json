@@ -1,29 +1,30 @@
 {
  "id": "duck",
- "title": "Duck",
+ "title": "Duck (drake)",
  "category": "pond",
  "replaces": [
   "duck"
  ],
  "footprint": null,
  "order": 95,
- "notes": "A mallard drake afloat, bill to the front, with real proportions: a green head with a sloping forehead and a broad flat bill, a white neck ring, chestnut breast, pale grey flanks, folded wings raised off the back with a blue patch, black rump with curled feathers and a pale tail. Soft-shaded; the game tints it brown for hens.",
+ "notes": "A mallard drake afloat, bill to the front: a glossy green head, white collar, chestnut breast, pale grey flanks and brown-grey back in small overlapping feathers, folded wings with a blue patch between white bars, long flight feathers crossed over a black rump with curled feathers, and a fan of pale tail feathers.",
  "source": "models/pond/duck.js",
  "stats": {
-  "tris": 297,
-  "culled": 8,
-  "source": 305,
+  "tris": 703,
+  "culled": 48,
+  "source": 751,
   "overlaps": 0,
   "materials": [
+   "feathers",
    "tt-palette"
   ]
  },
  "fits": null,
  "ground": false,
  "size": [
-  0.062,
+  0.064,
   0.087,
-  0.144
+  0.153
  ],
  "renders": {
   "hero": "renders/duck/hero.png",
@@ -36,7 +37,7 @@
   "wire": "renders/duck/wire.png"
  },
  "exported": {
-  "triangles": 297,
+  "triangles": 703,
   "degenerate": 0
  }
 }

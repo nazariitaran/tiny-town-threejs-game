@@ -1,0 +1,45 @@
+{
+ "id": "postbox-gr",
+ "title": "Postbox (George V)",
+ "category": "street",
+ "replaces": [
+  "postbox-gr"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40.3,
+ "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of George V in raised iron, folded round the pillar.",
+ "source": "models/street/postbox.js",
+ "stats": {
+  "tris": 647,
+  "culled": 22,
+  "source": 669,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.066,
+  0.2,
+  0.08
+ ],
+ "renders": {
+  "hero": "renders/postbox-gr/hero.png",
+  "front": "renders/postbox-gr/front.png",
+  "right": "renders/postbox-gr/right.png",
+  "back": "renders/postbox-gr/back.png",
+  "left": "renders/postbox-gr/left.png",
+  "top": "renders/postbox-gr/top.png",
+  "low": "renders/postbox-gr/low.png",
+  "wire": "renders/postbox-gr/wire.png"
+ },
+ "exported": {
+  "triangles": 647,
+  "degenerate": 0
+ }
+}

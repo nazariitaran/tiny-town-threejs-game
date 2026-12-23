@@ -109,10 +109,9 @@ function townhouse() {
   bin(m, { at: [0.59, 0.0, 0.03], rz: -90, c: 'metalBlue', tint: '#7f8894' });
   bed(m, 0.5, 0.09, [0.38, 0.865, 0.022], [[-0.12, 0, 0.055, 0], [0.12, 0, 0.06, 3]], { seed: 21, cards: 6 });
 
-  // Front yard behind a dwarf wall: a flagged path through the gate, gravel, a planted bed, a bike.
+  // Front yard behind a dwarf wall: a gate, gravel, a planted bed, a bike.
   const dwarf = { ...brick, h: 0.1 }, FY = -0.93;
   const gx = CX - 0.28;
-  m.box(0.14, 1 - 0.69, 0.012, { ...flags, at: [gx, (-1 - 0.69) / 2, 0.018] });
   lowWall(m, [-EX, FY], [gx - 0.1, FY], dwarf);
   lowWall(m, [gx + 0.1, FY], [EX, FY], dwarf);
   lowWall(m, [-EX, FY], [-EX, -0.56], dwarf);

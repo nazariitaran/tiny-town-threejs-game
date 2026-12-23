@@ -100,8 +100,7 @@ function lodge() {
     });
   }
 
-  // Front: a gravel path, a fire ring with log seats, an upturned canoe, firs.
-  pad(m, SX - 0.07, -1, SX + 0.07, DY0 - 0.05, { c: 'gravel', tint: '#cfc4a8' }, -0.002);
+  // Front: a fire ring with log seats, an upturned canoe, firs.
   m.group({ at: [0.42, -0.72, 0] }, () => {
     m.cyl(0.1, GROUND - 0.004, { c: 'gravel', tint: '#b9ae98', sides: 10, capBottom: false });
     m.lathe([[0.062, 0.02], [0.066, 0.05], [0.046, 0.05], [0.042, 0.02]], { c: 'stone', tint: '#cfc8ba', sides: 9, uv: { scale: 0.5 }, capTop: false, capBottom: false });
@@ -157,7 +156,7 @@ export const models = [
     replaces: ['big-house-n'],
     footprint: [5, 4],
     order: 61,
-    notes: 'A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. Gravel path, a fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.',
+    notes: 'A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. A fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.',
     build: lodge,
   },
 ];

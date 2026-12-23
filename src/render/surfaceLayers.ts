@@ -11,8 +11,9 @@
  */
 import * as THREE from 'three';
 import { GLOW_HASH } from './glowHash';
+import { WATER_PARS, waterClock } from './movingWater';
 
-export const SURFACE_CACHE_KEY = 'tiny-town:surface-layers:v2';
+export const SURFACE_CACHE_KEY = 'tiny-town:surface-layers:v3';
 
 export type Surface = readonly [colour: number, normal: number, orm: number, roughness: number];
 
@@ -45,6 +46,8 @@ export interface SurfaceArrays {
   normal: THREE.DataArrayTexture | null;
   orm: THREE.DataArrayTexture | null;
   glow: SurfaceGlowMaps;
+  /** Colour layer of the surface that drifts like water; none without it. */
+  water?: number;
 }
 
 /** Writes each palette vertex's kind of light, by the atlas cell its UV falls in. Call after `setSurface`. */
@@ -96,16 +99,20 @@ varying float vSurfaceGlow;
 uniform sampler2D uGlowPalette;
 uniform float uGlowLayer;
 uniform sampler2DArray uSurfaceColour;
+uniform float uWaterLayer;
 #ifdef USE_NORMALMAP_TANGENTSPACE
   uniform sampler2DArray uSurfaceNormal;
 #endif
 #ifdef USE_ROUGHNESSMAP
   uniform sampler2DArray uSurfaceOrm;
 #endif
+${WATER_PARS}
+bool isWater() { return abs(vSurface.x - 1.0 - uWaterLayer) < 0.5; }
 `;
 
 const MAP = /* glsl */ `#ifdef USE_MAP
-  diffuseColor *= vSurface.x < 0.5 ? texture2D(map, vMapUv) : texture(uSurfaceColour, vec3(vMapUv, vSurface.x - 1.0));
+  if (isWater()) diffuseColor.rgb *= waterShade(uSurfaceColour, vMapUv, uWaterLayer);
+  else diffuseColor *= vSurface.x < 0.5 ? texture2D(map, vMapUv) : texture(uSurfaceColour, vec3(vMapUv, vSurface.x - 1.0));
 #endif
 `;
 
@@ -126,7 +133,7 @@ const METALNESS = /* glsl */ `float metalnessFactor = metalness;
 
 const NORMAL = /* glsl */ `#ifdef USE_NORMALMAP_TANGENTSPACE
   if (vSurface.y > 0.5) {
-    vec3 mapN = texture(uSurfaceNormal, vec3(vNormalMapUv, vSurface.y - 1.0)).xyz * 2.0 - 1.0;
+    vec3 mapN = isWater() ? waterRelief(uSurfaceNormal, vNormalMapUv, vSurface.y - 1.0) : texture(uSurfaceNormal, vec3(vNormalMapUv, vSurface.y - 1.0)).xyz * 2.0 - 1.0;
     mapN.xy *= normalScale;
     normal = normalize(tbn * mapN);
   }
@@ -157,6 +164,8 @@ export function patchSurfaceShader(shader: ShaderLike, arrays: SurfaceArrays, gl
   shader.uniforms.uGlowPalette = { value: arrays.glow.palette };
   shader.uniforms.uGlowWindow = { value: arrays.glow.window.surface };
   shader.uniforms.uGlowLayer = { value: Math.max(0, arrays.glow.window.glow) };
+  shader.uniforms.uWaterLayer = { value: arrays.water ?? -9 };
+  shader.uniforms.uWaterTime = waterClock;
   Object.assign(shader.uniforms, glow);
   shader.vertexShader = VERTEX_PARS + shader.vertexShader.replace('#include <uv_vertex>', VERTEX);
   let fragment = shader.fragmentShader;

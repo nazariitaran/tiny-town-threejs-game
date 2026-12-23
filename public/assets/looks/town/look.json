@@ -273,6 +273,20 @@
    "metalness": 0
   },
   {
+   "name": "falls",
+   "map": "falls_albedo.webp",
+   "roughness": 0.15,
+   "metalness": 0,
+   "alphaTest": 0.4
+  },
+  {
+   "name": "feathers",
+   "map": "feathers_albedo.webp",
+   "normalMap": "feathers_normal.webp",
+   "roughness": 0.8,
+   "metalness": 0
+  },
+  {
    "name": "leafcard",
    "map": "leafcard_albedo.webp",
    "roughness": 0.78,

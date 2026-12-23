@@ -106,9 +106,7 @@ function suburbanB() {
   m.box(0.12, 0.16, 0.03, { c: 'metalLight', at: [GX - 0.02, GY + 0.06, GH - 0.02] });
   m.decal(0.1, 0.14, { c: 'glassDark', at: [GX - 0.02, GY + 0.06, GH + 0.014] });
 
-  // Front: a paved drive and path, a gravel bed with clipped balls and slim firs, a bike by the door.
-  pad(m, GX - 0.19, -1, GX + 0.19, GY - GD / 2 + 0.01, { c: 'paving', tint: '#b7b5ae', uv: { scale: 1.2 } });
-  pad(m, 0.04, -1, 0.2, -0.4, { c: 'paving', tint: '#cfccc3', uv: { scale: 1.6 } }, 0.002);
+  // Front: a gravel bed with clipped balls and slim firs, a bike by the door.
   pad(m, 0.24, -0.62, 0.86, -0.32, { c: 'gravel', tint: '#c9c2b4' }, -0.004);
   for (const [x, y, r, s] of [[0.36, -0.5, 0.055, 1], [0.52, -0.42, 0.045, 2], [0.66, -0.52, 0.06, 3]]) shrub(m, x, y, r, { cell: 1, seed: s, cards: 8, dark: '#7f9a6c', light: '#e2edc0' });
   conifer(m, 0.8, -0.4, 0.3, { seed: 2, r: 0.045 });
@@ -167,7 +165,7 @@ export const models = [
     replaces: ['garage-house-o'],
     footprint: [4, 4],
     order: 51,
-    notes: 'A contemporary house: light grey render below, a cedar-clad upper floor that juts over a timber entrance bay, a glazed corner, and a mono-pitch zinc roof with a solar array and a roof window. Flat-roofed garage with a slatted cedar door and a planted roof and a car charger. Paved drive and path, gravel bed with clipped balls, a corten planter and a bike in front; a cedar deck with loungers, raised vegetable boxes, a heat pump and bins behind.',
+    notes: 'A contemporary house: light grey render below, a cedar-clad upper floor that juts over a timber entrance bay, a glazed corner, and a mono-pitch zinc roof with a solar array and a roof window. Flat-roofed garage with a slatted cedar door and a planted roof and a car charger. Gravel bed with clipped balls, a corten planter and a bike in front; a cedar deck with loungers, raised vegetable boxes, a heat pump and bins behind.',
     build: suburbanB,
   },
 ];

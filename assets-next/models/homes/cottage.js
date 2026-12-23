@@ -56,8 +56,7 @@ function cottage() {
     });
   });
 
-  // Front garden: a paved path to the lot edge, a soil bed with shrubs, a clipped box ball by the door.
-  m.box(0.13, 0.62, 0.012, { c: 'paving', tint: '#d9d0bf', at: [-0.3, -0.66, 0.018], uv: { scale: 0.5 } });
+  // Front garden: a soil bed with shrubs, a clipped box ball by the door.
   m.box(0.62, 0.11, 0.012, { c: 'soil', tint: '#8a6a50', at: [0.27, -0.34, 0.016] });
   for (const [x, r, cell, seed] of [[0.05, 0.05, 3, 1], [0.2, 0.062, 0, 2], [0.36, 0.05, 3, 3], [0.5, 0.058, 0, 4]]) {
     leafMass(m, { at: [x, -0.34, 0.02 + r * 0.8], r: [r * 1.1, r, r * 0.9], cards: 9, cell, size: 0.075, seed, dark: '#7d9a66' });
@@ -74,7 +73,7 @@ export const models = [
     replaces: ['cottage'],
     footprint: [4, 4],
     order: 10,
-    notes: 'A rendered one-and-a-half-storey cottage at true scale (1 unit = 8 m): cream plaster on a stone plinth, clay tiles, windows and doors set into the wall, a tiled porch canopy, a brick stack, gutters and downpipes, a paved path and a planted bed.',
+    notes: 'A rendered one-and-a-half-storey cottage at true scale (1 unit = 8 m): cream plaster on a stone plinth, clay tiles, windows and doors set into the wall, a tiled porch canopy, a brick stack, gutters and downpipes and a planted bed.',
     build: cottage,
   },
 ];

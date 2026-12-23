@@ -1,7 +1,7 @@
 import { MODEL_STYLES, type ModelStyle } from '../render/modelStyles';
 import { CLASSIC_SPLASH, TOWN_SPLASH, type SplashTable } from '../weather/splashSurface';
 import { MODELS, type ModelId, type ModelSpec, type RoadExtra } from './models';
-import { TOWN_MODELS, TOWN_RING, TOWN_ROAD_EXTRAS } from './models.town';
+import { TOWN_HEN, TOWN_MODELS, TOWN_RING, TOWN_ROAD_EXTRAS } from './models.town';
 import { TOOL_ICONS } from './tools';
 
 /** A complete set of art for the town, fixed at boot: only the chosen look's files are downloaded. */
@@ -41,6 +41,10 @@ export interface LookDef {
   ringModels?: Readonly<Partial<Record<ModelId, ModelSpec>>>;
   /** For road models that leave a bend's outside corner and an unused roundabout arm's end open; without it nothing is added. */
   roadExtras?: Readonly<Record<RoadExtra, ModelSpec>>;
+  /** The hen's own model; without it she is the `duck` model tinted brown. */
+  hen?: ModelSpec;
+  /** Flocks of detailed birds, a shape for each species, instead of one simple shape. */
+  detailedFlocks?: boolean;
   /** Approximate heights of the background ring's models at ring scale 1, world units. */
   ringHeights: Readonly<Record<'oak' | 'pine' | 'decor-rocks', number>>;
   /** The look's material table, when its GLBs carry material names only. */
@@ -77,6 +81,8 @@ const TOWN: LookDef = {
   models: TOWN_MODELS,
   ringModels: TOWN_RING,
   roadExtras: TOWN_ROAD_EXTRAS,
+  hen: TOWN_HEN,
+  detailedFlocks: true,
   styles: {
     // The model has its full height already: this undoes ObjectDef.height.
     pine: { scale: [1, 0.5, 1] },

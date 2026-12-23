@@ -77,12 +77,12 @@ export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
   'pond-outer-d': M('pond-outer-d'),
   'pond-outer-d-lawn': M('pond-outer-d-lawn'),
   postbox: M('postbox'),
-  'postbox-ciiir': M('postbox'),
-  'postbox-evii': M('postbox'),
-  'postbox-eviii': M('postbox'),
-  'postbox-gr': M('postbox'),
-  'postbox-gvir': M('postbox'),
-  'postbox-vr': M('postbox'),
+  'postbox-ciiir': M('postbox-ciiir'),
+  'postbox-evii': M('postbox-evii'),
+  'postbox-eviii': M('postbox-eviii'),
+  'postbox-gr': M('postbox-gr'),
+  'postbox-gvir': M('postbox-gvir'),
+  'postbox-vr': M('postbox-vr'),
   'reeds-a': M('reeds-a', 1, { sway: true }),
   'reeds-b': M('reeds-b', 1, { sway: true }),
   'road-corner': M('road-corner'),
@@ -150,3 +150,5 @@ export const TOWN_ROAD_EXTRAS: Readonly<Record<RoadExtra, ModelSpec>> = {
   'bendGrass': M('road-corner-grass'),
   'bendPaved': M('road-corner-footway'),
 };
+
+export const TOWN_HEN: ModelSpec = M('duck-hen');

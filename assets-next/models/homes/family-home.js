@@ -95,15 +95,12 @@ function familyHome() {
   sandpit(m, [0.7, 0.68, 0.02]);
   m.sphere(0.012, { c: 'playRed', seg: 6, rings: 3, at: [0.52, 0.6, 0.032] });
 
-  // The drive along the west side, bins beside it.
-  m.box(0.34, 1.3, 0.012, { c: 'asphalt', tint: '#7c7f86', at: [-0.66, -0.35, 0.016] });
-  m.box(0.016, 1.3, 0.016, { c: 'concrete', tint: '#d9d4c8', at: [-0.482, -0.35, 0.016] });
+  // Bins against the west wall.
   bin(m, { at: [-0.42, 0.22, 0.02], rz: -90 });
   bin(m, { at: [-0.42, 0.11, 0.02], rz: -90, c: 'carBlack', tint: '#9a9da3' });
 
-  // Front garden: flags to the porch steps, hydrangeas under the bay, a letterbox, a young tree.
+  // Front garden: hydrangeas under the bay, a letterbox, a young tree.
   const px = CX - 0.14, fy = CY - D / 2;
-  m.box(0.14, 1 + fy - PD - 0.07, 0.012, { c: 'paving', tint: '#d0c9bb', at: [px, (-1 + fy - PD - 0.07) / 2, 0.018] });
   bed(m, 0.5, 0.1, [CX + BX, fy - BP - 0.08], [[-0.16, 0, 0.055, 3], [0, 0, 0.06, 3], [0.17, 0, 0.05, 3]], { seed: 23, cards: 7, light: '#e6e2f6', dark: '#7d9a80' });
   shrub(m, CX - 0.42, fy - PD - 0.07, 0.055, { cell: 0, seed: 5, cards: 6 });
   letterbox(m, [px + 0.12, -0.93, 0]);
@@ -119,7 +116,7 @@ export const models = [
     replaces: ['family-home'],
     footprint: [4, 4],
     order: 40,
-    notes: 'A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; an asphalt drive with the bins, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.',
+    notes: 'A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; the bins at the side, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.',
     build: familyHome,
   },
 ];

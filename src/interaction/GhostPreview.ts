@@ -330,6 +330,11 @@ export class GhostPreview {
       for (const object of [...group.children]) {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) continue;
+        // Water would be a solid tent under the ghost's own material.
+        if ((mesh.material as THREE.Material).transparent) {
+          group.remove(mesh);
+          continue;
+        }
         if (mesh.geometry.getAttribute('surface')) group.add(this.depthMesh(mesh));
         mesh.castShadow = false;
         mesh.receiveShadow = false;

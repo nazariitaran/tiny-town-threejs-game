@@ -103,9 +103,8 @@ function townhouseAlt() {
   bin(m, { at: [-0.55, 0.19, 0.02], rz: 90, c: 'carBlack', tint: '#9a9da3' });
   bed(m, 0.4, 0.09, [-0.44, 0.885], [[-0.1, 0, 0.055, 0], [0.1, 0, 0.06, 3]], { seed: 31, cards: 6 });
 
-  // Front garden: clipped hedges either side of the flagged path, a bay tree by the steps, a small tree.
+  // Front garden: clipped hedges either side of the gate, a bay tree by the steps, a small tree.
   const px = CX - 0.22;
-  m.box(0.13, 0.38, 0.012, { c: 'paving', tint: '#d6cdbb', at: [px, -0.81, 0.018] });
   hedge(m, [-0.67, -0.9], [px - 0.11, -0.9], { seed: 2 });
   hedge(m, [px + 0.11, -0.9], [0.67, -0.9], { seed: 7 });
   pot(m, [px + 0.12, -0.6, 0.02], { r: 0.026, h: 0.04, plant: 0.042, cell: 1, tall: 1.25, seed: 5 });

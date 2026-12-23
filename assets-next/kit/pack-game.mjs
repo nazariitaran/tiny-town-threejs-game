@@ -45,6 +45,8 @@ const EXTRA = {
 const RING = { oak: 'oak-far', pine: 'pine-far' };
 /** Pieces that finish off a road tile by what lies beside it: see LookDef.roadExtras. */
 const ROAD_EXTRAS = { bendGrass: 'road-corner-grass', bendPaved: 'road-corner-footway', armEnd: 'roundabout-arm-end' };
+/** The female of the ducks, which the game picks itself: see LookDef.hen. */
+const HEN = 'duck-hen';
 /** The cinema's poster panels, left to right: each is a swatch nothing else on the model uses. */
 const POSTERS = {
   cinema: { url: '/assets/posters/cinema-posters.webp', slots: { 'poster-1': 'awnOrange', 'poster-2': 'wallTeal', 'poster-3': 'awnPink', 'poster-4': 'awnNavy' } },
@@ -396,6 +398,8 @@ ${table(ring)}
 export const TOWN_ROAD_EXTRAS: Readonly<Record<RoadExtra, ModelSpec>> = {
 ${table(Object.entries(ROAD_EXTRAS).map(([kind, file]) => [kind, `M('${file}')`]))}
 };
+
+export const TOWN_HEN: ModelSpec = M('${HEN}');
 `,
 );
 const unused = Object.keys(texInfo.materials).filter((name) => !used.has(name));

@@ -10,12 +10,12 @@
   4
  ],
  "order": 61,
- "notes": "A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. Gravel path, a fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.",
+ "notes": "A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. A fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.",
  "source": "models/homes/big-house-n.js",
  "stats": {
-  "tris": 2506,
-  "culled": 616,
-  "source": 2619,
+  "tris": 2496,
+  "culled": 614,
+  "source": 2609,
   "overlaps": 23,
   "materials": [
    "bark",
@@ -36,7 +36,7 @@
  "size": [
   2.351,
   1.124,
-  1.93
+  1.859
  ],
  "renders": {
   "hero": "renders/big-house-n/hero.png",
@@ -49,7 +49,7 @@
   "wire": "renders/big-house-n/wire.png"
  },
  "exported": {
-  "triangles": 2506,
+  "triangles": 2496,
   "degenerate": 1
  }
 }

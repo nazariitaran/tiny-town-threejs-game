@@ -185,7 +185,9 @@ colours them** (it multiplies, so a tint can only darken: pick the colour you wa
 | `leaves` | a mass of foliage, for the inside of crowns and for clipped hedges | none, `#b9d4a0` |
 | `grass` | mown grass | none |
 | `leafcard` | **cut-out leaf sprays**: one cell per card with `uv: { fit: n }`: 0 broad leaves, 1 small hanging leaves, 2 conifer needles, 3 flowering shrub | light / dark greens via `leafMass` |
-| `window` | **glazing with a room behind it**, glows at night: `uv: { fit: n }`: 0 curtains, 1 blind, 2 plant on the sill, 3 sheers | no tint |
+| `window` | **glazing with a room behind it**, glows at night: `uv: { fit: n }`: 0 curtains, 1 blind, 2 plant on the sill, 3 net curtains | no tint |
+| `feathers` | plumage: rows of small feathers, tips towards −v | the bird's colours |
+| `falls` | falling water; the game animates it (`src/render/movingWater.ts`), so use it through `flow` in `models/garden/water.js` | none |
 
 Options on textured faces: `tint`; `uv: { scale: 1.5 }` (bigger pattern), `uv: { rot: 90 }`,
 `uv: { off: [u, v] }` to slide it, `uv: { fit: n }` to stretch one cell of a sheet material over a

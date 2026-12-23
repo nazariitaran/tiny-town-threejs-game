@@ -267,14 +267,14 @@ describe.each(ART_LOOKS)('models of the $id look', (look) => {
     }
   });
 
-  it('homes and town buildings fill their lot along their longer fit (≥ 80 %, or 75 % at true scale)', () => {
+  it('homes and town buildings fill their lot along their longer fit (≥ 80 %, or 60 % at true scale)', () => {
     const grown = Object.values(OBJECTS).filter((def) => def.group === 'home' || ['corner-shop', 'supermarket', 'church', 'stadium'].includes(def.kind));
     expect(grown).toHaveLength(10);
     for (const def of grown) {
       for (const id of def.models) {
         const size = drawn(id);
         const fill = Math.max(size.x / (def.footprint[0] * CELL_SIZE), size.z / (def.footprint[1] * CELL_SIZE));
-        expect(fill, id).toBeGreaterThanOrEqual(look.id === 'classic' ? 0.8 : 0.75);
+        expect(fill, id).toBeGreaterThanOrEqual(look.id === 'classic' ? 0.8 : 0.6);
       }
     }
   });

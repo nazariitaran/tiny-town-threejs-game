@@ -314,6 +314,33 @@ const MATERIALS = {
       return { c: [k * 0.93, k * 0.985, k], h: 0.5 + 0.3 * a + 0.2 * (1 - Math.abs(b)) };
     },
   },
+  // Falling water: streaks with gaps between them. The game draws it moving, with a shader of its own
+  // (src/render/movingWater.ts); this picture is for the model sheet.
+  falls: {
+    scale: 1, rough: 0.15, bump: 0, alpha: true, cutout: true,
+    fn(u, v) {
+      const k = 0.5 + 0.5 * fbm(u, v, 9, 2, 3, 221), fine = 0.5 + 0.5 * fbm(u, v, 30, 4, 2, 222);
+      const c = 0.84 + 0.16 * fine;
+      return { c: [c * 0.95, c * 0.99, c], h: 0.5, a: smooth(0.4, 0.56, 0.65 * k + 0.35 * fine) };
+    },
+  },
+  // Plumage: rows of small overlapping feathers, tips towards −v, each with a pale fringe and a dark shaft.
+  feathers: {
+    scale: 0.06, rough: 0.8, bump: 0.5,
+    fn(u, v) {
+      const n = 6, rows = 8;
+      let hit = null;
+      for (let r = Math.floor(v * rows) + 2; r >= Math.floor(v * rows) - 1 && !hit; r--) {
+        const x = u * n + (mod(r, 2) ? 0.5 : 0), i = Math.floor(x), dx = x - i - 0.5, dy = r + 0.35 - v * rows;
+        const edge = Math.hypot(dx / 0.56, Math.max(0, dy) / 1.3);
+        if (dy > -1.2 && edge < 1) hit = { dx, dy, edge, tone: h32(mod(i, n), mod(r, rows), 231) };
+      }
+      if (!hit) return { c: [0.6, 0.6, 0.6], h: 0.2 };
+      const shaft = 1 - smooth(0.02, 0.07, Math.abs(hit.dx)), fringe = smooth(0.72, 0.92, hit.edge);
+      const k = 0.74 + 0.1 * hit.tone - 0.14 * shaft + 0.2 * fringe - 0.1 * smooth(0.3, 0.7, hit.edge);
+      return { c: [k, k, k], h: 0.75 - 0.35 * hit.edge };
+    },
+  },
   // Four cut-out foliage sprays in a 2 × 2 sheet (uv: {fit: n}): 0 broad leaves, 1 small hanging leaves,
   // 2 conifer needles, 3 a flowering shrub. Alpha-tested, so crowns get a real leafy outline.
   leafcard: {
@@ -386,6 +413,12 @@ const MATERIALS = {
         glow *= 0.62 + 0.15 * fold;
         r = 0.6;
       };
+      // A leaf of the pot plant: base, bearing, length, half width.
+      const leaf = (bx, by, ang, len, wid) => {
+        const dx = x - bx, dy = y - by, ca = Math.cos(ang), sa = Math.sin(ang);
+        const al = (dx * ca + dy * sa) / len, ac = Math.abs(-dx * sa + dy * ca);
+        return al > 0 && al < 1 && ac < wid * Math.sin(Math.PI * al ** 0.7) ? 0.7 + 0.5 * al - 0.25 * smooth(0.004, 0, ac) : 0;
+      };
       if (cell === 0) {
         if (x < 0.22 - 0.06 * y || x > 0.78 + 0.06 * y) drape([0.86, 0.82, 0.74]);
       } else if (cell === 1) {
@@ -396,15 +429,30 @@ const MATERIALS = {
           r = 0.5;
         }
       } else if (cell === 2) {
-        if (y < 0.36 && Math.abs(x - 0.68) < 0.16 * (1 - Math.abs(y - 0.2) * 2.6)) {
-          c = [0.2, 0.36, 0.2];
+        const green = Array.from({ length: 11 }, (_, i) => leaf(0.68, 0.17, Math.PI * (0.06 + 0.088 * i), 0.2 + 0.09 * h32(i, 3, 212), 0.032)).reduce((a, b) => Math.max(a, b), 0);
+        if (green) {
+          c = mul3([0.24, 0.42, 0.2], green);
           glow *= 0.35;
           r = 0.7;
-        } else if (y < 0.1) {
-          c = [0.5, 0.4, 0.3];
+        } else if (y < 0.18 && y > 0.05 && Math.abs(x - 0.68) < 0.06 + 0.16 * (y - 0.05)) {
+          c = mul3([0.68, 0.4, 0.28], 1 - 2.2 * Math.abs(x - 0.66));
+          glow *= 0.4;
+          r = 0.7;
+        } else if (y < 0.055) {
+          c = [0.8, 0.78, 0.72];
           glow *= 0.5;
         }
-      } else if (x < 0.5 + 0.38 * Math.sin(y * 3.1)) drape([0.9, 0.9, 0.88]);
+      } else {
+        // Net curtains, drawn: the room shows faintly through them and plainly in the narrow gap between the two.
+        const gap = 0.05 + 0.05 * (1 - y), side = Math.abs(x - 0.5);
+        if (side > gap) {
+          const soft = 0.5 + 0.5 * Math.sin(x * Math.PI * 17 + 0.7 * Math.sin(x * 23));
+          const hem = side < gap + 0.02 || y < 0.05 ? 0.95 : 0.7 + 0.12 * soft;
+          c = mix3(sky, mul3([0.9, 0.9, 0.87], 0.9 + 0.1 * soft), hem);
+          glow *= 0.74 + 0.1 * soft;
+          r = 0.55;
+        }
+      }
       return { c, h: 0.5, r, e: mul3([1, 0.8, 0.5], clamp(glow)) };
     },
   },
