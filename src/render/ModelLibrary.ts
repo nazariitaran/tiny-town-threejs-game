@@ -5,6 +5,7 @@
  *    per material, so part matrices are identity.
  *  - `sway` models get private wind-sway clones; `glow` models share one glow clone per
  *    (source material, glow kind), so houses with windows still share pools and draw calls.
+ *  - A look with a material table (LookDef.materials) names its materials; the rest bring their own.
  *  - Under 'lambert' every shared GLTF material is converted before any clone or patch.
  */
 import * as THREE from 'three';
@@ -14,6 +15,7 @@ import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
 import type { GlowKind, ModelId } from '../catalog/models';
 import { assetUrl } from '../game/config';
 import { applyWindSway } from '../fx/windSway';
+import { LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
 import { GlowRegistry } from './nightGlow';
 
@@ -52,17 +54,21 @@ export class ModelLibrary {
   private readonly glowMaterials = new Map<string, THREE.Material>();
   /** Night glow masks, intensity and the window stagger uniforms. */
   readonly glow = new GlowRegistry();
+  /** The look's named materials; null when its GLBs bring their own. */
+  readonly named: LookMaterials | null;
 
   /** Both are fixed at boot; everything that draws the library's models follows them. */
   constructor(
     readonly materialMode: MaterialMode = 'standard',
     readonly look: LookDef = LOOKS[DEFAULT_LOOK],
-  ) {}
+  ) {
+    this.named = look.materials ? new LookMaterials(look.materials, materialMode) : null;
+  }
 
   async loadAll(onProgress?: (loaded: number, total: number, label: string) => void): Promise<void> {
     const ids = Object.keys(this.look.models) as ModelId[];
     let loaded = 0;
-    const results = await Promise.all(
+    const models = Promise.all(
       ids.map(async (id) => {
         const url = assetUrl(this.look.models[id].url);
         const gltf = await this.loader.loadAsync(url);
@@ -71,7 +77,7 @@ export class ModelLibrary {
         return { id, gltf, url };
       }),
     );
-    await Promise.all(ids.map((id) => this.loadPosterAtlas(id)));
+    const [results] = await Promise.all([models, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
     // Normalise in catalog order (not network order) so the shared-material choice is deterministic.
     for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, gltf, url));
   }
@@ -88,11 +94,11 @@ export class ModelLibrary {
 
   /** Distinct materials in use (shared + sway clones + glow clones), for diagnostics. */
   get materialCount(): number {
-    return this.materials.size + this.swayMaterials.size + this.glowMaterials.size;
+    return (this.named?.size ?? 0) + this.materials.size + this.swayMaterials.size + this.glowMaterials.size;
   }
 
   get textureCount(): number {
-    return this.textures.size;
+    return (this.named?.textureCount ?? 0) + this.textures.size;
   }
 
   /** A plain (non-instanced) Object3D of the model; shares GPU resources. */
@@ -117,6 +123,7 @@ export class ModelLibrary {
     for (const material of this.glowMaterials.values()) material.dispose();
     this.glow.dispose();
     for (const texture of this.textures.values()) texture.dispose();
+    this.named?.dispose();
     this.templates.clear();
     this.materials.clear();
     this.swayMaterials.clear();
@@ -150,7 +157,10 @@ export class ModelLibrary {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       if (materials.length > 1) console.warn(`[models] ${id}: multi-material mesh, using first material`);
       const slot = spec.posters ? spec.posters.slots.indexOf(materials[0].name) : -1;
-      const material = slot >= 0 ? this.posterMaterial(spec.posters!.url, materials[0]) : this.shareMaterial(materials[0], gltf, fileUrl);
+      const material =
+        slot >= 0
+          ? this.posterMaterial(spec.posters!.url, materials[0])
+          : (this.named?.get(materials[0].name) ?? this.shareMaterial(materials[0], gltf, fileUrl));
       sourceGeometries.add(mesh.geometry);
       const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
       if (slot >= 0) remapToAtlasCell(geometry, slot);

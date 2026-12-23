@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CELL_SIZE, GROUND_Y, PLOT_CONTENT_HEIGHT, ROAD_TILE_SIZE } from '../game/config';
 import { ALTITUDE } from '../life/FlockSim';
-import { LOOKS, TOWN_LOOK, type LookDef } from './looks';
+import { LOOKS, type LookDef } from './looks';
 import { EDGE_MODELS, GROUND_MODELS, MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, type ModelId } from './models';
 import { footprintOf, heightScale, OBJECT_KINDS, OBJECTS, pickableVariants } from './objects';
 import { RETIRED_TOOLS, TOOL_CATEGORIES, TOOLS, toolsInCategory, variantIcon, type ToolLayer } from './tools';
@@ -25,7 +25,7 @@ interface Art {
   cars: Map<string, THREE.Vector3>;
 }
 
-const ART_LOOKS: readonly LookDef[] = [LOOKS.classic, TOWN_LOOK];
+const ART_LOOKS: readonly LookDef[] = Object.values(LOOKS);
 const art = new Map<LookDef, Art>();
 
 beforeAll(async () => {
@@ -583,7 +583,7 @@ describe('proportions of the classic look alone', () => {
 });
 
 describe('the town look is drawn to true scale (1 world unit = 8 m)', () => {
-  const metres = (id: ModelId, stretch = 1): number => drawnSize(TOWN_LOOK, id).y * stretch * 8;
+  const metres = (id: ModelId, stretch = 1): number => drawnSize(LOOKS.town, id).y * stretch * 8;
 
   it.each<[ModelId, number, number]>([
     ['postbox', 1.5, 1.7],
@@ -631,8 +631,8 @@ describe('the town look\'s pack', () => {
 
   it('describes every material its models name, and holds exactly the textures it lists', () => {
     const known = new Set([pack.palette.name, ...pack.materials.map((m) => m.name)]);
-    for (const [id, root] of art.get(TOWN_LOOK)!.roots) {
-      const slots = TOWN_LOOK.models[id].posters?.slots ?? [];
+    for (const [id, root] of art.get(LOOKS.town)!.roots) {
+      const slots = LOOKS.town.models[id].posters?.slots ?? [];
       const names = new Set<string>();
       root.traverse((object) => {
         const mesh = object as THREE.Mesh;
@@ -646,7 +646,7 @@ describe('the town look\'s pack', () => {
   });
 
   it('puts the light anchors on the models: one lamp head, four masts from north-west to south-east', () => {
-    const inside = (id: ModelId, [x, y, z]: number[]) => drawnBox(TOWN_LOOK, id).containsPoint(new THREE.Vector3(x, y, z));
+    const inside = (id: ModelId, [x, y, z]: number[]) => drawnBox(LOOKS.town, id).containsPoint(new THREE.Vector3(x, y, z));
     expect(pack.anchors.lamppost.lamp).toHaveLength(1);
     expect(inside('lamppost', pack.anchors.lamppost.lamp[0])).toBe(true);
     const masts = pack.anchors.stadium.floodlight;

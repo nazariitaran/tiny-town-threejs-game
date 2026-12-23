@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { LOOKS, TOWN_LOOK, type LookDef } from '../catalog/looks';
+import { LOOKS, type LookDef } from '../catalog/looks';
 import { ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, ZEBRA_PIECE_MODELS, type ModelId } from '../catalog/models';
 import { createGlbLoader, loadNormalised } from '../testing/gltfNode';
 import { isLanePaint } from '../testing/lookSurfaces';
@@ -19,7 +19,7 @@ interface RoadVertices {
   paint: Map<ModelId, THREE.Vector3[]>;
 }
 
-const ROAD_LOOKS: readonly LookDef[] = [LOOKS.classic, TOWN_LOOK];
+const ROAD_LOOKS: readonly LookDef[] = Object.values(LOOKS);
 const vertices = new Map<LookDef, RoadVertices>();
 
 const JOINTS = [ROAD_JOINT_MODELS, ZEBRA_JOINT_MODELS].flatMap((table) => Object.values(table).flatMap((byLots) => Object.values(byLots)));

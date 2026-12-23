@@ -9,6 +9,8 @@
  *   PORT=5203 npm run inspect:object -- --town saved.tinytown.json [--look x0,z0,x1,z1 ...] [--out DIR]
  *   npm run inspect:object -- --list            (kinds and their scenes; still needs the dev server)
  *
+ * --style town                                stage it in that look's art (src/catalog/looks.ts); default classic
+ *
  * One scene of your own (any of these flags with --kind replaces the staged scenes with a single `custom` one):
  *   --ground meadow            the tile under and round the object (field, grass, meadow, pavement, walkway)
  *   --around pavement          a different tile round it than under it
@@ -94,7 +96,7 @@ function parseNeighbour(text) {
 function parseArgs(argv) {
   const args = {
     kind: null, variant: '0', recipe: null, town: null, looks: [], out: null, scenes: null, list: false, port: Number(process.env.PORT ?? 5188),
-    ground: null, around: null, neighbours: [], edge: null, rotation: 0, street: false, night: false, sweep: false, name: null,
+    ground: null, around: null, neighbours: [], edge: null, rotation: 0, street: false, night: false, sweep: false, name: null, style: 'classic',
   };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
@@ -120,6 +122,7 @@ function parseArgs(argv) {
     else if (flag === '--night') args.night = true;
     else if (flag === '--sweep') args.sweep = true;
     else if (flag === '--name') args.name = value();
+    else if (flag === '--style') args.style = value();
     else throw new Error(`Unknown argument: ${flag}`);
   }
   if (!args.list && [args.kind, args.recipe, args.town].filter(Boolean).length !== 1) throw new Error('Give exactly one of --kind, --recipe, --town (or --list)');
@@ -527,21 +530,20 @@ async function openGame(browser, url, scale) {
   return { page, errors, context };
 }
 
-async function readCatalog(page) {
-  const data = await page.evaluate(async () => {
-    const [objects, models, styles, config] = await Promise.all([
+async function readCatalog(page, style) {
+  const data = await page.evaluate(async (id) => {
+    const [objects, looks, config] = await Promise.all([
       import('/src/catalog/objects.ts'),
-      import('/src/catalog/models.ts'),
-      import('/src/render/modelStyles.ts'),
+      import('/src/catalog/looks.ts'),
       import('/src/game/config.ts'),
     ]);
     return {
       objects: JSON.parse(JSON.stringify(objects.OBJECTS)),
-      models: JSON.parse(JSON.stringify(models.MODELS)),
-      styles: JSON.parse(JSON.stringify(styles.MODEL_STYLES)),
+      models: JSON.parse(JSON.stringify(looks.LOOKS[id].models)),
+      styles: JSON.parse(JSON.stringify(looks.LOOKS[id].styles)),
       plot: { width: config.plot.width, depth: config.plot.depth, cell: config.CELL_SIZE },
     };
-  });
+  }, style);
   return new Catalog(data);
 }
 
@@ -695,12 +697,12 @@ async function contactSheet(darkroom, title, tiles, file, columns = 3, cell = 78
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const url = `http://127.0.0.1:${args.port}/`;
+  const url = `http://127.0.0.1:${args.port}/?look=${args.style}`;
   const browser = await chromium.launch({ channel: 'chromium' });
   try {
     // Small things are shot at three device pixels per CSS pixel: the camera cannot come closer than MIN_DISTANCE.
     let game = await openGame(browser, url, 2);
-    const catalog = await readCatalog(game.page);
+    const catalog = await readCatalog(game.page, args.style);
 
     if (args.list) {
       for (const kind of Object.keys(catalog.objects)) console.log(`${kind}: ${scenesFor(kind, 0, catalog).map((s) => s.name).join(', ')}`);

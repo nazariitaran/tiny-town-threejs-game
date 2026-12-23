@@ -1,6 +1,6 @@
 # Putting the rebuilt look in the game: plan
 
-Status: approved, with the recommended answer to every open question. Steps 1 and 2 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic; none were measured in the game.
+Status: approved, with the recommended answer to every open question. Steps 1 to 3 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in step 3, which were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -32,8 +32,13 @@ Notes on (b):
 Each step leaves the game working. The default stays `classic` until the last one.
 
 1. **Look plumbing, no visual change.** Done. New `src/catalog/looks.ts` (`LookId`, `DEFAULT_LOOK`, `isLookId`, `LookDef`); `GameSettings.look` in `src/persistence/SaveStore.ts` (settings are not the save format, so no migration); `?look=` beside the graphics override in `src/game/Game.ts`; the look passed to `ModelLibrary`, `LifeSystem`, `Environment`, `IconStudio`; model styles and heights read through the look. `MODELS` and `ModelId` are not renamed. New events `intent:set-look`, `look:changed`. Check: `npm run verify`, full e2e, baselines with zero diffs.
-2. **Game pack.** Done: 123 models and 27 materials, 8.95 MiB before step 7; the cinema's posters are split out and both looks pass the model tests. `LOOKS.town` still draws the classic art: step 3 points it at `TOWN_LOOK`. `assets-next/kit/pack-game.mjs` writes `public/assets/looks/town/{models,tex,look.json}` and a generated `src/catalog/models.town.ts`. GLBs carry material names only. `look.json` carries layer order, glow kind per palette cell and anchors (lamp head, mast heads). Check: `catalog.test.ts`, `roadModels.test.ts`, `parkingLayout.test.ts`, `splashSurface.glb.test.ts` run per look; failures become the modelling backlog.
-3. **New look in the game with option (a), day only, behind `?look=town`.** Check: asset gallery against the sheet; record draw calls, triangles, textures, load time.
+2. **Game pack.** Done: 123 models and 27 materials, 8.95 MiB before step 7; the cinema's posters are split out and both looks pass the model tests. `assets-next/kit/pack-game.mjs` writes `public/assets/looks/town/{models,tex,look.json}` and a generated `src/catalog/models.town.ts`. GLBs carry material names only. `look.json` carries layer order, glow kind per palette cell and anchors (lamp head, mast heads). Check: `catalog.test.ts`, `roadModels.test.ts`, `parkingLayout.test.ts`, `splashSurface.glb.test.ts` run per look; failures become the modelling backlog.
+3. **New look in the game with option (a), day only, behind `?look=town`.** Done: `src/render/lookMaterials.ts` builds the materials from `look.json`. Measured in the game, M2 Max, 1280 × 720, Medium, classic → town (draw calls / triangles / textures):
+   - sample town 113 / 186k / 30 → 330 / 410k / 65;
+   - asset gallery 111 / 163k / 30 → 353 / 398k / 65;
+   - stress town 33 / 331k / 30 → 151 / 902k / 67. About 310k of every town total lies outside the town, mostly the background ring (120k in classic).
+   - Every state held the screen's 120 fps. First load from the dev server 1.3 s against 0.4 s (one run each).
+   - Low downloads none of the normal and ORM maps (2.2 of the pack's 8.9 MiB).
 4. **Ground, lighting, depth (new look only).** One grass material with world-space UVs for terrain, lawns and grass fillers; lighting per look in `Environment`; camera near plane follows distance (0.2–2). Check: z-fight sweep, dawn/day/dusk/night shots, classic baselines unchanged.
 5. **Option (b).** A spike first, then the packer merge and `src/render/townMaterial.ts` (Standard, Lambert, depth and ghost variants). Check: pixel diff against step 3, sample town ≤ 150 draw calls, frame time, GPU memory. The riskiest step.
 6. **Night and convention features** (table below). Check: glow tests for the new look; `daynight`, `stadium-match`, `weather`, `pond`, `parking-cars` specs with `?look=town`.
@@ -70,7 +75,7 @@ Only the integrator edits the shared-contract files (`src/catalog/{models,object
 
 ## Risks
 - Shader composition in option (b) and its Lambert variant: spike before committing; (d) is the fallback.
-- Triangles: a stress town has 100 homes at about 2,000 triangles each plus the ring; it may exceed 400k. Not measured.
+- Triangles: a stress town has 100 homes at about 2,000 triangles each plus the ring; it does exceed 400k: 902k measured, 590k of it the town and most of the rest the background ring.
 - Lighting: only day and night values exist; dawn, dusk and rain need tuning by eye.
 - GPU memory: about 58 MB on Medium with 256² normals, by arithmetic.
 - Safari and Firefox are untested.

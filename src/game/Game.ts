@@ -201,7 +201,7 @@ export class Game {
     this.townRenderer.fieldSurface = this.environment;
     this.fx = new PlacementFx(this.scene, this.bus, fxRand);
     // Ambient cars use the cosmetic stream so they never shift gameplay variants.
-    this.life = new LifeSystem(this.scene, this.town, this.bus, fxRand, this.debug, boot.material, this.library.look);
+    this.life = new LifeSystem(this.scene, this.town, this.bus, fxRand, this.debug, this.library);
     this.nightLights = new NightLights(this.scene, this.library, this.town, this.bus, this.life, this.debug);
     this.birds = new BirdSystem(this.scene, this.town, this.seedValue ^ BIRD_SEED_SALT, this.debug, boot.material);
     this.installBirdDebug();

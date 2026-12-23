@@ -327,7 +327,8 @@ export class GhostPreview {
         if (!mesh.isMesh) return;
         mesh.castShadow = false;
         mesh.receiveShadow = false;
-        mesh.renderOrder = 11;
+        // Ghosts write no depth, so leaf cards go last or the foliage they cover would hide them.
+        mesh.renderOrder = isCutOut(mesh.material as THREE.Material) ? 12 : 11;
         mesh.material = this.ghostMaterial(mesh.material as THREE.Material);
       });
       group.visible = false;
@@ -346,6 +347,7 @@ export class GhostPreview {
       map: standard.map ?? null,
       color: standard.color ? standard.color.clone() : new THREE.Color('#ffffff'),
       vertexColors: standard.vertexColors ?? false,
+      side: isCutOut(source) ? THREE.DoubleSide : THREE.FrontSide,
       roughness: 0.8,
       metalness: 0,
       transparent: true,
@@ -405,6 +407,9 @@ export class GhostPreview {
     material.polygonOffsetUnits = offset ? -4 : 0;
   }
 }
+
+/** Leaf cards: seen from both sides, with holes. */
+const isCutOut = (material: THREE.Material): boolean => material.alphaTest > 0;
 
 /** A flat (y = 0) rectangular ring: 8 vertices (outer corners 0–3, inner 4–7), 8 triangles. */
 function rectRingGeometry(): THREE.BufferGeometry {

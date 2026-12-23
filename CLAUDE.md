@@ -32,7 +32,7 @@ npm run verify:visual  # ONLY tests/visual.spec.ts (the load → Start → road-
 npx playwright test tests/visual-regression.spec.ts   # screenshot baselines (darwin only, skipped elsewhere; a missing baseline FAILS)
 npm run build && npm run preview   # production build, served on PORT−1000 (default 4188)
 npm run inspect:canvas -- --state sample-town --run-id <id> --out artifacts/<id> [--mobile]   # needs a dev server; --mobile = 390×844
-npm run inspect:object -- --kind <kind> [--variant all] [--out artifacts/inspect/<kind>]   # stage a kind in the game and photograph it (contact sheets + z-fight counts); also --sweep (against every other kind), scene flags (--ground / --neighbour / --edge), --recipe / --town; needs a dev server, not preview
+npm run inspect:object -- --kind <kind> [--variant all] [--out artifacts/inspect/<kind>]   # stage a kind in the game and photograph it (contact sheets + z-fight counts); also --sweep (against every other kind), scene flags (--ground / --neighbour / --edge), --recipe / --town, --style town for the new look; needs a dev server, not preview
 npm run inspect:models # re-measure/verify the GLBs in public/assets/models (prints a report; add --three to load them via GLTFLoader)
 npm run gen:sfx        # regenerate src/audio/sfxTable.ts from scripts/data/audio.json
 npm run gen:licenses   # regenerate public/licenses.txt (runtime dependencies + licence texts; verify fails if stale)

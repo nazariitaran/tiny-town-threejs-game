@@ -18,6 +18,8 @@ export interface LookDef {
   cars: { urls: readonly [string, string, string, string]; scale: number };
   /** Approximate heights of the background ring's models at ring scale 1, world units. */
   ringHeights: Readonly<Record<'oak' | 'pine' | 'decor-rocks', number>>;
+  /** The look's material table, when its GLBs carry material names only. */
+  materials?: string;
   /** Where rain rings lie on the models. */
   splash: SplashTable;
 }
@@ -38,7 +40,7 @@ const CLASSIC: LookDef = {
 const TOWN_CAR = (name: string): string => `/assets/looks/town/models/car-${name}.glb`;
 
 /** The realistic look, packed by assets-next/kit/pack-game.mjs: true scale, so nothing is resized. */
-export const TOWN_LOOK: LookDef = {
+const TOWN: LookDef = {
   id: 'town',
   models: TOWN_MODELS,
   styles: {
@@ -47,13 +49,13 @@ export const TOWN_LOOK: LookDef = {
   },
   cars: { urls: [TOWN_CAR('sedan'), TOWN_CAR('hatchback'), TOWN_CAR('van'), TOWN_CAR('taxi')], scale: 1 },
   ringHeights: { oak: 0.59, pine: 0.65, 'decor-rocks': 0.16 },
+  materials: '/assets/looks/town/look.json',
   splash: TOWN_SPLASH,
 };
 
 export const LOOKS: Readonly<Record<LookId, LookDef>> = {
   classic: CLASSIC,
-  // Draws the classic art until the renderer can build TOWN_LOOK's materials.
-  town: { ...CLASSIC, id: 'town' },
+  town: TOWN,
 };
 
 export function isLookId(value: unknown): value is LookId {

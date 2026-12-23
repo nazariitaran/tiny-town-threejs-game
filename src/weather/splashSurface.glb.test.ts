@@ -1,7 +1,7 @@
 /** Each look's surface table against its GLBs, normalised as ModelLibrary does. */
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { LOOKS, TOWN_LOOK, type LookDef } from '../catalog/looks';
+import { LOOKS, type LookDef } from '../catalog/looks';
 import { ROUNDABOUT_ISLAND_MODEL, type ModelId } from '../catalog/models';
 import { OBJECT_KINDS, OBJECTS } from '../catalog/objects';
 import { CELL_SIZE } from '../game/config';
@@ -11,7 +11,7 @@ import { TownState } from '../town/TownState';
 import type { TownChange } from '../town/types';
 import { CLASSIC_SPLASH, rasterSplashSurface, SPLASH_GROUND, SPLASH_ROAD, SPLASH_SURFACE_STRIDE, SPLASH_TEXELS_PER_CELL, type SurfaceShape } from './splashSurface';
 
-const SPLASH_LOOKS: readonly LookDef[] = [LOOKS.classic, TOWN_LOOK];
+const SPLASH_LOOKS: readonly LookDef[] = Object.values(LOOKS);
 const SHAPED = Object.keys(CLASSIC_SPLASH.shapes) as ModelId[];
 /** Overlapping land shapes, each drawn over the last: checked as a whole, not shape by shape. */
 const LAYERED: readonly ModelId[] = ['roundabout'];

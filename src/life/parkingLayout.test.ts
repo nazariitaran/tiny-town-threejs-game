@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { LOOKS, TOWN_LOOK, type LookDef } from '../catalog/looks';
+import { LOOKS, type LookDef } from '../catalog/looks';
 import { OBJECTS } from '../catalog/objects';
 import { worldToCell } from '../game/config';
 import { objectOrigin } from '../render/objectPose';
@@ -112,7 +112,7 @@ interface Lot {
   solids: Face[];
 }
 
-const LOT_LOOKS: readonly LookDef[] = [LOOKS.classic, TOWN_LOOK];
+const LOT_LOOKS: readonly LookDef[] = Object.values(LOOKS);
 const lotsOf = new Map<LookDef, Lot[]>();
 
 function texelOf(u: number, v: number): string {

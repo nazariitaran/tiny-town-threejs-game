@@ -162,6 +162,35 @@ test('the look: saved for the next load, overridden by the URL, fixed until a re
   errors.expectNone();
 });
 
+for (const [look, own, other] of [
+  ['classic', '/assets/models/', '/assets/looks/town/'],
+  ['town', '/assets/looks/town/', '/assets/models/'],
+] as const) {
+  test(`the ${look} look draws a whole town and downloads only its own art`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors = trackErrors(page);
+    const urls: string[] = [];
+    page.on('request', (request) => urls.push(new URL(request.url()).pathname));
+    await gotoTitle(page, `?look=${look}`);
+    await applyState(page, 'sample-town');
+    const { render } = await diagnostics(page);
+    expect(render.objects).toBeGreaterThan(0);
+    expect(render.trianglesEstimate).toBeGreaterThan(0);
+    expect(urls.some((url) => url.startsWith(own))).toBe(true);
+    expect(urls.filter((url) => url.startsWith(other))).toEqual([]);
+    errors.expectNone();
+  });
+}
+
+test('the town look on Low skips the maps Lambert cannot use', async ({ page }) => {
+  const files: string[] = [];
+  page.on('request', (request) => files.push(new URL(request.url()).pathname));
+  await gotoTitle(page, '?look=town&graphics=low');
+  expect((await diagnostics(page)).graphics.material).toBe('lambert');
+  expect(files.filter((file) => /_albedo\.webp$/.test(file)).length).toBeGreaterThan(0);
+  expect(files.filter((file) => /_(normal|orm)\.webp$/.test(file))).toEqual([]);
+});
+
 test.describe('Retina screen (DPR 2)', () => {
   test.use({ deviceScaleFactor: 2 });
 
