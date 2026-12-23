@@ -35,6 +35,9 @@ const EXTRA = {
   'lily-pads-c': { offset: FLOAT },
   // Scaled so the raft clears the banks of a one-cell-wide pond.
   'bird-house': { scale: 0.85, offset: FLOAT },
+  // The tallest, with the game's ±12 % of size, stays under the church tower.
+  pine: { scale: 0.9 },
+  'pine-far': { scale: 0.9 },
   // Its masts light the whole model on match nights.
   stadium: { glow: 'floodlight' },
 };

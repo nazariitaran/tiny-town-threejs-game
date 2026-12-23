@@ -202,8 +202,8 @@ function porch(m) {
     roof(m, { type: 'gable', w: W, d: D, rise: R, c: 'slate', tint: SLATE, at: [0, 0, EH], over: 0.022, overEnd: 0.014, th: 0.01, trim: 'woodDark', gutter: null, ridge: null });
     // The ridge ends 0.006 proud of the bargeboards: the kit's own stops 0.002 off them.
     m.rod([0, -D / 2 - 0.02, EH + R + 0.01], [0, D / 2 + 0.016, EH + R + 0.01], 0.011, { c: 'slate', tint: SLATE, g: 0.45, sides: 6 });
-    m.box(0.012, 0.012, 0.022, { c: 'lampGlass', at: [0, -0.02, EH - 0.04] });
-    m.box(0.016, 0.016, 0.004, { c: 'metalBlack', at: [0, -0.02, EH - 0.018] });
+    m.box(0.02, 0.02, 0.03, { c: 'lampGlass', at: [0, -0.03, EH - 0.048] });
+    m.box(0.026, 0.026, 0.005, { c: 'metalBlack', at: [0, -0.03, EH - 0.018] });
     m.box(W - 0.04, D + 0.03, 0.012, { c: 'paving', tint: '#c9c0ad', at: [0, -0.012, 0.018], uv: { scale: 0.5 } });
   });
 }
@@ -225,7 +225,10 @@ function churchyard(m) {
   run(EX, WY - 0.017, EX, -0.1);
   for (const x of [X - 0.1, X + 0.1]) {
     m.box(0.046, 0.046, 0.125, { ...ASHLAR, at: [x, WY, 0], open: 'b' });
-    m.cone(0.036, 0.022, { ...ASHLAR, sides: 4, at: [x, WY, 0.125], phase: 45 });
+    // A lantern on each pier: the only light the build camera sees, as the porch roof hides its lamp.
+    m.box(0.032, 0.032, 0.006, { c: 'metalBlack', at: [x, WY, 0.125] });
+    m.box(0.024, 0.024, 0.032, { c: 'lampGlass', at: [x, WY, 0.131] });
+    m.cone(0.024, 0.014, { c: 'metalBlack', sides: 4, at: [x, WY, 0.163], phase: 45 });
   }
   // Noticeboard beside the gate.
   m.group({ at: [0.2, -0.86, 0], rz: -8 }, () => {

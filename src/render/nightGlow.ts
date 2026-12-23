@@ -126,7 +126,7 @@ export const DEFAULT_GLOW_TUNING: Readonly<GlowTuning> = {
   floodlight: 2.6,
   headlights: 2.8,
   shop: 2,
-  ember: 1.6,
+  ember: 2,
   floodLit: 2.1,
   lampOnFrom: 0.3,
   lampOnTo: 0.42,

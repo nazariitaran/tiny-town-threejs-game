@@ -56,7 +56,7 @@ export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
   'parking-medium': M('parking-medium'),
   'parking-small': M('parking-small'),
   'pavement-tile': M('pavement-tile'),
-  pine: M('pine', 1, { sway: true }),
+  pine: M('pine', 0.9, { sway: true }),
   planter: M('planter'),
   'pond-edge-a': M('pond-edge-a'),
   'pond-edge-a-lawn': M('pond-edge-a-lawn'),
@@ -141,5 +141,5 @@ export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
 /** Simpler trees for the background ring. */
 export const TOWN_RING: Readonly<Partial<Record<ModelId, ModelSpec>>> = {
   oak: M('oak-far', 1, { sway: true }),
-  pine: M('pine-far', 1, { sway: true }),
+  pine: M('pine-far', 0.9, { sway: true }),
 };

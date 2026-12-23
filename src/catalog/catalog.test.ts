@@ -613,8 +613,12 @@ describe('the town look is drawn to true scale (1 world unit = 8 m)', () => {
     expect(metres(id)).toBeLessThan(to);
   });
 
-  it('the pine keeps its modelled height under the stretch the classic pine needs', () => {
-    expect(metres('pine', heightScale(OBJECTS.pine))).toBeCloseTo(1.8 * 8, 1);
+  it('the tallest tree the game draws stays under the church tower', () => {
+    const TREE_JITTER = 1.12;
+    expect(metres('pine', heightScale(OBJECTS.pine))).toBeCloseTo(13, 0);
+    for (const kind of ['pine', 'oak', 'birch'] as const) {
+      for (const id of OBJECTS[kind].models) expect(metres(id, heightScale(OBJECTS[kind])) * TREE_JITTER, id).toBeLessThan(metres('church'));
+    }
   });
 
   it('the stadium floodlights are the tallest thing', () => {

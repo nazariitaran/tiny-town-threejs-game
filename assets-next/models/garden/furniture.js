@@ -195,8 +195,8 @@ function barbecue() {
     m.lathe([[0.009, 0.054], [0.028, 0.064], [RF, FLOOR]], { c: ENAMEL, sides: N, smooth: 'all', capTop: false });
     m.lathe([[RF, FLOOR], [RB, FLOOR], [RB, RIM + 0.001]], { c: 'metalMid', sides: N, capTop: false, capBottom: false });
     m.lathe([[RB, RIM + 0.001], [RF, FLOOR]], { c: 'charcoalGrill', sides: N, capTop: false, capBottom: false, g: 0.2 });
-    ring(m, 0.019, RF, FLOOR, { c: 'black', sides: N, g: 0.9 });
-    m.lathe([[0.021, RIM - 0.0064], [0.008, RIM - 0.0035], [0, RIM - 0.003]], { c: 'ember', sides: 6, smooth: false, capBottom: false });
+    ring(m, 0.028, RF, FLOOR, { c: 'black', sides: N, g: 0.9 });
+    m.lathe([[0.0295, FLOOR - 0.002], [0.024, RIM - 0.0042], [0.01, RIM - 0.0034], [0, RIM - 0.003]], { c: 'ember', sides: 8, smooth: false, capBottom: false });
     for (const i of [-1.5, -0.5, 0.5, 1.5]) {
       const y = i * 0.0135, hx = Math.sqrt((R - 0.001) ** 2 - y * y);
       m.rod([-hx, y, RIM - 0.0012], [hx, y, RIM - 0.0012], 0.0007, { c: 'metalLight', sides: 3 });

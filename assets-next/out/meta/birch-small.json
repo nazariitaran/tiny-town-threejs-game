@@ -13,9 +13,9 @@
  "notes": "A young birch about 6 m tall, a few years after planting: a thin white stem between two round stakes with a rubber tie, in a mulched pit, with short upswept twigs and a small upright crown.",
  "source": "models/trees/birch.js",
  "stats": {
-  "tris": 440,
+  "tris": 456,
   "culled": 8,
-  "source": 442,
+  "source": 458,
   "overlaps": 0,
   "materials": [
    "bark",
@@ -44,7 +44,7 @@
   "wire": "renders/birch-small/wire.png"
  },
  "exported": {
-  "triangles": 440,
+  "triangles": 456,
   "degenerate": 0
  }
 }

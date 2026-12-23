@@ -3702,9 +3702,9 @@
    ],
    "source": "models/civic/church.js",
    "stats": {
-    "tris": 4531,
-    "culled": 1268,
-    "source": 4546,
+    "tris": 4571,
+    "culled": 1278,
+    "source": 4594,
     "overlaps": 86,
     "materials": [
      "bark",
@@ -3737,13 +3737,13 @@
     "wire": "renders/church/wire.png"
    },
    "exported": {
-    "triangles": 4531,
+    "triangles": 4571,
     "degenerate": 0
    },
    "glb": "out/church.glb",
-   "triangles": 4531,
-   "vertices": 7205,
-   "bytes": 299020,
+   "triangles": 4571,
+   "vertices": 7277,
+   "bytes": 301852,
    "materials": [
     "bark",
     "concrete",
@@ -3764,7 +3764,7 @@
    "max": [
     0.7494,
     1.855,
-    0.9705
+    0.97
    ],
    "current": [
     {
@@ -8647,9 +8647,9 @@
    "notes": "A slender silver birch about 9 m tall: a white trunk with dark scars and an old furrowed foot, ascending boughs whose dark twigs arch over and weep, an airy crown of small hanging leaves.",
    "source": "models/trees/birch.js",
    "stats": {
-    "tris": 659,
-    "culled": 31,
-    "source": 654,
+    "tris": 700,
+    "culled": 35,
+    "source": 703,
     "overlaps": 0,
     "materials": [
      "bark",
@@ -8677,13 +8677,13 @@
     "wire": "renders/birch/wire.png"
    },
    "exported": {
-    "triangles": 659,
+    "triangles": 700,
     "degenerate": 0
    },
    "glb": "out/birch.glb",
-   "triangles": 659,
-   "vertices": 1026,
-   "bytes": 47272,
+   "triangles": 700,
+   "vertices": 1124,
+   "bytes": 51052,
    "materials": [
     "bark",
     "leafcard",
@@ -8735,9 +8735,9 @@
    "notes": "A young birch about 6 m tall, a few years after planting: a thin white stem between two round stakes with a rubber tie, in a mulched pit, with short upswept twigs and a small upright crown.",
    "source": "models/trees/birch.js",
    "stats": {
-    "tris": 440,
+    "tris": 456,
     "culled": 8,
-    "source": 442,
+    "source": 458,
     "overlaps": 0,
     "materials": [
      "bark",
@@ -8766,13 +8766,13 @@
     "wire": "renders/birch-small/wire.png"
    },
    "exported": {
-    "triangles": 440,
+    "triangles": 456,
     "degenerate": 0
    },
    "glb": "out/birch-small.glb",
-   "triangles": 440,
-   "vertices": 677,
-   "bytes": 34556,
+   "triangles": 456,
+   "vertices": 721,
+   "bytes": 36232,
    "materials": [
     "bark",
     "leafcard",
@@ -12215,9 +12215,9 @@
    "notes": "A black enamel kettle barbecue on three legs (two wheeled): glowing coals under a wire grate with two sausages on it, the lid parked in its holder behind the bowl, a slatted side shelf with tongs, buns and sauces, a sack of charcoal beside it.",
    "source": "models/garden/furniture.js",
    "stats": {
-    "tris": 511,
+    "tris": 533,
     "culled": 81,
-    "source": 592,
+    "source": 614,
     "overlaps": 0,
     "materials": [
      "planks",
@@ -12242,13 +12242,13 @@
     "wire": "renders/barbecue/wire.png"
    },
    "exported": {
-    "triangles": 511,
+    "triangles": 533,
     "degenerate": 0
    },
    "glb": "out/barbecue.glb",
-   "triangles": 511,
-   "vertices": 680,
-   "bytes": 30424,
+   "triangles": 533,
+   "vertices": 730,
+   "bytes": 32356,
    "materials": [
     "planks",
     "tt-palette"

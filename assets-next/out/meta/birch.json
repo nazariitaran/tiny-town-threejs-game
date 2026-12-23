@@ -13,9 +13,9 @@
  "notes": "A slender silver birch about 9 m tall: a white trunk with dark scars and an old furrowed foot, ascending boughs whose dark twigs arch over and weep, an airy crown of small hanging leaves.",
  "source": "models/trees/birch.js",
  "stats": {
-  "tris": 659,
-  "culled": 31,
-  "source": 654,
+  "tris": 700,
+  "culled": 35,
+  "source": 703,
   "overlaps": 0,
   "materials": [
    "bark",
@@ -43,7 +43,7 @@
   "wire": "renders/birch/wire.png"
  },
  "exported": {
-  "triangles": 659,
+  "triangles": 700,
   "degenerate": 0
  }
 }

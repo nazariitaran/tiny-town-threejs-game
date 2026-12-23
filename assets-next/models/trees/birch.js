@@ -13,14 +13,47 @@ function trunkAt(pts, radii, z) {
   return { x: lerp(pts[i][0], pts[i + 1][0], t), y: lerp(pts[i][1], pts[i + 1][1], t), r: lerp(radii[i], radii[i + 1], t) };
 }
 
-/** Dark lens-shaped scars hugging a birch trunk: each is [height, bearing in degrees, half-span in degrees, half-height]. */
-function marks(m, pts, radii, list) {
+/**
+ * Dark lens-shaped scars wrapped round a birch trunk: each is [height, bearing in degrees, half-span in degrees,
+ * half-height]. They follow the trunk's flat sides, a low ridge whose edges run into the bark, so nothing shows behind.
+ */
+function marks(m, pts, radii, sides, list) {
+  const step = 360 / sides;
+  // Where `tube` puts the trunk's first edge.
+  const first = (Math.atan2(pts[1][0] - pts[0][0], pts[0][1] - pts[1][1]) * 180) / Math.PI;
   for (const [z, deg, span, hh] of list) {
-    const { x, y, r } = trunkAt(pts, radii, z);
-    const P = (d, lift, dz) => [x + Math.cos(rad(d)) * (r + lift), y + Math.sin(rad(d)) * (r + lift), z + dz];
-    const L = P(deg - span, 0.003, 0), R = P(deg + span, 0.003, 0), B = P(deg, 0.0055, -hh), T = P(deg, 0.0055, hh);
-    m.tri(L, B, T, { c: 'trunkBirchMark', g: 0.5 });
-    m.tri(B, R, T, { c: 'trunkBirchMark', g: 0.5 });
+    const bearings = [deg - span];
+    for (let k = Math.ceil((deg - span - first) / step); first + k * step < deg + span; k++) {
+      const edge = first + k * step;
+      if (edge > deg - span + 8 && edge < deg + span - 8) bearings.push(edge);
+    }
+    bearings.push(deg + span);
+    const P = (d, lift, dz) => {
+      const { x, y, r } = trunkAt(pts, radii, z + dz);
+      const off = (((d - first) % step) + step) % step;
+      const side = (r * Math.cos(rad(step / 2))) / Math.cos(rad(off - step / 2)) + lift;
+      return [x + Math.cos(rad(d)) * side, y + Math.sin(rad(d)) * side, z + dz];
+    };
+    const SUNK = -0.001, RIDGE = 0.0045;
+    const cols = bearings.map((d, i) => {
+      if (i === 0 || i === bearings.length - 1) return [P(d, SUNK, 0)];
+      const h = hh * Math.sqrt(1 - ((d - deg) / span) ** 2);
+      return [P(d, SUNK, -h), P(d, RIDGE, 0), P(d, SUNK, h)];
+    });
+    const o = { c: 'trunkBirchMark', g: 0.5 };
+    for (let i = 0; i + 1 < cols.length; i++) {
+      const [a, b] = [cols[i], cols[i + 1]];
+      if (a.length === 1) {
+        m.tri(a[0], b[0], b[1], o);
+        m.tri(a[0], b[1], b[2], o);
+      } else if (b.length === 1) {
+        m.tri(a[0], b[0], a[1], o);
+        m.tri(a[1], b[0], a[2], o);
+      } else {
+        m.poly([a[0], b[0], b[1], a[1]], o);
+        m.poly([a[1], b[1], b[2], a[2]], o);
+      }
+    }
   }
 }
 
@@ -28,8 +61,11 @@ function marks(m, pts, radii, list) {
 function fissures(m, pts, radii, z0, list) {
   for (const [deg, span, h] of list) {
     const a = trunkAt(pts, radii, z0), b = trunkAt(pts, radii, z0 + h);
-    const P = (t, d, z) => [t.x + Math.cos(rad(d)) * (t.r + 0.004), t.y + Math.sin(rad(d)) * (t.r + 0.004), z];
-    m.tri(P(a, deg - span, z0), P(a, deg + span, z0), P(b, deg + span * 0.2, z0 + h), { c: 'trunkBirchMark', g: 0.4 });
+    const P = (t, d, z, lift) => [t.x + Math.cos(rad(d)) * (t.r + lift), t.y + Math.sin(rad(d)) * (t.r + lift), z];
+    // A ridge, its sides run into the bark.
+    const foot = P(a, deg, z0, 0.006), top = P(b, deg + span * 0.2, z0 + h, -0.001);
+    m.tri(P(a, deg - span, z0, -0.003), foot, top, { c: 'trunkBirchMark', g: 0.4 });
+    m.tri(foot, P(a, deg + span, z0, -0.003), top, { c: 'trunkBirchMark', g: 0.4 });
   }
 }
 
@@ -67,7 +103,7 @@ function birch() {
   tube(m, [pts[0], [0.003, 0, 0.05], [0.0033, 0, 0.057]], [radii[0] + 0.003, 0.033, 0.027], { sides: 7, tint: '#8f8a86', cap: false });
   tube(m, [[0.003, 0, 0.05], ...pts.slice(1)], [0.03, ...radii.slice(1)], { sides: 7, c: 'plaster', tint: WHITE });
   fissures(m, pts, radii, 0.045, [[25, 22, 0.05], [100, 14, 0.028], [155, 26, 0.1], [225, 16, 0.035], [285, 24, 0.07]]);
-  marks(m, pts, radii, [
+  marks(m, pts, radii, 7, [
     [0.15, 250, 64, 0.012], [0.2, 30, 50, 0.008], [0.25, 150, 46, 0.007], [0.31, 300, 56, 0.009], [0.37, 90, 44, 0.006],
     [0.43, 220, 52, 0.009], [0.49, 340, 44, 0.007], [0.56, 150, 46, 0.007], [0.62, 60, 40, 0.006], [0.68, 270, 44, 0.007],
     [0.75, 180, 40, 0.005], [0.8, 40, 40, 0.006],
@@ -101,7 +137,7 @@ function birchSmall() {
   const pts = [[0, 0, 0], [0.003, 0.002, 0.2], [-0.004, 0, 0.42], [0.002, -0.002, 0.6], [0, 0, 0.72]];
   const radii = [0.02, 0.015, 0.011, 0.007, 0.003];
   tube(m, pts, radii, { sides: 6, c: 'plaster', tint: WHITE });
-  marks(m, pts, radii, [[0.06, 240, 60, 0.008], [0.12, 40, 50, 0.006], [0.19, 300, 50, 0.006], [0.26, 140, 46, 0.005], [0.33, 250, 46, 0.005], [0.4, 20, 44, 0.004]]);
+  marks(m, pts, radii, 6, [[0.06, 240, 60, 0.008], [0.12, 40, 50, 0.006], [0.19, 300, 50, 0.006], [0.26, 140, 46, 0.005], [0.33, 250, 46, 0.005], [0.4, 20, 44, 0.004]]);
 
   // Planted a few years ago: a mulched pit, two round stakes and a rubber tie.
   m.lathe([[0.115, 0.014], [0.108, 0.027], [0.05, 0.029], [0, 0.029]], { c: 'soil', tint: '#7a5c46', sides: 12, capBottom: false });
