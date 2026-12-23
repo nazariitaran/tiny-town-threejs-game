@@ -22,8 +22,8 @@ export const LANE = 0.18;
 export const DASH = [0.125, 0.375];
 
 const ROAD = '#6a6e78';
-// Textures repeat every 0.5 (asphalt, tarmac, paving), 1 (concrete) or, scaled here, 0.25 (setts, gravel) and
-// 0.125 (tactile blisters): all divide a tile and none is slid, so surfaces run on from piece to piece.
+// Textures repeat every 0.5 (asphalt, tarmac, paving), 1 (concrete) or, scaled here, 0.25 (setts, gravel):
+// all divide a tile and none is slid, so surfaces run on from piece to piece.
 // Stone (0.42) is kept to the path hub, which never butts against a copy of itself.
 export const FINISH = {
   asphalt: { c: 'asphalt', tint: ROAD },
@@ -34,7 +34,6 @@ export const FINISH = {
   kerbFace: { c: 'concrete', tint: '#aaa598' },
   footway: { c: 'tarmac', tint: '#9b9a98' },
   paving: { c: 'paving', tint: '#cfc8ba' },
-  tactile: { c: 'paving', tint: '#c9a860', uv: { scale: 0.25 } },
   setts: { c: 'cobble', tint: '#a9755f', uv: { scale: 5 / 6 } },
   settsGrey: { c: 'cobble', tint: '#8f8d89', uv: { scale: 5 / 6 } },
   gravel: { c: 'gravel', tint: '#f1e7d5', uv: { scale: 0.625 } },
@@ -44,7 +43,7 @@ export const FINISH = {
   slabB: { c: 'concrete', tint: '#a8a295' },
   bed: { c: 'soil', tint: '#8a6a50' },
 };
-const WALL = { kerb: 'kerbFace', footway: 'kerbFace', paving: 'kerbFace', tactile: 'kerbFace', grassField: 'soil', setts: 'setts', settsGrey: 'settsGrey' };
+const WALL = { kerb: 'kerbFace', footway: 'kerbFace', paving: 'kerbFace', grassField: 'soil', setts: 'setts', settsGrey: 'settsGrey' };
 /** Options for a kit primitive in a finish: m.box(w, d, h, { ...finish('kerb'), at }). */
 export const finish = (name) => FINISH[name] || { c: name };
 

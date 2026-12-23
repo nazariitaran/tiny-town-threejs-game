@@ -7,7 +7,7 @@
  ],
  "footprint": null,
  "order": 22,
- "notes": "The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road and laid in blister paving.",
+ "notes": "The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road.",
  "source": "models/roads/tiles.js",
  "stats": {
   "tris": 146,
@@ -17,7 +17,6 @@
   "materials": [
    "asphalt",
    "concrete",
-   "paving",
    "tt-palette"
   ]
  },

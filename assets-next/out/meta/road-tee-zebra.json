@@ -7,7 +7,7 @@
  ],
  "footprint": null,
  "order": 21,
- "notes": "The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road and laid in blister paving.",
+ "notes": "The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road.",
  "source": "models/roads/tiles.js",
  "stats": {
   "tris": 112,
@@ -17,7 +17,6 @@
   "materials": [
    "asphalt",
    "concrete",
-   "paving",
    "tt-palette"
   ]
  },

@@ -22,13 +22,13 @@ function edgeStrip(S, y0, y1) {
 
 /**
  * A junction's kerb corner, in the frame's north-east: a concrete quadrant and the gutter round it,
- * about the tile corner. `dropped` makes it a crossing's corner in blister paving; its arc is lowered afterwards.
+ * about the tile corner. `dropped` makes it a crossing's corner; its arc is lowered afterwards.
  */
 function roundCorner(S, dropped) {
   const c = [0.5, 0.5];
   // The gutter's edge is a soft change of tone and turns on one corner; the kerb is the line that shows.
   const inner = arc(c, 0.5 - K, steps(180, 270, dropped ? 2 : 3)), outer = arc(c, 0.5 - G, steps(180, 270, 2));
-  S.fan(c, inner, dropped ? 'tactile' : 'kerb', HI);
+  S.fan(c, inner, 'kerb', HI);
   S.band(inner, outer, 'gutter');
   S.fan([G, G], outer, 'asphalt');
   return dropped ? inner.slice(1, -1) : [];
@@ -94,11 +94,7 @@ function straight({ joint = '', zebraOn = false } = {}) {
       } else if (!joint.includes(side)) dash(S);
     });
   }
-  if (zebraOn) {
-    S.frame({ turn: 1 }, () => zebra(S, -0.12, 0.12, ZEBRA_4));
-    // Blister paving where the crossing meets each footway.
-    for (const x of [-0.5, K]) S.paintRect(x, -0.125, x + KERB_W, 0.125, 'tactile', HI);
-  }
+  if (zebraOn) S.frame({ turn: 1 }, () => zebra(S, -0.12, 0.12, ZEBRA_4));
   return tileMesh(S, 'ns', joint);
 }
 
@@ -240,9 +236,9 @@ export const models = [
   road('road-end', 14, 'Road: dead end', 'Cul-de-sac open to the south with a round end to turn in and a trench reinstated in fresh asphalt.', () => end()),
   road('road-end-verge', 15, 'Road: dead-end verge', 'The grass that fills the two corners the round end leaves open: one flat top at ground level, no walls.', endVerge),
   road('road-single', 16, 'Road: lone block', 'A lone road block closed on all sides: a rounded square of asphalt inside a kerb, with a manhole cover and grass in the four corners.', single),
-  road('road-crossing', 20, 'Zebra crossing: straight', 'The straight with a zebra crossing: four bars, a stop line on each approach lane, a solid centre line up to it and buff blister paving across both footways.', () => straight({ zebraOn: true })),
-  road('road-tee-zebra', 21, 'Zebra crossing: tee', 'The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road and laid in blister paving.', () => tee({ zebraOn: true })),
-  road('road-cross-zebra', 22, 'Zebra crossing: crossroads', 'The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road and laid in blister paving.', () => crossRoads({ zebraOn: true })),
+  road('road-crossing', 20, 'Zebra crossing: straight', 'The straight with a zebra crossing: four bars, a stop line on each approach lane and a solid centre line up to it.', () => straight({ zebraOn: true })),
+  road('road-tee-zebra', 21, 'Zebra crossing: tee', 'The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road.', () => tee({ zebraOn: true })),
+  road('road-cross-zebra', 22, 'Zebra crossing: crossroads', 'The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road.', () => crossRoads({ zebraOn: true })),
   ...JOINTS.flatMap(([piece, build, sets]) =>
     sets.map((joint) => road(`road-joint-${piece}-${joint}`, jointOrder++, `Car-park joint: ${piece} ${joint.toUpperCase()}`, `The ${piece} without its centre line on the side${joint.length > 1 ? 's' : ''} ${joint.toUpperCase().split('').join(', ')}, where it joins a car park.`, () => build({ joint })))),
 ];

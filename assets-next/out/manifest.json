@@ -4707,17 +4707,16 @@
    ],
    "footprint": null,
    "order": 20,
-   "notes": "The straight with a zebra crossing: four bars, a stop line on each approach lane, a solid centre line up to it and buff blister paving across both footways.",
+   "notes": "The straight with a zebra crossing: four bars, a stop line on each approach lane and a solid centre line up to it.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 114,
+    "tris": 86,
     "culled": 0,
-    "source": 114,
+    "source": 86,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4739,17 +4738,16 @@
     "wire": "renders/road-crossing/wire.png"
    },
    "exported": {
-    "triangles": 114,
+    "triangles": 86,
     "degenerate": 0
    },
    "glb": "out/road-crossing.glb",
-   "triangles": 114,
-   "vertices": 156,
-   "bytes": 11396,
+   "triangles": 86,
+   "vertices": 120,
+   "bytes": 8828,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -4790,7 +4788,7 @@
    ],
    "footprint": null,
    "order": 21,
-   "notes": "The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road and laid in blister paving.",
+   "notes": "The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road.",
    "source": "models/roads/tiles.js",
    "stats": {
     "tris": 112,
@@ -4800,7 +4798,6 @@
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4828,11 +4825,10 @@
    "glb": "out/road-tee-zebra.glb",
    "triangles": 112,
    "vertices": 146,
-   "bytes": 11056,
+   "bytes": 9948,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -4873,7 +4869,7 @@
    ],
    "footprint": null,
    "order": 22,
-   "notes": "The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road and laid in blister paving.",
+   "notes": "The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road.",
    "source": "models/roads/tiles.js",
    "stats": {
     "tris": 146,
@@ -4883,7 +4879,6 @@
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4911,11 +4906,10 @@
    "glb": "out/road-cross-zebra.glb",
    "triangles": 146,
    "vertices": 188,
-   "bytes": 12792,
+   "bytes": 11688,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -7152,14 +7146,13 @@
    "notes": "The zebra-straight without its centre line on the side N, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 112,
+    "tris": 84,
     "culled": 0,
-    "source": 112,
+    "source": 84,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -7181,17 +7174,16 @@
     "wire": "renders/road-joint-zebra-straight-n/wire.png"
    },
    "exported": {
-    "triangles": 112,
+    "triangles": 84,
     "degenerate": 0
    },
    "glb": "out/road-joint-zebra-straight-n.glb",
-   "triangles": 112,
-   "vertices": 152,
-   "bytes": 11280,
+   "triangles": 84,
+   "vertices": 116,
+   "bytes": 8712,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -7235,14 +7227,13 @@
    "notes": "The zebra-straight without its centre line on the sides N, S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 110,
+    "tris": 82,
     "culled": 0,
-    "source": 110,
+    "source": 82,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -7264,17 +7255,16 @@
     "wire": "renders/road-joint-zebra-straight-ns/wire.png"
    },
    "exported": {
-    "triangles": 110,
+    "triangles": 82,
     "degenerate": 0
    },
    "glb": "out/road-joint-zebra-straight-ns.glb",
-   "triangles": 110,
-   "vertices": 148,
-   "bytes": 11140,
+   "triangles": 82,
+   "vertices": 112,
+   "bytes": 8572,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
