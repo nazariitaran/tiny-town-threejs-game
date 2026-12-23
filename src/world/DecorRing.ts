@@ -6,7 +6,8 @@
  *  3. a forest belt, thinned where it would show behind the top bar at DEFAULT_POSE.
  */
 import * as THREE from 'three';
-import { MODELS, type ModelId } from '../catalog/models';
+import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
+import type { ModelId } from '../catalog/models';
 import { defaultPoseFor, type CameraPose } from '../interaction/CameraController';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { createSeededRandom } from '../utils/random';
@@ -84,17 +85,12 @@ function makeTopBandTest(): (x: number, y0: number, y1: number, z: number) => bo
 
 /** Ring scales are planned for a 0.36 tree scale; this maps them onto the catalog's scale. */
 const RING_SCALE_BASE = 0.36;
-export const TEMPLATE_RESCALE: Readonly<Record<DecorId, number>> = {
-  'oak': RING_SCALE_BASE / MODELS['oak'].scale,
-  'pine': RING_SCALE_BASE / MODELS['pine'].scale,
-  'decor-rocks': 1,
-};
-
-/** Approximate model height at ring scale 1, for the top-band test. */
-const MODEL_HEIGHT: Readonly<Record<DecorId, number>> = { 'oak': 0.72, 'pine': 0.72, 'decor-rocks': 0.2 };
+export function templateRescale(look: LookDef, id: DecorId): number {
+  return id === 'decor-rocks' ? 1 : RING_SCALE_BASE / look.models[id].scale;
+}
 
 /** Deterministic placement around the live plot, sorted nearest first. */
-export function planDecor(): DecorInstance[] {
+export function planDecor(look: LookDef = LOOKS[DEFAULT_LOOK]): DecorInstance[] {
   const rng = createSeededRandom(DECOR_SEED);
   const halfX = plotHalfX();
   const halfZ = plotHalfZ();
@@ -122,7 +118,7 @@ export function planDecor(): DecorInstance[] {
     const squash = opts.squash ?? 1;
     const sink = opts.sink ?? 0;
     const y = terrainHeight(x, z) - 0.04;
-    const height = MODEL_HEIGHT[model] * scale * squash;
+    const height = look.ringHeights[model] * scale * squash;
     if (inTopBand(x, y, y + height * (1 - sink), z)) return false;
     if (opts.spacing !== false) {
       const footprint = 0.28 * scale;
@@ -244,7 +240,7 @@ export class DecorRing {
 
   populate(library: ModelLibrary): void {
     this.clear();
-    const plan = planDecor();
+    const plan = planDecor(library.look);
     const instance = new THREE.Matrix4();
     const rotation = new THREE.Quaternion();
     const position = new THREE.Vector3();
@@ -262,7 +258,7 @@ export class DecorRing {
         mesh.name = `decor:${id}`;
         mesh.castShadow = false;
         mesh.receiveShadow = false;
-        const rescale = TEMPLATE_RESCALE[id];
+        const rescale = templateRescale(library.look, id);
         this.angles.push(items.map((item) => Math.atan2(item.z, item.x)));
         items.forEach((item, index) => {
           const s = item.scale * rescale;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { LOOKS } from '../catalog/looks';
 import { OBJECT_KINDS, objectDef } from '../catalog/objects';
 import { edgeOrigin, hasJitter, objectOrigin, objectPose, styleMatrix, styleScale } from './objectPose';
 
@@ -51,13 +52,13 @@ describe('object and edge matrices', () => {
     expect(new THREE.Vector3(1, 0, 0).transformDirection(across).z).toBeCloseTo(-1);
   });
 
-  it('reads MODEL_STYLES scales (the ones the old ghost missed) and defaults to none', () => {
-    expect(styleScale('bush')).toEqual([1, 0.58, 1]);
-    expect(styleScale('fence-tall')).toEqual([1, 1.8, 1]);
-    expect(styleScale('fence-low')).toEqual([1, 1.4, 1]);
-    expect(styleScale('lamppost')).toEqual([1.5, 1, 1.15]);
-    expect(styleScale('hedge')).toEqual([1.12, 1, 1]);
-    expect(styleScale('cottage')).toEqual([1, 1, 1]);
-    expect(styleMatrix('cottage', new THREE.Matrix4()).equals(new THREE.Matrix4())).toBe(true);
+  it('reads the style scales of the look (the ones the old ghost missed) and defaults to none', () => {
+    expect(styleScale(LOOKS.classic, 'bush')).toEqual([1, 0.58, 1]);
+    expect(styleScale(LOOKS.classic, 'fence-tall')).toEqual([1, 1.8, 1]);
+    expect(styleScale(LOOKS.classic, 'fence-low')).toEqual([1, 1.4, 1]);
+    expect(styleScale(LOOKS.classic, 'lamppost')).toEqual([1.5, 1, 1.15]);
+    expect(styleScale(LOOKS.classic, 'hedge')).toEqual([1.12, 1, 1]);
+    expect(styleScale(LOOKS.classic, 'cottage')).toEqual([1, 1, 1]);
+    expect(styleMatrix(LOOKS.classic, 'cottage', new THREE.Matrix4()).equals(new THREE.Matrix4())).toBe(true);
   });
 });

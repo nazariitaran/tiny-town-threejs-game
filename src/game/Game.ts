@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { AudioManager } from '../audio/AudioManager';
-import { MODELS } from '../catalog/models';
+import { isLookId, LOOKS, type LookId } from '../catalog/looks';
 import { FpsMeter } from '../core/FpsMeter';
 import { FrameBudget } from '../core/FrameBudget';
 import { Loop } from '../core/Loop';
@@ -68,6 +68,14 @@ function graphicsOverride(): GraphicsPreset | null {
   return isGraphicsPreset(value) ? value : null;
 }
 
+/** `?look=classic|town`: boot in this look without saving it. */
+const LOOK_URL_PARAM = 'look';
+
+function lookOverride(): LookId | null {
+  const value = new URLSearchParams(window.location.search).get(LOOK_URL_PARAM);
+  return isLookId(value) ? value : null;
+}
+
 /** Resolves once the current DOM has been painted; a timeout covers hidden tabs, where frames don't run. */
 function nextPaint(): Promise<void> {
   return new Promise((resolve) => {
@@ -103,6 +111,9 @@ export class Game {
   /** Fixes MSAA and the material family until a reload; the live parts follow `graphics`. */
   private readonly bootGraphics: GraphicsPreset = graphicsOverride() ?? this.saves.getSettings().graphics;
   private graphics: GraphicsPreset = this.bootGraphics;
+  /** Fixes the models and everything drawn with them until a reload. */
+  private readonly bootLook: LookId = lookOverride() ?? this.saves.getSettings().look;
+  private look: LookId = this.bootLook;
   private readonly tuning: DebugTuning = { exposure: 1.0, maxDpr: GRAPHICS_PROFILES[this.bootGraphics].maxDpr, renderScale: GRAPHICS_PROFILES[this.bootGraphics].renderScale, showStats: false };
   /** What the page really runs with: the context's MSAA and the lit material family in the scene. */
   private antialias = false;
@@ -123,7 +134,7 @@ export class Game {
 
   private readonly town = new TownState(PLOT_WIDTH, PLOT_DEPTH);
   private readonly editor: TownEditor;
-  private readonly library = new ModelLibrary(GRAPHICS_PROFILES[this.bootGraphics].material);
+  private readonly library = new ModelLibrary(GRAPHICS_PROFILES[this.bootGraphics].material, LOOKS[this.bootLook]);
   private readonly environment: Environment;
   private readonly cameraController: CameraController;
   private readonly picker: GridPicker;
@@ -190,7 +201,7 @@ export class Game {
     this.townRenderer.fieldSurface = this.environment;
     this.fx = new PlacementFx(this.scene, this.bus, fxRand);
     // Ambient cars use the cosmetic stream so they never shift gameplay variants.
-    this.life = new LifeSystem(this.scene, this.town, this.bus, fxRand, this.debug, boot.material);
+    this.life = new LifeSystem(this.scene, this.town, this.bus, fxRand, this.debug, boot.material, this.library.look);
     this.nightLights = new NightLights(this.scene, this.library, this.town, this.bus, this.life, this.debug);
     this.birds = new BirdSystem(this.scene, this.town, this.seedValue ^ BIRD_SEED_SALT, this.debug, boot.material);
     this.installBirdDebug();
@@ -207,6 +218,7 @@ export class Game {
     this.audio = new AudioManager(this.bus, fxRand, this.saves);
     this.ui = new UiRoot(uiHost, this.bus, () => this.saves.has(), (avoid) => pickTownName(this.townNames, this.nameRng, avoid));
     this.bus.on('intent:set-graphics', ({ preset }) => this.setGraphics(preset));
+    this.bus.on('intent:set-look', ({ look }) => this.setLook(look));
     this.bus.on('intent:reload-graphics', () => this.reloadForGraphics());
 
     // Autosave 1 s after edits (never on 'load'); flush on page hide.
@@ -266,6 +278,7 @@ export class Game {
     this.installPerfDebug();
     this.applyGraphics(GRAPHICS_PROFILES[this.graphics]);
     this.announceGraphics(); // the UI exists: sync its Graphics radios
+    this.announceLook();
 
     if (!this.gridPreferred) this.bus.emit('intent:toggle-grid', { visible: false }); // sync the UI switch
     if (this.saves.getSettings().fps) this.bus.emit('intent:toggle-fps', { visible: true }); // sync the UI switch and counter
@@ -312,7 +325,7 @@ export class Game {
   };
 
   private async load(): Promise<void> {
-    const progress = new LoadProgress({ models: Object.keys(MODELS).length, townsfolk: 2, scene: 1 }, (report) =>
+    const progress = new LoadProgress({ models: Object.keys(this.library.look.models).length, townsfolk: 2, scene: 1 }, (report) =>
       this.bus.emit('load:progress', report),
     );
     try {
@@ -457,12 +470,28 @@ export class Game {
     this.bus.emit('graphics:changed', { preset: this.graphics, reloadRequired: needsReload(this.bootGraphics, this.graphics) });
   }
 
-  /** Reloads so MSAA and the material follow the saved preset; a `?graphics=` override would win again, so it is dropped. */
+  private setLook(look: LookId): void {
+    if (!isLookId(look)) return;
+    this.look = look;
+    this.saves.setSettings({ look });
+    this.announceLook();
+  }
+
+  private announceLook(): void {
+    this.bus.emit('look:changed', { look: this.look, reloadRequired: this.look !== this.bootLook });
+  }
+
+  /**
+   * Reloads so MSAA, the material and the look follow the saved settings. A `?graphics=` override would win
+   * again, so it is dropped; a `?look=` one only when the player has picked another look.
+   */
   private reloadForGraphics(): void {
     this.saves.flush();
     const url = new URL(window.location.href);
-    if (url.searchParams.has(GRAPHICS_URL_PARAM)) {
-      url.searchParams.delete(GRAPHICS_URL_PARAM);
+    const before = url.href;
+    url.searchParams.delete(GRAPHICS_URL_PARAM);
+    if (this.look !== this.bootLook) url.searchParams.delete(LOOK_URL_PARAM);
+    if (url.href !== before) {
       window.location.replace(url.href);
     } else {
       window.location.reload();
@@ -893,6 +922,7 @@ export class Game {
         idleFps: this.frameBudget.tuning.idleFps,
         lampHalos: this.nightLights.halosEnabled,
       },
+      look: { id: this.look, booted: this.bootLook, reloadRequired: this.look !== this.bootLook },
       audio: this.audio.state,
       save: { available: this.saves.available, pending: this.saves.pending, lastError: this.saves.lastError },
       fx: this.fx.getDiagnostics(),

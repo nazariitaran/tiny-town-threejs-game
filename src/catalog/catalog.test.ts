@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CELL_SIZE, GROUND_Y, PLOT_CONTENT_HEIGHT, ROAD_TILE_SIZE } from '../game/config';
 import { ALTITUDE } from '../life/FlockSim';
-import { CAR_FILES, CAR_SCALE } from '../life/LifeSystem';
 import { MODEL_STYLES } from '../render/modelStyles';
+import { LOOKS } from './looks';
 import { EDGE_MODELS, GROUND_MODELS, MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, type ModelId, type ModelSpec } from './models';
 import { footprintOf, heightScale, OBJECT_KINDS, OBJECTS, pickableVariants } from './objects';
 import { RETIRED_TOOLS, TOOL_CATEGORIES, TOOLS, toolsInCategory, variantIcon, type ToolLayer } from './tools';
@@ -34,11 +34,12 @@ beforeAll(async () => {
     root.updateMatrixWorld(true);
     sizes.set(id, new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()));
   }
-  for (const name of CAR_FILES) {
-    const gltf = await load(`/assets/models/cars/${name}.glb`);
-    gltf.scene.scale.setScalar(CAR_SCALE);
+  const { cars } = LOOKS.classic;
+  for (const url of cars.urls) {
+    const gltf = await load(url);
+    gltf.scene.scale.setScalar(cars.scale);
     gltf.scene.updateMatrixWorld(true);
-    carSizes.set(name, new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()));
+    carSizes.set(url, new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()));
   }
 }, 60_000);
 

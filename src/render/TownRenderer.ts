@@ -22,7 +22,6 @@ import type { ModelLibrary } from './ModelLibrary';
 import { featureCornerIndex, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
 import { isPond, POND_QUARTERS, pondQuarter, type PondQuarter } from '../town/pondTiles';
-import { MODEL_STYLES } from './modelStyles';
 import { edgeOrigin, objectOrigin, styleMatrix } from './objectPose';
 import { easeOutBack, easeOutBackPeak, easeShrink, hash01, hopArc, hopHeight, moveEase } from './tween';
 
@@ -540,7 +539,7 @@ export class TownRenderer {
     if (kind === 'pond') return this.describePond(cell);
     const visual = GROUND_MODELS[kind];
     if (visual.type === 'model') {
-      const local = styleMatrix(visual.model, new THREE.Matrix4());
+      const local = styleMatrix(this.library.look, visual.model, new THREE.Matrix4());
       return { sig: kind, rotation: 0, pieces: [{ source: this.modelSource(visual.model, false), local }] };
     }
     const pieces: PieceSpec[] = [{ source: this.lawnSource(kind, visual.color), local: new THREE.Matrix4() }];
@@ -615,7 +614,7 @@ export class TownRenderer {
     const model = def.models[placed.variant % def.models.length];
     // Trees get their stable per-id jitter (objectPose, shared with the ghost).
     const origin = objectOrigin(placed, def, new THREE.Matrix4());
-    const local = styleMatrix(model, new THREE.Matrix4());
+    const local = styleMatrix(this.library.look, model, new THREE.Matrix4());
     const pieces: PieceSpec[] = [{ source: this.modelSource(model, true), local }];
     if (model === 'roundabout') {
       const centre = new THREE.Vector3().setFromMatrixPosition(origin);
@@ -642,7 +641,7 @@ export class TownRenderer {
     this.removeEdgeByKey(key, false);
     const origin = edgeOrigin(placed.edge, new THREE.Matrix4());
     const model = EDGE_MODELS[placed.kind];
-    const local = styleMatrix(model, new THREE.Matrix4());
+    const local = styleMatrix(this.library.look, model, new THREE.Matrix4());
     const visual = this.createVisual(`edge:${model}`, origin, [{ source: this.modelSource(model, true), local }], animate);
     this.edgesByKey.set(key, visual);
   }
@@ -799,7 +798,7 @@ export class TownRenderer {
     let source = this.modelSources.get(id);
     if (!source) {
       const template = this.library.get(id);
-      const style = MODEL_STYLES[id];
+      const style = this.library.look.styles[id];
       const parts = style?.warmAtlas
         ? template.parts.map((part) => ({ geometry: part.geometry, material: this.warmAtlasMaterial(part.material) }))
         : style?.color

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { LOOKS } from '../catalog/looks';
 import { EDGE_MODELS, type ModelId } from '../catalog/models';
 import { OBJECT_KINDS, objectDef, type ObjectDef } from '../catalog/objects';
 import { WIND_SWAY_CACHE_KEY } from '../fx/windSway';
@@ -20,6 +21,7 @@ function stubLibrary(): ModelLibrary {
   swaying.userData.windSway = true;
   return {
     materialMode: 'standard',
+    look: LOOKS.classic,
     has: () => true,
     createObject: (id: ModelId) => {
       const group = new THREE.Group();
@@ -80,7 +82,7 @@ describe('GhostPreview lies exactly on what TownRenderer draws', () => {
               snap: true,
             });
             // As TownRenderer.addObject draws it (origin · style; the pop-in scale is 1 once settled).
-            const expected = objectOrigin(placed, def, new THREE.Matrix4()).multiply(styleMatrix(model, new THREE.Matrix4()));
+            const expected = objectOrigin(placed, def, new THREE.Matrix4()).multiply(styleMatrix(LOOKS.classic, model, new THREE.Matrix4()));
             lift(def, expected);
             expectSameMatrix(actual, expected, `${kind}/${model} r${rotation} id${id}`);
           }
@@ -105,7 +107,7 @@ describe('GhostPreview lies exactly on what TownRenderer draws', () => {
           parts: [objectGhostPart(def, def.models[0], 0, null)],
           snap: true,
         });
-        const expected = objectOrigin({ id: 1, anchor, rotation }, def, new THREE.Matrix4()).multiply(styleMatrix(def.models[0], new THREE.Matrix4()));
+        const expected = objectOrigin({ id: 1, anchor, rotation }, def, new THREE.Matrix4()).multiply(styleMatrix(LOOKS.classic, def.models[0], new THREE.Matrix4()));
         lift(def, expected);
         expectSameMatrix(actual, expected, `${kind} r${rotation}`);
       }
@@ -127,7 +129,7 @@ describe('GhostPreview lies exactly on what TownRenderer draws', () => {
           parts: [{ model }],
           snap: true,
         });
-        const expected = edgeOrigin(edge, new THREE.Matrix4()).multiply(styleMatrix(model, new THREE.Matrix4()));
+        const expected = edgeOrigin(edge, new THREE.Matrix4()).multiply(styleMatrix(LOOKS.classic, model, new THREE.Matrix4()));
         expectSameMatrix(actual, expected, `${kind} ${side}`);
       }
     }

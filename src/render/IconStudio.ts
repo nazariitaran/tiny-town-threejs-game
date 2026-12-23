@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { footprintOf, OBJECTS, objectDef, pickableVariants, placedFootprint } from '../catalog/objects';
+import { DEFAULT_LOOK, LOOKS, type LookId } from '../catalog/looks';
 import { TOOLS, variantIcon } from '../catalog/tools';
 import { CELL_SIZE, cellToWorld, footprintCentreWorld, PLOT_DEPTH, PLOT_WIDTH, ROAD_TILE_SIZE, roadBlockCentreWorld } from '../game/config';
 import type { GameBus } from '../game/events';
@@ -139,8 +140,8 @@ const ABOVE_GROUND = new THREE.Box3(new THREE.Vector3(-100, 0, -100), new THREE.
 const NO_BUS = { on: () => () => {} } as unknown as GameBus;
 
 /** Every tool icon plus one per extra model of a multi-model tool, as { icon path: PNG data URL }. */
-export async function renderToolIcons(size = 128, supersample = 2): Promise<Record<string, string>> {
-  const library = new ModelLibrary();
+export async function renderToolIcons(size = 128, supersample = 2, look: LookId = DEFAULT_LOOK): Promise<Record<string, string>> {
+  const library = new ModelLibrary('standard', LOOKS[look]);
   await library.loadAll();
   const px = size * supersample;
   const canvas = document.createElement('canvas');

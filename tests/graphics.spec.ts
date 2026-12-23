@@ -142,6 +142,26 @@ test('a saved preset boots as that preset; the URL override is not saved', async
   errors.expectNone();
 });
 
+test('the look: saved for the next load, overridden by the URL, fixed until a reload', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = trackErrors(page);
+  const savedLook = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').look, SETTINGS_STORAGE_KEY);
+  await gotoTitle(page);
+  expect((await diagnostics(page)).look).toEqual({ id: 'classic', booted: 'classic', reloadRequired: false });
+
+  await gotoTitle(page, '?look=town');
+  expect((await diagnostics(page)).look).toEqual({ id: 'town', booted: 'town', reloadRequired: false });
+  expect(await savedLook(), 'an override is not saved').not.toBe('town');
+
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ look: 'town' })), SETTINGS_STORAGE_KEY);
+  await gotoTitle(page);
+  expect((await diagnostics(page)).look.booted).toBe('town');
+
+  await gotoTitle(page, '?look=toy');
+  expect((await diagnostics(page)).look.booted, 'a bad override falls back to the saved look').toBe('town');
+  errors.expectNone();
+});
+
 test.describe('Retina screen (DPR 2)', () => {
   test.use({ deviceScaleFactor: 2 });
 

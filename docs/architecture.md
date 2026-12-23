@@ -17,6 +17,7 @@ src/
   catalog/tools.ts      [C]   dock tools: id, category, layer, drag mode, icon, hint; RETIRED_TOOLS
   catalog/objects.ts    [C]   object defs: footprint, allowed ground, group, residents, models, roadFeature/roadMarking, height
   catalog/models.ts     [C]   model registry: GLB url, scale, offsets, glow; ZEBRA_PIECE_MODELS, ROAD_JOINT_MODELS
+  catalog/looks.ts      [C]   LOOKS: a look's models, styles, cars and ring heights (LookDef); DEFAULT_LOOK, isLookId
   town/types.ts         [C]   pure data model, SavedTown
   town/grid.ts          [C]   pure grid helpers: footprints, road blocks, edges, anchorForPointer
   town/TownState.ts, rules.ts, History.ts   data store + stats; placement rules (pure); undo/redo (200)
@@ -29,11 +30,11 @@ src/
   persistence/townFile.ts     town file encode/decode, file name (pure)
   core/Loop.ts, FrameBudget.ts, Renderer.ts   paced rAF loop; active / idle frame cap; WebGLRenderer setup + resize
   core/FpsMeter.ts            averaged frame rate for the optional counter
-  render/ModelLibrary.ts      GLB load + normalise, in the preset's material family
+  render/ModelLibrary.ts      GLB load + normalise, for the look and in the preset's material family
   render/TownRenderer.ts      incremental instanced drawing; pop-in, shrink-out and move tweens
   render/InstancePool.ts, tween.ts   one InstancedMesh per (model, part); easing curves
   render/objectPose.ts        object and edge poses, shared by TownRenderer and the ghost
-  render/modelStyles.ts       MODEL_STYLES look overrides (tint, warm atlas, non-uniform scale)
+  render/modelStyles.ts       MODEL_STYLES: the classic look's per-model overrides (tint, warm atlas, non-uniform scale)
   render/materials.ts         Standard → Lambert conversion (toLambert), materialFamily
   render/ShadowScheduler.ts   when the sun's shadow map is redrawn
   render/nightGlow.ts         glow masks, GlowRegistry, window-stagger shader patch
@@ -204,6 +205,12 @@ Menu → Graphics: **Low / Medium / High**, saved in the settings; every device 
 - **Decor share** (`DecorRing.setFraction`): a deterministic, evenly strided subset of each mesh.
 - **Reload:** `needsReload(booted, next)` is true when MSAA or the material differs from the boot preset (anything ↔ Low). The menu then offers **Reload now**.
 - **Events:** `intent:set-graphics { preset }` → save at once, apply live parts, `graphics:changed { preset, reloadRequired }` (also emitted once at boot; the menu radios render only from it). `intent:reload-graphics` → `saves.flush()`, then reload; a `?graphics=` override is dropped from the URL first.
+
+## Looks
+A look (`LookDef`, `catalog/looks.ts`) is a complete set of art, pure data: the model table, per-model styles, car files and background-ring heights. `classic` is the default. `town` still draws the classic art, and no menu offers it yet.
+- **Boot look:** `?look=classic|town` (not saved; invalid ignored), else the saved setting, else `DEFAULT_LOOK`. Fixed until a reload, so only its files are downloaded.
+- **Reading it:** `ModelLibrary.look` for whatever draws library models (`TownRenderer`, `GhostPreview`, `NightLights`, `DecorRing`); `LifeSystem` is handed it for the cars. Don't read `MODELS` or `MODEL_STYLES` directly in runtime drawing code.
+- **Events:** `intent:set-look { look }` → saved, `look:changed { look, reloadRequired }` (also emitted once at boot). `intent:reload-graphics` applies it; a `?look=` override is dropped from the URL only when another look was picked.
 
 ## Day/night
 - **Clock** (`world/dayCycle.ts`, pure): `t ∈ [0, 1)`: dawn 0–0.10, day 0.10–0.65, dusk 0.65–0.75, night 0.75–1. An Auto day is `DAY_LENGTH_S` = 540 s with per-phase speeds (`PHASE_SPANS`): dawn 60 s, day 300 s, dusk 60 s, night 120 s. Modes: Auto (starts at 0.12 on Start), Day (0.55), Night (0.82). A mode switch sweeps `t` forward over 2.5 s; it snaps under reduced motion (hook or OS setting). The clock runs only while building; the title shows 0.55 unless pinned. The afternoon keyframe equals `LIGHTING` / `SKY_PALETTE` / `SUN_DIRECTION` (`Environment.ts`).

@@ -1,5 +1,5 @@
 /**
- * Loads every GLB in MODELS once and exposes normalised templates: scaled to world units, front
+ * Loads every GLB of the look once and exposes normalised templates: scaled to world units, front
  * facing +z, footprint-centred at the origin with the base on y = 0.
  *  - Materials are shared by (atlas image + parameters), and each model is merged into one geometry
  *    per material, so part matrices are identity.
@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MODELS, type GlowKind, type ModelId } from '../catalog/models';
+import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
+import type { GlowKind, ModelId } from '../catalog/models';
 import { assetUrl } from '../game/config';
 import { applyWindSway } from '../fx/windSway';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
@@ -52,15 +53,18 @@ export class ModelLibrary {
   /** Night glow masks, intensity and the window stagger uniforms. */
   readonly glow = new GlowRegistry();
 
-  /** Fixed at boot; TownRenderer and GhostPreview follow it. */
-  constructor(readonly materialMode: MaterialMode = 'standard') {}
+  /** Both are fixed at boot; everything that draws the library's models follows them. */
+  constructor(
+    readonly materialMode: MaterialMode = 'standard',
+    readonly look: LookDef = LOOKS[DEFAULT_LOOK],
+  ) {}
 
   async loadAll(onProgress?: (loaded: number, total: number, label: string) => void): Promise<void> {
-    const ids = Object.keys(MODELS) as ModelId[];
+    const ids = Object.keys(this.look.models) as ModelId[];
     let loaded = 0;
     const results = await Promise.all(
       ids.map(async (id) => {
-        const url = assetUrl(MODELS[id].url);
+        const url = assetUrl(this.look.models[id].url);
         const gltf = await this.loader.loadAsync(url);
         loaded += 1;
         onProgress?.(loaded, ids.length, id);
@@ -121,7 +125,7 @@ export class ModelLibrary {
   }
 
   private normalise(id: ModelId, gltf: GLTF, fileUrl: string): ModelTemplate {
-    const spec = MODELS[id];
+    const spec = this.look.models[id];
     const scene = gltf.scene;
     // Scale and quarter-turn so the front faces +z, then put the base on y = 0 and the footprint
     // centre at the origin (plus the catalog offset).
@@ -179,7 +183,7 @@ export class ModelLibrary {
 
   /** Loads the poster atlas of a model that has one (once per URL; glTF UV convention, so no flip). */
   private async loadPosterAtlas(id: ModelId): Promise<void> {
-    const posters = MODELS[id].posters;
+    const posters = this.look.models[id].posters;
     if (!posters || this.textures.has(posters.url)) return;
     const texture = await this.textureLoader.loadAsync(assetUrl(posters.url));
     texture.flipY = false;

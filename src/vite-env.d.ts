@@ -49,6 +49,8 @@ interface ThreeGameDiagnostics {
     idleFps: number;
     lampHalos: boolean;
   };
+  /** id: the look chosen now; booted: the look the page is drawn in. */
+  look: { id: import('./catalog/looks').LookId; booted: import('./catalog/looks').LookId; reloadRequired: boolean };
   audio: {
     muted: boolean;
     volume: number;

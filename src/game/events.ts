@@ -6,6 +6,7 @@
  */
 import type { GraphicsPreset } from './graphics';
 import type { SfxEvent } from '../audio/sfx';
+import type { LookId } from '../catalog/looks';
 import type { ToolId } from '../catalog/tools';
 import type { Cell, Edge, ObjectKind, Rotation, SavedTown, TownChange, TownSize } from '../town/types';
 import type { DayPhase, TimeMode } from '../world/dayCycle';
@@ -55,7 +56,9 @@ export type GameEvents = {
   'intent:take-photo': void;
   /** Saved; the live parts apply at once. */
   'intent:set-graphics': { preset: GraphicsPreset };
-  /** Flushes the save and reloads so antialias / material take effect. */
+  /** Saved; the page keeps the look it booted with until it reloads. */
+  'intent:set-look': { look: LookId };
+  /** Flushes the save and reloads so antialias / material / look take effect. */
   'intent:reload-graphics': void;
 
   'phase:changed': { phase: GamePhase; previous: GamePhase };
@@ -101,6 +104,8 @@ export type GameEvents = {
   'music:changed': { enabled: boolean; volume: number };
   /** At boot and on every change. reloadRequired: the page runs with a different antialias / material than `preset` wants. */
   'graphics:changed': { preset: GraphicsPreset; reloadRequired: boolean };
+  /** At boot and on every change. reloadRequired: the page is drawn in another look than `look`. */
+  'look:changed': { look: LookId; reloadRequired: boolean };
   /** Rendered frames per second, about twice a second while the counter is shown. */
   'fps:measured': { fps: number };
   /** On a rain mode change and once at boot. */

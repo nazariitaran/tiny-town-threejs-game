@@ -298,7 +298,7 @@ export class GhostPreview {
       group.position.set(part.x ?? 0, part.y ?? 0, part.z ?? 0);
       group.rotation.y = part.yaw ?? ((part.quarterTurns ?? 0) * Math.PI) / 2;
       const size = part.scale ?? 1;
-      const [sx, sy, sz] = styleScale(part.model);
+      const [sx, sy, sz] = styleScale(this.library.look, part.model);
       group.scale.set(size * sx, size * (part.scaleY ?? 1) * sy, size * sz);
       this.active.push(group);
     }

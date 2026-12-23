@@ -21,7 +21,6 @@ import type { ModelLibrary } from './ModelLibrary';
 import { windStrength, windTime } from '../fx/windSway';
 import { Fireflies, FIREFLIES_FROM } from './fireflies';
 import { FLOOD_LAMPS, GLOW_CELLS, smoothstep } from './nightGlow';
-import { MODEL_STYLES } from './modelStyles';
 
 export interface NightLightsDiagnostics {
   lamps: number;
@@ -458,7 +457,7 @@ export class NightLights {
     }
     if (!found) console.warn('[night] lamppost lamp face not found; using the measured fallback');
     const source = found ?? FALLBACK_HEAD;
-    const style = MODEL_STYLES.lamppost?.scale ?? [1, 1, 1];
+    const style = this.library.look.styles.lamppost?.scale ?? [1, 1, 1];
     this.head.x = source.x * style[0];
     this.head.y = source.y * style[1];
     this.head.z = source.z * style[2];

@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
 import { litMaterial, type LitMaterial, type MaterialMode } from '../render/materials';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { DebugTools } from '../debug/DebugTools';
@@ -17,12 +18,6 @@ import type { TownStateReader } from '../town/types';
 import { createGlowMask, DEFAULT_GLOW_TUNING, glowIntensity } from '../render/nightGlow';
 import { CAR_MODELS, MAX_CARS, TrafficSim, type Car, type CarPhase } from './TrafficSim';
 
-/** Car Kit files in model-index order (TrafficSim picks 0..CAR_MODELS-1). */
-export const CAR_FILES = ['sedan', 'hatchback-sports', 'van', 'taxi'] as const;
-/** Kenney Car Kit → world units: 0.255 wide × 0.43–0.48 long, fits one 0.37 lane. */
-export const CAR_SCALE = 0.17;
-/** Car Kit models already face +Z (headlights at +Z, tail lights at −Z), which is our forward. */
-const FRONT_ROTATION = 0;
 /** Road / pavement tile top. */
 export const ROAD_TOP_Y = GROUND_Y;
 const POP_IN_S = 0.32;
@@ -121,6 +116,7 @@ export class LifeSystem {
     rng: () => number,
     debug?: DebugTools,
     private readonly materialMode: MaterialMode = 'standard',
+    private readonly look: LookDef = LOOKS[DEFAULT_LOOK],
   ) {
     this.sim = new TrafficSim(town, rng);
     this.sim.onRemove = (car) => this.releaseVisual(car);
@@ -142,13 +138,13 @@ export class LifeSystem {
   /** Cars simulate before this resolves but aren't drawn. */
   async load(): Promise<void> {
     const loader = new GLTFLoader();
-    const gltfs = await Promise.all(CAR_FILES.map((name) => loader.loadAsync(assetUrl(`/assets/models/cars/${name}.glb`))));
+    const gltfs = await Promise.all(this.look.cars.urls.map((url) => loader.loadAsync(assetUrl(url))));
     if (this.disposed) return;
     const geometries: THREE.BufferGeometry[] = [];
     let material: THREE.Material | null = null;
     const extraMaterials = new Set<THREE.Material>();
     for (const gltf of gltfs) {
-      const { geometry, material: own } = normaliseCar(gltf.scene);
+      const { geometry, material: own } = normaliseCar(gltf.scene, this.look.cars.scale);
       geometries.push(geometry);
       this.frontZ.push(geometry.boundingBox?.max.z ?? 0.24);
       if (!material) material = own;
@@ -358,12 +354,11 @@ export class LifeSystem {
   }
 }
 
-/** Bake a Car Kit scene into one geometry: scaled, bonnet towards +Z, footprint-centred, base at y = 0. */
-function normaliseCar(scene: THREE.Object3D): { geometry: THREE.BufferGeometry; material: THREE.Material } {
+/** Bake a car's scene into one geometry: scaled, bonnet towards +Z as in the file, footprint-centred, base at y = 0. */
+function normaliseCar(scene: THREE.Object3D, scale: number): { geometry: THREE.BufferGeometry; material: THREE.Material } {
   const root = new THREE.Group();
   root.add(scene);
-  scene.scale.setScalar(CAR_SCALE);
-  scene.rotation.y = FRONT_ROTATION;
+  scene.scale.setScalar(scale);
   root.updateMatrixWorld(true);
   const parts: THREE.BufferGeometry[] = [];
   let material: THREE.Material | null = null;

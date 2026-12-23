@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_POSE } from '../interaction/CameraController';
-import { DECOR_CLEAR_MARGIN, TEMPLATE_RESCALE, TOP_BAR_BAND_PX, cameraForPose, evenDecorSubset, planDecor } from './DecorRing';
-import { MODELS } from '../catalog/models';
+import { DECOR_CLEAR_MARGIN, TOP_BAR_BAND_PX, cameraForPose, evenDecorSubset, planDecor, templateRescale } from './DecorRing';
+import { LOOK_IDS, LOOKS } from '../catalog/looks';
 import { distanceToPlot } from './terrainShape';
 import * as THREE from 'three';
 
@@ -39,9 +39,11 @@ describe('planDecor', () => {
   });
 
   it('ring trees keep a 0.36 scale whatever the catalog scale of the plot trees', () => {
-    expect(MODELS['oak'].scale * TEMPLATE_RESCALE['oak']).toBeCloseTo(0.36, 6);
-    expect(MODELS['pine'].scale * TEMPLATE_RESCALE['pine']).toBeCloseTo(0.36, 6);
-    expect(TEMPLATE_RESCALE['decor-rocks']).toBe(1);
+    for (const look of LOOK_IDS.map((id) => LOOKS[id])) {
+      expect(look.models.oak.scale * templateRescale(look, 'oak')).toBeCloseTo(0.36, 6);
+      expect(look.models.pine.scale * templateRescale(look, 'pine')).toBeCloseTo(0.36, 6);
+      expect(templateRescale(look, 'decor-rocks')).toBe(1);
+    }
   });
 });
 
