@@ -8,7 +8,18 @@ import type { GroundColours } from '../catalog/looks';
 import { assetUrl } from '../game/config';
 import { applyGroundMapping } from './groundMaterial';
 import { createLitMaterial, type LitMaterial, type MaterialMode } from './materials';
-import { applySurfaceLayers, PALETTE_SURFACE, type Surface, type SurfaceArrays } from './surfaceLayers';
+import {
+  applySurfaceLayers,
+  darkGlow,
+  PALETTE_SURFACE,
+  setPaletteGlow,
+  setSurface,
+  SURFACE_GLOWS,
+  type Surface,
+  type SurfaceArrays,
+  type SurfaceGlow,
+  type SurfaceGlowUniforms,
+} from './surfaceLayers';
 import { TextureLayers } from './textureLayers';
 
 /** One row of the table; file names are relative to its `tex/` folder. */
@@ -18,13 +29,22 @@ export interface NamedMaterialSpec {
   normalMap?: string;
   /** Roughness in G, metalness in B; replaces the two numbers. */
   ormMap?: string;
+  /** What lights up at night. */
+  emissiveMap?: string;
   roughness?: number;
   metalness?: number;
   alphaTest?: number;
 }
 
+/** The palette is an atlas of swatches; `glow` lists the cells that light up, [column, row], by kind. */
+export interface PaletteSpec extends NamedMaterialSpec {
+  cols: number;
+  rows: number;
+  glow: Readonly<Record<string, ReadonlyArray<readonly [col: number, row: number]>>>;
+}
+
 export interface LookFile {
-  palette: NamedMaterialSpec;
+  palette: PaletteSpec;
   materials: readonly NamedMaterialSpec[];
   /** Where a model's lights are, in model space, by model and kind. */
   anchors?: Readonly<Record<string, Readonly<Record<string, ReadonlyArray<readonly [x: number, y: number, z: number]>>>>>;
@@ -82,6 +102,15 @@ export function layOutSurfaces(rows: readonly NamedMaterialSpec[], mode: Materia
   return { surfaces, colour, normal, orm };
 }
 
+export function paletteGlowLookup({ cols, rows, glow }: Pick<PaletteSpec, 'cols' | 'rows' | 'glow'>): (u: number, v: number) => SurfaceGlow {
+  const cells = new Map<number, SurfaceGlow>();
+  for (const [kind, list] of Object.entries(glow)) {
+    if (!(SURFACE_GLOWS as readonly string[]).includes(kind)) throw new Error(`Unknown kind of light in the palette: ${kind}`);
+    for (const [col, row] of list) cells.set(row * cols + col, kind as SurfaceGlow);
+  }
+  return (u, v) => cells.get(Math.floor(v * rows) * cols + Math.floor(u * cols)) ?? 'none';
+}
+
 export class LookMaterials {
   private readonly loader = new THREE.TextureLoader();
   private readonly images = new THREE.ImageLoader();
@@ -91,13 +120,16 @@ export class LookMaterials {
   private surfaces: ReadonlyMap<string, Surface> = new Map();
   private anchors: NonNullable<LookFile['anchors']> = {};
   private shared: LitMaterial | null = null;
+  private glowMap: THREE.Texture | null = null;
+  private glowAt: (u: number, v: number) => SurfaceGlow = () => 'none';
   private loading: Promise<void> | null = null;
 
-  /** `url`, `colours`: LookDef.materials and LookDef.ground. */
+  /** `url`, `colours`: LookDef.materials and LookDef.ground; `glow`: the levels `merged` lights up by. */
   constructor(
     private readonly url: string,
     private readonly mode: MaterialMode,
     private readonly colours?: GroundColours,
+    private readonly glow: SurfaceGlowUniforms = darkGlow(),
   ) {}
 
   /** Loads the table and every texture the family uses, once. */
@@ -117,9 +149,18 @@ export class LookMaterials {
     return this.shared;
   }
 
-  /** What a name stands for in `merged`, or null when it has a material of its own (`get`). */
-  surface(name: string): Surface | null {
-    return this.surfaces.get(name) ?? null;
+  /** The palette's glow colours, black where nothing lights up. */
+  get paletteGlow(): THREE.Texture | null {
+    return this.glowMap;
+  }
+
+  /** Gives a geometry of the named material what `merged` needs to draw it. False when the name has a material of its own. */
+  prepare(geometry: THREE.BufferGeometry, name: string): boolean {
+    const surface = this.surfaces.get(name);
+    if (!surface) return false;
+    setSurface(geometry, surface);
+    if (surface === PALETTE_SURFACE) setPaletteGlow(geometry, this.glowAt);
+    return true;
   }
 
   get(name: string): LitMaterial {
@@ -182,6 +223,20 @@ export class LookMaterials {
     }
 
     const plan = layOutSurfaces(tiled, this.mode);
+    // The one tiling surface that lights up keeps its glow as one more colour layer.
+    const lit = tiled.find((spec) => spec.emissiveMap);
+    const window = { surface: -1, glow: -1 };
+    if (lit) {
+      window.surface = plan.surfaces.get(lit.name)![0] - 1;
+      window.glow = plan.colour.push(lit.emissiveMap!) - 1;
+    }
+    this.glowMap = table.palette.emissiveMap ? texture(table.palette.emissiveMap, true) : null;
+    if (this.glowMap) {
+      // Flat swatches: smaller mips would only bleed black into small lamps.
+      this.glowMap.minFilter = this.glowMap.magFilter = THREE.NearestFilter;
+      this.glowMap.generateMipmaps = false;
+    }
+    this.glowAt = paletteGlowLookup(table.palette);
     const layered = async (name: string, files: readonly string[], colour: boolean): Promise<TextureLayers | null> => {
       if (files.length === 0) return null;
       const images = await Promise.all(files.map((file) => this.images.loadAsync(`${folder}/${file}`).catch(() => Promise.reject(new Error(`Could not load ${file}`)))));
@@ -190,7 +245,7 @@ export class LookMaterials {
     const [colour, normal, orm] = await Promise.all([layered('surface-colour', plan.colour, true), layered('surface-normal', plan.normal, false), layered('surface-orm', plan.orm, false), ...own]);
     if (!colour) throw new Error(`${this.url}: no tiling materials`);
     for (const layers of [colour, normal, orm]) if (layers) this.layers.push(layers);
-    const arrays: SurfaceArrays = { colour: colour.texture, normal: normal?.texture ?? null, orm: orm?.texture ?? null };
+    const arrays: SurfaceArrays = { colour: colour.texture, normal: normal?.texture ?? null, orm: orm?.texture ?? null, glow: { palette: this.glowMap ?? new THREE.Texture(), window } };
     this.shared = this.createMerged(this.get(table.palette.name), arrays);
     this.surfaces = new Map([...plan.surfaces, [table.palette.name, PALETTE_SURFACE]]);
     if (this.colours) this.addGround(this.colours, this.shared, tiled, arrays);
@@ -209,7 +264,7 @@ export class LookMaterials {
     }
     // The roughness lookup already reads metalness.
     if ('metalnessMap' in material) material.metalnessMap = null;
-    applySurfaceLayers(material, arrays);
+    applySurfaceLayers(material, arrays, this.glow);
     return material;
   }
 

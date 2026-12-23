@@ -252,7 +252,7 @@ export class DecorRing {
       if (!library.has(id)) continue;
       const items = plan.filter((p) => p.model === id);
       if (items.length === 0) continue;
-      const template = library.get(id);
+      const template = library.forRing(id);
       for (const part of template.parts) {
         const mesh = new THREE.InstancedMesh(part.geometry, part.material, items.length);
         mesh.name = `decor:${id}`;

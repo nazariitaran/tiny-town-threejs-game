@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DEFAULT_LOOK, LOOKS } from '../catalog/looks';
+import type { LookMaterials } from '../render/lookMaterials';
 import { litMaterial, type LitMaterial } from '../render/materials';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -145,7 +146,7 @@ export class LifeSystem {
     const geometries = cars.map((car) => car.geometry);
     for (const geometry of geometries) this.frontZ.push(geometry.boundingBox?.max.z ?? 0.24);
     // A clone, so what is set on the cars never reaches the models that share the material.
-    const shared = named ? named.get(cars[0].material.name).clone() : this.atlasMaterial(cars.map((car) => car.material));
+    const shared = named ? this.paletteMaterial(named, cars[0].material.name) : this.atlasMaterial(cars.map((car) => car.material));
     const vertexCount = geometries.reduce((n, g) => n + g.getAttribute('position').count, 0);
     const indexCount = geometries.reduce((n, g) => n + (g.index?.count ?? 0), 0);
     const mesh = new THREE.BatchedMesh(MAX_CARS, vertexCount, indexCount, shared);
@@ -176,6 +177,15 @@ export class LifeSystem {
     else this.sim.step(Math.min(animDelta, 0.1));
     this.shadowSettle = Math.max(0, this.shadowSettle - animDelta);
     this.sync(animDelta);
+  }
+
+  /** The look's palette with its lights: on a car only the lamps have any. */
+  private paletteMaterial(named: LookMaterials, name: string): LitMaterial {
+    const material = named.get(name).clone() as LitMaterial;
+    material.emissiveMap = named.paletteGlow;
+    if (named.paletteGlow) material.emissive.setRGB(1, 1, 1);
+    material.emissiveIntensity = glowIntensity('headlights', this.night, this.headlightTuning);
+    return material;
   }
 
   /** The classic cars' one atlas material, with the head and tail light mask. */

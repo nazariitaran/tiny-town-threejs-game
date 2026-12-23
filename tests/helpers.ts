@@ -52,9 +52,15 @@ export async function waitFrames(page: Page, frames = 3): Promise<void> {
   await page.waitForFunction((target) => (window.__THREE_GAME_DIAGNOSTICS__?.frame ?? 0) >= target, start + frames);
 }
 
+/** `LOOK=town npx playwright test …` runs specs in another look than the default; a look the spec asks for wins. */
+function withLook(query: string): string {
+  const look = process.env.LOOK;
+  return !look || /[?&]look=/.test(query) ? query : `${query}${query ? '&' : '?'}look=${look}`;
+}
+
 /** `query`: URL parameters for the boot, e.g. '?graphics=low'. */
 export async function gotoTitle(page: Page, query = ''): Promise<void> {
-  await page.goto(`/${query}`);
+  await page.goto(`/${withLook(query)}`);
   await expect(page.locator('#game-canvas')).toBeVisible();
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 15_000 });
 }

@@ -10,7 +10,9 @@
 import * as THREE from 'three';
 import type { GlowKind } from '../catalog/models';
 import type { DaySample } from '../world/dayCycle';
+import { GLOW_HASH } from './glowHash';
 import type { LitMaterial } from './materials';
+import { darkGlow, SURFACE_GLOWS, type SurfaceGlow, type SurfaceGlowUniforms } from './surfaceLayers';
 
 /** Kenney atlas grid. */
 export const ATLAS_COLUMNS = 16;
@@ -106,6 +108,10 @@ export interface GlowTuning {
   traffic: number;
   floodlight: number;
   headlights: number;
+  /** Shop signs and the cinema's marquee. */
+  shop: number;
+  /** Coals and fires. */
+  ember: number;
   /** How brightly the floodlights light the stadium (× its own colours) at full match level. */
   floodLit: number;
   /** Lamps switch on across this `night` range. */
@@ -119,6 +125,8 @@ export const DEFAULT_GLOW_TUNING: Readonly<GlowTuning> = {
   traffic: 2.6,
   floodlight: 2.6,
   headlights: 2.8,
+  shop: 2,
+  ember: 1.6,
   floodLit: 2.1,
   lampOnFrom: 0.3,
   lampOnTo: 0.42,
@@ -161,6 +169,20 @@ export function glowIntensity(kind: GlowMaskKind, night: number, tuning: Readonl
   }
 }
 
+/** A merged surface's level: the masks' own, and signs and fires that come on with the street lamps. */
+export function surfaceGlowLevel(kind: SurfaceGlow, night: number, tuning: Readonly<GlowTuning> = DEFAULT_GLOW_TUNING, match = 0): number {
+  switch (kind) {
+    case 'none':
+      return 0;
+    case 'shop':
+      return tuning.shop * lampLevel(night, tuning);
+    case 'ember':
+      return tuning.ember * lampLevel(night, tuning);
+    default:
+      return glowIntensity(kind, night, tuning, match);
+  }
+}
+
 export const WINDOW_GLOW_CACHE_KEY = 'tiny-town:window-glow:v1';
 
 export interface WindowGlowUniforms {
@@ -175,15 +197,9 @@ interface ShaderLike {
 }
 
 const VERTEX_PARS = /* glsl */ `varying float vGlowSeed;
-float glowHash12(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-`;
+${GLOW_HASH}`;
 
-// The seed is taken from the house's translation (quantised to 1/4 world unit so float noise can't
-// flip it). Pools draw with an identity model matrix, so instanceMatrix[3] is the world position.
+// Pools draw with an identity model matrix, so instanceMatrix[3] is the world position.
 const VERTEX_SEED = /* glsl */ `#include <begin_vertex>
 {
   #ifdef USE_INSTANCING
@@ -191,7 +207,7 @@ const VERTEX_SEED = /* glsl */ `#include <begin_vertex>
   #else
     vec2 glowOrigin = modelMatrix[3].xz;
   #endif
-  vGlowSeed = glowHash12(floor(glowOrigin * 4.0 + 0.5) + vec2(113.0, 71.0));
+  vGlowSeed = glowSeedAt(glowOrigin);
 }
 `;
 
@@ -315,7 +331,7 @@ export interface GlowLevels {
 
 export class GlowRegistry {
   /** ONE object shared by every window-patched program: a frame update is two number writes. */
-  readonly uniforms: WindowGlowUniforms = { uLightsOn: { value: 0 }, uLightsOff: { value: 0 } };
+  readonly uniforms: SurfaceGlowUniforms = darkGlow();
   readonly tuning: GlowTuning = { ...DEFAULT_GLOW_TUNING };
   readonly levels: GlowLevels = { night: 0, lamps: 0, match: 0 };
   /** ONE object shared by every floodlight-patched program. Lamp positions: NightLights measures them from the model. */
@@ -395,11 +411,18 @@ export class GlowRegistry {
       const entry = this.entries[i];
       entry.material.emissiveIntensity = glowIntensity(entry.kind, night, this.tuning, this.levels.match);
     }
+    this.updateSurfaces();
+  }
+
+  private updateSurfaces(): void {
+    const levels = this.uniforms.uGlowLevels.value;
+    for (let i = 0; i < SURFACE_GLOWS.length; i += 1) levels[i] = surfaceGlowLevel(SURFACE_GLOWS[i], this.lastNight, this.tuning, this.levels.match);
   }
 
   /** Re-apply the last update (after a tuning change). */
   refresh(): void {
     for (const entry of this.entries) entry.material.emissiveIntensity = glowIntensity(entry.kind, this.lastNight, this.tuning, this.levels.match);
+    this.updateSurfaces();
     this.levels.lamps = lampLevel(this.lastNight, this.tuning);
     this.flood.uFloodLevel.value = floodLitLevel(this.levels.match, this.lastNight, this.tuning);
   }

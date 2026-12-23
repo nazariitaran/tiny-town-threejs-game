@@ -398,7 +398,7 @@ export class GhostPreview {
         );
     };
     ghost.customProgramCacheKey = () => 'tiny-town-ghost-rim';
-    copySurfaceLayers(source, ghost);
+    copySurfaceLayers(source, ghost, false);
     // Foliage sways like the town's copy, so a remove ghost stays on its tree. Chains after the rim patch.
     if (source.userData.windSway) applyWindSway(ghost);
     this.baseColors.set(ghost, ghost.color.clone());

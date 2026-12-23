@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { applyGroundMapping, patchGroundShader, type GroundTexture } from './groundMaterial';
 
-const TEXTURE: GroundTexture = { arrays: { colour: new THREE.DataArrayTexture(), normal: null, orm: null }, colour: 3, normal: 2 };
+const TEXTURE: GroundTexture = { arrays: { colour: new THREE.DataArrayTexture(), normal: null, orm: null, glow: { palette: new THREE.Texture(), window: { surface: -1, glow: -1 } } }, colour: 3, normal: 2 };
 
 const shaderOf = (lib: { vertexShader: string; fragmentShader: string }) => ({
   uniforms: {} as Record<string, { value: unknown }>,

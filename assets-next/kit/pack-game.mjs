@@ -22,7 +22,7 @@ const PALETTE_COLS = 16;
 const PALETTE_ROWS = 32;
 
 /** Foliage the wind moves. */
-const SWAY = new Set(['oak', 'pine', 'birch', 'birch-small', 'bush', 'tulips-a', 'tulips-b', 'tulips-c', 'reeds-a', 'reeds-b', 'cattails-a', 'cattails-b', 'grass-tuft', 'meadow-flowers', 'meadow-flowers-tall']);
+const SWAY = new Set(['oak', 'oak-far', 'pine', 'pine-far', 'birch', 'birch-small', 'bush', 'tulips-a', 'tulips-b', 'tulips-c', 'reeds-a', 'reeds-b', 'cattails-a', 'cattails-b', 'grass-tuft', 'meadow-flowers', 'meadow-flowers-tall']);
 /** What floats is drawn this far up, so it lies on the pond's water (y 0.008) and not in it. */
 const FLOAT = [0, 0.009, 0];
 const EXTRA = {
@@ -31,7 +31,11 @@ const EXTRA = {
   'lily-pads-c': { offset: FLOAT },
   // Scaled so the raft clears the banks of a one-cell-wide pond.
   'bird-house': { scale: 0.85, offset: FLOAT },
+  // Its masts light the whole model on match nights.
+  stadium: { glow: 'floodlight' },
 };
+/** The background ring's own, simpler trees, by the catalog model they stand in for. */
+const RING = { oak: 'oak-far', pine: 'pine-far' };
 /** The cinema's poster panels, left to right: each is a swatch nothing else on the model uses. */
 const POSTERS = {
   cinema: { url: '/assets/posters/cinema-posters.webp', slots: { 'poster-1': 'awnOrange', 'poster-2': 'wallTeal', 'poster-3': 'awnPink', 'poster-4': 'awnNavy' } },
@@ -226,6 +230,7 @@ fs.mkdirSync(path.join(dest, 'tex'), { recursive: true });
 const used = new Set(GROUND_MATERIALS);
 const anchors = {};
 const specs = [];
+const ring = [];
 let bytes = 0;
 for (const model of [...manifest.models].sort((a, b) => a.id.localeCompare(b.id))) {
   const prims = takeGround(readGlb(path.join(out, `${model.id}.glb`)));
@@ -236,14 +241,16 @@ for (const model of [...manifest.models].sort((a, b) => a.id.localeCompare(b.id)
 
   // Cars are not catalog models: src/catalog/looks.ts lists them.
   if (model.category === 'vehicles') continue;
-  for (const id of model.replaces) {
-    const { scale = 1, offset } = EXTRA[model.id] ?? {};
+  const ringId = Object.keys(RING).find((id) => RING[id] === model.id);
+  for (const id of ringId ? [ringId] : model.replaces) {
+    const { scale = 1, offset, glow } = EXTRA[model.id] ?? {};
     const extra = [];
     if (offset) extra.push(`offset: [${offset.join(', ')}]`);
     if (SWAY.has(model.id)) extra.push('sway: true');
+    if (glow) extra.push(`glow: '${glow}'`);
     const posters = POSTERS[model.id];
     if (posters) extra.push(`posters: { url: '${posters.url}', slots: [${Object.keys(posters.slots).map((s) => `'${s}'`).join(', ')}] }`);
-    specs.push([id, `M('${model.id}'${extra.length || scale !== 1 ? `, ${scale}` : ''}${extra.length ? `, { ${extra.join(', ')} }` : ''})`]);
+    (ringId ? ring : specs).push([id, `M('${model.id}'${extra.length || scale !== 1 ? `, ${scale}` : ''}${extra.length ? `, { ${extra.join(', ')} }` : ''})`]);
   }
 }
 
@@ -277,6 +284,7 @@ const look = {
 };
 fs.writeFileSync(path.join(dest, 'look.json'), `${JSON.stringify(look, null, 1)}\n`);
 
+const table = (rows) => rows.sort(([a], [b]) => a.localeCompare(b)).map(([id, spec]) => `  ${key(id)}: ${spec},`).join('\n');
 const key = (id) => (/^[a-z]+$/.test(id) ? id : `'${id}'`);
 fs.writeFileSync(
   path.join(repo, 'src/catalog/models.town.ts'),
@@ -293,7 +301,12 @@ const M = (file: string, scale = 1, extra: Partial<ModelSpec> = {}): ModelSpec =
 });
 
 export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
-${specs.sort(([a], [b]) => a.localeCompare(b)).map(([id, spec]) => `  ${key(id)}: ${spec},`).join('\n')}
+${table(specs)}
+};
+
+/** Simpler trees for the background ring. */
+export const TOWN_RING: Readonly<Partial<Record<ModelId, ModelSpec>>> = {
+${table(ring)}
 };
 `,
 );

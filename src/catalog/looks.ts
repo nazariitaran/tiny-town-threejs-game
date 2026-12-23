@@ -1,7 +1,7 @@
 import { MODEL_STYLES, type ModelStyle } from '../render/modelStyles';
 import { CLASSIC_SPLASH, TOWN_SPLASH, type SplashTable } from '../weather/splashSurface';
 import { MODELS, type ModelId, type ModelSpec } from './models';
-import { TOWN_MODELS } from './models.town';
+import { TOWN_MODELS, TOWN_RING } from './models.town';
 
 /** A complete set of art for the town, fixed at boot: only the chosen look's files are downloaded. */
 export type LookId = 'classic' | 'town';
@@ -35,6 +35,8 @@ export interface LookDef {
   styles: Readonly<Partial<Record<ModelId, ModelStyle>>>;
   /** GLBs in TrafficSim's model order, bonnet towards +z; `scale` takes native units to world units. */
   cars: { urls: readonly [string, string, string, string]; scale: number };
+  /** Simpler models the background ring draws in place of the catalog's own. */
+  ringModels?: Readonly<Partial<Record<ModelId, ModelSpec>>>;
   /** Approximate heights of the background ring's models at ring scale 1, world units. */
   ringHeights: Readonly<Record<'oak' | 'pine' | 'decor-rocks', number>>;
   /** The look's material table, when its GLBs carry material names only. */
@@ -67,6 +69,7 @@ const TOWN_CAR = (name: string): string => `/assets/looks/town/models/car-${name
 const TOWN: LookDef = {
   id: 'town',
   models: TOWN_MODELS,
+  ringModels: TOWN_RING,
   styles: {
     // The model has its full height already: this undoes ObjectDef.height.
     pine: { scale: [1, 0.5, 1] },

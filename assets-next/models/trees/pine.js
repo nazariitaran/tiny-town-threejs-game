@@ -107,7 +107,23 @@ function pine() {
   return m;
 }
 
+/** The spruce of the background ring: six whorls instead of ten, without the needle mat. */
+function pineFar() {
+  const m = new Mesh();
+  const H = 1.8;
+  tube(m, [[0, 0, 0], [0, 0, 1.0]], [0.045, 0.02], { sides: 5, tint: '#c9b8a6', cap: false });
+  const N = 6, z0 = 0.27, z1 = 1.5;
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const r = 0.19 * (1 - t) ** 0.72 + 0.035;
+    whorl(m, { z: z0 + (z1 - z0) * t ** 0.94, h: 0.38 - 0.1 * t, r, rTop: 0.03 - 0.02 * t, n: Math.round(5 - 1.4 * t), droop: r * (0.42 - 0.3 * t), phase: i * 2.3, seed: 40 + i * 7, lit: 0.2 + 0.7 * t, lift: 0.5 * t, belly: false });
+  }
+  m.cone(0.024, 0.24, { c: 'leaves', tint: BODY_LIGHT, sides: 4, smooth: 'all', at: [0, 0, H - 0.24], uv: { scale: 0.42 } });
+  return m;
+}
+
 export const models = [
+  { id: 'pine-far', title: 'Pine, far', category: 'trees', replaces: [], footprint: [1, 1], order: 21, notes: 'The spruce of the background ring: the same outline in six whorls, about a third of the triangles.', build: pineFar },
   {
     id: 'pine',
     title: 'Pine',

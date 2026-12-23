@@ -9,8 +9,8 @@ import { applyState, clickCell, diagnostics, gotoTitle, selectTool, startBuildin
 /** Both meshes hold two octaves' worth of instances. */
 const MAX_INSTANCES = 2 * (RAIN_TUNING.maxStreaks + RAIN_TUNING.maxSplashes);
 
-/** Water texels in the sample town's splash surface map: the pond's 32 cells at 16 texels each, then the pool's and both fountains' basins. */
-const WATER_TEXELS = 32 * 16 + 192;
+/** Water texels in the sample town's splash surface map: the pond's 32 cells at 16 texels each, then the pool's and both fountains' basins, whose size is the look's. */
+const WATER_TEXELS = { classic: 32 * 16 + 192, town: 32 * 16 + 136 };
 
 const weather = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify(window.__THREE_GAME_DIAGNOSTICS__!.weather!)) as NonNullable<ThreeGameDiagnostics['weather']>);
 
@@ -97,7 +97,7 @@ test('the splash surface follows the town', async ({ page }) => {
   const storm = await weather(page);
   expect(storm.drawCalls).toBe(2);
   expect(storm.surfaceVersion).toBeGreaterThanOrEqual(1);
-  expect(storm.surfaceWaterTexels).toBe(WATER_TEXELS);
+  expect(storm.surfaceWaterTexels).toBe(WATER_TEXELS[(await diagnostics(page)).look.booted]);
 
   // Objects without a surface of their own leave the map alone.
   const objects = (await diagnostics(page)).objects;

@@ -1,6 +1,6 @@
 # Putting the rebuilt look in the game: plan
 
-Status: approved, with the recommended answer to every open question. Steps 1 to 5 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 5, which were measured in the game.
+Status: approved, with the recommended answer to every open question. Steps 1 to 6 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 6, which were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -47,7 +47,13 @@ Each step leaves the game working. The default stays `classic` until the last on
    - GPU texture memory is unchanged, about 86 MB by arithmetic, until step 7.
 
    Light anchors (step 6) came along, because merging broke the search for lamp cells. As planned: a spike first, then the packer merge and `src/render/townMaterial.ts` (Standard, Lambert, depth and ghost variants). Check: pixel diff against step 3, sample town ≤ 150 draw calls, frame time, GPU memory. The riskiest step.
-6. **Night and convention features** (table below). Check: glow tests for the new look; `daynight`, `stadium-match`, `weather`, `pond`, `parking-cars` specs with `?look=town`.
+6. **Night and convention features** (table below). Done.
+   - Glow comes from the palette's own swatches: a level per kind in the shared material, no mask textures. Levels chosen: shop signs 2.0 and fires 1.6, both switching on with the street lamps.
+   - The background ring has its own oak (520 triangles against 1,121) and pine (416 against 900): sample town 410k → 262k triangles, inside the 400k budget.
+   - The five specs pass in both looks; `LOOK=town` before the Playwright command picks the look.
+   - Still as in the classic look: all three traffic lenses glow at once, and shop windows are dark.
+
+   As planned: Check: glow tests for the new look; `daynight`, `stadium-match`, `weather`, `pond`, `parking-cars` specs with `?look=town`.
 7. **Download.** Quantisation and meshopt in the packer; normal and ORM maps at 256². Check: preview download ≤ 8 MB (estimate about 5 MB).
 8. **UI and icons.** A "Style" choice above Quality in Menu → Graphics, reusing the reload block; a `materials` load stage; `render-icons.mjs --look town` into its own icon folder.
 9. **Model fixes** found in the game, in parallel from step 3.

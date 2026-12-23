@@ -120,7 +120,7 @@ export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
   'roundabout-corner-grass': M('roundabout-corner-grass'),
   'roundabout-island-grass': M('roundabout-island-grass'),
   slide: M('slide'),
-  stadium: M('stadium'),
+  stadium: M('stadium', 1, { glow: 'floodlight' }),
   supermarket: M('supermarket'),
   'swimming-pool': M('swimming-pool'),
   swing: M('swing'),
@@ -136,4 +136,10 @@ export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
   'walkway-hub': M('walkway-hub'),
   'walkway-stones-arm': M('walkway-stones-arm'),
   'walkway-stones-hub': M('walkway-stones-hub'),
+};
+
+/** Simpler trees for the background ring. */
+export const TOWN_RING: Readonly<Partial<Record<ModelId, ModelSpec>>> = {
+  oak: M('oak-far', 1, { sway: true }),
+  pine: M('pine-far', 1, { sway: true }),
 };

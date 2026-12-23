@@ -13,13 +13,13 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
-import type { GlowKind, ModelId } from '../catalog/models';
+import type { GlowKind, ModelId, ModelSpec } from '../catalog/models';
 import { assetUrl } from '../game/config';
 import { applyWindSway } from '../fx/windSway';
 import { LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
-import { GlowRegistry } from './nightGlow';
-import { copySurfaceLayers, setSurface } from './surfaceLayers';
+import { applyFloodlight, GlowRegistry } from './nightGlow';
+import { copySurfaceLayers } from './surfaceLayers';
 
 export interface ModelPart {
   geometry: THREE.BufferGeometry;
@@ -45,6 +45,7 @@ const POSTER_COLUMNS = 2;
 
 export class ModelLibrary {
   private readonly templates = new Map<ModelId, ModelTemplate>();
+  private readonly ringTemplates = new Map<ModelId, ModelTemplate>();
   private readonly loader = new GLTFLoader();
   private readonly textureLoader = new THREE.TextureLoader();
   /** Shared materials keyed by texture source + parameters. */
@@ -64,7 +65,7 @@ export class ModelLibrary {
     readonly materialMode: MaterialMode = 'standard',
     readonly look: LookDef = LOOKS[DEFAULT_LOOK],
   ) {
-    this.named = look.materials ? new LookMaterials(look.materials, materialMode, look.ground) : null;
+    this.named = look.materials ? new LookMaterials(look.materials, materialMode, look.ground, this.glow.uniforms) : null;
   }
 
   async loadAll(onProgress?: (loaded: number, total: number, label: string) => void): Promise<void> {
@@ -79,9 +80,16 @@ export class ModelLibrary {
         return { id, gltf, url };
       }),
     );
-    const [results] = await Promise.all([models, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
+    const ring = Promise.all(
+      (Object.entries(this.look.ringModels ?? {}) as Array<[ModelId, ModelSpec]>).map(async ([id, spec]) => {
+        const url = assetUrl(spec.url);
+        return { id, spec, url, gltf: await this.loader.loadAsync(url) };
+      }),
+    );
+    const [results, ringResults] = await Promise.all([models, ring, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
     // Normalise in catalog order (not network order) so the shared-material choice is deterministic.
-    for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, gltf, url));
+    for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, this.look.models[id], gltf, url));
+    for (const { id, spec, gltf, url } of ringResults) this.ringTemplates.set(id, this.normalise(id, spec, gltf, url));
   }
 
   /** Hands the look's array textures to `renderer`: after loadAll, and again when its context is restored. */
@@ -97,6 +105,11 @@ export class ModelLibrary {
     const template = this.templates.get(id);
     if (!template) throw new Error(`Model not loaded: ${id}`);
     return template;
+  }
+
+  /** What the background ring draws for `id`: the look's simpler model, else the catalog's. */
+  forRing(id: ModelId): ModelTemplate {
+    return this.ringTemplates.get(id) ?? this.get(id);
   }
 
   /** Distinct materials in use (shared + sway clones + glow clones), for diagnostics. */
@@ -124,7 +137,7 @@ export class ModelLibrary {
   }
 
   dispose(): void {
-    for (const template of this.templates.values()) for (const part of template.parts) part.geometry.dispose();
+    for (const template of [...this.templates.values(), ...this.ringTemplates.values()]) for (const part of template.parts) part.geometry.dispose();
     for (const material of this.materials.values()) material.dispose();
     for (const material of this.swayMaterials) material.dispose();
     for (const material of this.glowMaterials.values()) material.dispose();
@@ -132,14 +145,14 @@ export class ModelLibrary {
     for (const texture of this.textures.values()) texture.dispose();
     this.named?.dispose();
     this.templates.clear();
+    this.ringTemplates.clear();
     this.materials.clear();
     this.swayMaterials.clear();
     this.glowMaterials.clear();
     this.textures.clear();
   }
 
-  private normalise(id: ModelId, gltf: GLTF, fileUrl: string): ModelTemplate {
-    const spec = this.look.models[id];
+  private normalise(id: ModelId, spec: ModelSpec, gltf: GLTF, fileUrl: string): ModelTemplate {
     const scene = gltf.scene;
     // Scale and quarter-turn so the front faces +z, then put the base on y = 0 and the footprint
     // centre at the origin (plus the catalog offset).
@@ -164,16 +177,15 @@ export class ModelLibrary {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       if (materials.length > 1) console.warn(`[models] ${id}: multi-material mesh, using first material`);
       const slot = spec.posters ? spec.posters.slots.indexOf(materials[0].name) : -1;
-      const surface = slot >= 0 ? null : (this.named?.surface(materials[0].name) ?? null);
+      sourceGeometries.add(mesh.geometry);
+      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+      const merged = slot < 0 && this.named !== null && this.named.prepare(geometry, materials[0].name);
       const material =
         slot >= 0
           ? this.posterMaterial(spec.posters!.url, materials[0])
-          : surface
+          : merged
           ? this.named!.merged
           : (this.named?.get(materials[0].name) ?? this.shareMaterial(materials[0], gltf, fileUrl));
-      sourceGeometries.add(mesh.geometry);
-      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
-      if (surface) setSurface(geometry, surface);
       if (slot >= 0) remapToAtlasCell(geometry, slot);
       const list = byMaterial.get(material) ?? [];
       list.push(geometry);
@@ -193,7 +205,10 @@ export class ModelLibrary {
         applyWindSway(material);
         this.swayMaterials.add(material);
       }
-      if (spec.glow) material = this.glowMaterial(material, spec.glow);
+      if (this.named) {
+        // Merged surfaces know their own lights; only what the floodlights shine on is a model's own.
+        if (spec.glow === 'floodlight' && shared === this.named.merged) material = this.floodlitMaterial(material);
+      } else if (spec.glow) material = this.glowMaterial(material, spec.glow);
       const geometry = mergeParts(id, geometries);
       geometry.computeBoundingBox();
       geometry.computeBoundingSphere();
@@ -232,6 +247,20 @@ export class ModelLibrary {
     let material = this.glowMaterials.get(key);
     if (!material) {
       material = this.glow.createClone(source, kind);
+      this.glowMaterials.set(key, material);
+    }
+    return material;
+  }
+
+  /** The private clone of `source` that a stadium's floodlights shine on. */
+  private floodlitMaterial(source: THREE.Material): THREE.Material {
+    const key = `${source.uuid}|floodlit`;
+    let material = this.glowMaterials.get(key);
+    if (!material) {
+      material = source.clone();
+      material.name = `${source.name}:floodlit`;
+      copySurfaceLayers(source, material);
+      applyFloodlight(material, this.glow.flood);
       this.glowMaterials.set(key, material);
     }
     return material;

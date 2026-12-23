@@ -629,6 +629,21 @@ describe('the town look\'s pack', () => {
     anchors: { lamppost: { lamp: number[][] }; stadium: { floodlight: number[][] } };
   };
 
+  it.each(Object.entries(LOOKS.town.ringModels!))('the background %s stands as tall as the real one on far fewer triangles', async (id, spec) => {
+    const measure = (root: THREE.Object3D) => {
+      let triangles = 0;
+      root.traverse((object) => {
+        const { geometry } = object as THREE.Mesh;
+        if (geometry) triangles += geometry.index!.count / 3;
+      });
+      return { height: new THREE.Box3().setFromObject(root).max.y, triangles };
+    };
+    const far = measure(await loadNormalised(await createGlbLoader(), spec));
+    const real = measure(art.get(LOOKS.town)!.roots.get(id as ModelId)!);
+    expect(Math.abs(far.height / real.height - 1)).toBeLessThan(0.05);
+    expect(far.triangles).toBeLessThan(real.triangles * 0.55);
+  });
+
   it('describes every material its models name, and holds exactly the textures it lists', () => {
     const known = new Set([pack.palette.name, ...pack.materials.map((m) => m.name), 'ground-field', 'ground-lawn']);
     for (const [id, root] of art.get(LOOKS.town)!.roots) {

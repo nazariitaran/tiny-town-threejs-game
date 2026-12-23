@@ -8417,6 +8417,71 @@
    ]
   },
   {
+   "id": "oak-far",
+   "title": "Oak, far",
+   "category": "trees",
+   "replaces": [],
+   "footprint": [
+    2,
+    2
+   ],
+   "order": 11,
+   "notes": "The oak of the background ring and its hedgerows: the same outline at about a third of the triangles.",
+   "source": "models/trees/oak.js",
+   "stats": {
+    "tris": 520,
+    "culled": 10,
+    "source": 306,
+    "overlaps": 0,
+    "materials": [
+     "bark",
+     "leafcard",
+     "leaves"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.954,
+    1.623,
+    0.964
+   ],
+   "renders": {
+    "hero": "renders/oak-far/hero.png",
+    "front": "renders/oak-far/front.png",
+    "right": "renders/oak-far/right.png",
+    "back": "renders/oak-far/back.png",
+    "left": "renders/oak-far/left.png",
+    "top": "renders/oak-far/top.png",
+    "low": "renders/oak-far/low.png",
+    "wire": "renders/oak-far/wire.png"
+   },
+   "exported": {
+    "triangles": 520,
+    "degenerate": 0
+   },
+   "glb": "out/oak-far.glb",
+   "triangles": 520,
+   "vertices": 756,
+   "bytes": 34228,
+   "materials": [
+    "bark",
+    "leafcard",
+    "leaves"
+   ],
+   "min": [
+    -0.4796,
+    0,
+    -0.4666
+   ],
+   "max": [
+    0.474,
+    1.6229,
+    0.4975
+   ],
+   "current": []
+  },
+  {
    "id": "pine",
    "title": "Pine",
    "category": "trees",
@@ -8501,6 +8566,71 @@
      "materials": 1
     }
    ]
+  },
+  {
+   "id": "pine-far",
+   "title": "Pine, far",
+   "category": "trees",
+   "replaces": [],
+   "footprint": [
+    1,
+    1
+   ],
+   "order": 21,
+   "notes": "The spruce of the background ring: the same outline in six whorls, about a third of the triangles.",
+   "source": "models/trees/pine.js",
+   "stats": {
+    "tris": 416,
+    "culled": 22,
+    "source": 276,
+    "overlaps": 0,
+    "materials": [
+     "bark",
+     "leafcard",
+     "leaves"
+    ]
+   },
+   "fits": true,
+   "ground": true,
+   "size": [
+    0.477,
+    1.8,
+    0.481
+   ],
+   "renders": {
+    "hero": "renders/pine-far/hero.png",
+    "front": "renders/pine-far/front.png",
+    "right": "renders/pine-far/right.png",
+    "back": "renders/pine-far/back.png",
+    "left": "renders/pine-far/left.png",
+    "top": "renders/pine-far/top.png",
+    "low": "renders/pine-far/low.png",
+    "wire": "renders/pine-far/wire.png"
+   },
+   "exported": {
+    "triangles": 416,
+    "degenerate": 0
+   },
+   "glb": "out/pine-far.glb",
+   "triangles": 416,
+   "vertices": 570,
+   "bytes": 26896,
+   "materials": [
+    "bark",
+    "leafcard",
+    "leaves"
+   ],
+   "min": [
+    -0.2413,
+    0,
+    -0.2374
+   ],
+   "max": [
+    0.2353,
+    1.8,
+    0.2431
+   ],
+   "current": []
   },
   {
    "id": "birch",

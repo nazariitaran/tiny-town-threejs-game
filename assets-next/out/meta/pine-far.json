@@ -1,0 +1,45 @@
+{
+ "id": "pine-far",
+ "title": "Pine, far",
+ "category": "trees",
+ "replaces": [],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 21,
+ "notes": "The spruce of the background ring: the same outline in six whorls, about a third of the triangles.",
+ "source": "models/trees/pine.js",
+ "stats": {
+  "tris": 416,
+  "culled": 22,
+  "source": 276,
+  "overlaps": 0,
+  "materials": [
+   "bark",
+   "leafcard",
+   "leaves"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.477,
+  1.8,
+  0.481
+ ],
+ "renders": {
+  "hero": "renders/pine-far/hero.png",
+  "front": "renders/pine-far/front.png",
+  "right": "renders/pine-far/right.png",
+  "back": "renders/pine-far/back.png",
+  "left": "renders/pine-far/left.png",
+  "top": "renders/pine-far/top.png",
+  "low": "renders/pine-far/low.png",
+  "wire": "renders/pine-far/wire.png"
+ },
+ "exported": {
+  "triangles": 416,
+  "degenerate": 0
+ }
+}

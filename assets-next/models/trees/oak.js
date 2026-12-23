@@ -41,6 +41,26 @@ function oak() {
   return m;
 }
 
+/** The oak of the background ring: the same crown in fewer, larger sprays, on a plain trunk. */
+function oakFar() {
+  const m = new Mesh();
+  m.lathe([[0.12, 0], [0.068, 0.14], [0.056, 0.5], [0.03, 1.1]], { c: 'bark', tint: BARK, sides: 6, smooth: 'all' });
+  for (const [x, y, z] of [[-0.25, 0.09, 0.92], [0.26, -0.05, 0.95], [-0.04, -0.25, 0.97], [0.09, 0.25, 1.0]]) tube(m, [[x * 0.08, y * 0.08, 0.42], [x, y, z]], [0.036, 0.016], { sides: 4, tint: BARK, cap: false });
+  const crown = { centre: [0, 0, 0.98], z: [0.64, 1.62] };
+  const leafy = { pal: PAL, crown, coreTint: '#5a7450', reach: 0.49, core: 0, fill: 0.86 };
+  const masses = [
+    [[-0.25, 0.09, 0.95], [0.2, 0.19, 0.17], 9],
+    [[0.26, -0.05, 0.98], [0.19, 0.2, 0.17], 9],
+    [[-0.04, -0.25, 1.0], [0.2, 0.18, 0.16], 8],
+    [[0.09, 0.25, 1.03], [0.2, 0.19, 0.17], 8],
+    [[-0.01, 0, 1.23], [0.3, 0.29, 0.23], 13],
+    [[0.08, -0.05, 1.41], [0.2, 0.2, 0.15], 8],
+  ];
+  masses.forEach(([at, r, cards], i) => mass(m, { at, r, cards, size: 0.24, seed: 11 + i, ...leafy }));
+  return m;
+}
+
 export const models = [
+  { id: 'oak-far', title: 'Oak, far', category: 'trees', replaces: [], footprint: [2, 2], order: 11, notes: 'The oak of the background ring and its hedgerows: the same outline at about a third of the triangles.', build: oakFar },
   { id: 'oak', title: 'Oak', category: 'trees', replaces: ['oak'], footprint: [2, 2], order: 10, notes: 'A broad oak about 13 m tall: a stout, rooted bole forking into five limbs, a wide irregular dome of dark inner masses wrapped in cut-out leaf sprays, two outlying boughs below it.', build: oak },
 ];
