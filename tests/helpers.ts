@@ -5,7 +5,7 @@
  *  - `canvasPoint` checks the point hits the canvas, so a UI panel covering a cell fails loudly.
  *  - Assert diagnostics, not pixels.
  */
-import { expect, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type { ToolCategory, ToolId } from '../src/catalog/tools';
 import { toolDef } from '../src/catalog/tools';
 import { footprintOf, objectDef } from '../src/catalog/objects';
@@ -52,15 +52,20 @@ export async function waitFrames(page: Page, frames = 3): Promise<void> {
   await page.waitForFunction((target) => (window.__THREE_GAME_DIAGNOSTICS__?.frame ?? 0) >= target, start + frames);
 }
 
-/** `LOOK=town npx playwright test …` runs specs in another look than the default; a look the spec asks for wins. */
-function withLook(query: string): string {
-  const look = process.env.LOOK;
-  return !look || /[?&]look=/.test(query) ? query : `${query}${query ? '&' : '?'}look=${look}`;
+/** The game's URL in the project's look; `LOOK=town npx playwright test …` overrides that, a look in `query` wins over both. */
+export function gameUrl(query = ''): string {
+  const look = process.env.LOOK ?? (test.info().project.metadata.look as string);
+  return /[?&]look=/.test(query) ? `/${query}` : `/${query}${query ? '&' : '?'}look=${look}`;
 }
 
 /** `query`: URL parameters for the boot, e.g. '?graphics=low'. */
 export async function gotoTitle(page: Page, query = ''): Promise<void> {
-  await page.goto(`/${withLook(query)}`);
+  await openTitle(page, gameUrl(query));
+}
+
+/** `url`: as it is, without the project's look. */
+export async function openTitle(page: Page, url: string): Promise<void> {
+  await page.goto(url);
   await expect(page.locator('#game-canvas')).toBeVisible();
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 15_000 });
 }

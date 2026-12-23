@@ -1,5 +1,5 @@
 /**
- * Screenshot baselines for every state in STATES, on every project. Before comparing pixels the
+ * Screenshot baselines for every state in STATES, on every project (each draws its own look). Before comparing pixels the
  * scene must be settled and frozen, no cell hovered (the hover highlight fades on real time), no DOM
  * UI animation running (they run on real time, not the paused game clock) and two captures 400 ms
  * apart byte-identical.

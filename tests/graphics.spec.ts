@@ -3,8 +3,9 @@
  * saved setting boots as that preset; nothing saved = Medium.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { DEFAULT_LOOK, LOOK_IDS } from '../src/catalog/looks';
 import { SETTINGS_STORAGE_KEY } from '../src/game/config';
-import { applyState, diagnostics, gotoTitle, trackErrors, waitFrames } from './helpers';
+import { applyState, diagnostics, gotoTitle, openTitle, trackErrors, waitFrames } from './helpers';
 
 
 async function graphicsAt(page: Page, query: string, state = 'sample-town') {
@@ -146,19 +147,20 @@ test('the look: saved for the next load, overridden by the URL, fixed until a re
   test.setTimeout(60_000);
   const errors = trackErrors(page);
   const savedLook = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').look, SETTINGS_STORAGE_KEY);
-  await gotoTitle(page);
-  expect((await diagnostics(page)).look).toEqual({ id: 'classic', booted: 'classic', reloadRequired: false });
+  const other = LOOK_IDS.find((id) => id !== DEFAULT_LOOK)!;
+  await openTitle(page, '/');
+  expect((await diagnostics(page)).look).toEqual({ id: DEFAULT_LOOK, booted: DEFAULT_LOOK, reloadRequired: false });
 
-  await gotoTitle(page, '?look=town');
-  expect((await diagnostics(page)).look).toEqual({ id: 'town', booted: 'town', reloadRequired: false });
-  expect(await savedLook(), 'an override is not saved').not.toBe('town');
+  await openTitle(page, `/?look=${other}`);
+  expect((await diagnostics(page)).look).toEqual({ id: other, booted: other, reloadRequired: false });
+  expect(await savedLook(), 'an override is not saved').not.toBe(other);
 
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ look: 'town' })), SETTINGS_STORAGE_KEY);
-  await gotoTitle(page);
-  expect((await diagnostics(page)).look.booted).toBe('town');
+  await page.evaluate(([key, look]) => localStorage.setItem(key, JSON.stringify({ look })), [SETTINGS_STORAGE_KEY, other] as const);
+  await openTitle(page, '/');
+  expect((await diagnostics(page)).look.booted).toBe(other);
 
-  await gotoTitle(page, '?look=toy');
-  expect((await diagnostics(page)).look.booted, 'a bad override falls back to the saved look').toBe('town');
+  await openTitle(page, '/?look=toy');
+  expect((await diagnostics(page)).look.booted, 'a bad override falls back to the saved look').toBe(other);
   errors.expectNone();
 });
 

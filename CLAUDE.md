@@ -26,10 +26,10 @@ npm run dev            # http://127.0.0.1:5188  (add ?debug for the lil-gui tuni
 npm run verify         # local-path check + licences check + typecheck + unit tests + production build  ← must pass before hand-off
 npm run typecheck      # tsc --noEmit
 npm run test:unit      # vitest, src/**/*.test.ts (pure logic, Node)
-npm run test:e2e -- --workers=6   # playwright, tests/*.spec.ts, desktop-chrome only (starts its own dev server)
+npm run test:e2e -- --workers=6   # playwright, tests/*.spec.ts, desktop only: every spec in the classic look, the drawing-dependent ones in the town look too (starts its own dev server)
 npm test               # test:unit then test:e2e
 npm run verify:visual  # ONLY tests/visual.spec.ts (the load → Start → road-drag smoke journey), NOT the screenshot baselines
-npx playwright test tests/visual-regression.spec.ts   # screenshot baselines (darwin only, skipped elsewhere; a missing baseline FAILS)
+npx playwright test tests/visual-regression.spec.ts   # screenshot baselines of both looks (darwin only, skipped elsewhere; a missing baseline FAILS)
 npm run build && npm run preview   # production build, served on PORT−1000 (default 4188)
 npm run inspect:canvas -- --state sample-town --run-id <id> --out artifacts/<id> [--mobile]   # needs a dev server; --mobile = 390×844
 npm run inspect:object -- --kind <kind> [--variant all] [--out artifacts/inspect/<kind>]   # stage a kind in the game and photograph it (contact sheets + z-fight counts); also --sweep (against every other kind), scene flags (--ground / --neighbour / --edge), --recipe / --town, --style town for the new look; needs a dev server, not preview
@@ -46,7 +46,7 @@ node assets-next/kit/pack-game.mjs   # rebuild the town look (public/assets/look
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-road-verges.py   # rebuild the grass fillers in public/assets/models/roads/ (road-end-verge, roundabout-corner-grass, roundabout-island-grass)
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-roundabout.py   # rebuild public/assets/models/roads/road-roundabout.glb from the Kenney original in assets-src/city-kit-roads/
 ```
-- **E2E workers.** `playwright.config.ts` sets no worker count, so always pass `--workers=N`. Use 6 on a normal machine: the full suite (117 tests) then takes about 3–4 minutes. In an agent cloud environment with limited hardware use 1–2 workers, and expect it to take much longer.
+- **E2E workers.** `playwright.config.ts` sets no worker count, so always pass `--workers=N`. Use 6 on a normal machine: the full suite (159 tests) then takes about 3–4 minutes. In an agent cloud environment with limited hardware use 1–2 workers, and expect it to take much longer.
 - If `npm install` fails with EACCES on `~/.npm`, add `--cache .npm-cache`.
 - Browser checks (Playwright, `inspect:canvas`, `inspect:object`, `render-icons`) need a session where Chromium can launch; inside a nono sandbox it segfaults. If that happens, say so in your hand-off; don't skip the check.
 - **Ports.** The dev server, Playwright, the canvas and object inspectors and `render-icons` honour the `PORT` env var (default 5188, strict); `vite preview` uses `PORT − 1000`. Parallel agents each use their own port (`PORT=5220 npm run test:e2e`). Never kill a dev server you didn't start.

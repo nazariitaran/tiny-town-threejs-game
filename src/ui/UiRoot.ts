@@ -570,7 +570,8 @@ export class UiRoot {
           <h2 id="ui-credits-h">Credits</h2>
           <section aria-labelledby="ui-credits-models">
             <h3 id="ui-credits-models">3D models</h3>
-            <p>Most models and the item icons: ${link('https://kenney.nl/assets', 'Kenney')} city, nature, platformer, fantasy town, holiday and car kits, ${CC0}.</p>
+            <p>The New style: models, textures and icons made for Tiny Town, ${CC0}.</p>
+            <p>The Classic style, most models and the item icons: ${link('https://kenney.nl/assets', 'Kenney')} city, nature, platformer, fantasy town, holiday and car kits, ${CC0}.</p>
             <p>From ${link('https://poly.pizza', 'Poly Pizza')}, scaled and recoloured for Tiny Town:</p>
             <ul class="ui-credits-list">
               <li>${link('https://poly.pizza/m/0Oe72PEPCK6', 'Church')}, ${link('https://poly.pizza/m/e-IJdcqZH4p', 'Swing set')} and ${link('https://poly.pizza/m/7AydBrjR2Ss', 'Fountain')} by Poly by Google, ${CC_BY}</li>

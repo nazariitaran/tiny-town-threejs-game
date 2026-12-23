@@ -3,7 +3,7 @@
  * Input.dispatchTouchEvent for multi-touch) at cells located with cellToClient.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { clickStart, footprintPoint, footprintPointer } from './helpers';
+import { clickStart, footprintPoint, footprintPointer, gameUrl } from './helpers';
 
 /** `hover` also carries the validity the UI shows; vite-env.d.ts types it narrower. */
 type Diagnostics = Omit<NonNullable<Window['__THREE_GAME_DIAGNOSTICS__']>, 'hover'> & {
@@ -50,7 +50,7 @@ function collectErrors(page: Page): string[] {
 }
 
 async function startBuilding(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto(gameUrl());
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 20_000 });
   await clickStart(page);
 }
