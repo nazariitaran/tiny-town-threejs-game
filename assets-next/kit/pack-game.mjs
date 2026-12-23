@@ -1,14 +1,17 @@
 // Turns the packed models (out/*.glb, from kit/pack.mjs) into the game's "town" look:
-//   public/assets/looks/town/models/<id>.glb   geometry; its materials carry names only
-//   public/assets/looks/town/tex/*             the palette atlas and the tiling textures those names stand for
+//   public/assets/looks/town/models/<id>.glb   compressed geometry; its materials carry names only
+//   public/assets/looks/town/tex/*             the palette atlas and the tiling textures those names stand for,
+//                                              relief and roughness at half size
 //   public/assets/looks/town/look.json         material settings (their order is the texture-array layer order),
 //                                              the palette's glow cells and the light anchors
 //   src/catalog/models.town.ts                 the catalog table
 // Everything it writes is generated: change the models or the tables below, then run it again.
-// Run: node kit/pack-game.mjs
+// Needs cwebp. Run: node kit/pack-game.mjs
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MeshoptEncoder } from 'meshoptimizer/encoder';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -17,6 +20,7 @@ const out = path.join(root, 'out');
 const LOOK_URL = '/assets/looks/town';
 const dest = path.join(repo, 'public', LOOK_URL);
 
+const MESHOPT = 'EXT_meshopt_compression';
 const PALETTE = 'tt-palette';
 const PALETTE_COLS = 16;
 const PALETTE_ROWS = 32;
@@ -167,41 +171,105 @@ function anchor(id, prims, { swatch, groups, group }) {
   });
 }
 
-function writeGlb(file, id, prims) {
+/** Rounds to a 1/`steps` grid; the same place rounds alike in every file and on both sides of zero. */
+const snap = (array, steps) => Float32Array.from(array, (x) => (Math.sign(x) * Math.round(Math.abs(x) * steps)) / steps);
+const bytesOf = (array) => new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+const align4 = (n) => (n + 3) & ~3;
+
+/** The primitive with its triangles and vertices in the order that compresses best, without unused vertices. */
+function reorder(p) {
+  const index = Uint32Array.from(p.index);
+  const [remap, count] = MeshoptEncoder.reorderMesh(index, true, true); // renumbers `index` in place
+  const move = (array, n) => {
+    const moved = new array.constructor(count * n);
+    remap.forEach((to, from) => to < count && moved.set(array.subarray(from * n, from * n + n), to * n));
+    return moved;
+  };
+  return { material: p.material, count, position: move(p.position, 3), normal: move(p.normal, 3), uv: move(p.uv, 2), color: move(p.color, 4), index };
+}
+
+function concat(arrays) {
+  const all = new arrays[0].constructor(arrays.reduce((n, a) => n + a.length, 0));
+  let at = 0;
+  for (const a of arrays) {
+    all.set(a, at);
+    at += a.length;
+  }
+  return all;
+}
+
+/** Vertex data in the file: grid steps per unit, and the bits that hold them. Everything unpacks to plain floats. */
+const ATTRIBUTES = [
+  { name: 'POSITION', key: 'position', type: 'VEC3', steps: 8192, bits: 16 },
+  { name: 'NORMAL', key: 'normal', type: 'VEC3', steps: 256, bits: 10 },
+  { name: 'TEXCOORD_0', key: 'uv', type: 'VEC2', steps: 4096, bits: 18 },
+  { name: 'COLOR_0', key: 'color', type: 'VEC4' },
+];
+
+/** One mesh, compressed with EXT_meshopt_compression: a buffer view per attribute, shared by the primitives. */
+function writeGlb(file, id, source) {
+  const prims = source.map(reorder);
   const chunks = [];
   const bufferViews = [];
   const accessors = [];
-  let offset = 0;
-  const add = (array, type, target, extra = {}) => {
-    const bytes = Buffer.from(array.buffer, array.byteOffset, array.byteLength);
-    const pad = (4 - (bytes.length % 4)) % 4;
-    bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: bytes.length, target });
-    chunks.push(bytes, Buffer.alloc(pad));
-    offset += bytes.length + pad;
-    const componentType = Number(Object.keys(TYPES).find((k) => array instanceof TYPES[k]));
-    accessors.push({ bufferView: bufferViews.length - 1, componentType, count: array.length / SIZE[type], type, ...extra });
-    return accessors.length - 1;
-  };
-  const primitives = prims.map((p, material) => {
-    const min = [Infinity, Infinity, Infinity];
-    const max = [-Infinity, -Infinity, -Infinity];
-    p.position.forEach((x, i) => {
-      min[i % 3] = Math.min(min[i % 3], x);
-      max[i % 3] = Math.max(max[i % 3], x);
+  let packed = 0;
+  let unpacked = 0;
+  const addView = (data, count, byteStride, mode, filter, target) => {
+    const bytes = MeshoptEncoder.encodeGltfBuffer(data, count, byteStride, mode, 0);
+    const byteLength = count * byteStride;
+    bufferViews.push({
+      buffer: 1,
+      byteOffset: unpacked,
+      byteLength,
+      ...(mode === 'ATTRIBUTES' && { byteStride }),
+      target,
+      extensions: { [MESHOPT]: { buffer: 0, byteOffset: packed, byteLength: bytes.length, byteStride, count, mode, ...(filter && { filter }) } },
     });
-    return {
-      attributes: {
-        POSITION: add(p.position, 'VEC3', 34962, { min, max }),
-        NORMAL: add(p.normal, 'VEC3', 34962),
-        TEXCOORD_0: add(p.uv, 'VEC2', 34962),
-        COLOR_0: add(p.color, 'VEC4', 34962, { normalized: true }),
-      },
-      indices: add(p.index, 'SCALAR', 34963),
-      material,
-    };
+    chunks.push(bytes, Buffer.alloc(align4(bytes.length) - bytes.length));
+    packed += align4(bytes.length);
+    unpacked += align4(byteLength);
+    return bufferViews.length - 1;
+  };
+
+  const primitives = prims.map((_, material) => ({ attributes: {}, material }));
+  for (const { name, key, type, steps, bits } of ATTRIBUTES) {
+    const parts = prims.map((p) => (steps ? snap(p[key], steps) : p[key]));
+    const all = concat(parts);
+    const size = SIZE[type];
+    const stride = size * all.BYTES_PER_ELEMENT;
+    const count = all.length / size;
+    const data = steps ? MeshoptEncoder.encodeFilterExp(all, count, stride, bits, 'SharedComponent') : bytesOf(all);
+    const bufferView = addView(data, count, stride, 'ATTRIBUTES', steps && 'EXPONENTIAL', 34962);
+    let byteOffset = 0;
+    parts.forEach((part, i) => {
+      const range = (pick) => [0, 1, 2].map((axis) => part.reduce((best, x, at) => (at % 3 === axis ? pick(best, x) : best), pick === Math.min ? Infinity : -Infinity));
+      primitives[i].attributes[name] = accessors.length;
+      accessors.push({
+        bufferView,
+        byteOffset,
+        componentType: steps ? 5126 : 5121,
+        count: prims[i].count,
+        type,
+        ...(name === 'POSITION' && { min: range(Math.min), max: range(Math.max) }),
+        ...(!steps && { normalized: true }),
+      });
+      byteOffset += prims[i].count * stride;
+    });
+  }
+  if (prims.some((p) => p.count > 0xffff)) throw new Error(`${id}: too many vertices for 16-bit indices`);
+  const index = concat(prims.map((p) => Uint16Array.from(p.index)));
+  const bufferView = addView(bytesOf(index), index.length, 2, 'TRIANGLES', null, 34963);
+  let byteOffset = 0;
+  prims.forEach((p, i) => {
+    primitives[i].indices = accessors.length;
+    accessors.push({ bufferView, byteOffset, componentType: 5123, count: p.index.length, type: 'SCALAR' });
+    byteOffset += p.index.length * 2;
   });
+
   const json = {
     asset: { version: '2.0', generator: 'tiny-town pack-game' },
+    extensionsUsed: [MESHOPT],
+    extensionsRequired: [MESHOPT],
     scene: 0,
     scenes: [{ nodes: [0] }],
     nodes: [{ name: id, mesh: 0 }],
@@ -209,20 +277,21 @@ function writeGlb(file, id, prims) {
     materials: prims.map((p) => ({ name: p.material, doubleSided: true })),
     accessors,
     bufferViews,
-    buffers: [{ byteLength: offset }],
+    buffers: [{ byteLength: packed }, { byteLength: unpacked, extensions: { [MESHOPT]: { fallback: true } } }],
   };
   const text = Buffer.from(JSON.stringify(json), 'utf8');
-  const head = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 0x20)]);
+  const head = Buffer.concat([text, Buffer.alloc(align4(text.length) - text.length, 0x20)]);
   const words = (...values) => {
     const b = Buffer.alloc(values.length * 4);
     values.forEach((v, i) => b.writeUInt32LE(v, i * 4));
     return b;
   };
-  const glb = Buffer.concat([words(0x46546c67, 2, 28 + head.length + offset), words(head.length, 0x4e4f534a), head, words(offset, 0x004e4942), ...chunks]);
+  const glb = Buffer.concat([words(0x46546c67, 2, 28 + head.length + packed), words(head.length, 0x4e4f534a), head, words(packed, 0x004e4942), ...chunks]);
   fs.writeFileSync(file, glb);
   return glb.length;
 }
 
+await MeshoptEncoder.ready;
 fs.rmSync(dest, { recursive: true, force: true });
 fs.mkdirSync(path.join(dest, 'models'), { recursive: true });
 fs.mkdirSync(path.join(dest, 'tex'), { recursive: true });
@@ -259,6 +328,14 @@ const copy = (from, name) => {
   bytes += fs.statSync(path.join(dest, 'tex', name)).size;
   return name;
 };
+/** Relief and roughness need less detail than colour, and compress worst. */
+const RELIEF_SIZE = texInfo.size / 2;
+const shrink = (name, quality) => {
+  const file = path.join(dest, 'tex', name);
+  execFileSync('cwebp', ['-quiet', '-q', String(quality), '-m', '6', '-resize', String(RELIEF_SIZE), String(RELIEF_SIZE), path.join(out, 'tex', name), '-o', file]);
+  bytes += fs.statSync(file).size;
+  return name;
+};
 const materials = Object.entries(texInfo.materials)
   .filter(([name]) => used.has(name))
   .map(([name, m]) => {
@@ -266,8 +343,8 @@ const materials = Object.entries(texInfo.materials)
     return {
       name,
       map: texture('albedo'),
-      ...(m.normal && { normalMap: texture('normal') }),
-      ...(m.orm && { ormMap: texture('orm') }),
+      ...(m.normal && { normalMap: shrink(`${name}_normal.webp`, 92) }),
+      ...(m.orm && { ormMap: shrink(`${name}_orm.webp`, 85) }),
       ...(m.emissive && { emissiveMap: texture('emissive') }),
       roughness: m.rough,
       metalness: m.metal,

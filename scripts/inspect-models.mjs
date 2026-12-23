@@ -206,7 +206,8 @@ async function threeLoad(files) {
   };
   const THREE = await import('three');
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  const loader = new GLTFLoader();
+  const { MeshoptDecoder } = await import('meshoptimizer/decoder');
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const out = new Map();
   for (const f of files) {
     try {

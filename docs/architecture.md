@@ -3,7 +3,7 @@
 The technical reference: modules, data flow, grid, rules, save format, rendering, test hooks. If this file and the code disagree, the code wins; fix this file. What the game is and how it plays: `docs/game-design.md`. Assets: `docs/assets.md`. Build, deploy and budgets: `docs/release.md`.
 
 ## Stack
-TypeScript (strict) · Vite 8 · three.js r184 (`three/addons/*`: MapControls, GLTFLoader, RoomEnvironment) · Web Audio for SFX, `HTMLAudioElement` streaming for music · lil-gui (`?debug`) · Vitest (pure logic, Node) · Playwright (full Chromium; workers set on the command line). No physics engine: the game is grid-based. The build puts three.js in its own vendor chunk.
+TypeScript (strict) · Vite 8 · three.js r184 (`three/addons/*`: MapControls, GLTFLoader, RoomEnvironment) · Web Audio for SFX, `HTMLAudioElement` streaming for music · meshoptimizer (its decoder; the town look's models are compressed) · lil-gui (`?debug`) · Vitest (pure logic, Node) · Playwright (full Chromium; workers set on the command line). No physics engine: the game is grid-based. The build puts three.js in its own vendor chunk.
 
 ## Module map
 ```
@@ -36,6 +36,7 @@ src/
   render/objectPose.ts        object and edge poses, shared by TownRenderer and the ghost
   render/groundMaterial.ts    the shader patch that lays a texture on the world's x and z (textured ground)
   world/skyEnvironment.ts     fill light and reflections from a sky, for a look with SkyLighting
+  render/modelLoader.ts       the GLB loader every model goes through; it reads compressed ones
   render/lookMaterials.ts     LookMaterials: the named materials of a look whose GLBs carry names only (look.json)
   render/surfaceLayers.ts     the shader patch that lets one material draw every tiled surface, by a layer per vertex
   render/textureLayers.ts     TextureLayers: images uploaded as the layers of an array texture
@@ -217,6 +218,7 @@ A look (`LookDef`, `catalog/looks.ts`) is a complete set of art, pure data: the 
 - **The town pack** (`public/assets/looks/town/`, written by `assets-next/kit/pack-game.mjs` together with `catalog/models.town.ts`): GLBs whose materials carry names only, their textures, and `look.json`: settings per material (in texture-array layer order), the palette's glow cells and the light anchors (lamp head, stadium masts). Its models are in the game's frame at true scale, so every spec has `nativeOrigin` and no turn.
 - **Ring trees** (`LookDef.ringModels`): simpler models that `DecorRing` draws through `ModelLibrary.forRing`; the town look's oak and pine there have about half the triangles.
 - **Tests:** `LOOK=town npx playwright test <spec>` runs a spec in the new look. `catalog`, `roadModels`, `parkingLayout` and `splashSurface.glb` check both looks against what the game relies on (footprints, road and pond seams, stalls, swept car routes, rain surfaces); proportions are checked per look.
+- **Compression:** the pack's GLBs use `EXT_meshopt_compression` and unpack to plain floats, so nothing after the loader knows. Positions sit on one 1/8192 grid (1 mm at true scale) shared by all files, which keeps road and pond seams exact. Relief and roughness maps are 256², colour 512².
 - **Merged surfaces:** the names in `look.json` are layers of three array textures (colour, normal, roughness/metalness), and `ModelLibrary` merges a model's opaque parts into one geometry when it loads, with a `surface` attribute saying which layers each vertex takes (`surfaceLayers.ts`). One material, `LookMaterials.merged`, draws them all, so a model is one draw, plus one for leaf cards (a cut-out with a material of its own), the cinema's posters or level grass. Lambert (Low) loads the colour maps alone. `Material.clone` drops shader patches: a copy of `merged` needs `copySurfaceLayers`.
 - **Array textures reach the GPU through `ModelLibrary.upload(renderer)`**, once per renderer after `loadAll` and again when a lost context is restored; without it every merged surface is black.
 - **Previews of merged models** draw their depth first (`GhostPreview.depthMesh`): inside one mesh nothing sorts the walls against the roof.

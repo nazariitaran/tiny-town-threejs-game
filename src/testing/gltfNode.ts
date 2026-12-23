@@ -36,8 +36,8 @@ function installShims(): void {
 /** A loader for public asset URLs (`/assets/...`), in native model space. */
 export async function createGlbLoader(): Promise<(url: string) => Promise<GLTF>> {
   installShims();
-  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  const loader = new GLTFLoader();
+  const { createModelLoader } = await import('../render/modelLoader');
+  const loader = createModelLoader();
   return (url) => {
     const file = publicPath(url);
     const data = fs.readFileSync(file);

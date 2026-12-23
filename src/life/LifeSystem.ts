@@ -6,9 +6,9 @@
  * but casts no beam.
  */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DEFAULT_LOOK, LOOKS } from '../catalog/looks';
 import type { LookMaterials } from '../render/lookMaterials';
+import { createModelLoader } from '../render/modelLoader';
 import { litMaterial, type LitMaterial } from '../render/materials';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -138,7 +138,7 @@ export class LifeSystem {
 
   /** Cars simulate before this resolves but aren't drawn. */
   async load(): Promise<void> {
-    const loader = new GLTFLoader();
+    const loader = createModelLoader();
     const { look, named } = this.art;
     const [gltfs] = await Promise.all([Promise.all(look.cars.urls.map((url) => loader.loadAsync(assetUrl(url)))), named?.load()]);
     if (this.disposed) return;

@@ -10,7 +10,7 @@
  *  - Under 'lambert' every shared GLTF material is converted before any clone or patch.
  */
 import * as THREE from 'three';
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
 import type { GlowKind, ModelId, ModelSpec } from '../catalog/models';
@@ -18,6 +18,7 @@ import { assetUrl } from '../game/config';
 import { applyWindSway } from '../fx/windSway';
 import { LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
+import { createModelLoader } from './modelLoader';
 import { applyFloodlight, GlowRegistry } from './nightGlow';
 import { copySurfaceLayers } from './surfaceLayers';
 
@@ -46,7 +47,7 @@ const POSTER_COLUMNS = 2;
 export class ModelLibrary {
   private readonly templates = new Map<ModelId, ModelTemplate>();
   private readonly ringTemplates = new Map<ModelId, ModelTemplate>();
-  private readonly loader = new GLTFLoader();
+  private readonly loader = createModelLoader();
   private readonly textureLoader = new THREE.TextureLoader();
   /** Shared materials keyed by texture source + parameters. */
   private readonly materials = new Map<string, THREE.Material>();

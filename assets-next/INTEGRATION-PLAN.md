@@ -1,6 +1,6 @@
 # Putting the rebuilt look in the game: plan
 
-Status: approved, with the recommended answer to every open question. Steps 1 to 6 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 6, which were measured in the game.
+Status: approved, with the recommended answer to every open question. Steps 1 to 7 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 7, which were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -54,7 +54,12 @@ Each step leaves the game working. The default stays `classic` until the last on
    - Still as in the classic look: all three traffic lenses glow at once, and shop windows are dark.
 
    As planned: Check: glow tests for the new look; `daynight`, `stadium-match`, `weather`, `pond`, `parking-cars` specs with `?look=town`.
-7. **Download.** Quantisation and meshopt in the packer; normal and ORM maps at 256². Check: preview download ≤ 8 MB (estimate about 5 MB).
+7. **Download.** Done. The pack goes from 9.02 to 3.40 MiB: models 6.4 → 2.3, textures 2.6 → 1.1.
+   - Production preview, up to the title plus sounds: town 4.98 MB (Low 4.35), classic 5.26.
+   - Models round to a shared grid and unpack to plain floats, so the game needs only the decoder (`src/render/modelLoader.ts`), from the new runtime dependency `meshoptimizer`.
+   - First load from the dev server 0.56 → 0.47 s. By eye, only grass seen close is slightly softer.
+
+   As planned: quantisation and meshopt in the packer; normal and ORM maps at 256². Check: preview download ≤ 8 MB (estimate about 5 MB).
 8. **UI and icons.** A "Style" choice above Quality in Menu → Graphics, reusing the reload block; a `materials` load stage; `render-icons.mjs --look town` into its own icon folder.
 9. **Model fixes** found in the game, in parallel from step 3.
 10. **Tests, baselines, docs.** The existing e2e suite pinned to `look=classic`, plus a new-look project with its own baselines. Docs: `architecture.md`, `assets.md`, `release.md` budgets per look, `CHANGELOG.md`, `CREDITS.md`, a `mobile-backlog.md` entry.

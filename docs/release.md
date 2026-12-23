@@ -77,8 +77,8 @@ Full 64 × 64 town (`stress-town`), production preview, Medium preset, headless 
 | DPR cap | Low 1, Medium 1.5, High 2 | per preset |
 | CPU per rendered frame | ≤ 8 ms | stress 1.39 ms building / 1.94 ms idle; sample town 1.68 / 2.88 ms |
 | Frame cap | 60 active / 30 idle (Low 30 / 30) | held |
-| Download before the title (JS, CSS, font, models, SFX, icons, name list) | ≤ 8 MB | 5.09 MB (what the production preview serves up to the title, plus the sounds fetched on Start); `dist/` without maps or music 6.20 MB |
-| Main JS chunk | < 900 kB | 408 kB (129 kB gzip) + three.js 642 kB (162 kB gzip) |
+| Download before the title (JS, CSS, font, models, SFX, icons, name list) | ≤ 8 MB | classic look 5.26 MB, town look 4.98 MB, 4.35 MB on Low (what the production preview serves up to the title, plus the sounds fetched on Start); `dist/` without maps or music 9.86 MB, both looks included |
+| Main JS chunk | < 900 kB | 460 kB (144 kB gzip) + three.js 651 kB (165 kB gzip) |
 
 **Large towns** (84 × 84): the same stress layout built on a Large plot (1,323 objects against 675), loaded with `loadTown`, production preview, Medium, desktop 1280 × 720: 33 draw calls, 528.9k triangles, 15 textures (the small stress town in the same run: 33, 331.1k, 15). A Large town has its own desktop triangle target, 600k, and a full one is inside it. CPU per frame was not re-measured.
 
