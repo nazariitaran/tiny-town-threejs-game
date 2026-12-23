@@ -35,7 +35,7 @@ export const SPLASH_FOUNTAIN = 5;
 export const SPLASH_TIERED_FOUNTAIN = 6;
 export const SPLASH_PITCH = 7;
 
-/** Indexed by surface id. */
+/** The classic look's surfaces, indexed by surface id. */
 export const SPLASH_SURFACES: readonly SplashSurface[] = [
   { top: GROUND_Y, y: GROUND_Y + 0.006, size: 1, water: false, strength: 1 },
   { top: 0.01, y: 0.015, size: 1, water: false, strength: 1 },
@@ -52,6 +52,7 @@ export type SurfaceShape =
   | { readonly id: number; readonly rect: readonly [number, number, number, number] }
   | { readonly id: number; readonly circle: readonly [number, number, number] };
 
+/** The classic look's shapes. */
 export const SURFACE_SHAPES: Readonly<Partial<Record<ModelId, readonly SurfaceShape[]>>> = {
   'swimming-pool': [
     { id: SPLASH_POOL_TERRACE, rect: [-1, -0.75, 1, 0.25] },
@@ -72,6 +73,44 @@ export const SURFACE_SHAPES: Readonly<Partial<Record<ModelId, readonly SurfaceSh
   ],
 };
 
+/** One look's surfaces: every look has the same ids, at its own models' heights and places. */
+export interface SplashTable {
+  readonly surfaces: readonly SplashSurface[];
+  readonly shapes: Readonly<Partial<Record<ModelId, readonly SurfaceShape[]>>>;
+}
+
+export const CLASSIC_SPLASH: SplashTable = { surfaces: SPLASH_SURFACES, shapes: SURFACE_SHAPES };
+
+const atTop = (id: number, top: number): SplashSurface => {
+  const classic = SPLASH_SURFACES[id];
+  return { ...classic, top, y: top + classic.y - classic.top };
+};
+
+export const TOWN_SPLASH: SplashTable = {
+  surfaces: [
+    SPLASH_SURFACES[SPLASH_GROUND],
+    SPLASH_SURFACES[SPLASH_ROAD],
+    SPLASH_SURFACES[SPLASH_POND],
+    atTop(SPLASH_POOL, 0.008),
+    atTop(SPLASH_POOL_TERRACE, GROUND_Y),
+    atTop(SPLASH_FOUNTAIN, 0.066),
+    atTop(SPLASH_TIERED_FOUNTAIN, 0.118),
+    atTop(SPLASH_PITCH, 0.05),
+  ],
+  shapes: {
+    'swimming-pool': [
+      { id: SPLASH_POOL_TERRACE, rect: [-1, -0.75, 1, 0.75] },
+      { id: SPLASH_POOL, rect: [-0.7, -0.46, 0.5, 0.14] },
+    ],
+    // The upper bowls hide the rings under them.
+    fountain: [{ id: SPLASH_FOUNTAIN, circle: [0, 0, 0.257] }],
+    'tiered-fountain': [{ id: SPLASH_TIERED_FOUNTAIN, circle: [0, 0, 0.433] }],
+    // The pitch and the track round it.
+    stadium: [{ id: SPLASH_PITCH, rect: [-2.1, -1.53, 2.1, 1.27] }],
+    roundabout: SURFACE_SHAPES.roundabout!,
+  },
+};
+
 export const SPLASH_TEXELS_PER_CELL = 4;
 /** Row length (and row count) of a map that fits every town size. */
 export const SPLASH_SURFACE_STRIDE =
@@ -82,7 +121,8 @@ const T = SPLASH_TEXELS_PER_CELL;
 const TEXELS_PER_UNIT = T / CELL_SIZE;
 const EPS = 1e-6;
 const IS_WATER = Uint8Array.from(SPLASH_SURFACES, (s) => (s.water ? 1 : 0));
-const RING_Y = Float32Array.from(SPLASH_SURFACES, (s) => s.y);
+/** Ring heights of the table being drawn. */
+const ringY = new Float32Array(SPLASH_SURFACES.length);
 
 const scratchCell: Cell = { x: 0, z: 0 };
 const scratchPoint = { x: 0, z: 0 };
@@ -94,13 +134,14 @@ let waterTexels = 0;
  * Fills `out` (at least `stride²` long) with the town's surface ids and returns how many texels are water.
  * Texels beyond the town's plot are cleared.
  */
-export function rasterSplashSurface(town: TownStateReader, out: Uint8Array, stride: number): number {
+export function rasterSplashSurface(town: TownStateReader, out: Uint8Array, stride: number, table: SplashTable = CLASSIC_SPLASH): number {
   const width = town.width * T;
   const depth = town.depth * T;
   if (width > stride || depth > stride || out.length < stride * stride) {
     throw new RangeError(`splash surface: a ${town.width} × ${town.depth} plot does not fit stride ${stride} (map of ${out.length})`);
   }
   waterTexels = 0;
+  for (let i = 0; i < ringY.length; i += 1) ringY[i] = table.surfaces[i].y;
 
   for (let z = 0; z < town.depth; z += 1) {
     scratchCell.z = z;
@@ -119,7 +160,7 @@ export function rasterSplashSurface(town: TownStateReader, out: Uint8Array, stri
 
   for (const object of town.objects()) {
     const def = OBJECTS[object.kind];
-    const shapes = SURFACE_SHAPES[def.models[object.variant]];
+    const shapes = table.shapes[def.models[object.variant]];
     if (!shapes) continue;
     const footprint = footprintOf(def, object.variant);
     const odd = object.rotation % 2 === 1;
@@ -138,7 +179,7 @@ export function rasterSplashSurface(town: TownStateReader, out: Uint8Array, stri
   return waterTexels;
 }
 
-/** Whether these changes can move a surface in the map. */
+/** Whether these changes can move a surface in the map (every look shapes the same models). */
 export function affectsSplashSurface(changes: readonly TownChange[], cause: GameEvents['town:changed']['cause']): boolean {
   if (cause === 'load' || cause === 'reset') return true;
   for (const change of changes) {
@@ -206,7 +247,7 @@ function drawShape(shape: SurfaceShape, out: Uint8Array, stride: number): void {
 function put(out: Uint8Array, index: number, id: number): void {
   const old = out[index];
   if (IS_WATER[old]) {
-    if (IS_WATER[id] && RING_Y[old] <= RING_Y[id]) return;
+    if (IS_WATER[id] && ringY[old] <= ringY[id]) return;
     waterTexels -= 1;
   }
   if (IS_WATER[id]) waterTexels += 1;

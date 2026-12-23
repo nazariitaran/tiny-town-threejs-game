@@ -43,7 +43,7 @@ export function wheelStop(m, x, y, alongY = false) {
   });
 }
 
-/** One cut-out leaf spray centred on p, facing n; pushed back inside `within` ([x0, y0, x1, y1]) where it would overhang. */
+/** One cut-out leaf spray centred on p, facing n; shrunk to fit `within` ([x0, y0, x1, y1]) and pushed back inside where it would overhang. */
 function spray(m, p, n, size, cell, tint, rand, within) {
   let u = V.cross(n, [rand() - 0.5, rand() - 0.5, rand() - 0.5]);
   if (V.len(u) < 1e-3) u = V.cross(n, [1, 0, 0]);
@@ -51,6 +51,9 @@ function spray(m, p, n, size, cell, tint, rand, within) {
   const v = V.cross(n, u), s = size / 2;
   const card = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [p[0] + (u[0] * a + v[0] * b) * s, p[1] + (u[1] * a + v[1] * b) * s, p[2] + (u[2] * a + v[2] * b) * s]);
   if (within) {
+    const extent = (k) => Math.max(...card.map((q) => q[k])) - Math.min(...card.map((q) => q[k]));
+    const fit = Math.min(1, ...[0, 1].map((k) => (within[k + 2] - within[k]) / extent(k)));
+    if (fit < 1) for (const q of card) for (let k = 0; k < 3; k++) q[k] = p[k] + (q[k] - p[k]) * fit;
     for (const k of [0, 1]) {
       const lo = Math.min(...card.map((q) => q[k])), hi = Math.max(...card.map((q) => q[k]));
       const shift = Math.max(0, within[k] - lo) - Math.max(0, hi - within[k + 2]);

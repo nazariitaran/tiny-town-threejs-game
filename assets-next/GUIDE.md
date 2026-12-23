@@ -111,6 +111,10 @@ kit/tt publish homes/townhouse ...   # final: 8 sheet renders + GLB + manifest e
 kit/tt lineup homes-a homes/cottage homes/townhouse   # a family photo → renders/_lineup/<name>.png
 ```
 
+A published model reaches the game only through the game pack: `node kit/pack-game.mjs` rebuilds
+`public/assets/looks/town/` and `src/catalog/models.town.ts`. Run `npm run test:unit` from the repo root
+afterwards: it checks lots, road and pond seams, parking stalls and the cars' routes against the new files.
+
 The loop for every model: write `models/<category>/<file>.js` → `peek` → **read the PNG** → fix → repeat
 until it meets the checklist → `publish` → read `renders/<id>/hero.png` and `low.png` once more. Expect
 3-6 rounds per model. A model you have not looked at is not done.

@@ -1,6 +1,6 @@
-# Putting the rebuilt look in the game: draft plan
+# Putting the rebuilt look in the game: plan
 
-Status: draft for the owner's review. No game code has been changed. Numbers come from the manifest, the sources, the model sheet or arithmetic; none were measured in the game.
+Status: approved, with the recommended answer to every open question. Steps 1 and 2 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic; none were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -31,8 +31,8 @@ Notes on (b):
 ## Steps
 Each step leaves the game working. The default stays `classic` until the last one.
 
-1. **Look plumbing, no visual change.** New `src/catalog/looks.ts` (`LookId`, `DEFAULT_LOOK`, `isLookId`, `LookDef`); `GameSettings.look` in `src/persistence/SaveStore.ts` (settings are not the save format, so no migration); `?look=` beside the graphics override in `src/game/Game.ts`; the look passed to `ModelLibrary`, `LifeSystem`, `Environment`, `IconStudio`; model styles and heights read through the look. `MODELS` and `ModelId` are not renamed. New events `intent:set-look`, `look:changed`. Check: `npm run verify`, full e2e, baselines with zero diffs.
-2. **Game pack.** `assets-next/kit/pack-game.mjs` writes `public/assets/looks/town/{models,tex,look.json}` and a generated `src/catalog/models.town.ts`. GLBs carry material names only. `look.json` carries layer order, glow kind per palette cell and anchors (lamp head, mast heads). Check: `catalog.test.ts`, `roadModels.test.ts`, `parkingLayout.test.ts`, `splashSurface.glb.test.ts` run per look; failures become the modelling backlog.
+1. **Look plumbing, no visual change.** Done. New `src/catalog/looks.ts` (`LookId`, `DEFAULT_LOOK`, `isLookId`, `LookDef`); `GameSettings.look` in `src/persistence/SaveStore.ts` (settings are not the save format, so no migration); `?look=` beside the graphics override in `src/game/Game.ts`; the look passed to `ModelLibrary`, `LifeSystem`, `Environment`, `IconStudio`; model styles and heights read through the look. `MODELS` and `ModelId` are not renamed. New events `intent:set-look`, `look:changed`. Check: `npm run verify`, full e2e, baselines with zero diffs.
+2. **Game pack.** Done: 123 models and 27 materials, 8.95 MiB before step 7; the cinema's posters are split out and both looks pass the model tests. `LOOKS.town` still draws the classic art: step 3 points it at `TOWN_LOOK`. `assets-next/kit/pack-game.mjs` writes `public/assets/looks/town/{models,tex,look.json}` and a generated `src/catalog/models.town.ts`. GLBs carry material names only. `look.json` carries layer order, glow kind per palette cell and anchors (lamp head, mast heads). Check: `catalog.test.ts`, `roadModels.test.ts`, `parkingLayout.test.ts`, `splashSurface.glb.test.ts` run per look; failures become the modelling backlog.
 3. **New look in the game with option (a), day only, behind `?look=town`.** Check: asset gallery against the sheet; record draw calls, triangles, textures, load time.
 4. **Ground, lighting, depth (new look only).** One grass material with world-space UVs for terrain, lawns and grass fillers; lighting per look in `Environment`; camera near plane follows distance (0.2–2). Check: z-fight sweep, dawn/day/dusk/night shots, classic baselines unchanged.
 5. **Option (b).** A spike first, then the packer merge and `src/render/townMaterial.ts` (Standard, Lambert, depth and ghost variants). Check: pixel diff against step 3, sample town ≤ 150 draw calls, frame time, GPU memory. The riskiest step.
@@ -50,18 +50,18 @@ Only the integrator edits the shared-contract files (`src/catalog/{models,object
 | --- | --- | --- |
 | Night glow | swatch masks on the atlas (`src/render/nightGlow.ts:44-66`) | Palette emissive × a level per kind from `palette.json`; `window` emissive with the stagger patch. Levels for the new kinds (`shop`, `neon`, `ember`) are a decision. |
 | Lamp head, masts, scoreboard | UV census of lamp cells (`src/render/NightLights.ts:440-515`) | Anchors from `look.json`; the floodlight patch on a private clone of the stadium's material. |
-| Cinema posters | named slot meshes | The new cinema has four swatch panels, not slots; the packer must split them out. |
+| Cinema posters | named slot meshes | The packer splits the new cinema's four panels into the same slots. |
 | Postbox cyphers | seven GLBs | One plain postbox; the relief is not modelled yet. All seven ids draw it until it is. |
 | Wind sway | a private clone per model | Sway variants of the shared material; the patch is unchanged. |
 | Ducks, floating props | `offset` 0.009 | Lily pads and the duck house need a per-look lift. |
-| Lanes, parking, roundabout | constants plus GLB tests | Sources use the game's numbers; the tests find paint by atlas texel and need a per-look adapter. Unproven until step 2. |
-| Pond seam | `src/catalog/catalog.test.ts` | The section matches in the source. Unproven until step 2. |
+| Lanes, parking, roundabout | constants plus GLB tests | Pass for both looks. The back strip of the larger car parks must stay flat across the aisle: cars back out over it. |
+| Pond seam | `src/catalog/catalog.test.ts` | Passes for both looks. |
 | Pavement doubling, fence and bush scales | `src/render/modelStyles.ts` | Empty styles for the new look. |
 | Road verges | flat grass swatch, instance tint | Must take the ground grass material. |
-| Rain splash heights | `src/weather/splashSurface.ts` | Per-look tables; the new pool, fountain and pitch heights are still to read from the models. |
+| Rain splash heights | `src/weather/splashSurface.ts` | Per-look tables (`LookDef.splash`), checked against the models. |
 | Background trees | 150 oaks + 120 pines | About 276k triangles with the new trees against 86k today: needs low-poly ring trees. |
 
-## Open questions
+## Open questions (all answered as recommended)
 1. Returning players: switch them to the new look at the flip, with a one-time hint that the old one is in the menu? Recommended: yes.
 2. Menu labels. Recommended: "New" / "Classic".
 3. Budget: ≤ 8 MB per look, with the build holding both (about 11 MB)? Recommended: yes.

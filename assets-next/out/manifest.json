@@ -5364,12 +5364,12 @@
     4
    ],
    "order": 51,
-   "notes": "Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station at the back and the P sign on a rounded nub between the two gates.",
+   "notes": "Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 523,
+    "tris": 513,
     "culled": 10,
-    "source": 533,
+    "source": 523,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -5400,13 +5400,13 @@
     "wire": "renders/parking-medium/wire.png"
    },
    "exported": {
-    "triangles": 523,
+    "triangles": 513,
     "degenerate": 0
    },
    "glb": "out/parking-medium.glb",
-   "triangles": 523,
-   "vertices": 835,
-   "bytes": 42912,
+   "triangles": 513,
+   "vertices": 815,
+   "bytes": 42132,
    "materials": [
     "asphalt",
     "cobble",
@@ -5461,9 +5461,9 @@
    "notes": "Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; setts along the aisle, keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 798,
-    "culled": 41,
-    "source": 839,
+    "tris": 808,
+    "culled": 43,
+    "source": 851,
     "overlaps": 8,
     "materials": [
      "asphalt",
@@ -5494,13 +5494,13 @@
     "wire": "renders/parking-large/wire.png"
    },
    "exported": {
-    "triangles": 798,
+    "triangles": 808,
     "degenerate": 0
    },
    "glb": "out/parking-large.glb",
-   "triangles": 798,
-   "vertices": 1249,
-   "bytes": 59492,
+   "triangles": 808,
+   "vertices": 1267,
+   "bytes": 60204,
    "materials": [
     "asphalt",
     "cobble",

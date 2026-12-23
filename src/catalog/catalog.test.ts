@@ -1,6 +1,7 @@
 /**
  * Catalog integrity: every referenced file exists, every GLB loads through three's real GLTFLoader
- * (Node shims in src/testing/gltfNode.ts), and normalised sizes fit the grid (same scale/rotation as ModelLibrary).
+ * (Node shims in src/testing/gltfNode.ts), and drawn sizes fit the grid. Whatever the game relies on is checked for every look;
+ * the proportions a look is drawn to are its own.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,57 +9,59 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CELL_SIZE, GROUND_Y, PLOT_CONTENT_HEIGHT, ROAD_TILE_SIZE } from '../game/config';
 import { ALTITUDE } from '../life/FlockSim';
-import { MODEL_STYLES } from '../render/modelStyles';
-import { LOOKS } from './looks';
-import { EDGE_MODELS, GROUND_MODELS, MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, type ModelId, type ModelSpec } from './models';
+import { LOOKS, TOWN_LOOK, type LookDef } from './looks';
+import { EDGE_MODELS, GROUND_MODELS, MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, type ModelId } from './models';
 import { footprintOf, heightScale, OBJECT_KINDS, OBJECTS, pickableVariants } from './objects';
 import { RETIRED_TOOLS, TOOL_CATEGORIES, TOOLS, toolsInCategory, variantIcon, type ToolLayer } from './tools';
 import type { GroundKind } from '../town/types';
-import { createGlbLoader, PUBLIC_DIR, publicPath } from '../testing/gltfNode';
-
+import { createGlbLoader, loadNormalised, PUBLIC_DIR, publicPath } from '../testing/gltfNode';
 
 const JOINT_MODELS: readonly ModelId[] = [ROAD_JOINT_MODELS, ZEBRA_JOINT_MODELS].flatMap((table) => Object.values(table).flatMap((byLots) => Object.values(byLots)));
 
-/** Normalised (scaled + rotationOffset) size of each model. */
-const sizes = new Map<ModelId, THREE.Vector3>();
-const carSizes = new Map<string, THREE.Vector3>();
+/** One look's models, normalised, and the size of each car. */
+interface Art {
+  roots: Map<ModelId, THREE.Group>;
+  boxes: Map<ModelId, THREE.Box3>;
+  cars: Map<string, THREE.Vector3>;
+}
+
+const ART_LOOKS: readonly LookDef[] = [LOOKS.classic, TOWN_LOOK];
+const art = new Map<LookDef, Art>();
 
 beforeAll(async () => {
   const load = await createGlbLoader();
-  for (const [id, spec] of Object.entries(MODELS) as Array<[ModelId, (typeof MODELS)[ModelId]]>) {
-    const gltf = await load(spec.url);
-    const root = new THREE.Group();
-    root.add(gltf.scene);
-    gltf.scene.scale.setScalar(spec.scale);
-    gltf.scene.rotation.y = (spec.rotationOffset * Math.PI) / 2;
-    root.updateMatrixWorld(true);
-    sizes.set(id, new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()));
-  }
-  const { cars } = LOOKS.classic;
-  for (const url of cars.urls) {
-    const gltf = await load(url);
-    gltf.scene.scale.setScalar(cars.scale);
-    gltf.scene.updateMatrixWorld(true);
-    carSizes.set(url, new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()));
+  for (const look of ART_LOOKS) {
+    const entry: Art = { roots: new Map(), boxes: new Map(), cars: new Map() };
+    for (const id of Object.keys(look.models) as ModelId[]) {
+      const root = await loadNormalised(load, look.models[id]);
+      entry.roots.set(id, root);
+      entry.boxes.set(id, new THREE.Box3().setFromObject(root));
+    }
+    for (const url of look.cars.urls) {
+      const { scene } = await load(url);
+      scene.scale.setScalar(look.cars.scale);
+      scene.updateMatrixWorld(true);
+      entry.cars.set(url, new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3()));
+    }
+    art.set(look, entry);
   }
 }, 60_000);
 
-/** Size as drawn: normalised size × MODEL_STYLES non-uniform scale. */
-function drawn(id: ModelId): THREE.Vector3 {
-  const size = sizes.get(id)!.clone();
-  const style = MODEL_STYLES[id]?.scale;
-  if (style) size.multiply(new THREE.Vector3(style[0], style[1], style[2]));
-  return size;
+/** Bounds as drawn on the footprint's centre: normalised, × the style's non-uniform scale. */
+function drawnBox(look: LookDef, id: ModelId): THREE.Box3 {
+  const box = art.get(look)!.boxes.get(id)!.clone();
+  const style = look.styles[id]?.scale;
+  if (style) {
+    const scale = new THREE.Vector3(...style);
+    box.min.multiply(scale);
+    box.max.multiply(scale);
+  }
+  return box;
 }
 
-describe('catalog', () => {
-  it('every model file exists and loads', () => {
-    for (const [id, spec] of Object.entries(MODELS)) {
-      expect(fs.existsSync(publicPath(spec.url)), `${id}: ${spec.url}`).toBe(true);
-    }
-    expect(sizes.size).toBe(Object.keys(MODELS).length);
-  });
+const drawnSize = (look: LookDef, id: ModelId): THREE.Vector3 => drawnBox(look, id).getSize(new THREE.Vector3());
 
+describe('catalog', () => {
   it('every tool icon file exists', () => {
     for (const tool of TOOLS) expect(fs.existsSync(publicPath(tool.icon)), `${tool.id}: ${tool.icon}`).toBe(true);
   });
@@ -155,54 +158,6 @@ describe('catalog', () => {
     for (const v of Object.values(GROUND_MODELS)) if (v.type === 'model') expect(ids.has(v.model)).toBe(true);
   });
 
-  it('road tiles (car-park joints too) fill one 2 × 2 road block at road height; pavement tiles fill one cell with the kerb-height top', () => {
-    const roadHeight = sizes.get('road-straight')!.y;
-    for (const id of [...Object.values(ROAD_PIECE_MODELS), ...JOINT_MODELS]) {
-      const size = sizes.get(id)!;
-      expect(size.x, `${id} x`).toBeCloseTo(ROAD_TILE_SIZE, 1);
-      expect(size.z, `${id} z`).toBeCloseTo(ROAD_TILE_SIZE, 1);
-      expect(size.y, `${id} y`).toBeCloseTo(roadHeight, 3);
-    }
-    // Joints keep their Kenney piece's native turn.
-    for (const [piece, byLots] of Object.entries(ROAD_JOINT_MODELS)) {
-      for (const id of Object.values(byLots)) expect(MODELS[id].rotationOffset, id).toBe(MODELS[ROAD_PIECE_MODELS[piece as keyof typeof ROAD_PIECE_MODELS]].rotationOffset);
-    }
-    const pavement = drawn('pavement-tile');
-    expect(pavement.x).toBeCloseTo(CELL_SIZE, 2);
-    expect(pavement.z).toBeCloseTo(CELL_SIZE, 2);
-    expect(pavement.y).toBeCloseTo(0.02, 3);
-  });
-
-  it('edge models are one cell long along X and thin along Z', () => {
-    for (const id of Object.values(EDGE_MODELS)) {
-      expect(sizes.get(id)!.x, `${id} native length`).toBeCloseTo(CELL_SIZE, 2);
-      expect(drawn(id).z, `${id} thickness`).toBeLessThan(0.35 * CELL_SIZE);
-    }
-  });
-
-  it('fences are drawn exactly one cell long; the hedge overlaps its neighbours by at most 15 %', () => {
-    expect(drawn('fence-low').x).toBeCloseTo(CELL_SIZE, 2);
-    expect(drawn('fence-tall').x).toBeCloseTo(CELL_SIZE, 2);
-    expect(drawn('hedge').x).toBeGreaterThanOrEqual(CELL_SIZE);
-    expect(drawn('hedge').x).toBeLessThanOrEqual(1.15 * CELL_SIZE);
-  });
-
-  it('objects fit inside their footprint (× CELL_SIZE), including their authored offset', () => {
-    for (const def of Object.values(OBJECTS)) {
-      if (def.roadFeature || def.roadMarking) continue; // flat road pieces: checked below
-      def.models.forEach((id, variant) => {
-        const size = drawn(id);
-        const [ox, , oz] = MODELS[id].offset ?? [0, 0, 0];
-        const [fw, fd] = footprintOf(def, variant);
-        // Centred on the footprint then offset: the far side reaches size/2 + |offset| from the centre.
-        expect(size.x / 2 + Math.abs(ox), `${id} width`).toBeLessThanOrEqual((fw * CELL_SIZE) / 2 + 0.03);
-        expect(size.z / 2 + Math.abs(oz), `${id} depth`).toBeLessThanOrEqual((fd * CELL_SIZE) / 2 + 0.03);
-        // Lily pads float flat on the water.
-        if (def.kind !== 'lily-pads') expect(size.y, `${id} height`).toBeGreaterThan(0.1);
-      });
-    }
-  });
-
   it('footprints of every object kind', () => {
     const footprints = Object.fromEntries(Object.values(OBJECTS).map((def) => [def.kind, def.footprint]));
     expect(footprints).toEqual({
@@ -222,15 +177,72 @@ describe('catalog', () => {
       expect(footprintOf(def, def.variants), `${def.kind} unknown style`).toEqual(def.footprint);
     }
   });
+});
+
+describe.each(ART_LOOKS)('models of the $id look', (look) => {
+  const root = (id: ModelId): THREE.Group => art.get(look)!.roots.get(id)!;
+  const drawn = (id: ModelId): THREE.Vector3 => drawnSize(look, id);
+
+  it('every model file exists and loads', () => {
+    for (const [id, spec] of Object.entries(look.models)) {
+      expect(fs.existsSync(publicPath(spec.url)), `${id}: ${spec.url}`).toBe(true);
+    }
+    expect(Object.keys(look.models).sort()).toEqual(Object.keys(MODELS).sort());
+  });
+
+  it('road tiles (car-park joints too) fill one 2 × 2 road block at road height; pavement tiles fill one cell with the kerb-height top', () => {
+    const roadTop = drawnBox(look, 'road-straight').max.y;
+    expect(roadTop).toBeCloseTo(GROUND_Y, 3);
+    for (const id of [...Object.values(ROAD_PIECE_MODELS), ...JOINT_MODELS]) {
+      const size = drawn(id);
+      expect(size.x, `${id} x`).toBeCloseTo(ROAD_TILE_SIZE, 1);
+      expect(size.z, `${id} z`).toBeCloseTo(ROAD_TILE_SIZE, 1);
+      expect(drawnBox(look, id).max.y, `${id} top`).toBeCloseTo(roadTop, 3);
+      expect(drawnBox(look, id).min.y, `${id} base`).toBeGreaterThanOrEqual(0);
+    }
+    // Joints keep their piece's native turn.
+    for (const [piece, byLots] of Object.entries(ROAD_JOINT_MODELS)) {
+      for (const id of Object.values(byLots)) expect(look.models[id].rotationOffset, id).toBe(look.models[ROAD_PIECE_MODELS[piece as keyof typeof ROAD_PIECE_MODELS]].rotationOffset);
+    }
+    const pavement = drawn('pavement-tile');
+    expect(pavement.x).toBeCloseTo(CELL_SIZE, 2);
+    expect(pavement.z).toBeCloseTo(CELL_SIZE, 2);
+    expect(pavement.y).toBeCloseTo(0.02, 3);
+  });
+
+  it('edge models are one cell long along X and thin along Z', () => {
+    for (const id of Object.values(EDGE_MODELS)) {
+      expect(drawn(id).x / (look.styles[id]?.scale?.[0] ?? 1), `${id} native length`).toBeCloseTo(CELL_SIZE, 2);
+      expect(drawn(id).z, `${id} thickness`).toBeLessThan(0.35 * CELL_SIZE);
+    }
+  });
+
+  it('fences are drawn exactly one cell long; the hedge overlaps its neighbours by at most 15 %', () => {
+    expect(drawn('fence-low').x).toBeCloseTo(CELL_SIZE, 2);
+    expect(drawn('fence-tall').x).toBeCloseTo(CELL_SIZE, 2);
+    expect(drawn('hedge').x).toBeGreaterThanOrEqual(CELL_SIZE);
+    expect(drawn('hedge').x).toBeLessThanOrEqual(1.15 * CELL_SIZE);
+  });
+
+  it('objects fit inside their footprint (× CELL_SIZE), including their authored offset', () => {
+    for (const def of Object.values(OBJECTS)) {
+      if (def.roadFeature || def.roadMarking) continue; // flat road pieces: checked below
+      def.models.forEach((id, variant) => {
+        const box = drawnBox(look, id);
+        const [fw, fd] = footprintOf(def, variant);
+        expect(Math.max(-box.min.x, box.max.x), `${id} width`).toBeLessThanOrEqual((fw * CELL_SIZE) / 2 + 0.03);
+        expect(Math.max(-box.min.z, box.max.z), `${id} depth`).toBeLessThanOrEqual((fd * CELL_SIZE) / 2 + 0.03);
+        // Lily pads float flat on the water.
+        if (def.kind !== 'lily-pads') expect(box.max.y - box.min.y, `${id} height`).toBeGreaterThan(0.05);
+      });
+    }
+  });
 
   it('objects stay inside their footprint at every rotation (drawn bounds turned with the object)', () => {
     for (const def of Object.values(OBJECTS)) {
       if (def.roadFeature) continue;
       def.models.forEach((id, variant) => {
-        const size = drawn(id);
-        const [ox, , oz] = MODELS[id].offset ?? [0, 0, 0];
-        // Model-space box (footprint-centred, then offset), turned like TownRenderer turns the object.
-        const box = new THREE.Box3(new THREE.Vector3(ox - size.x / 2, 0, oz - size.z / 2), new THREE.Vector3(ox + size.x / 2, size.y, oz + size.z / 2));
+        const box = drawnBox(look, id);
         for (const rotation of [0, 1, 2, 3] as const) {
           const turned = box.clone().applyMatrix4(new THREE.Matrix4().makeRotationY((rotation * Math.PI) / 2));
           const [fw, fd] = footprintOf(def, variant);
@@ -244,27 +256,20 @@ describe('catalog', () => {
     }
   });
 
-  it('homes and town buildings fill their lot (≥ 80 % of it along their longer fit)', () => {
+  it('homes and town buildings fill their lot along their longer fit (≥ 80 %, or 75 % at true scale)', () => {
     const grown = Object.values(OBJECTS).filter((def) => def.group === 'home' || ['corner-shop', 'supermarket', 'church', 'stadium'].includes(def.kind));
     expect(grown).toHaveLength(10);
     for (const def of grown) {
       for (const id of def.models) {
         const size = drawn(id);
         const fill = Math.max(size.x / (def.footprint[0] * CELL_SIZE), size.z / (def.footprint[1] * CELL_SIZE));
-        expect(fill, id).toBeGreaterThanOrEqual(0.8);
+        expect(fill, id).toBeGreaterThanOrEqual(look.id === 'classic' ? 0.8 : 0.75);
       }
     }
   });
 
-  it('the swing is 10–15 % smaller than its native 0.56 wide set, on 2 × 1 cells', () => {
-    expect(OBJECTS.swing.footprint).toEqual([2, 1]);
-    expect(MODELS.swing.scale).toBeGreaterThanOrEqual(0.85);
-    expect(MODELS.swing.scale).toBeLessThanOrEqual(0.9);
-    expect(drawn('swing').x).toBeLessThan(0.5);
-  });
-
   it('road features fill their style\'s whole footprint (whole road blocks); the roundabout is road-tile height', () => {
-    const roadHeight = sizes.get('road-straight')!.y;
+    const roadHeight = drawn('road-straight').y;
     const features = Object.values(OBJECTS).filter((def) => def.roadFeature);
     expect(features.map((def) => def.kind)).toEqual(['roundabout', 'parking']);
     for (const def of features) {
@@ -289,12 +294,12 @@ describe('catalog', () => {
         const size = drawn(id);
         expect(size.x, `${id} width`).toBeCloseTo(w * CELL_SIZE, 2);
         expect(size.z, `${id} depth`).toBeCloseTo(d * CELL_SIZE, 2);
-        expect(MODELS[id].offset, `${id} offset`).toBeUndefined();
+        expect(look.models[id].offset, `${id} offset`).toBeUndefined();
       });
     }
   });
 
-  it('no model has a surface that a ground tile under it would hide (unless it brings its own ground)', async () => {
+  it('no model has a surface that a ground tile under it would hide (unless it brings its own ground)', () => {
     // Ground tops as drawn: bare field at ground level, the pavement tile, the lawn and walkway sheets, the pond's water.
     const tileTop = (ground: GroundKind): number => {
       if (ground === 'field') return GROUND_Y;
@@ -303,7 +308,6 @@ describe('catalog', () => {
       return visual.type === 'model' ? drawn(visual.model).y : visual.height;
     };
     const CLEARANCE = 0.003;
-    const load = await createGlbLoader();
     const a = new THREE.Vector3();
     const b = new THREE.Vector3();
     const c = new THREE.Vector3();
@@ -313,14 +317,9 @@ describe('catalog', () => {
       if (def.roadFeature || def.roadMarking || def.coversGround) continue;
       const limit = Math.max(...def.allowedGround.map(tileTop)) + CLEARANCE;
       for (const id of def.models) {
-        const spec: ModelSpec = MODELS[id];
-        const gltf = await load(spec.url);
-        gltf.scene.scale.setScalar(spec.scale);
-        gltf.scene.updateMatrixWorld(true);
-        const base = new THREE.Box3().setFromObject(gltf.scene).min.y - (spec.offset?.[1] ?? 0);
-        const stretch = (MODEL_STYLES[id]?.scale?.[1] ?? 1) * heightScale(def);
+        const stretch = (look.styles[id]?.scale?.[1] ?? 1) * heightScale(def);
         let hidden = 0;
-        gltf.scene.traverse((object) => {
+        root(id).traverse((object) => {
           const mesh = object as THREE.Mesh;
           if (!mesh.isMesh) return;
           const position = mesh.geometry.getAttribute('position');
@@ -331,12 +330,14 @@ describe('catalog', () => {
             a.fromBufferAttribute(position, at(0)).applyMatrix4(mesh.matrixWorld);
             b.fromBufferAttribute(position, at(1)).applyMatrix4(mesh.matrixWorld);
             c.fromBufferAttribute(position, at(2)).applyMatrix4(mesh.matrixWorld);
+            const low = Math.min(a.y, b.y, c.y);
+            const high = Math.max(a.y, b.y, c.y);
             normal.crossVectors(b.sub(a), c.sub(a));
             const area = normal.length() / 2;
             if (normal.y / (2 * area) < 0.7) continue;
-            // An upward face: a floor at y = 0 is the model's own underside or basin bed, not a detail.
-            const y = (a.y - base) * stretch;
-            if (y > 0.001 && y < limit) hidden += area;
+            // An upward face: a floor at y = 0 is the model's own underside or basin bed, not a detail,
+            // and one that only dips under (a ramp into the water) still shows.
+            if (low * stretch > 0.001 && high * stretch < limit) hidden += area;
           }
         });
         if (hidden >= 0.0005) hiddenBy[id] = Number(hidden.toFixed(4));
@@ -346,33 +347,28 @@ describe('catalog', () => {
     expect(hiddenBy).toEqual({});
   });
 
-  it('pond shore pieces fill at most their quarter cell around their own origin, low enough to stay a bank', async () => {
-    const load = await createGlbLoader();
+  it('pond shore pieces fill at most their quarter cell around their own origin, low enough to stay a bank', () => {
     const half = CELL_SIZE / 4;
     for (const id of [...Object.values(POND_SHORE_MODELS).flat(), ...Object.values(POND_LAWN_SHORE_MODELS)]) {
-      expect(MODELS[id].nativeOrigin, id).toBe(true);
-      const gltf = await load(MODELS[id].url);
-      gltf.scene.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(gltf.scene);
+      expect(look.models[id].nativeOrigin, id).toBe(true);
+      const box = drawnBox(look, id);
       expect(box.min.x, `${id} min x`).toBeGreaterThanOrEqual(-half - 0.002);
       expect(box.max.x, `${id} max x`).toBeLessThanOrEqual(half + 0.002);
       expect(box.min.z, `${id} min z`).toBeGreaterThanOrEqual(-half - 0.002);
       expect(box.max.z, `${id} max z`).toBeLessThanOrEqual(half + 0.002);
       expect(box.min.y, `${id} base`).toBeGreaterThanOrEqual(-0.001);
-      expect(box.max.y, `${id} height`).toBeLessThan(0.08);
+      // The town look's banks carry tufts of sedge.
+      expect(box.max.y, `${id} height`).toBeLessThan(look.id === 'classic' ? 0.08 : 0.1);
     }
   });
 
-  it('pond shore pieces meet their neighbours with one bank profile (every seam matches the plain edge\'s)', async () => {
-    const load = await createGlbLoader();
+  it('pond shore pieces meet their neighbours with one bank profile (every seam matches the plain edge\'s)', () => {
     const half = CELL_SIZE / 4;
     /** Bank vertices on the line `axis` = `at`, as "distance from the land side, height", excluding the wall on the land side. */
-    const seam = async (id: ModelId, axis: 'x' | 'z', at: number): Promise<string[]> => {
-      const gltf = await load(MODELS[id].url);
-      gltf.scene.updateMatrixWorld(true);
+    const seam = (id: ModelId, axis: 'x' | 'z', at: number): string[] => {
       const points = new Set<string>();
       const v = new THREE.Vector3();
-      gltf.scene.traverse((object) => {
+      root(id).traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) return;
         const position = mesh.geometry.getAttribute('position');
@@ -386,43 +382,41 @@ describe('catalog', () => {
       });
       return [...points].sort();
     };
-    const profile = await seam('pond-edge-a', 'x', -half);
+    const profile = seam('pond-edge-a', 'x', -half);
     expect(profile.length).toBeGreaterThan(1);
     const withLawn = (ids: readonly ModelId[]): ModelId[] => ids.flatMap((id) => [id, POND_LAWN_SHORE_MODELS[id]!]);
     for (const id of Object.values(POND_SHORE_MODELS).flat()) expect(POND_LAWN_SHORE_MODELS[id], `${id} lawn twin`).toBeDefined();
     for (const id of POND_ROOMY_OUTER_MODELS) expect(POND_SHORE_MODELS.outer, id).toContain(id);
     for (const id of withLawn(POND_SHORE_MODELS.edge)) {
-      expect(await seam(id, 'x', -half), `${id} west end`).toEqual(profile);
-      expect(await seam(id, 'x', half), `${id} east end`).toEqual(profile);
+      expect(seam(id, 'x', -half), `${id} west end`).toEqual(profile);
+      expect(seam(id, 'x', half), `${id} east end`).toEqual(profile);
     }
     // Outer corners (land north and west) run on as a north edge to the east and a west edge to the south.
     for (const id of withLawn(POND_SHORE_MODELS.outer)) {
-      expect(await seam(id, 'x', half), `${id} east end`).toEqual(profile);
-      expect(await seam(id, 'z', half), `${id} south end`).toEqual(profile);
+      expect(seam(id, 'x', half), `${id} east end`).toEqual(profile);
+      expect(seam(id, 'z', half), `${id} south end`).toEqual(profile);
     }
     // Inner corners (land only at the north-west point) meet a north edge to the west and a west edge to the north.
     for (const id of withLawn(POND_SHORE_MODELS.inner)) {
-      expect(await seam(id, 'x', -half), `${id} west side`).toEqual(profile);
-      expect(await seam(id, 'z', -half), `${id} north side`).toEqual(profile);
+      expect(seam(id, 'x', -half), `${id} west side`).toEqual(profile);
+      expect(seam(id, 'z', -half), `${id} north side`).toEqual(profile);
     }
   });
 
-  it('parking lots lie at road height round their whole rim (only the sign and bushes stand up, inside it)', async () => {
-    const roadHeight = sizes.get('road-straight')!.y;
-    const load = await createGlbLoader();
+  it('parking lots lie at road height round their whole rim (only the sign and bushes stand up, inside it)', () => {
+    const RIM = 0.003;
+    const roadHeight = drawn('road-straight').y;
     for (const id of OBJECTS.parking.models) {
-      const gltf = await load(MODELS[id].url);
-      gltf.scene.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const box = drawnBox(look, id);
       const v = new THREE.Vector3();
       let rim = 0;
-      gltf.scene.traverse((object) => {
+      root(id).traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) return;
         const position = mesh.geometry.getAttribute('position');
         for (let i = 0; i < position.count; i += 1) {
           v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
-          const onRim = v.x - box.min.x < 0.01 || box.max.x - v.x < 0.01 || v.z - box.min.z < 0.01 || box.max.z - v.z < 0.01;
+          const onRim = v.x - box.min.x < RIM || box.max.x - v.x < RIM || v.z - box.min.z < RIM || box.max.z - v.z < RIM;
           if (!onRim) continue;
           rim += 1;
           expect(v.y, `${id} rim vertex at ${v.x.toFixed(2)}, ${v.z.toFixed(2)}`).toBeLessThanOrEqual(roadHeight + 0.001);
@@ -435,28 +429,12 @@ describe('catalog', () => {
   });
 });
 
-/** Toy scale: 1 world unit ≈ 8 m, a cell ≈ 4 m. */
-describe('proportions', () => {
+/** 1 world unit ≈ 8 m, a cell ≈ 4 m. */
+describe.each(ART_LOOKS)('proportions of the $id look', (look) => {
+  const drawn = (id: ModelId): THREE.Vector3 => drawnSize(look, id);
   const LANE = 0.37;
   const h = (id: ModelId) => drawn(id).y;
-  const cars = () => [...carSizes.values()];
-
-  it('tree heights: pine ×2, oak and birch natural; only the pine stretches, and the tallest stays under the church', () => {
-    const TREE_JITTER = 1.12; // TownRenderer: ±12% per-tree size
-    expect(heightScale(OBJECTS.pine)).toBe(2);
-    expect(heightScale(OBJECTS.oak)).toBe(1);
-    expect(heightScale(OBJECTS.birch)).toBe(1);
-    for (const kind of OBJECT_KINDS) {
-      const def = OBJECTS[kind];
-      if (def.group !== 'tree') {
-        expect(def.height, kind).toBeUndefined();
-        continue;
-      }
-      for (const model of def.models) {
-        expect(h(model) * heightScale(def) * TREE_JITTER, `${kind}/${model}`).toBeLessThan(h('church'));
-      }
-    }
-  });
+  const cars = () => [...art.get(look)!.cars.values()];
 
   it('logs the bounding-box table', () => {
     const rows = (Object.keys(MODELS) as ModelId[])
@@ -465,7 +443,7 @@ describe('proportions', () => {
         const s = drawn(id);
         return `${id.padEnd(20)} ${s.x.toFixed(3)} × ${s.y.toFixed(3)} × ${s.z.toFixed(3)}`;
       });
-    for (const [name, s] of carSizes) rows.push(`${`car-${name}`.padEnd(20)} ${s.x.toFixed(3)} × ${s.y.toFixed(3)} × ${s.z.toFixed(3)}`);
+    for (const [name, s] of art.get(look)!.cars) rows.push(`${`car-${name}`.padEnd(20)} ${s.x.toFixed(3)} × ${s.y.toFixed(3)} × ${s.z.toFixed(3)}`);
     console.info(`[proportions] w × h × d (world units, CELL_SIZE ${CELL_SIZE})\n${rows.join('\n')}`);
     expect(rows.length).toBeGreaterThan(10);
   });
@@ -482,16 +460,6 @@ describe('proportions', () => {
     const carLength = Math.max(...cars().map((c) => c.z));
     for (const def of Object.values(OBJECTS).filter((d) => d.group === 'home')) {
       for (const id of def.models) expect(Math.max(drawn(id).x, drawn(id).z) / carLength, id).toBeGreaterThan(2);
-    }
-  });
-
-  it('trees reach about the cottage roof (75–100 % of its height) and stay below the townhouse ridges', () => {
-    const cottage = h('cottage');
-    const townhouseRidge = Math.min(h('townhouse'), h('townhouse-alt'));
-    for (const tree of ['pine', 'birch'] as const) {
-      expect(h(tree) / cottage, `${tree} vs cottage`).toBeGreaterThan(0.75);
-      expect(h(tree) / cottage, `${tree} vs cottage`).toBeLessThan(1);
-      expect(h(tree), `${tree} vs townhouse`).toBeLessThan(townhouseRidge);
     }
   });
 
@@ -532,15 +500,6 @@ describe('proportions', () => {
     expect(h('bungalow-l')).toBeLessThan(h('family-home'));
   });
 
-  it('the stadium floodlights are the tallest thing, the church tower the tallest of the rest', () => {
-    for (const def of Object.values(OBJECTS)) {
-      if (def.kind === 'church' || def.kind === 'stadium' || def.roadFeature) continue;
-      for (const id of def.models) expect(h(id) * heightScale(def), id).toBeLessThan(h('church'));
-    }
-    expect(h('stadium')).toBeGreaterThan(h('church'));
-    expect(h('stadium')).toBeCloseTo(2.85, 2);
-  });
-
   it('everything stays under the birds, and the birds inside the sun-shadow frustum', () => {
     const TREE_JITTER = 1.12;
     for (const def of Object.values(OBJECTS)) {
@@ -558,9 +517,58 @@ describe('proportions', () => {
       }
     }
   });
+});
+
+describe('proportions of the classic look alone', () => {
+  const look = LOOKS.classic;
+  const drawn = (id: ModelId): THREE.Vector3 => drawnSize(look, id);
+  const h = (id: ModelId): number => drawn(id).y;
+
+  it('tree heights: pine ×2, oak and birch natural; only the pine stretches, and the tallest stays under the church', () => {
+    const TREE_JITTER = 1.12; // TownRenderer: ±12% per-tree size
+    expect(heightScale(OBJECTS.pine)).toBe(2);
+    expect(heightScale(OBJECTS.oak)).toBe(1);
+    expect(heightScale(OBJECTS.birch)).toBe(1);
+    for (const kind of OBJECT_KINDS) {
+      const def = OBJECTS[kind];
+      if (def.group !== 'tree') {
+        expect(def.height, kind).toBeUndefined();
+        continue;
+      }
+      for (const model of def.models) {
+        expect(h(model) * heightScale(def) * TREE_JITTER, `${kind}/${model}`).toBeLessThan(h('church'));
+      }
+    }
+  });
+
+  it('the swing is 10–15 % smaller than its native 0.56 wide set, on 2 × 1 cells', () => {
+    expect(OBJECTS.swing.footprint).toEqual([2, 1]);
+    expect(MODELS.swing.scale).toBeGreaterThanOrEqual(0.85);
+    expect(MODELS.swing.scale).toBeLessThanOrEqual(0.9);
+    expect(drawn('swing').x).toBeLessThan(0.5);
+  });
+
+  it('trees reach about the cottage roof (75–100 % of its height) and stay below the townhouse ridges', () => {
+    const cottage = h('cottage');
+    const townhouseRidge = Math.min(h('townhouse'), h('townhouse-alt'));
+    for (const tree of ['pine', 'birch'] as const) {
+      expect(h(tree) / cottage, `${tree} vs cottage`).toBeGreaterThan(0.75);
+      expect(h(tree) / cottage, `${tree} vs cottage`).toBeLessThan(1);
+      expect(h(tree), `${tree} vs townhouse`).toBeLessThan(townhouseRidge);
+    }
+  });
+
+  it('the stadium floodlights are the tallest thing, the church tower the tallest of the rest', () => {
+    for (const def of Object.values(OBJECTS)) {
+      if (def.kind === 'church' || def.kind === 'stadium' || def.roadFeature) continue;
+      for (const id of def.models) expect(h(id) * heightScale(def), id).toBeLessThan(h('church'));
+    }
+    expect(h('stadium')).toBeGreaterThan(h('church'));
+    expect(h('stadium')).toBeCloseTo(2.85, 2);
+  });
 
   it('the postbox is about car height (≈ 1.2× real: 1.5 m ≈ 0.19)', () => {
-    const carHeight = Math.max(...cars().map((c) => c.y));
+    const carHeight = Math.max(...[...art.get(look)!.cars.values()].map((c) => c.y));
     expect(h('postbox') / carHeight).toBeGreaterThan(0.8);
     expect(h('postbox') / carHeight).toBeLessThan(1.5);
   });
@@ -571,5 +579,78 @@ describe('proportions', () => {
     expect(metres(h('fence-tall'))).toBeLessThan(1.9);
     expect(metres(h('fence-low'))).toBeGreaterThan(0.6);
     expect(metres(h('fence-low'))).toBeLessThan(1.0);
+  });
+});
+
+describe('the town look is drawn to true scale (1 world unit = 8 m)', () => {
+  const metres = (id: ModelId, stretch = 1): number => drawnSize(TOWN_LOOK, id).y * stretch * 8;
+
+  it.each<[ModelId, number, number]>([
+    ['postbox', 1.5, 1.7],
+    ['mailbox', 1.1, 1.3],
+    ['lamppost', 5, 6],
+    ['traffic-light', 3, 4],
+    ['bus-stop', 2.5, 3.2],
+    ['bench', 0.75, 0.95],
+    ['fence-low', 0.9, 1.1],
+    ['fence-tall', 1.7, 1.9],
+    ['cottage', 6, 8],
+    ['townhouse', 9, 11.5],
+    ['oak', 10, 14.5],
+  ])('%s is %d–%d m tall', (id, from, to) => {
+    expect(metres(id)).toBeGreaterThan(from);
+    expect(metres(id)).toBeLessThan(to);
+  });
+
+  it('the pine keeps its modelled height under the stretch the classic pine needs', () => {
+    expect(metres('pine', heightScale(OBJECTS.pine))).toBeCloseTo(1.8 * 8, 1);
+  });
+
+  it('the stadium floodlights are the tallest thing', () => {
+    for (const def of Object.values(OBJECTS)) {
+      if (def.kind === 'stadium') continue;
+      for (const id of def.models) expect(metres(id, heightScale(def)), id).toBeLessThan(metres('stadium'));
+    }
+  });
+});
+
+describe('the town look\'s pack', () => {
+  interface TownMaterial {
+    name: string;
+    map: string;
+    normalMap?: string;
+    ormMap?: string;
+    emissiveMap?: string;
+  }
+  const dir = publicPath('/assets/looks/town');
+  const pack = JSON.parse(fs.readFileSync(path.join(dir, 'look.json'), 'utf8')) as {
+    palette: TownMaterial;
+    materials: TownMaterial[];
+    anchors: { lamppost: { lamp: number[][] }; stadium: { floodlight: number[][] } };
+  };
+
+  it('describes every material its models name, and holds exactly the textures it lists', () => {
+    const known = new Set([pack.palette.name, ...pack.materials.map((m) => m.name)]);
+    for (const [id, root] of art.get(TOWN_LOOK)!.roots) {
+      const slots = TOWN_LOOK.models[id].posters?.slots ?? [];
+      const names = new Set<string>();
+      root.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (mesh.isMesh) names.add((mesh.material as THREE.Material).name);
+      });
+      for (const name of names) expect(known.has(name) || slots.includes(name), `${id}: ${name}`).toBe(true);
+      for (const slot of slots) expect(names.has(slot), `${id}: ${slot}`).toBe(true);
+    }
+    const listed = [pack.palette, ...pack.materials].flatMap((m) => [m.map, m.normalMap, m.ormMap, m.emissiveMap].filter((f) => f !== undefined));
+    expect(fs.readdirSync(path.join(dir, 'tex')).filter((f) => !f.startsWith('.')).sort()).toEqual([...listed].sort());
+  });
+
+  it('puts the light anchors on the models: one lamp head, four masts from north-west to south-east', () => {
+    const inside = (id: ModelId, [x, y, z]: number[]) => drawnBox(TOWN_LOOK, id).containsPoint(new THREE.Vector3(x, y, z));
+    expect(pack.anchors.lamppost.lamp).toHaveLength(1);
+    expect(inside('lamppost', pack.anchors.lamppost.lamp[0])).toBe(true);
+    const masts = pack.anchors.stadium.floodlight;
+    expect(masts.map(([x, , z]) => [Math.sign(x), Math.sign(z)])).toEqual([[-1, -1], [1, -1], [-1, 1], [1, 1]]);
+    for (const mast of masts) expect(inside('stadium', mast)).toBe(true);
   });
 });

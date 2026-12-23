@@ -107,26 +107,30 @@ function aisleLot(depth, groups) {
 
 const lotMesh = (S, y0, inner) => S.toMesh({ open: (x, y) => y < y0 + 1e-5 && Math.abs(x) > KERB && Math.abs(x) < inner });
 
-/** A hedge down each side strip and across the back one, into the corners; `gap` leaves the middle of the back open. */
-function hedges(m, y0, y1, inner, gap, every) {
+/**
+ * How far from the middle the back strip stays flat: a car backing out of a last stall swings its tail over the
+ * kerb there, to 0.04 from the lot's edge. Beyond it tails stop 0.09 short.
+ */
+const TAIL_SWING = 0.3;
+
+/** A hedge down each side strip and across the back one, into the corners, open from -TAIL_SWING to `openTo`. */
+function hedges(m, y0, y1, inner, openTo, every) {
   const x = inner + STONE + (KERB - STONE) / 2, w = 0.026;
   const yb = y1 - (KERB - STONE) / 2;
-  const within = [-0.996, y0, 0.996, y1 - 0.004];
+  const within = [-0.996, y0, 0.996, y1 - 0.004], behind = [-0.996, y1 - 0.078, 0.996, y1 - 0.004];
   [-1, 1].forEach((s, i) => hedge(m, s * x - w, y0 + APRON + 0.03, s * x + w, yb + w, { seed: 3 + i, every, within }));
-  if (gap) {
-    hedge(m, -x + w, yb - w, -gap, yb + w, { seed: 5, every, within });
-    hedge(m, gap, yb - w, x - w, yb + w, { seed: 6, every, within });
-  } else hedge(m, -x + w, yb - w, x - w, yb + w, { seed: 5, every, within });
+  hedge(m, -x + w, yb - w, -TAIL_SWING, yb + w, { seed: 5, every, within: behind });
+  hedge(m, openTo, yb - w, x - w, yb + w, { seed: 6, every, within: behind });
 }
 
 function parkingMedium() {
   const { S, y0, y1, inner } = aisleLot(2, [4]);
-  // The pay station stands on a paved bay in the back strip.
-  S.paintRect(-0.07, y1 - KERB + STONE, 0.07, y1, 'flags', HI);
+  // A paved opening in the back strip; the pay station stands at its end, clear of the cars.
+  S.paintRect(-TAIL_SWING, y1 - KERB + STONE, TAIL_SWING + 0.1, y1, 'flags', HI);
   const m = lotMesh(S, y0, inner);
   pSign(m, 0, y0 + 0.045);
-  hedges(m, y0, y1, inner, 0.1, 0.1);
-  payStation(m, 0, y1 - 0.03);
+  hedges(m, y0, y1, inner, TAIL_SWING + 0.1, 0.1);
+  payStation(m, TAIL_SWING + 0.05, y1 - 0.034);
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) wheelStop(m, s * (inner - 0.06), y0 + APRON + (i + 0.5) * STALL_W, true);
   return m;
 }
@@ -136,9 +140,10 @@ function parkingLarge() {
   const iy = islands[0];
   // West island: a bed inside its kerb, joined to the side strip's.
   S.paint([[-inner - STONE, iy + STONE], [-aisle - 0.15, iy + STONE], ...arc([-aisle - 0.15, iy + ISLAND / 2], ISLAND / 2 - STONE, steps(270, 90, 3)).slice(1, -1).map(([x, y]) => [-2 * aisle - 0.3 - x, y]), [-aisle - 0.15, iy + ISLAND - STONE], [-inner - STONE, iy + ISLAND - STONE]], 'bed', HI);
+  S.paintRect(-TAIL_SWING, y1 - KERB + STONE, TAIL_SWING, y1, 'flags', HI);
   const m = lotMesh(S, y0, inner);
   pSign(m, 0, y0 + 0.045);
-  hedges(m, y0, y1, inner, 0, 0.15);
+  hedges(m, y0, y1, inner, TAIL_SWING, 0.15);
   shrub(m, -0.75, iy + 0.15, 0.065, { seed: 21 });
   shrub(m, -0.6, iy + 0.145, 0.048, { cell: 3, seed: 22, cards: 6 });
   payStation(m, -aisle - 0.06, iy + ISLAND / 2, 90);
@@ -154,6 +159,6 @@ export const builders = { parkingSmall, parkingMedium, parkingLarge };
 
 export const models = [
   lot('parking-small', 50, 'Car park: small', [4, 2], 'Four nose-in asphalt bays open to the street across a course of setts, with wheel stops inside a concrete kerb; slab paving behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.', parkingSmall),
-  lot('parking-medium', 51, 'Car park: medium', [4, 4], 'Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station at the back and the P sign on a rounded nub between the two gates.', parkingMedium),
+  lot('parking-medium', 51, 'Car park: medium', [4, 4], 'Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.', parkingMedium),
   lot('parking-large', 52, 'Car park: large', [4, 6], 'Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; setts along the aisle, keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.', parkingLarge),
 ];

@@ -207,8 +207,10 @@ Menu → Graphics: **Low / Medium / High**, saved in the settings; every device 
 - **Events:** `intent:set-graphics { preset }` → save at once, apply live parts, `graphics:changed { preset, reloadRequired }` (also emitted once at boot; the menu radios render only from it). `intent:reload-graphics` → `saves.flush()`, then reload; a `?graphics=` override is dropped from the URL first.
 
 ## Looks
-A look (`LookDef`, `catalog/looks.ts`) is a complete set of art, pure data: the model table, per-model styles, car files and background-ring heights. `classic` is the default. `town` still draws the classic art, and no menu offers it yet.
+A look (`LookDef`, `catalog/looks.ts`) is a complete set of art, pure data: the model table, per-model styles, car files, background-ring heights and rain-ring surfaces (`SplashTable`, `weather/splashSurface.ts`). `classic` is the default. `LOOKS.town` still draws the classic art, and no menu offers it yet; its own art is `TOWN_LOOK`, which only the tests read so far.
 - **Boot look:** `?look=classic|town` (not saved; invalid ignored), else the saved setting, else `DEFAULT_LOOK`. Fixed until a reload, so only its files are downloaded.
+- **The town pack** (`public/assets/looks/town/`, written by `assets-next/kit/pack-game.mjs` together with `catalog/models.town.ts`): GLBs whose materials carry names only, their textures, and `look.json`: settings per material (in texture-array layer order), the palette's glow cells and the light anchors (lamp head, stadium masts). Its models are in the game's frame at true scale, so every spec has `nativeOrigin` and no turn.
+- **Tests:** `catalog`, `roadModels`, `parkingLayout` and `splashSurface.glb` check both looks against what the game relies on (footprints, road and pond seams, stalls, swept car routes, rain surfaces); proportions are checked per look.
 - **Reading it:** `ModelLibrary.look` for whatever draws library models (`TownRenderer`, `GhostPreview`, `NightLights`, `DecorRing`); `LifeSystem` is handed it for the cars. Don't read `MODELS` or `MODEL_STYLES` directly in runtime drawing code.
 - **Events:** `intent:set-look { look }` → saved, `look:changed { look, reloadRequired }` (also emitted once at boot). `intent:reload-graphics` applies it; a `?look=` override is dropped from the URL only when another look was picked.
 

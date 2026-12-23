@@ -13,9 +13,9 @@
  "notes": "Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; setts along the aisle, keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.",
  "source": "models/roads/parking.js",
  "stats": {
-  "tris": 798,
-  "culled": 41,
-  "source": 839,
+  "tris": 808,
+  "culled": 43,
+  "source": 851,
   "overlaps": 8,
   "materials": [
    "asphalt",
@@ -46,7 +46,7 @@
   "wire": "renders/parking-large/wire.png"
  },
  "exported": {
-  "triangles": 798,
+  "triangles": 808,
   "degenerate": 0
  }
 }

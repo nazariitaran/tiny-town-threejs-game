@@ -38,6 +38,7 @@ npm run gen:sfx        # regenerate src/audio/sfxTable.ts from scripts/data/audi
 npm run gen:licenses   # regenerate public/licenses.txt (runtime dependencies + licence texts; verify fails if stale)
 node scripts/render-icons.mjs [--size 128] [--only pond,reeds]   # re-render the tool icons (tool-<id>.png, + tool-<id>-v<n>.png per extra model) from in-game models (needs a dev server on PORT)
 node scripts/compose-models.mjs              # rebuild public/assets/models/composed/*.glb (needs assets-src/, incl. assets-src/polypizza/)
+node assets-next/kit/pack-game.mjs   # rebuild the town look (public/assets/looks/town/ + src/catalog/models.town.ts) from assets-next/out
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-parking.py   # rebuild public/assets/models/parking/*.glb
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-stadium.py   # rebuild public/assets/models/stadium/stadium.glb
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-cars.py   # rebuild public/assets/models/cars/*.glb from the Kenney originals in assets-src/car-kit/
@@ -58,7 +59,7 @@ node scripts/compose-models.mjs              # rebuild public/assets/models/comp
 - Keep `__THREE_GAME_TEST_HOOKS__` real; don't stub them to make a test pass. Installing the hooks must have no side effects (see `docs/release.md`).
 - **Save format.** A change to the saved town needs a version bump and a `SAVE_MIGRATIONS` step in `src/town/serialize.ts`, or downloaded town files stop opening.
 - **Shared contracts.** These files define the types and constants the whole game builds against: `src/game/events.ts`, `src/game/config.ts`, `src/game/graphics.ts`, `src/catalog/{tools,objects,models,looks}.ts`, `src/town/types.ts`, `src/town/grid.ts`, `src/audio/sfx.ts`, `src/vite-env.d.ts`, and the exported API of `src/world/dayCycle.ts`. Adding an optional field, event or entry is fine. A rename, removal or signature change updates every caller in the same change and is called out in the hand-off. In a multi-agent run, only the integrating agent edits these files.
-- **Generated files** are never edited by hand: `src/audio/sfxTable.ts` (`npm run gen:sfx`) and `public/licenses.txt` (`npm run gen:licenses`).
+- **Generated files** are never edited by hand: `src/audio/sfxTable.ts` (`npm run gen:sfx`), `public/licenses.txt` (`npm run gen:licenses`), `src/catalog/models.town.ts` and `public/assets/looks/town/` (`node assets-next/kit/pack-game.mjs`).
 - **Assets.** Allowed sources:
   - CC0;
   - CC-BY, with a `CREDITS.md` entry and a line in the in-game Credits panel (`src/ui/UiRoot.ts`);

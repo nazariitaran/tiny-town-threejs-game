@@ -210,7 +210,7 @@ export class Game {
     this.quacks = new QuackTimer(createSeededRandom(this.seedValue ^ QUACK_SEED_SALT));
     // Seeded per page load: showers come at different times every visit; seed() pins it.
     this.weather = new WeatherSchedule(createSeededRandom(entropySeed() ^ WEATHER_SEED_SALT));
-    this.rain = new RainLayer(this.scene, createSeededRandom(RAIN_SEED), this.town);
+    this.rain = new RainLayer(this.scene, createSeededRandom(RAIN_SEED), this.town, this.library.look.splash);
     this.applyRainMode();
     this.installWeatherDebug();
     this.clock = new DayClock(this.saves.getSettings().timeMode);
