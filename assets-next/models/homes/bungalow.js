@@ -57,7 +57,7 @@ function bungalow() {
   m.group({ at: [0, FY, P + H] }, () => {
     crossGable(m, { w: 0.36, rise: 0.105, front: 0.06, kMain: K, over: 0.02, overEnd: 0.012, ...cover, gutter: null, ridge: 0.008 });
     m.tri([-0.2, -0.066, -0.028], [0.2, -0.066, -0.028], [0, -0.066, 0.089], { c: 'siding', tint: WHITE, uv: { scale: 0.75 } });
-    m.panel(0.045, 0.03, { c: 'greyMid', at: [0, -0.069, 0.0] });
+    m.panel(0.045, 0.03, { c: 'greyMid', at: [0, -0.071, 0.0] });
   });
 
   // The veranda across the whole front: a boarded deck, six posts under a beam, a balustrade, steps.
@@ -67,15 +67,15 @@ function bungalow() {
     const xs = [-0.7, -0.42, -0.15, 0.15, 0.42, 0.7], py = 0.012;
     for (const x of xs) m.box(0.022, 0.022, CEIL - 0.035 - P, { c: 'trimWhite', at: [x, py, P] });
     m.box(W - 0.02, 0.028, 0.035, { c: 'trimWhite', at: [0, py, CEIL - 0.035] });
-    for (const s of [-1, 1]) m.box(0.028, V - 0.03, 0.035, { c: 'trimWhite', at: [s * 0.7, py + V / 2, CEIL - 0.035] });
+    for (const s of [-1, 1]) m.box(0.028, V - 0.025, 0.035, { c: 'trimWhite', at: [s * 0.7, py + V / 2 + 0.0025, CEIL - 0.035] });
     for (const i of [0, 1, 3, 4]) balustrade(m, [xs[i] + 0.011, py, P], [xs[i + 1] - 0.011, py, P]);
-    balustrade(m, [0.7, py + 0.011, P], [0.7, V - 0.012, P]);
-    balustrade(m, [-0.7, V - 0.012, P], [-0.7, py + 0.011, P]);
+    balustrade(m, [0.696, py + 0.011, P], [0.696, V + 0.002, P]);
+    balustrade(m, [-0.696, V + 0.002, P], [-0.696, py + 0.011, P]);
     for (const [x, seed] of [[-0.285, 2], [0.285, 5]]) {
       m.rod([x, py, CEIL - 0.035], [x, py, CEIL - 0.075], 0.0015, { c: 'metalBlack', sides: 3 });
       leafMass(m, { at: [x, py, CEIL - 0.095], r: [0.028, 0.028, 0.024], cards: 6, cell: 3, size: 0.055, seed, detail: 0, droop: 0.5 });
     }
-    bench(m, { at: [-0.43, V - 0.04, P] });
+    bench(m, { at: [-0.43, V - 0.066, P] });
   });
 
   // Back yard: the washing line, a water butt under the downpipe, a vegetable patch.

@@ -149,7 +149,7 @@ function bowl(m) {
           m.box(0.4, 0.09, 0.012, { ...STEEL, at: [g.x, -0.045, 0.3] });
         }
       });
-      m.box(L, 0.012, BRICK_Z[0] - 0.02, { ...CONC_D, at: [0, -0.004, 0.02] });
+      m.box(L + 0.02 * T22, 0.012, BRICK_Z[0] - 0.02, { ...CONC_D, at: [0, -0.004, 0.02] });
       const n = Math.max(2, Math.round(L / 0.5)), span = L - 0.1;
       for (let k = 0; k < n; k++) {
         const s = -span / 2 + (span * k) / (n - 1);
@@ -157,9 +157,13 @@ function bowl(m) {
         m.box(0.06, 0.05, 0.95, { ...CONC, at: [s, -0.019, 0.02], open: 'b' });
       }
     });
-    // A rail along the front of the upper tier.
-    const zr = UPPER_Z + 0.045, lim = e.L / 2 + (FASCIA_D + 0.004) * T22;
-    m.bar(P(-lim, FASCIA_D + 0.004, zr), P(lim, FASCIA_D + 0.004, zr), 0.008, STEEL);
+    // A rail along the front of the upper tier, on posts that end under it; one post stands on each corner.
+    const zr = UPPER_Z + 0.045, dr = FASCIA_D + 0.004, lim = e.L / 2 + dr * T22;
+    m.bar(P(-lim, dr, zr), P(lim, dr, zr), 0.008, STEEL);
+    const posts = Math.max(1, Math.round((2 * lim) / 0.8));
+    for (let k = 0; k < posts; k++) {
+      m.group({ at: P(-lim + (2 * lim * k) / posts, dr, UPPER_Z - 0.002), rz: e.rz }, () => m.box(0.008, 0.008, zr - 0.002 - UPPER_Z, { ...STEEL, open: 'tb' }));
+    }
   });
 }
 
@@ -309,14 +313,12 @@ function mainStand(m) {
   m.box(RW + 0.01, 0.01, 0.07, { ...CLAD_RED, at: [0, -0.005, ZB - 0.08] });
   for (const s of [-1, 1]) {
     // Clad wind screens close the ends under the roof.
-    const x = s * (RW / 2 - 0.01), pts = [[x, 0, RIM], [x, 0.62, RIM], [x, 0.62, zt(0.62) - TH], [x, 0, zt(0) - TH]];
-    m.poly(s > 0 ? pts : pts.slice().reverse(), CLAD);
-    m.poly(s > 0 ? pts.slice().reverse() : pts, CLAD);
+    m.sweep([[0, RIM], [0.62, RIM], [0.62, zt(0.62) - TH + 0.002], [0, zt(0) - TH + 0.002]], 0.008, { ...CLAD, at: [s * (RW / 2 - 0.01), 0, 0], rz: 90 });
   }
   // The roof sheet, its fascia, and a gutter at the back.
   m.sweep([[Y0, ZB], [Y1, ZF], [Y1, ZF + TH], [Y0, ZB + TH]], RW, { ...ROOF, rz: 90 });
   m.sweep([[Y1, ZF - 0.03], [Y1 + 0.02, ZF - 0.03], [Y1 + 0.02, ZF + TH + 0.012], [Y1, ZF + TH + 0.012]], RW + 0.02, { c: 'seatRed', tint: '#c9b3b3', rz: 90 });
-  m.box(RW, 0.03, 0.02, { c: 'metalDark', at: [0, Y0 - 0.012, ZB - 0.004] });
+  m.box(RW, 0.033, 0.02, { c: 'metalDark', at: [0, Y0 - 0.0105, ZB - 0.004] });
   // Cantilever trusses over the roof: a post on the back wall, a top chord down to the front edge, struts between.
   const n = 9, yp = 0.06, hp = 0.3;
   for (let k = 0; k < n; k++) {
@@ -364,8 +366,8 @@ function gate(m) {
       wallA(m, GW, WH, [ent, ...stiles, ...upper], BRICK);
       // Glazed doors under a canopy.
       m.panel(0.46, 0.26, { c: 'glassDark', at: [0, 0.046, 0] });
-      for (const x of [-0.225, -0.115, 0, 0.115, 0.225]) m.box(0.01, 0.006, 0.26, { ...STEEL, at: [x, 0.04, 0] });
-      m.box(0.46, 0.006, 0.012, { ...STEEL, at: [0, 0.04, 0.2] });
+      for (const x of [-0.225, -0.115, 0, 0.115, 0.225]) m.box(0.01, 0.006, 0.26, { ...STEEL, at: [x, 0.039, 0] });
+      m.box(0.46, 0.006, 0.012, { ...STEEL, at: [0, 0.039, 0.2] });
       m.box(0.6, 0.12, 0.018, { ...STEEL, at: [0, -0.06, 0.285] });
       m.box(0.61, 0.006, 0.03, { ...RED, at: [0, -0.123, 0.279] });
       // Turnstiles: a dark doorway each, a rotating gate, a number plate over it.
@@ -393,8 +395,9 @@ function gate(m) {
 
 function core(m) {
   // A stair core on a cut corner, in that edge's frame.
-  const w = 0.5, d = 0.16, h = 1.22;
-  m.group({ at: [0, -d / 2, 0.02] }, () => {
+  // It stands 0.004 into the bowl, so that its back wall closes it where it rises over the rim.
+  const w = 0.5, d = 0.164, h = 1.22;
+  m.group({ at: [0, 0.004 - d / 2, 0.02] }, () => {
     m.side('s', w, d, () => {
       const dr = { x: 0.13, z: 0, w: 0.1, h: 0.25 }, slot = { x: -0.1, z: 0.14, w: 0.07, h: 0.9 };
       wallA(m, w, h, [dr, slot], CONC);
@@ -402,6 +405,7 @@ function core(m) {
       win(m, slot.x, slot.z, slot.w, slot.h, { glass: 'glassDark', frame: 'metalDark', bars: [0, 5], sill: null, fw: 0.008 });
     });
     for (const s of ['e', 'w']) m.side(s, w, d, () => wallA(m, d, h, [], CONC));
+    m.side('n', w, d, () => m.quad([-w / 2, 0, RIM - 0.024], [w / 2, 0, RIM - 0.024], [w / 2, 0, h], [-w / 2, 0, h], CONC));
     m.box(w + 0.012, d + 0.012, 0.06, { ...CLAD_RED, at: [0, 0, h - 0.06], open: 'b' });
     m.box(w - 0.02, d - 0.02, 0.004, { c: 'asphalt', tint: '#74767c', at: [0, 0, h] });
   });
@@ -410,7 +414,7 @@ function core(m) {
 function statue(m) {
   // The club's hero, mid-kick, on a plinth.
   m.box(0.13, 0.13, 0.11, { ...CONC_L, open: 'b', bevel: 0.006 });
-  m.panel(0.07, 0.035, { c: 'brass', at: [0, -0.0655, 0.045] });
+  m.panel(0.07, 0.035, { c: 'brass', at: [0, -0.07, 0.045] });
   const c = 'copper', o = { c, tint: '#9a8f80' }, z = 0.11;
   m.bar([-0.012, 0, z], [-0.01, 0, z + 0.1], 0.016, o);
   m.bar([0.012, 0, z + 0.1], [0.04, -0.045, z + 0.05], 0.014, o);
@@ -438,15 +442,15 @@ function kiosk(m) {
 
 function tree(m, seed, h = 0.5) {
   m.box(0.16, 0.16, 0.05, { ...CONC_L, open: 'b', bevel: 0.006 });
-  m.box(0.13, 0.13, 0.004, { c: 'soil', tint: '#7a5e48', at: [0, 0, 0.048] });
-  limb(m, [[0, 0, 0.04], [0.004, 0.002, h * 0.5], [0, 0, h * 0.72]], 0.016, 0.009, { sides: 5 });
+  m.box(0.13, 0.13, 0.006, { c: 'soil', tint: '#7a5e48', at: [0, 0, 0.048] });
+  limb(m, [[0, 0, 0.04], [0, 0, h * 0.72]], 0.016, 0.009, { sides: 5 });
   leafMass(m, { at: [0, 0, h * 0.8], r: [0.085, 0.085, 0.15], cards: 12, cell: seed % 2, size: 0.1, seed, detail: 0, dark: '#7f9a6c', light: '#eef3d2' });
 }
 
 function bench(m) {
   for (const x of [-0.07, 0.07]) m.box(0.008, 0.05, 0.05, { c: 'metalBlack', at: [x, 0, 0] });
   m.box(0.17, 0.05, 0.008, { c: 'planks', tint: '#9a7652', at: [0, 0, 0.05] });
-  m.box(0.17, 0.008, 0.045, { c: 'planks', tint: '#9a7652', at: [0, 0.026, 0.062], rx: -10 });
+  m.box(0.17, 0.008, 0.052, { c: 'planks', tint: '#9a7652', at: [0, 0.026, 0.055], rx: -10 });
 }
 
 function mast(m, x, y) {
@@ -459,11 +463,11 @@ function mast(m, x, y) {
     m.cyl(0.085, 0.012, { c: 'metalDark', sides: 10, at: [0, 0, 2.28] });
     m.group({ at: [0, 0, 2.62], rz }, () => {
       m.bar([0, 0, -0.16], [0, -0.05, 0], 0.026, { c: 'metalDark' });
-      // ONE bank of lamps, tilted at the pitch.
+      // ONE bank of lamps, tilted at the pitch. The lamps lie in the housing's face, which is cut out round them.
       m.group({ at: [0, -0.06, 0], rx: 28 }, () => {
         m.box(0.5, 0.035, 0.3, { c: 'metalDark', at: [0, 0.0175, -0.15] });
         m.box(0.53, 0.09, 0.012, { c: 'metalDark', at: [0, -0.015, 0.15] });
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) m.panel(0.078, 0.076, { c: 'floodlight', at: [(i - 2) * 0.096, -0.004, -0.14 + j * 0.096] });
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) m.panel(0.078, 0.076, { c: 'floodlight', at: [(i - 2) * 0.096, 0, -0.14 + j * 0.096] });
       });
     });
   });
@@ -494,7 +498,7 @@ function stadium() {
       m.group({ at: [s * 0.42, IY - 0.06, 0] }, () => dugout(m));
       for (const t of [-1, 1]) {
         m.rod([s * PL, t * PW, Z0], [s * PL, t * PW, Z0 + 0.07], 0.003, { c: 'metalWhite', sides: 4 });
-        m.box(0.026, 0.003, 0.018, { c: 'flowerYellow', at: [s * (PL - 0.013), t * PW, Z0 + 0.052] });
+        m.box(0.026, 0.004, 0.018, { c: 'flowerYellow', at: [s * (PL - 0.013 - 0.003 * Math.SQRT1_2), t * PW, Z0 + 0.052] });
       }
     }
     m.sphere(0.01, { c: 'white', seg: 6, rings: 4, at: [0.04, -0.02, Z0 + 0.01] });
@@ -512,7 +516,7 @@ function stadium() {
     m.group({ at: [-1.75, -1.3, Z0], rz: 20 }, () => {
       m.box(0.06, 0.04, 0.026, { c: 'playRed', tint: '#c9a9a9', at: [0, 0, 0.01] });
       m.box(0.028, 0.03, 0.02, { c: 'trimDark', at: [-0.014, 0, 0.036] });
-      m.box(0.035, 0.05, 0.008, { c: 'metalMid', at: [0.045, 0, 0.004] });
+      m.box(0.0385, 0.05, 0.008, { c: 'metalMid', at: [0.04325, 0, 0.004] });
     });
   });
 
@@ -525,7 +529,7 @@ function stadium() {
   [-2.35, -1.2, 1.2, 2.3].forEach((x, i) => m.group({ at: [x, FY, G] }, () => tree(m, i + 3)));
   for (const x of [-1.95, 1.9]) m.group({ at: [x, FY, G], rz: 180 }, () => bench(m));
   for (const s of [-1, 1]) {
-    for (const y of [-0.85, 1.1]) m.group({ at: [s * 3.34, y, G] }, () => tree(m, y > 0 ? 6 : 9, 0.56));
+    for (const y of [-0.85, 1.1]) m.group({ at: [s * 3.352, y, G] }, () => tree(m, y > 0 ? 6 : 9, 0.56));
     m.group({ at: [s * 3.38, 0.13 + s * 0.55, G], rz: s * 90 + 180 }, () => bench(m));
   }
   return m;

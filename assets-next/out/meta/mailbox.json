@@ -13,9 +13,10 @@
  "notes": "An American kerbside mailbox at true size (1.3 m to the flag): a grey steel tunnel box with its door and latch on −y on a braced 4 × 4 timber post, a raised red flag, the house number 12 on its side, long grass round the foot.",
  "source": "models/street/mailbox.js",
  "stats": {
-  "tris": 177,
-  "culled": 35,
+  "tris": 178,
+  "culled": 34,
   "source": 212,
+  "overlaps": 0,
   "materials": [
    "planks",
    "tt-palette"
@@ -26,7 +27,7 @@
  "size": [
   0.043,
   0.152,
-  0.08
+  0.082
  ],
  "renders": {
   "hero": "renders/mailbox/hero.png",
@@ -39,7 +40,7 @@
   "wire": "renders/mailbox/wire.png"
  },
  "exported": {
-  "triangles": 177,
+  "triangles": 178,
   "degenerate": 0
  }
 }

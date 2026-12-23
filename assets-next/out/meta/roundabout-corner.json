@@ -13,6 +13,7 @@
   "tris": 46,
   "culled": 0,
   "source": 46,
+  "overlaps": 0,
   "materials": [
    "paving"
   ]

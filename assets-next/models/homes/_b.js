@@ -109,6 +109,9 @@ export function dormer(m, { at, w = 0.13, h = 0.11, d = 0.2, rise = 0.05, mat, c
       m.poly(s > 0 ? face.slice().reverse() : face, { c: trim });
       const edge = [lo(e), e, [e[0], L, e[2]], lo([e[0], L, e[2]])];
       m.poly(s > 0 ? edge.slice().reverse() : edge, { c: trim });
+      // A soffit: without it the camera looks up under the overhang at the back of the fascia.
+      const under = pts.map(lo);
+      m.poly(s > 0 ? under.slice().reverse() : under, { c: trim, g: 0.3 });
     }
   });
 }
@@ -131,10 +134,11 @@ export function garageDoor(m, x, z, w, h, { c = 'garageWhite', tint, uv, frame =
     for (const s of [-1, 1]) m.box(fw, 0.008, h, { c: frame, at: [s * (w / 2 - fw / 2), gy - 0.004, 0] });
     m.box(w, 0.008, fw, { c: frame, at: [0, gy - 0.004, h - fw] });
     for (let i = 0; i < sections; i++) m.panel(w - 2 * fw, sh - 0.004, { c, tint, uv, at: [0, gy, i * sh + 0.002], g: [0.45, 1] });
-    m.panel(w - 2 * fw, h - fw, { c: 'trimDark', at: [0, gy + 0.003, 0], g: 0.3 });
+    // The dark backing closes the opening at the back of its reveals, so no slit between sections shows the inside.
+    m.panel(w, h, { c: 'trimDark', at: [0, gy + 0.004, 0], g: 0.3 });
     if (lights) {
       const lw = (w - 2 * fw - 0.03) / lights - 0.012;
-      for (let i = 0; i < lights; i++) m.panel(lw, sh * 0.5, { c: 'glassDark', at: [-(w - 2 * fw - 0.03) / 2 + (i + 0.5) * (lw + 0.012), gy - 0.003, (sections - 1) * sh + sh * 0.25] });
+      for (let i = 0; i < lights; i++) m.panel(lw, sh * 0.5, { c: 'glassDark', at: [-(w - 2 * fw - 0.03) / 2 + (i + 0.5) * (lw + 0.012), gy - 0.004, (sections - 1) * sh + sh * 0.25] });
     }
     if (handle) m.box(0.03, 0.005, 0.006, { c: handle, at: [0, gy - 0.004, sh * 1.45] });
   });
@@ -146,7 +150,7 @@ export function shutters(m, x, z, w, h, c) {
   for (const s of [-1, 1]) {
     const cx = x + s * (w / 2 + sw / 2 + 0.003);
     m.panel(sw, h, { ...o, at: [cx, -0.005, z] });
-    m.panel(sw * 0.66, h * 0.86, { ...o, at: [cx, -0.008, z + h * 0.07], g: [0.05, 0.5] });
+    m.panel(sw * 0.66, h * 0.86, { ...o, at: [cx, -0.009, z + h * 0.07], g: [0.05, 0.5] });
   }
 }
 
@@ -171,7 +175,7 @@ export function winLite(m, x, z, w, h, { depth = 0.024, frame = 'trimWhite', bar
 /** A wall lantern in a wall frame. */
 export function lantern(m, x, z, c = 'metalBlack') {
   m.box(0.016, 0.014, 0.026, { c: 'lampGlass', at: [x, -0.014, z] });
-  m.box(0.022, 0.024, 0.006, { c, at: [x, -0.012, z + 0.026] });
+  m.box(0.024, 0.025, 0.006, { c, at: [x, -0.0125, z + 0.026] });
 }
 
 /** A slim rainwater downpipe in a wall frame at x from z0 to z1, swan-necked `out` to the gutter. */
@@ -256,7 +260,7 @@ export function parasolSet(m, x, y, { canopy = '#d9d2c0', chairs = 3, open = tru
   m.group({ at: [x, y, GROUND] }, () => {
     m.cyl(0.055, 0.006, { c: 'woodLight', sides: 10, at: [0, 0, 0.088] });
     m.cyl(0.006, 0.09, { c: 'metalDark', sides: 5 });
-    m.cyl(0.004, 0.3, { c: 'metalLight', sides: 5 });
+    m.cyl(0.004, 0.21, { c: 'metalLight', sides: 5, at: [0, 0, 0.09] });
     if (open) m.cone(0.15, 0.045, { c: 'fabric', tint: canopy, sides: 8, at: [0, 0, 0.26], capBottom: true });
     else m.cone(0.016, 0.14, { c: 'fabric', tint: canopy, sides: 6, at: [0, 0, 0.16] });
     for (let i = 0; i < chairs; i++) {
@@ -272,11 +276,11 @@ export function parasolSet(m, x, y, { canopy = '#d9d2c0', chairs = 3, open = tru
 
 /** A round window in a wall frame: a moulded ring of radius r round a glazed pane (no opening is cut). */
 export function oculus(m, x, z, r, { frame = 'trimWhite', cell = 1, glass = null } = {}) {
-  const R = r * 1.42 + 0.002, q = r + 0.002;
+  const R = r * 1.42 + 0.002;
   m.group({ at: [x, 0, z], rx: 90 }, () => {
-    m.lathe([[R, 0], [R, 0.007], [r, 0.007], [r, 0]], { c: frame, sides: 10, capTop: false, capBottom: false });
+    m.lathe([[R, 0], [R, 0.01], [r, 0.01], [r, 0]], { c: frame, sides: 10, capTop: false, capBottom: false });
   });
-  m.quad([x - q, -0.002, z - q], [x + q, -0.002, z - q], [x + q, -0.002, z + q], [x - q, -0.002, z + q], glass ? { c: glass } : { c: 'window', uv: { fit: cell } });
-  m.panel(2 * r, 0.005, { c: frame, at: [x, -0.004, z - 0.0025] });
-  m.panel(0.005, 2 * r, { c: frame, at: [x, -0.004, z - r] });
+  m.quad([x - r, -0.004, z - r], [x + r, -0.004, z - r], [x + r, -0.004, z + r], [x - r, -0.004, z + r], glass ? { c: glass } : { c: 'window', uv: { fit: cell } });
+  m.panel(2 * r, 0.005, { c: frame, at: [x, -0.008, z - 0.0025] });
+  m.panel(0.005, 2 * r, { c: frame, at: [x, -0.008, z - r] });
 }

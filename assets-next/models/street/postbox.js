@@ -15,9 +15,9 @@ function postbox() {
   // Front: a hooded posting slot and the white collection plate. Plain below, for the royal cypher.
   m.group({ at: [0, -FACE, 0] }, () => {
     m.box(0.03, 0.007, 0.004, { c: 'postRed', at: [0, -0.002, 0.1565], g: [0.6, 1] });
-    m.panel(0.024, 0.006, { c: 'black', at: [0, -0.003, 0.15] });
-    m.box(0.02, 0.003, 0.021, { c: 'plate', at: [0, -0.0015, 0.119] });
-    for (const z of [0.1335, 0.129, 0.1245]) m.panel(0.014, 0.0016, { c: 'postBlack', at: [0, -0.0062, z] });
+    m.panel(0.024, 0.006, { c: 'black', at: [0, -0.004, 0.15] });
+    m.box(0.02, 0.0045, 0.021, { c: 'plate', at: [0, -0.00225, 0.119] });
+    for (const z of [0.1335, 0.129, 0.1245]) m.panel(0.014, 0.0016, { c: 'postBlack', at: [0, -0.0085, z] });
   });
 
   // Grass growing against the base at the back.

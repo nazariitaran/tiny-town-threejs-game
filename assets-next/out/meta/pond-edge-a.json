@@ -13,6 +13,7 @@
   "tris": 8,
   "culled": 0,
   "source": 8,
+  "overlaps": 0,
   "materials": [
    "sand",
    "tt-palette"

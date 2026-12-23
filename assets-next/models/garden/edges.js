@@ -74,10 +74,10 @@ export function fenceTall() {
   m.quad([L, -T, Z0], [L, T, Z0], [L, T, Z1], [L, -T, Z1], boards);
   longBox(m, 2 * L, 0.0056, Z0, { c: 'concrete', tint: '#c9c4b8', at: [0, 0, 0] });
   longBox(m, 2 * L, 0.0105, 0.0045, { c: 'planks', tint: DARK, uv: { scale: 0.5 }, at: [0, 0, Z1] });
-  // The back: three arris rails. The post shows on both faces.
+  // The back: three arris rails. The post shows on both faces, 0.004 proud of the gravel board.
   for (const z of [0.062, 0.122, 0.184]) longBox(m, 2 * L, 0.0056, 0.0085, { c: 'planks', tint: DARK, uv: { scale: 0.5 }, at: [0, T + 0.0028, z] });
-  m.box(0.0125, 0.0125, 0.222, { c: 'planks', tint: DARK, uv: { rot: 90, scale: 0.5 }, at: [0, 0, 0], open: 'b' });
-  m.box(0.0165, 0.0165, 0.003, { c: 'planks', tint: '#7d6248', at: [0, 0, 0.222] });
+  m.box(0.0136, 0.0136, 0.222, { c: 'planks', tint: DARK, uv: { rot: 90, scale: 0.5 }, at: [0, 0, 0], open: 'b' });
+  m.box(0.0176, 0.0176, 0.003, { c: 'planks', tint: '#7d6248', at: [0, 0, 0.222] });
   return centredOnEdge(m);
 }
 

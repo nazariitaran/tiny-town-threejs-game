@@ -13,9 +13,10 @@
  "notes": "A black enamel kettle barbecue on three legs (two wheeled): glowing coals under a wire grate with two sausages on it, the lid parked in its holder behind the bowl, a slatted side shelf with tongs, buns and sauces, a sack of charcoal beside it.",
  "source": "models/garden/furniture.js",
  "stats": {
-  "tris": 503,
-  "culled": 89,
+  "tris": 511,
+  "culled": 81,
   "source": 592,
+  "overlaps": 0,
   "materials": [
    "planks",
    "tt-palette"
@@ -39,7 +40,7 @@
   "wire": "renders/barbecue/wire.png"
  },
  "exported": {
-  "triangles": 503,
+  "triangles": 511,
   "degenerate": 0
  }
 }

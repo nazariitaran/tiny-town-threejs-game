@@ -1,5 +1,6 @@
-// A car body lofted from cross-sections along y (front = −y) as one soft-shaded skin. Glazing, lamps, grilles
-// and liveries are cells of that skin (flush, no overlays); wheel arches are cut into the lower side.
+// A car body lofted from cross-sections along y (front = −y) as one soft-shaded skin. Glazing, lamps and
+// grilles are cells of that skin (flush); shut lines, trims and liveries are patches laid LIFT off it, which
+// never lie over each other; wheel arches are cut into the lower side.
 // Each cross-section is a ring of nine points from the sill to the centre line:
 //   0 sill · 1 rub line · 2 waist · 3 belt · 4 top of the side glass · 5 roof edge · 6 · 7 · 8 centre line
 // so band 3 is the side glazing, band 4 the cant rail and pillars, bands 5-7 the roof, screens, bonnet and boot.
@@ -11,6 +12,10 @@ const def = (v, d) => (v === undefined ? d : v);
 const WHEEL_SIDES = 14;
 const FLAT = Math.cos(Math.PI / WHEEL_SIDES);
 const BANDS = 8;
+/** How far a patch stands off the curved skin: 0.004 clear of it after the skin's facets have eaten their share. */
+export const LIFT = 0.0045;
+/** How far a flat panel stands off a flat end face, and off the panel under it. */
+export const FLAT_LIFT = 0.004;
 
 /**
  * A section without a cabin: { y, hw, top, zb, z1, z2, sh, crown } (bonnet, boot, nose, tail), or with one:
@@ -203,7 +208,7 @@ export function makeCar(spec) {
    * skin, on both sides (or o.sides: [1] right / [-1] left). It follows the skin across sections.
    */
   const strip = (c, k, y0, y1, v0, v1, o = {}) => {
-    const off = def(o.off, 0.003);
+    const off = def(o.off, LIFT);
     const ys = [y0, ...base.map((s) => s.y).filter((y) => y > y0 + 1e-6 && y < y1 - 1e-6), y1];
     for (const side of o.sides || [1, -1]) {
       const lo = ys.map((y) => pt(k, y, v0, side)), hi = ys.map((y) => pt(k, y, v1, side));
@@ -227,12 +232,12 @@ export function makeCar(spec) {
   /** A shut line across bands k0..k1 (inclusive) at y. */
   const line = (y, k0, k1, o = {}) => {
     const w = def(o.w, 0.0018);
-    for (let k = k0; k <= k1; k++) strip(def(o.c, 'carTrim'), k, y - w / 2, y + w / 2, k === k0 ? def(o.v0, 0) : 0, k === k1 ? def(o.v1, 1) : 1, { off: 0.003, g: 0.5, sides: o.sides });
+    for (let k = k0; k <= k1; k++) strip(def(o.c, 'carTrim'), k, y - w / 2, y + w / 2, k === k0 ? def(o.v0, 0) : 0, k === k1 ? def(o.v1, 1) : 1, { g: 0.5, sides: o.sides });
   };
 
     /** A patch right across bands k0..k1 between y0 and y1 (a scuttle panel, a boot shut line). */
   const across = (c, y0, y1, k0, k1, o = {}) => {
-    for (let k = k0; k <= k1; k++) strip(c, k, y0, y1, 0, 1, { off: 0.003, g: 0.5, ...o });
+    for (let k = k0; k <= k1; k++) strip(c, k, y0, y1, 0, 1, { g: 0.5, ...o });
   };
 
   /** Build in the frame of the front (or rear) end face: x across, z up, −y out of the car. */
@@ -257,7 +262,7 @@ function wheel(m, W) {
     m.lathe([[rim + 0.0015, 0.0008], [rim * 0.4, -0.0015]], { c: def(W.c, 'hubcap'), sides: WHEEL_SIDES, capBottom: false, capTop: false });
     m.lathe([[rim * 0.4, -0.0015], [rim * 0.3, 0.003]], { c: 'hubcap', sides: 7, capBottom: false });
     for (let i = 0; i < 7; i++) {
-      m.group({ rz: i * (360 / 7) }, () => m.poly([[rim * 0.58, -0.0026, 0.0026], [rim * 0.82, -0.0034, 0.0032], [rim * 0.82, 0.0034, 0.0032], [rim * 0.58, 0.0026, 0.0026]], { c: 'black', g: 0.3 }));
+      m.group({ rz: i * (360 / 7) }, () => m.poly([[rim * 0.58, -0.0026, 0.0034], [rim * 0.82, -0.0034, 0.0042], [rim * 0.82, 0.0034, 0.0042], [rim * 0.58, 0.0026, 0.0034]], { c: 'black', g: 0.3 }));
     }
     return;
   }
@@ -275,18 +280,32 @@ function wheel(m, W) {
 export function mirrors(car, y, { c = null, dz = 0.002 } = {}) {
   const r = car.ringAt(y);
   for (const s of [-1, 1]) {
-    car.m.box(0.014, 0.008, 0.009, { c: c || car.paint, tint: c ? undefined : car.tint, at: [s * (r[3][0] + 0.0065), y, r[3][1] + dz], g: [0.3, 0.9] });
-    car.m.panel(0.011, 0.007, { c: 'carTrim', at: [s * (r[3][0] + 0.0075), y + 0.0045, r[3][1] + dz + 0.001], rz: 180, g: 0.4 });
+    // The shell is open at the back and the glass closes it: no shell face lies behind the glass.
+    const x = s * (r[3][0] + 0.0065), z = r[3][1] + dz;
+    car.m.box(0.014, 0.009, 0.008, { c: c || car.paint, tint: c ? undefined : car.tint, at: [x, y - 0.004, z + 0.0045], rx: -90, open: 't', g: [0.3, 0.9] });
+    car.m.panel(0.014, 0.009, { c: 'carTrim', at: [x, y + 0.004, z], rz: 180, g: 0.4 });
   }
 }
 
-/** A number plate on an end-face frame: a pale or yellow plate with a line of dark characters. */
-export function plate(m, z, { c = 'plate', w = 0.056, h = 0.0135, y = -0.003 } = {}) {
-  m.panel(w, h, { c, at: [0, y, z], g: 0.9 });
-  for (const [x, cw] of [[-0.016, 0.014], [0.003, 0.009], [0.017, 0.012]]) m.panel(cw, h * 0.42, { c: 'black', at: [x, y - 0.003, z + h * 0.29] });
+/**
+ * A number plate on an end-face frame, 0.006 off it (the car's length includes it): a pale or yellow plate
+ * with a line of dark characters. The characters are cells of the plate, not laid over it, and every cell
+ * meets its neighbours corner to corner.
+ */
+export function plate(m, z, { c = 'plate', w = 0.056, h = 0.0135, y = -0.006 } = {}) {
+  const z0 = z, z1 = z + h * 0.29, z2 = z + h * 0.71, z3 = z + h;
+  const xs = [-w / 2, ...[[-0.016, 0.014], [0.003, 0.009], [0.017, 0.012]].flatMap(([x, cw]) => [x - cw / 2, x + cw / 2]), w / 2];
+  const P = (x, zz) => [x, y, zz];
+  const pale = { c, g: 0.9 };
+  for (let i = 0; i < xs.length - 1; i++) m.quad(P(xs[i], z1), P(xs[i + 1], z1), P(xs[i + 1], z2), P(xs[i], z2), i % 2 ? { c: 'black' } : pale);
+  // The margins under and over the characters, as fans that take in every corner of the row between them.
+  for (let i = xs.length - 1; i > 0; i--) m.tri(P(xs[0], z0), i === xs.length - 1 ? P(xs[i], z0) : P(xs[i + 1], z1), P(xs[i], z1), pale);
+  m.tri(P(xs[0], z0), P(xs[1], z1), P(xs[0], z1), pale);
+  for (let i = 0; i < xs.length - 1; i++) m.tri(P(xs[xs.length - 1], z3), i === 0 ? P(xs[0], z3) : P(xs[i - 1], z2), P(xs[i], z2), pale);
+  m.tri(P(xs[xs.length - 1], z3), P(xs[xs.length - 2], z2), P(xs[xs.length - 1], z2), pale);
 }
 
 /** Door handles: small bright bars on band k at the given heights across it, just behind each y. */
 export function handles(car, ys, { k = 2, v = 0.72, c = 'chrome' } = {}) {
-  for (const y of ys) car.strip(c, k, y, y + 0.017, v, v + 0.1, { off: 0.0035 });
+  for (const y of ys) car.strip(c, k, y, y + 0.017, v, v + 0.1);
 }

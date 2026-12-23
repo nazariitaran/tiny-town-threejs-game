@@ -13,9 +13,10 @@
  "notes": "A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind.",
  "source": "models/shops/supermarket.js",
  "stats": {
-  "tris": 4783,
-  "culled": 1416,
-  "source": 5305,
+  "tris": 5011,
+  "culled": 1345,
+  "source": 5283,
+  "overlaps": 77,
   "materials": [
    "asphalt",
    "brick",
@@ -48,7 +49,7 @@
   "wire": "renders/supermarket/wire.png"
  },
  "exported": {
-  "triangles": 4783,
+  "triangles": 5011,
   "degenerate": 0
  }
 }

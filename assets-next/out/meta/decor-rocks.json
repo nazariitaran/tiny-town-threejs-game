@@ -13,9 +13,10 @@
  "notes": "Three weathered boulders half sunk in the ground, the largest about 1.9 m long with a cushion of moss on its shoulder, and grass growing in their lee.",
  "source": "models/plants/rocks.js",
  "stats": {
-  "tris": 185,
-  "culled": 63,
+  "tris": 187,
+  "culled": 61,
   "source": 248,
+  "overlaps": 0,
   "materials": [
    "concrete",
    "leaves",
@@ -40,7 +41,7 @@
   "wire": "renders/decor-rocks/wire.png"
  },
  "exported": {
-  "triangles": 185,
+  "triangles": 187,
   "degenerate": 0
  }
 }

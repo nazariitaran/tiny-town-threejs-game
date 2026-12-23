@@ -13,9 +13,10 @@
  "notes": "A garden shrub about 1.8 m tall, in flower: a dome and two lower shoulders of pink-flowered sprays over dark inner masses, on woody stems.",
  "source": "models/plants/bush.js",
  "stats": {
-  "tris": 195,
-  "culled": 13,
+  "tris": 201,
+  "culled": 7,
   "source": 208,
+  "overlaps": 0,
   "materials": [
    "bark",
    "leafcard",
@@ -40,7 +41,7 @@
   "wire": "renders/bush/wire.png"
  },
  "exported": {
-  "triangles": 195,
+  "triangles": 201,
   "degenerate": 0
  }
 }

@@ -31,7 +31,7 @@ function poster(m, x, c) {
 /** A parapet band on top of a wall panel that ends PAR below `top`, with its coping. */
 function parapet(m, x0, x1, top, { d = 0.05, mat = RENDER } = {}) {
   m.box(x1 - x0 + 0.008, d, PAR, { ...mat, at: [(x0 + x1) / 2, d / 2 - 0.004, top - PAR] });
-  m.box(x1 - x0 + 0.02, d + 0.014, 0.012, { ...STONE, at: [(x0 + x1) / 2, d / 2 - 0.004, top] });
+  m.box(x1 - x0 + 0.022, d + 0.014, 0.012, { ...STONE, at: [(x0 + x1) / 2, d / 2 - 0.004, top] });
 }
 
 function wing(m, s) {
@@ -43,12 +43,12 @@ function wing(m, s) {
     for (const p of slots) win(m, p.x, p.z, p.w, p.h, { glass: 'glassDark', frame: 'trimDark', bars: [0, 3], sill: STONE, fw: 0.008 });
   });
   poster(m, wx, POSTERS[s < 0 ? 0 : 3][1]);
-  m.box(w + 0.008, 0.012, 0.05, { c: 'trimDark', at: [xc, -0.006, 0] });
+  m.box(w + 0.016, 0.012, 0.05, { c: 'trimDark', at: [xc + 0.004, -0.006, 0] });
   for (const z of [0.51, 0.545, 0.58]) m.box(w, 0.006, 0.012, { ...OX, at: [xc, -0.003, z] });
   // Corner pier with a stepped cap, and three flutes over the poster.
   m.box(0.07, 0.016, WING + 0.03, { ...RENDER, at: [HW - 0.035, -0.008, 0] });
   m.box(0.05, 0.03, 0.03, { ...RENDER, at: [HW - 0.035, -0.002, WING + 0.03] });
-  for (const dx of [-0.05, 0, 0.05]) m.box(0.014, 0.006, 0.05, { ...OX, at: [wx + dx, -0.003, WING - PAR + 0.01] });
+  for (const dx of [-0.05, 0, 0.05]) m.box(0.014, 0.008, 0.05, { ...OX, at: [wx + dx, -0.005, WING - PAR + 0.01] });
   parapet(m, BAY, HW, WING);
 }
 
@@ -56,19 +56,27 @@ function wingSide(m) {
   // The foyer's end wall, in its own frame (x from the front corner to the auditorium): a porthole and a meter box.
   const w = FB - FY;
   wallA(m, w, WING - PAR, [], RENDER);
-  m.box(w + 0.008, 0.012, 0.05, { c: 'trimDark', at: [0, -0.006, 0] });
+  m.box(w + 0.024, 0.012, 0.05, { c: 'trimDark', at: [0, -0.006, 0] });
   for (const z of [0.51, 0.545, 0.58]) m.box(w, 0.006, 0.012, { ...OX, at: [0, -0.003, z] });
-  m.lathe([[0.068, 0], [0.068, 0.01], [0.052, 0.01]], { ...STONE, sides: 12, at: [0, 0, 1.0], rx: 90, capTop: false, capBottom: false });
+  m.lathe([[0.068, 0], [0.068, 0.012], [0.052, 0.012], [0.052, 0.002]], { ...STONE, sides: 12, at: [0, 0, 1.0], rx: 90, capTop: false, capBottom: false });
   m.cyl(0.053, 0.004, { c: 'glassDark', sides: 12, at: [0, 0, 1.0], rx: 90 });
-  m.box(0.006, 0.006, 0.104, { c: 'trimDark', at: [0, -0.004, 0.948] });
-  m.box(0.104, 0.006, 0.006, { c: 'trimDark', at: [0, -0.004, 0.997] });
+  m.box(0.006, 0.008, 0.104, { c: 'trimDark', at: [0, -0.004, 0.948] });
+  m.box(0.104, 0.008, 0.006, { c: 'trimDark', at: [0, -0.004, 0.997] });
+  parapet(m, -w / 2, w / 2, WING);
+}
+
+function wingBack(m) {
+  // The strip of the foyer's back wall that shows beside the auditorium, in its own frame.
+  const w = HW - AX;
+  wallA(m, w, WING - PAR, [], RENDER);
+  m.box(w + 0.012, 0.012, 0.05, { c: 'trimDark', at: [-0.006, -0.006, 0] });
   parapet(m, -w / 2, w / 2, WING);
 }
 
 function entrance(m) {
   // Six glazed brass leaves at the back of the recess, a sunburst transom over them.
   const n = 6, lw = 0.118, lh = 0.27, y = 0.085, z0 = FLOOR;
-  m.panel(n * lw + 0.03, 0.39, { c: 'brass', at: [0, y + 0.004, z0 - 0.01], g: [0.1, 0.7] });
+  m.panel(n * lw + 0.06, 0.39, { c: 'brass', at: [0, y + 0.004, z0 - 0.01], g: [0.1, 0.7] });
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) * lw, s = i % 2 ? -1 : 1;
     m.panel(lw - 0.022, lh - 0.05, { c: 'glassShop', at: [x, y, z0 + 0.04] });
@@ -76,13 +84,13 @@ function entrance(m) {
   }
   const tz = z0 + lh + 0.012, th = 0.075;
   m.panel(n * lw - 0.02, th, { c: 'glassShop', at: [0, y, tz] });
-  for (let i = -4; i <= 4; i++) strip(m, [[i * 0.02, tz], [i * 0.085, tz + th]], 0.006, y - 0.003, { c: 'brass' });
+  for (let i = -4; i <= 4; i++) strip(m, [[i * 0.02, tz], [i * 0.085, tz + th]], 0.006, y - 0.004, { c: 'brass' });
 }
 
 function ticketWindow(m, x) {
   win(m, x, 0.19, 0.11, 0.13, { glass: 'glassShop', frame: 'brass', bars: [0, 0], sill: { c: 'brass' }, fw: 0.01 });
   m.box(0.15, 0.012, 0.032, { ...OX, at: [x, -0.006, 0.35] });
-  m.panel(0.1, 0.012, { c: 'brass', at: [x, -0.0155, 0.36] });
+  m.panel(0.1, 0.012, { c: 'brass', at: [x, -0.016, 0.36] });
 }
 
 function canopy(m, z) {
@@ -97,8 +105,8 @@ function canopy(m, z) {
   m.extrude(outline(0.004), 0.022, { ...OX, at: [0, 0, z + 0.014], smooth: true });
   m.extrude(outline(0.007), 0.007, { c: 'neonPink', at: [0, 0, z + 0.05], smooth: true });
   m.extrude(outline(-0.012), 0.004, { ...FELT, at: [0, 0, z + 0.075], capBottom: false });
-  m.panel(0.6, 0.034, { c: 'chalk', at: [0, -out - 0.0075, z + 0.008] });
-  text(m, 'NOW SHOWING', { h: 0.02, c: 'trimDark', at: [0, -out - 0.0075, z + 0.015] });
+  m.panel(0.6, 0.034, { c: 'chalk', at: [0, -out - 0.008, z + 0.008] });
+  text(m, 'NOW SHOWING', { h: 0.02, c: 'trimDark', at: [0, -out - 0.008, z + 0.015] });
   for (let i = 0; i < 9; i++) m.box(0.016, 0.016, 0.01, { c: 'lampGlass', at: [(i - 4) * 0.15, -out + 0.03, z - 0.01] });
   for (const s of [-1, 1]) m.rod([s * 0.6, -out + 0.06, z + 0.075], [s * 0.6, 0, z + 0.3], 0.005, { c: 'metalDark', sides: 5 });
 }
@@ -125,8 +133,8 @@ function condenser(m, at, rz = 0) {
     for (const x of [-0.05, 0.05]) m.box(0.012, 0.09, 0.012, { c: 'metalDark', at: [x, 0, 0] });
     m.box(0.14, 0.1, 0.085, { c: 'metal', tint: '#c2c7cc', at: [0, 0, 0.012] });
     m.cyl(0.036, 0.004, { c: 'trimDark', sides: 12, at: [0, 0, 0.097] });
-    m.cyl(0.01, 0.007, { c: 'metalMid', sides: 6, at: [0, 0, 0.097] });
-    m.panel(0.1, 0.045, { c: 'metalDark', at: [0, -0.0515, 0.03], g: [0, 0.5] });
+    m.cyl(0.01, 0.009, { c: 'metalMid', sides: 6, at: [0, 0, 0.097] });
+    m.panel(0.1, 0.045, { c: 'metalDark', at: [0, -0.054, 0.03], g: [0, 0.5] });
   });
 }
 
@@ -135,7 +143,8 @@ function fireStair(m) {
   const X0 = -0.62, N = 18, run = 0.04, Z = 0.62, rise = (Z - 0.02) / N, y1 = -0.02, y0 = -0.13;
   const steel = { c: 'metalDark' };
   m.box(0.22, y1 - y0, 0.008, { c: 'metalMid', at: [X0 - 0.11, (y0 + y1) / 2, Z - 0.008] });
-  for (let i = 1; i <= N; i++) {
+  // The ground is the last step.
+  for (let i = 1; i < N; i++) {
     const x = X0 + (i - 0.5) * run, z = Z - i * rise;
     m.quad([x - run / 2, y0, z], [x + run / 2, y0, z], [x + run / 2, y1, z], [x - run / 2, y1, z], { c: 'metalMid' });
     m.quad([x - run / 2, y0, z - 0.006], [x + run / 2, y0, z - 0.006], [x + run / 2, y0, z], [x - run / 2, y0, z], steel);
@@ -145,10 +154,10 @@ function fireStair(m) {
   const rail = [[xe, y0, 0.14], [X0, y0, Z + 0.12], [X0 - 0.22, y0, Z + 0.12], [X0 - 0.22, y1 + 0.016, Z + 0.12]];
   m.pipe(rail, 0.005, { ...steel, sides: 5 });
   m.pipe(rail.map(([x, y, z]) => [x, y, z - 0.06]), 0.003, { ...steel, sides: 4 });
-  for (const t of [0, 0.34, 0.67, 1]) m.rod([xe + (X0 - xe) * t, y0, 0.02 + (Z - 0.02) * t], [xe + (X0 - xe) * t, y0, 0.14 + (Z - 0.02) * t], 0.004, { ...steel, sides: 4 });
+  for (const t of [0, 0.34, 0.67]) m.rod([xe + (X0 - xe) * t, y0 + 0.004, 0.02 + (Z - 0.02) * t], [xe + (X0 - xe) * t, y0 + 0.004, 0.14 + (Z - 0.02) * t], 0.004, { ...steel, sides: 4 });
   for (const x of [X0 - 0.01, X0 - 0.21]) {
     m.box(0.012, 0.012, Z - 0.008, { ...steel, at: [x, y0 + 0.006, 0] });
-    m.rod([x, y0, Z], [x, y0, Z + 0.12], 0.004, { ...steel, sides: 4 });
+    m.rod([x, y0 + 0.004, Z], [x, y0 + 0.004, Z + 0.12], 0.004, { ...steel, sides: 4 });
   }
   m.bar([X0 - 0.21, y0 + 0.006, 0.3], [X0 - 0.21, -0.004, Z - 0.02], 0.008, steel);
 }
@@ -156,7 +165,7 @@ function fireStair(m) {
 function bin(m, at, rz, c) {
   m.group({ at, rz }, () => {
     m.box(0.07, 0.085, 0.1, { c, at: [0, 0, 0.012], open: 'b' });
-    m.box(0.076, 0.092, 0.01, { c, at: [0, 0.002, 0.112], rx: 3, tint: '#cfcfcf' });
+    m.box(0.08, 0.097, 0.01, { c, at: [0, 0.002, 0.112], rx: 3, tint: '#cfcfcf' });
     for (const x of [-0.03, 0.03]) m.cyl(0.012, 0.01, { c: 'rubber', sides: 8, at: [x, 0.04, 0.012], ry: 90 });
   });
 }
@@ -213,24 +222,26 @@ function auditorium(m) {
       m.box(0.07, 0.07, 0.03, { c: 'metalLight', at: [1.025, -0.072, 0.05], rz: -5 });
     });
     // A rendered frieze under the parapet ties the brick box to the front.
-    m.box(W + 0.01, D + 0.01, 0.1, { ...RENDER, at: [0, 0, WH - 0.1], open: 'bt' });
+    m.box(W + 0.008, D + 0.008, 0.1, { ...RENDER, at: [0, 0, WH - 0.1], open: 'b' });
     // Parapet, coping and the flat roof with its plant.
     for (const [w, d, x, y] of [[W + 0.008, 0.04, 0, -D / 2 + 0.016], [W + 0.008, 0.04, 0, D / 2 - 0.016], [0.04, D - 0.064, -W / 2 + 0.016, 0], [0.04, D - 0.064, W / 2 - 0.016, 0]]) {
       m.box(w, d, PAR, { ...BRICK, at: [x, y, WH] });
-      m.box(w + (w > 1 ? 0.012 : 0.014), d + (w > 1 ? 0.014 : -0.002), 0.012, { ...STONE, at: [x, y, AH] });
+      m.box(w + 0.014, d + (w > 1 ? 0.014 : -0.002), 0.012, { ...STONE, at: [x, y, AH] });
     }
     m.box(W - 0.06, D - 0.06, 0.01, { ...FELT, at: [0, 0, WH - 0.005] });
     const RZ = WH + 0.005;
     condenser(m, [0.55, 0.12, RZ]);
     condenser(m, [0.8, 0.12, RZ]);
-    m.box(0.045, 0.3, 0.045, { c: 'metal', tint: '#b9bec4', at: [0.55, -0.1, RZ + 0.012] });
+    // The duct turns a corner to the fan unit, on sleepers.
+    m.box(0.045, 0.3125, 0.045, { c: 'metal', tint: '#b9bec4', at: [0.55, -0.10625, RZ + 0.012] });
     m.box(0.5, 0.045, 0.045, { c: 'metal', tint: '#b9bec4', at: [0.3, -0.24, RZ + 0.012] });
+    for (const [x, y, rz] of [[0.55, -0.02, 0], [0.55, -0.16, 0], [0.42, -0.24, 90], [0.2, -0.24, 90]]) m.box(0.065, 0.016, 0.014, { c: 'metalDark', at: [x, y, RZ], rz });
     m.box(0.09, 0.09, 0.07, { c: 'metal', tint: '#c2c7cc', at: [0.03, -0.24, RZ] });
     // Stair head with the roof door, two cowls, a roof light and an aerial.
     m.group({ at: [-0.9, 0.14, RZ] }, () => {
       m.box(0.2, 0.2, 0.3, { ...BRICK });
       m.box(0.224, 0.224, 0.012, { ...STONE, at: [0, 0, 0.3] });
-      m.side('s', 0.2, 0.2, () => m.panel(0.085, 0.24, { c: 'garageGrey', at: [0, -0.003, 0.006] }));
+      m.side('s', 0.2, 0.2, () => m.panel(0.085, 0.24, { c: 'garageGrey', at: [0, -0.005, 0.006] }));
     });
     for (const x of [-0.45, -0.2]) {
       m.cyl(0.022, 0.05, { c: 'metalMid', sides: 8, at: [x, 0.1, RZ] });
@@ -249,7 +260,10 @@ function cinema() {
   for (const s of [-1, 1]) {
     m.group({ at: [0, FY, 0], s: [s, 1, 1] }, () => wing(m, s));
     m.group({ at: [s * HW, (FY + FB) / 2, 0], rz: s * 90 }, () => wingSide(m));
-    m.box(HW - BAY, FB - FY, 0.01, { ...FELT, at: [s * (BAY + HW) / 2, (FY + FB) / 2, WING - PAR - 0.005] });
+    m.group({ at: [0, FB, 0], s: [s, 1, 1] }, () => m.group({ at: [(AX + HW) / 2, 0, 0], rz: 180 }, () => wingBack(m)));
+    // The felt stops under the parapets and runs into the auditorium and the centre bay.
+    const felt = [[BAY - 0.01, FY + 0.01], [HW - 0.01, FY + 0.01], [HW - 0.01, FB - 0.01], [AX + 0.01, FB - 0.01], [AX + 0.01, FB + 0.004], [BAY - 0.01, FB + 0.004]];
+    m.extrude(felt.map(([x, y]) => [s * x, y]), 0.01, { ...FELT, at: [0, 0, WING - PAR - 0.005] });
     // The centre bay's return over the wing roof, and its forward step.
     m.group({ at: [s * BAY, (CY + FB) / 2, WING - PAR], rz: s * 90 }, () => {
       wallA(m, FB - CY, CEN - WING, [], RENDER);
@@ -262,7 +276,7 @@ function cinema() {
     const ent = { x: 0, z: FLOOR, w: 0.76, h: 0.37, depth: 0.085 };
     const tick = [-0.6, 0.6].map((x) => ({ x, z: 0.19, w: 0.11, h: 0.13 }));
     wallA(m, 2 * BAY, CEN - PAR, [ent, ...tick, ...[-0.46, 0.46].map((x) => ({ x, z: PZ, w: PW, h: PH, depth: RECESS }))], RENDER);
-    for (const s of [-1, 1]) m.box(BAY - 0.38 + 0.004, 0.012, 0.05, { c: 'trimDark', at: [s * (BAY + 0.38) / 2, -0.006, 0] });
+    for (const s of [-1, 1]) m.box(BAY - 0.38 + 0.008, 0.012, 0.05, { c: 'trimDark', at: [s * (BAY + 0.38) / 2, -0.006, 0] });
     entrance(m);
     tick.forEach((p) => ticketWindow(m, p.x));
     poster(m, -0.46, POSTERS[1][1]);
@@ -272,7 +286,7 @@ function cinema() {
     canopy(m, 0.455);
     fin(m, 0.53);
   });
-  m.box(2 * BAY - 0.02, FB - CY, 0.01, { ...FELT, at: [0, (CY + FB) / 2, CEN - PAR - 0.005] });
+  m.box(2 * BAY - 0.02, FB - CY - 0.006, 0.01, { ...FELT, at: [0, (CY + FB) / 2 + 0.007, CEN - PAR - 0.005] });
   auditorium(m);
 
   // Forecourt: paving to the lot edge, two terrazzo steps, the carpet, planters and rope stanchions.
@@ -293,7 +307,7 @@ function cinema() {
     m.pipe([[s * 0.26, ys[0], 0.116], [s * 0.26, ys[0] * 0.7 + ys[1] * 0.3, 0.1], [s * 0.26, ys[0] * 0.3 + ys[1] * 0.7, 0.1], [s * 0.26, ys[1], 0.116]], 0.004, { ...carpet, sides: 4 });
     m.group({ at: [s * 1.1, FY - 0.07, 0] }, () => {
       m.box(0.34, 0.09, 0.075, { ...TERRAZZO, open: 'b', bevel: 0.006 });
-      m.box(0.31, 0.06, 0.006, { c: 'soil', tint: '#7a5e48', at: [0, 0, 0.072] });
+      m.box(0.31, 0.06, 0.008, { c: 'soil', tint: '#7a5e48', at: [0, 0, 0.072] });
       for (const [i, x] of [-0.1, 0, 0.1].entries()) leafMass(m, { at: [x, 0, 0.11], r: 0.042, cards: 7, cell: 1, size: 0.05, seed: 3 + i + s, dark: '#6f8f62', light: '#cfe0a8', detail: 0 });
     });
   }

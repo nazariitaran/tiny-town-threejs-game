@@ -35,9 +35,10 @@
  ],
  "source": "models/civic/church.js",
  "stats": {
-  "tris": 4306,
-  "culled": 1178,
-  "source": 4510,
+  "tris": 4531,
+  "culled": 1268,
+  "source": 4546,
+  "overlaps": 86,
   "materials": [
    "bark",
    "concrete",
@@ -54,7 +55,7 @@
  "fits": true,
  "ground": true,
  "size": [
-  1.442,
+  1.444,
   1.863,
   1.898
  ],
@@ -69,7 +70,7 @@
   "wire": "renders/church/wire.png"
  },
  "exported": {
-  "triangles": 4306,
+  "triangles": 4531,
   "degenerate": 0
  }
 }

@@ -543,7 +543,7 @@ export class Surface {
         });
       }
     }
-    // One end wall per run of raised pieces that reaches a walled side: a kerbstone and the flags behind it share one.
+    // End walls, one per run of raised pieces: a kerbstone and the flags behind it share one.
     const startsAt = new Map(ends.map((e) => [key(e.a), e]));
     const runsOn = (e, f) => f && f !== e && f.wall === e.wall && Math.abs(f.z - e.z) < 1e-9 && Math.abs(cross(e.a, e.b, f.b)) < 1e-9;
     const continued = new Set(ends.filter((e) => runsOn(e, startsAt.get(key(e.b)))).map((e) => startsAt.get(key(e.b))));

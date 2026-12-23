@@ -34,7 +34,8 @@ function lodge() {
     sides: { e: [{ fn: () => m.group({ at: [0, 0, BAND] }, () => gable(m, D, RISE, boards)) }] },
   });
   m.box(W + 0.014, D + 0.014, 0.014, { c: 'woodDark', at: [MX, MY, P + H1 - 0.007] });
-  roof(m, { type: 'gable', w: D, d: 1.458, rise: RISE, at: [0.121, MY, P + H], rz: 90, ...cover });
+  // The ridge stops under the cross wing's ridge tiles: any further and its end shows through the wing's far slope.
+  roof(m, { type: 'gable', w: D, d: 1.442, rise: RISE, at: [0.129, MY, P + H], rz: 90, ...cover });
   dormer(m, { at: [0.5, FY + 0.12, P + H + 0.115], w: 0.15, h: 0.11, d: 0.22, rise: 0.065, mat: boards, cover: 'shingle', tint: SHINGLE, cheek: boards, trim: 'woodDark', frame: 'trimCream', cell: 1 });
   dormer(m, { at: [0.0, FY + 0.12, P + H + 0.115], w: 0.15, h: 0.11, d: 0.22, rise: 0.065, mat: boards, cover: 'shingle', tint: SHINGLE, cheek: boards, trim: 'woodDark', frame: 'trimCream', cell: 3 });
 
@@ -65,7 +66,7 @@ function lodge() {
   // King-post truss under the street gable, a planted box under the big window.
   const TY = VY - VD / 2 - 0.05, TZ = P + H;
   m.bar([VX - 0.17, TY, TZ + 0.16], [VX + 0.17, TY, TZ + 0.16], 0.016, { c: 'woodDark' });
-  m.bar([VX, TY, TZ + 0.16], [VX, TY, TZ + RISE - 0.015], 0.016, { c: 'woodDark' });
+  m.bar([VX, TY, TZ + 0.16], [VX, TY, TZ + RISE - 0.01], 0.016, { c: 'woodDark' });
   for (const s of [-1, 1]) m.bar([VX + s * (VW / 2 + 0.03), TY, TZ - 0.03], [VX + s * (VW / 2 - 0.01), VY - VD / 2, TZ - 0.11], 0.014, { c: 'woodDark' });
   m.box(0.34, 0.035, 0.03, { c: 'woodDark', at: [VX, VY - VD / 2 - 0.02, P + 0.065] });
   for (const dx of [-0.11, 0, 0.11]) shrub(m, VX + dx, VY - VD / 2 - 0.02, 0.03, { cell: 3, seed: 20 + dx * 30, cards: 4, z: P + 0.085, tall: 0.7 });
@@ -76,21 +77,21 @@ function lodge() {
   m.cyl(0.02, 0.05, { c: 'metalBlack', sides: 8, at: [MX + W / 2 + 0.05, MY, 1.074] });
 
   // Deck along the front with a railing, a gabled porch over the door and two red chairs.
-  const DX0 = VX + VW / 2 + 0.01, DX1 = MX + W / 2, DY0 = FY - 0.32, DZ = 0.052, SX = MX - 0.44;
+  const DX0 = VX + VW / 2, DX1 = MX + W / 2, DY0 = FY - 0.32, DZ = 0.052, SX = MX - 0.44;
   m.box(DX1 - DX0, 0.32, DZ, { c: 'planks', tint: '#a8845f', uv: { rot: 90, scale: 0.4 }, at: [(DX0 + DX1) / 2, FY - 0.16, 0], open: 'b' });
-  m.box(0.2, 0.05, DZ - 0.022, { c: 'planks', tint: '#a8845f', uv: { scale: 0.4 }, at: [SX, DY0 - 0.025, 0], open: 'b' });
+  m.box(0.2, 0.06, DZ - 0.022, { c: 'planks', tint: '#a8845f', uv: { scale: 0.4 }, at: [SX, DY0 - 0.02, 0], open: 'b' });
   const rail = { c: 'planks', tint: '#8a6a4f' };
   const posts = [SX + 0.12, 0.22, 0.52, DX1 - 0.01];
   for (const x of posts) post(m, x, DY0 + 0.012, DZ, DZ + 0.12, { ...rail, w: 0.016 });
-  post(m, DX1 - 0.01, FY - 0.012, DZ, DZ + 0.12, { ...rail, w: 0.016 });
+  post(m, DX1 - 0.01, FY - 0.008, DZ, DZ + 0.12, { ...rail, w: 0.016 });
   for (const z of [0.065, 0.118]) {
     m.bar([SX + 0.12, DY0 + 0.012, DZ + z], [DX1 - 0.01, DY0 + 0.012, DZ + z], 0.01, rail);
-    m.bar([DX1 - 0.01, DY0 + 0.012, DZ + z], [DX1 - 0.01, FY - 0.012, DZ + z], 0.01, rail);
+    m.bar([DX1 - 0.01, DY0 + 0.012, DZ + z], [DX1 - 0.01, FY + 0.002, DZ + z], 0.01, rail);
   }
-  for (const s of [-1, 1]) post(m, SX + s * 0.13, DY0 + 0.02, DZ, P + 0.3, { ...rail, w: 0.022 });
+  for (const s of [-1, 1]) post(m, SX + s * 0.13, DY0 + 0.02, DZ, P + 0.291, { ...rail, w: 0.022 });
   roof(m, { type: 'gable', w: 0.3, d: 0.32, rise: 0.11, at: [SX, FY - 0.16, P + 0.31], ...cover, over: 0.03, overEnd: 0.02 });
   m.bar([SX - 0.15, DY0 + 0.02, P + 0.3], [SX + 0.15, DY0 + 0.02, P + 0.3], 0.018, { c: 'woodDark' });
-  m.bar([SX, DY0 + 0.02, P + 0.3], [SX, DY0 + 0.02, P + 0.4], 0.014, { c: 'woodDark' });
+  m.bar([SX, DY0 + 0.02, P + 0.309], [SX, DY0 + 0.02, P + 0.41], 0.014, { c: 'woodDark' });
   for (const [x, rz] of [[0.36, 12], [0.6, -14]]) {
     m.group({ at: [x, FY - 0.13, DZ], rz }, () => {
       m.box(0.055, 0.06, 0.008, { c: 'woodRed', at: [0, 0, 0.035], rx: -10 });
@@ -119,17 +120,17 @@ function lodge() {
   conifer(m, 1.04, 0.7, 0.56, { seed: 4, r: 0.1, tiers: 5, cards: 8 });
 
   // Back: a barrel hot tub on a small deck and a log store.
-  m.box(0.4, 0.3, 0.04, { c: 'planks', tint: '#a8845f', uv: { scale: 0.4 }, at: [0.56, MY + D / 2 + 0.16, 0], open: 'b' });
+  m.box(0.4, 0.31, 0.04, { c: 'planks', tint: '#a8845f', uv: { scale: 0.4 }, at: [0.56, MY + D / 2 + 0.155, 0], open: 'b' });
   m.group({ at: [0.6, MY + D / 2 + 0.16, 0.04] }, () => {
     m.cyl(0.105, 0.11, { c: 'planks', tint: '#9a7452', sides: 12, uv: { rot: 90, scale: 0.3 }, capTop: false, capBottom: false });
     m.lathe([[0.105, 0.11], [0.09, 0.11], [0.09, 0.095]], { c: 'woodDark', sides: 12, capTop: false, capBottom: false });
     m.cyl(0.09, 0.002, { c: 'water', tint: '#86d6ec', sides: 12, at: [0, 0, 0.094], uv: { scale: 0.3 } });
-    for (const z of [0.03, 0.08]) m.lathe([[0.1085, z], [0.1085, z + 0.008]], { c: 'metalDark', sides: 12, capTop: false, capBottom: false });
+    for (const z of [0.03, 0.08]) m.lathe([[0.1085, z], [0.1085, z + 0.008], [0.101, z + 0.008]], { c: 'metalDark', sides: 12, capTop: false, capBottom: false });
   });
   m.group({ at: [0.17, MY + D / 2 + 0.05, GROUND - 0.005] }, () => {
     m.box(0.3, 0.075, 0.12, { c: 'bark', tint: '#c9b79d', uv: { scale: 0.3 }, open: 'b' });
     m.quad([-0.17, -0.055, 0.135], [0.17, -0.055, 0.135], [0.17, 0.045, 0.155], [-0.17, 0.045, 0.155], { c: 'shingle', tint: SHINGLE });
-    for (const s of [-1, 1]) post(m, s * 0.155, -0.04, 0, 0.135, { c: 'woodDark', w: 0.012 });
+    for (const s of [-1, 1]) post(m, s * 0.152, -0.036, 0, 0.133, { c: 'woodDark', w: 0.012 });
   });
   return keepWhole(m);
 }

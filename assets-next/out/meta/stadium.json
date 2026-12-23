@@ -35,9 +35,10 @@
  ],
  "source": "models/civic/stadium.js",
  "stats": {
-  "tris": 12455,
-  "culled": 2051,
-  "source": 9668,
+  "tris": 12998,
+  "culled": 2115,
+  "source": 9644,
+  "overlaps": 133,
   "materials": [
    "asphalt",
    "bark",
@@ -74,7 +75,7 @@
   "wire": "renders/stadium/wire.png"
  },
  "exported": {
-  "triangles": 12455,
+  "triangles": 12998,
   "degenerate": 0
  }
 }

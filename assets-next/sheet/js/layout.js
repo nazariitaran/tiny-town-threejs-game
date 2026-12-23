@@ -371,7 +371,7 @@ export function buildLayout(models) {
   const wz = (cz) => cz * CELL - midZ;
   const notPlaced = models.filter((m) => !used.has(m.id) && !(m.id in ROAD_PIECES) && !Object.values(SHORE).flat().includes(m.id) && m.id !== 'pavement-tile').map((m) => m.id);
   const grass = [];
-  for (let zz = minZ; zz < maxZ; zz++) for (let x = minX; x < maxX; x++) if (!holes.has(key(x, zz))) grass.push([wx(x), wz(zz)]);
+  for (let zz = minZ; zz < maxZ; zz++) for (let x = minX; x < maxX; x++) if (!holes.has(key(x, zz))) grass.push([wx(x + 0.5), wz(zz + 0.5)]);
 
   return {
     cell: CELL,
@@ -380,7 +380,7 @@ export function buildLayout(models) {
     shore: shore.map((s) => ({ ...s, x: wx(s.cx), z: wz(s.cz) })),
     shoreModels: SHORE,
     pavement: pavement.map((p) => ({ x: wx(p.cx), z: wz(p.cz) })),
-    water: pondCells.map((c) => [wx(c.cx), wz(c.cz)]),
+    water: pondCells.map((c) => [wx(c.cx + 0.5), wz(c.cz + 0.5)]),
     grass,
     rect: { minX: wx(minX), maxX: wx(maxX), minZ: wz(minZ), maxZ: wz(maxZ) },
     centre: { x: 0, z: 0 },

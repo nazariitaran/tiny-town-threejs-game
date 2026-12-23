@@ -13,9 +13,10 @@
  "notes": "A small flat-roofed bakery kiosk: white render over a pink tiled dado, a pink parapet band with DONUTS in raised letters, a glazed serving hatch with a steel counter under a striped canvas awning, a glazed door and a wall menu. Its landmark is a glossy fibreglass iced doughnut with sprinkles in a steel cradle on the roof. A table for two under a parasol, planters and a board out front; the oven flue, gas cylinders, bread trays and a bin behind.",
  "source": "models/shops/donut-shop.js",
  "stats": {
-  "tris": 3829,
-  "culled": 993,
-  "source": 4452,
+  "tris": 3924,
+  "culled": 991,
+  "source": 4510,
+  "overlaps": 30,
   "materials": [
    "asphalt",
    "concrete",
@@ -34,7 +35,7 @@
  "ground": true,
  "size": [
   1.36,
-  0.758,
+  0.767,
   1.41
  ],
  "renders": {
@@ -48,7 +49,7 @@
   "wire": "renders/donut-shop/wire.png"
  },
  "exported": {
-  "triangles": 3829,
+  "triangles": 3924,
   "degenerate": 0
  }
 }

@@ -1,0 +1,78 @@
+# Putting the rebuilt look in the game: draft plan
+
+Status: draft for the owner's review. No game code has been changed. Numbers come from the manifest, the sources, the model sheet or arithmetic; none were measured in the game.
+
+## Decided
+- The rebuilt look becomes the default; today's look stays available as an opt-in.
+- The player switches in the settings; the switch reloads through the loading screen, so only the chosen look's assets are downloaded.
+- The work stays on its own branch until approved.
+
+## Approach
+The look is a boot-time choice, like the material family today: `settings.look`, a `?look=` override for tests, fixed until reload. A `LookDef` (pure data) names the model table, styles, cars, ground, lighting and icon folder. The classic look is today's `MODELS` and code paths, untouched.
+
+For drawing, the packer merges each model into one opaque primitive plus one cut-out primitive for `leafcard`, with a per-vertex texture layer index. One shared material samples texture arrays. `InstancePool` and `TownRenderer` keep their structure and draw calls stay near today's level.
+
+## Draw-call options
+| Option | Draw calls | Verdict |
+| --- | --- | --- |
+| (a) one InstancedMesh per model × material | about 400 (408 measured in the sheet) | Nearly free: `ModelLibrary` already groups by material (`src/render/ModelLibrary.ts:141-156`). Fails the ≤ 150 budget. First step and fallback. |
+| (b) merged geometry + texture arrays | about one per model, two for the 32 models with leaf cards; estimate 115–130 for the sample town (92 today) | Recommended. |
+| (c) per-model baked atlases | one per model | Rejected: tiling detail needs about 1024² per model per map; too much memory and download. |
+| (d) one `BatchedMesh` per material | about 35–60 | Stock shaders, but needs `WEBGL_multi_draw`, a second pool type and a private path for the stadium. Second choice if the (b) spike fails. |
+
+Notes on (b):
+- three r184 is WebGL2-only, so `sampler2DArray` is always available; mipmaps and anisotropy work on array textures and layers never bleed.
+- The palette atlas is 512 × 1024 and clamped, so it stays a separate `sampler2D` in the same shader.
+- Each WebP is decoded through `createImageBitmap` → canvas → `getImageData` into the array buffer. Decode time is not measured.
+- Low preset: a Lambert variant with no normal or ORM arrays, so those files are never downloaded on Low.
+- Leaf-card shadows need a `customDepthMaterial` that samples the leaf layer.
+- The array patch must compose with the night-glow and wind-sway shader patches (`src/render/nightGlow.ts:209`, `src/fx/windSway.ts:72`), which skip silently when their include is gone; it runs last and gets a unit test.
+
+## Steps
+Each step leaves the game working. The default stays `classic` until the last one.
+
+1. **Look plumbing, no visual change.** New `src/catalog/looks.ts` (`LookId`, `DEFAULT_LOOK`, `isLookId`, `LookDef`); `GameSettings.look` in `src/persistence/SaveStore.ts` (settings are not the save format, so no migration); `?look=` beside the graphics override in `src/game/Game.ts`; the look passed to `ModelLibrary`, `LifeSystem`, `Environment`, `IconStudio`; model styles and heights read through the look. `MODELS` and `ModelId` are not renamed. New events `intent:set-look`, `look:changed`. Check: `npm run verify`, full e2e, baselines with zero diffs.
+2. **Game pack.** `assets-next/kit/pack-game.mjs` writes `public/assets/looks/town/{models,tex,look.json}` and a generated `src/catalog/models.town.ts`. GLBs carry material names only. `look.json` carries layer order, glow kind per palette cell and anchors (lamp head, mast heads). Check: `catalog.test.ts`, `roadModels.test.ts`, `parkingLayout.test.ts`, `splashSurface.glb.test.ts` run per look; failures become the modelling backlog.
+3. **New look in the game with option (a), day only, behind `?look=town`.** Check: asset gallery against the sheet; record draw calls, triangles, textures, load time.
+4. **Ground, lighting, depth (new look only).** One grass material with world-space UVs for terrain, lawns and grass fillers; lighting per look in `Environment`; camera near plane follows distance (0.2–2). Check: z-fight sweep, dawn/day/dusk/night shots, classic baselines unchanged.
+5. **Option (b).** A spike first, then the packer merge and `src/render/townMaterial.ts` (Standard, Lambert, depth and ghost variants). Check: pixel diff against step 3, sample town ≤ 150 draw calls, frame time, GPU memory. The riskiest step.
+6. **Night and convention features** (table below). Check: glow tests for the new look; `daynight`, `stadium-match`, `weather`, `pond`, `parking-cars` specs with `?look=town`.
+7. **Download.** Quantisation and meshopt in the packer; normal and ORM maps at 256². Check: preview download ≤ 8 MB (estimate about 5 MB).
+8. **UI and icons.** A "Style" choice above Quality in Menu → Graphics, reusing the reload block; a `materials` load stage; `render-icons.mjs --look town` into its own icon folder.
+9. **Model fixes** found in the game, in parallel from step 3.
+10. **Tests, baselines, docs.** The existing e2e suite pinned to `look=classic`, plus a new-look project with its own baselines. Docs: `architecture.md`, `assets.md`, `release.md` budgets per look, `CHANGELOG.md`, `CREDITS.md`, a `mobile-backlog.md` entry.
+11. **Flip `DEFAULT_LOOK`.** One small commit.
+
+Only the integrator edits the shared-contract files (`src/catalog/{models,objects,tools,looks}.ts`, `src/game/{events,config,graphics}.ts`, `src/vite-env.d.ts`, the `dayCycle` exports) and the `Game.ts` wiring. The packer, the material, ground and lighting, test parametrisation, modelling and UI can run in parallel.
+
+## Features tied to today's conventions
+| Feature | Reads today | New look |
+| --- | --- | --- |
+| Night glow | swatch masks on the atlas (`src/render/nightGlow.ts:44-66`) | Palette emissive × a level per kind from `palette.json`; `window` emissive with the stagger patch. Levels for the new kinds (`shop`, `neon`, `ember`) are a decision. |
+| Lamp head, masts, scoreboard | UV census of lamp cells (`src/render/NightLights.ts:440-515`) | Anchors from `look.json`; the floodlight patch on a private clone of the stadium's material. |
+| Cinema posters | named slot meshes | The new cinema has four swatch panels, not slots; the packer must split them out. |
+| Postbox cyphers | seven GLBs | One plain postbox; the relief is not modelled yet. All seven ids draw it until it is. |
+| Wind sway | a private clone per model | Sway variants of the shared material; the patch is unchanged. |
+| Ducks, floating props | `offset` 0.009 | Lily pads and the duck house need a per-look lift. |
+| Lanes, parking, roundabout | constants plus GLB tests | Sources use the game's numbers; the tests find paint by atlas texel and need a per-look adapter. Unproven until step 2. |
+| Pond seam | `src/catalog/catalog.test.ts` | The section matches in the source. Unproven until step 2. |
+| Pavement doubling, fence and bush scales | `src/render/modelStyles.ts` | Empty styles for the new look. |
+| Road verges | flat grass swatch, instance tint | Must take the ground grass material. |
+| Rain splash heights | `src/weather/splashSurface.ts` | Per-look tables; the new pool, fountain and pitch heights are still to read from the models. |
+| Background trees | 150 oaks + 120 pines | About 276k triangles with the new trees against 86k today: needs low-poly ring trees. |
+
+## Open questions
+1. Returning players: switch them to the new look at the flip, with a one-time hint that the old one is in the menu? Recommended: yes.
+2. Menu labels. Recommended: "New" / "Classic".
+3. Budget: ≤ 8 MB per look, with the build holding both (about 11 MB)? Recommended: yes.
+4. Do porch and marquee lamps on the church and cinema light with the street lamps, windows staying dark? Recommended: yes.
+5. Ship the new look without postbox cyphers at first? Recommended: yes.
+
+## Risks
+- Shader composition in option (b) and its Lambert variant: spike before committing; (d) is the fallback.
+- Triangles: a stress town has 100 homes at about 2,000 triangles each plus the ring; it may exceed 400k. Not measured.
+- Lighting: only day and night values exist; dawn, dusk and rain need tuning by eye.
+- GPU memory: about 58 MB on Medium with 256² normals, by arithmetic.
+- Safari and Firefox are untested.
+- Classic regressions from step 1's plumbing: the gate is zero-diff baselines.
+- Performance has only been measured on an Apple M2 Max.

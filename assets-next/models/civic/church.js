@@ -16,12 +16,12 @@ const TW = 0.4, TY = NY - ND / 2 - TW / 2, TH = 1.2;
 function clock(m, z, r) {
   m.cyl(r + 0.012, 0.008, { ...ASHLAR, sides: 16, at: [0, 0, z], rx: 90 });
   m.cyl(r, 0.012, { c: 'trimDark', sides: 16, at: [0, 0, z], rx: 90, g: [0.4, 1] });
-  m.lathe([[r - 0.001, 0.015], [r - 0.009, 0.015]], { c: 'gold', sides: 16, at: [0, 0, z], rx: 90, capTop: false, capBottom: false });
+  m.lathe([[r - 0.001, 0.016], [r - 0.009, 0.016]], { c: 'gold', sides: 16, at: [0, 0, z], rx: 90, capTop: false, capBottom: false });
   for (let i = 0; i < 12; i++) {
-    m.group({ at: [0, -0.015, z], ry: i * 30 }, () => m.panel(i % 3 ? 0.003 : 0.005, i % 3 ? 0.007 : 0.011, { c: 'gold', at: [0, 0, r * 0.62] }));
+    m.group({ at: [0, -0.016, z], ry: i * 30 }, () => m.panel(i % 3 ? 0.003 : 0.005, i % 3 ? 0.007 : 0.011, { c: 'gold', at: [0, 0, r * 0.62] }));
   }
-  m.group({ at: [0, -0.018, z], ry: 55 }, () => m.panel(0.007, r * 0.5, { c: 'gold', at: [0, 0, -0.004] }));
-  m.group({ at: [0, -0.021, z], ry: -60 }, () => m.panel(0.005, r * 0.74, { c: 'gold', at: [0, 0, -0.006] }));
+  m.group({ at: [0, -0.02, z], ry: 55 }, () => m.panel(0.007, r * 0.5, { c: 'gold', at: [0, 0, -0.004] }));
+  m.group({ at: [0, -0.024, z], ry: -60 }, () => m.panel(0.005, r * 0.74, { c: 'gold', at: [0, 0, -0.006] }));
 }
 
 function gravestone(m, kind, at, rz = 0, lean = 0, tint = '#b9b5a8') {
@@ -57,13 +57,13 @@ function nave(m) {
       const ops = lights([-bay, 0, bay]);
       wallA(m, ND, WH, ops, walls);
       ops.forEach((p, i) => lancet(m, p, { quarry: quarries[i] }));
-      for (const x of [-1.5, -0.5, 0.5, 1.5]) buttress(m, x * bay * 0.97, -P, { stone: STONE, h: 0.37 });
+      for (const x of [-1.5, -0.5, 0.5, 1.5]) buttress(m, x * bay * 0.955, -P, { stone: STONE, h: 0.37 });
     });
     m.side('w', NW, ND, () => {
       const ops = lights([0, bay]);
       wallA(m, ND, WH, ops, walls);
       ops.forEach((p, i) => lancet(m, p, { quarry: quarries[i + 1] }));
-      for (const x of [-0.5, 0.5, 1.5]) buttress(m, x * bay * 0.97, -P, { stone: STONE, h: 0.37 });
+      for (const x of [-0.5, 0.5, 1.5]) buttress(m, x * bay * 0.955, -P, { stone: STONE, h: 0.37 });
     });
     for (const s of ['s', 'n']) m.side(s, NW, ND, () => wallA(m, NW, WH, [], { ...STONE, gable: RISE }));
     roof(m, { type: 'gable', w: NW, d: ND, rise: RISE, c: 'slate', tint: SLATE, at: [0, 0, WH], over: 0.028, overEnd: -0.02, trim: 'stoneDark', gutter: 'metalBlack' });
@@ -94,7 +94,8 @@ function chancel(m) {
       lancet(m, p, { lights: 3, eye: { c: 'glassTint', tint: '#9fb0e6' }, quarry: [RUBY, AMBER, AZURE] });
       for (const s of [-1, 1]) m.group({ at: [s * CW / 2, 0, 0], rz: s * 45 }, () => buttress(m, 0, -P, { stone: STONE, h: 0.3, out: 0.06 }));
     });
-    roof(m, { type: 'gable', w: CW, d: CD, rise: CRISE, c: 'slate', tint: SLATE, at: [0, 0, WH], over: 0.026, overEnd: -0.02, trim: 'stoneDark', gutter: 'metalBlack' });
+    // The roof stops under the coping at the east end and runs into the nave's gable wall at the other.
+    roof(m, { type: 'gable', w: CW, d: CD + 0.024, rise: CRISE, c: 'slate', tint: SLATE, at: [0, -0.012, WH], over: 0.026, overEnd: -0.02, trim: 'stoneDark', gutter: 'metalBlack' });
     gableCoping(m, CW, CRISE, { at: [0, CD / 2 - 0.018, WH + 0.012] });
   });
 }
@@ -198,7 +199,9 @@ function porch(m) {
     }
     m.box(W, 0.012, 0.014, { ...oak, at: [0, -D / 2 + 0.012, EH - 0.014] });
     m.box(0.012, 0.012, R * 0.8, { ...oak, at: [0, -D / 2 + 0.012, EH] });
-    roof(m, { type: 'gable', w: W, d: D, rise: R, c: 'slate', tint: SLATE, at: [0, 0, EH], over: 0.022, overEnd: 0.014, th: 0.01, trim: 'woodDark', gutter: null });
+    roof(m, { type: 'gable', w: W, d: D, rise: R, c: 'slate', tint: SLATE, at: [0, 0, EH], over: 0.022, overEnd: 0.014, th: 0.01, trim: 'woodDark', gutter: null, ridge: null });
+    // The ridge ends 0.006 proud of the bargeboards: the kit's own stops 0.002 off them.
+    m.rod([0, -D / 2 - 0.02, EH + R + 0.01], [0, D / 2 + 0.016, EH + R + 0.01], 0.011, { c: 'slate', tint: SLATE, g: 0.45, sides: 6 });
     m.box(0.012, 0.012, 0.022, { c: 'lampGlass', at: [0, -0.02, EH - 0.04] });
     m.box(0.016, 0.016, 0.004, { c: 'metalBlack', at: [0, -0.02, EH - 0.018] });
     m.box(W - 0.04, D + 0.03, 0.012, { c: 'paving', tint: '#c9c0ad', at: [0, -0.012, 0.018], uv: { scale: 0.5 } });
@@ -213,12 +216,13 @@ function churchyard(m) {
   const run = (x0, y0, x1, y1) => {
     const len = Math.hypot(x1 - x0, y1 - y0), rz = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
     m.box(len, 0.034, 0.085, { ...STONE, at: [(x0 + x1) / 2, (y0 + y1) / 2, 0], rz, open: 'b' });
-    m.box(len + 0.006, 0.044, 0.01, { ...ASHLAR, at: [(x0 + x1) / 2, (y0 + y1) / 2, 0.085], rz });
+    m.box(len + 0.01, 0.044, 0.01, { ...ASHLAR, at: [(x0 + x1) / 2, (y0 + y1) / 2, 0.085], rz });
   };
   const WY = -0.945, EX = 0.69;
   run(-0.69, WY, X - 0.1, WY);
-  run(X + 0.1, WY, EX, WY);
-  run(EX, WY, EX, -0.1);
+  // The two runs lap over each other at the corner.
+  run(X + 0.1, WY, EX + 0.017, WY);
+  run(EX, WY - 0.017, EX, -0.1);
   for (const x of [X - 0.1, X + 0.1]) {
     m.box(0.046, 0.046, 0.125, { ...ASHLAR, at: [x, WY, 0], open: 'b' });
     m.cone(0.036, 0.022, { ...ASHLAR, sides: 4, at: [x, WY, 0.125], phase: 45 });
@@ -227,12 +231,14 @@ function churchyard(m) {
   m.group({ at: [0.2, -0.86, 0], rz: -8 }, () => {
     const oak = { c: 'planks', tint: OAK, uv: { rot: 90 } };
     for (const x of [-0.06, 0.06]) m.box(0.011, 0.011, 0.2, { ...oak, at: [x, 0, 0] });
-    m.box(0.13, 0.012, 0.095, { c: 'doorNavy', at: [0, 0, 0.09] });
+    // The board ends on the posts' inner faces.
+    m.box(0.109, 0.012, 0.095, { c: 'doorNavy', at: [0, 0, 0.09] });
     m.sweep([[-0.078, 0.188], [0, 0.208], [0.078, 0.188], [0.078, 0.196], [0, 0.217], [-0.078, 0.196]], 0.03, { c: 'woodDark' });
     text(m, "ST MARY'S", { h: 0.011, c: 'gold', at: [0, -0.006, 0.166] });
-    m.panel(0.045, 0.058, { c: 'chalk', at: [-0.03, -0.0095, 0.098] });
-    m.panel(0.04, 0.03, { c: 'chalk', at: [0.03, -0.0095, 0.126] });
-    m.panel(0.04, 0.022, { c: 'flowerYellow', tint: '#e6d9a0', at: [0.03, -0.0095, 0.098] });
+    // Notices: thin slabs, so that nothing shows of their backs from the side.
+    m.box(0.045, 0.005, 0.058, { c: 'chalk', at: [-0.03, -0.0085, 0.098] });
+    m.box(0.04, 0.005, 0.03, { c: 'chalk', at: [0.03, -0.0085, 0.126] });
+    m.box(0.04, 0.005, 0.022, { c: 'flowerYellow', tint: '#e6d9a0', at: [0.03, -0.0085, 0.098] });
   });
   // Graves in the east churchyard, a chest tomb and a yew.
   gravestone(m, 'round', [0.38, -0.7, 0], 6, 4);
@@ -249,7 +255,7 @@ function churchyard(m) {
   leafMass(m, { at: [0.385, -0.745, 0.035], r: 0.02, cards: 3, cell: 3, size: 0.04, seed: 4, inner: false });
   leafMass(m, { at: [0.6, 0.065, 0.035], r: 0.02, cards: 3, cell: 3, size: 0.04, seed: 8, inner: false });
   m.group({ at: [0.5, 0.62, 0] }, () => {
-    m.lathe([[0.05, 0], [0.034, 0.04], [0.028, 0.2]], { c: 'bark', tint: '#a08a78', sides: 8, smooth: 'all', capTop: false });
+    m.lathe([[0.05, 0], [0.034, 0.04], [0.028, 0.2], [0.024, 0.27]], { c: 'bark', tint: '#a08a78', sides: 8, smooth: 'all' });
     const light = '#5f7a58', dark = '#2c4636';
     leafMass(m, { at: [0, 0, 0.36], r: [0.2, 0.2, 0.2], cards: 34, cell: 1, size: 0.13, light, dark, seed: 11 });
     leafMass(m, { at: [0.02, -0.01, 0.6], r: [0.14, 0.14, 0.16], cards: 22, cell: 1, size: 0.12, light, dark, seed: 12, detail: 0 });
@@ -258,7 +264,7 @@ function churchyard(m) {
   m.group({ at: [X + 0.2, -0.6, 0], rz: 90 }, () => {
     for (const x of [-0.07, 0.07]) m.box(0.008, 0.05, 0.05, { c: 'metalBlack', at: [x, 0, 0] });
     m.box(0.17, 0.05, 0.008, { c: 'planks', tint: OAK, at: [0, 0, 0.05] });
-    m.box(0.17, 0.008, 0.045, { c: 'planks', tint: OAK, at: [0, 0.026, 0.062], rx: -10 });
+    m.box(0.17, 0.008, 0.052, { c: 'planks', tint: OAK, at: [0, 0.026, 0.055], rx: -10 });
   });
 }
 

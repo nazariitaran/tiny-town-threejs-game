@@ -2034,9 +2034,10 @@
    "notes": "A rendered one-and-a-half-storey cottage at true scale (1 unit = 8 m): cream plaster on a stone plinth, clay tiles, windows and doors set into the wall, a tiled porch canopy, a brick stack, gutters and downpipes, a paved path and a planted bed.",
    "source": "models/homes/cottage.js",
    "stats": {
-    "tris": 1513,
-    "culled": 367,
-    "source": 1600,
+    "tris": 1542,
+    "culled": 298,
+    "source": 1512,
+    "overlaps": 16,
     "materials": [
      "brick",
      "concrete",
@@ -2056,7 +2057,7 @@
    "size": [
     1.284,
     0.888,
-    1.544
+    1.545
    ],
    "renders": {
     "hero": "renders/cottage/hero.png",
@@ -2069,13 +2070,13 @@
     "wire": "renders/cottage/wire.png"
    },
    "exported": {
-    "triangles": 1513,
+    "triangles": 1542,
     "degenerate": 0
    },
    "glb": "out/cottage.glb",
-   "triangles": 1518,
-   "vertices": 2502,
-   "bytes": 112716,
+   "triangles": 1542,
+   "vertices": 2540,
+   "bytes": 114232,
    "materials": [
     "brick",
     "concrete",
@@ -2133,9 +2134,10 @@
    "notes": "A tall red-brick town house on a stone base: two storeys of sash windows under stone lintels, a slate roof between parapet gables with ridge stacks, a white dormer, steps with iron handrails up to a black door under a stone hood; a walled front yard with a gate, a bed and a bike, a scullery, a shed and the washing line in the brick-walled yard behind.",
    "source": "models/homes/townhouse.js",
    "stats": {
-    "tris": 2534,
-    "culled": 939,
-    "source": 2767,
+    "tris": 2698,
+    "culled": 895,
+    "source": 2753,
+    "overlaps": 58,
     "materials": [
      "brick",
      "concrete",
@@ -2154,9 +2156,9 @@
    "fits": true,
    "ground": true,
    "size": [
-    1.424,
+    1.428,
     1.342,
-    1.962
+    1.964
    ],
    "renders": {
     "hero": "renders/townhouse/hero.png",
@@ -2169,13 +2171,13 @@
     "wire": "renders/townhouse/wire.png"
    },
    "exported": {
-    "triangles": 2534,
+    "triangles": 2698,
     "degenerate": 0
    },
    "glb": "out/townhouse.glb",
-   "triangles": 2524,
-   "vertices": 4141,
-   "bytes": 179000,
+   "triangles": 2698,
+   "vertices": 4471,
+   "bytes": 191908,
    "materials": [
     "brick",
     "concrete",
@@ -2191,12 +2193,12 @@
     "window"
    ],
    "min": [
-    -0.712,
+    -0.714,
     -0.0193,
-    -0.962
+    -0.964
    ],
    "max": [
-    0.712,
+    0.714,
     1.323,
     1
    ],
@@ -2234,9 +2236,10 @@
    "notes": "A gable-fronted town house in sage render under dark slate: a canted bay whose flat roof is an iron-railed balcony, a yellow door under a slated canopy, solar panels and a rooflight, a brick stack; clipped hedges, a bay tree and a small tree in front, a flagged patio with a parasol table inside a board fence behind.",
    "source": "models/homes/townhouse-alt.js",
    "stats": {
-    "tris": 2530,
-    "culled": 528,
-    "source": 2576,
+    "tris": 2465,
+    "culled": 478,
+    "source": 2430,
+    "overlaps": 27,
     "materials": [
      "bark",
      "brick",
@@ -2258,7 +2261,7 @@
    "size": [
     1.425,
     1.257,
-    1.964
+    1.969
    ],
    "renders": {
     "hero": "renders/townhouse-alt/hero.png",
@@ -2271,13 +2274,13 @@
     "wire": "renders/townhouse-alt/wire.png"
    },
    "exported": {
-    "triangles": 2530,
+    "triangles": 2465,
     "degenerate": 0
    },
    "glb": "out/townhouse-alt.glb",
-   "triangles": 2524,
-   "vertices": 4223,
-   "bytes": 183132,
+   "triangles": 2465,
+   "vertices": 4116,
+   "bytes": 178944,
    "materials": [
     "bark",
     "brick",
@@ -2296,7 +2299,7 @@
    "min": [
     -0.7162,
     -0.0139,
-    -0.9635
+    -0.9685
    ],
    "max": [
     0.709,
@@ -2337,9 +2340,10 @@
    "notes": "A low, wide weatherboard bungalow under one hipped standing-seam roof that runs out over a veranda: six posts, a balustrade, a gablet over the steps, a bench and hanging baskets; green door and shutters, a brick stack; a white rail fence and planted beds in front, the washing line, a water butt and a vegetable patch behind.",
    "source": "models/homes/bungalow.js",
    "stats": {
-    "tris": 2507,
-    "culled": 744,
-    "source": 2691,
+    "tris": 2693,
+    "culled": 677,
+    "source": 2763,
+    "overlaps": 30,
     "materials": [
      "bark",
      "brick",
@@ -2373,13 +2377,13 @@
     "wire": "renders/bungalow/wire.png"
    },
    "exported": {
-    "triangles": 2507,
+    "triangles": 2693,
     "degenerate": 0
    },
    "glb": "out/bungalow.glb",
-   "triangles": 2513,
-   "vertices": 4228,
-   "bytes": 182060,
+   "triangles": 2693,
+   "vertices": 4636,
+   "bytes": 197828,
    "materials": [
     "bark",
     "brick",
@@ -2438,9 +2442,10 @@
    "notes": "An L-shaped single storey in warm sand render under clay tiles, blue shutters and door: the angle holds a flagged courtyard behind a low wall, with a vine-covered pergola, a bench, a stone fountain and a potted lemon tree; a gravel garden with lavender, an olive tree and two cypresses on the street side.",
    "source": "models/homes/bungalow-l.js",
    "stats": {
-    "tris": 2407,
-    "culled": 693,
-    "source": 2439,
+    "tris": 2494,
+    "culled": 704,
+    "source": 2343,
+    "overlaps": 29,
     "materials": [
      "bark",
      "concrete",
@@ -2460,9 +2465,9 @@
    "fits": true,
    "ground": true,
    "size": [
-    1.87,
+    1.88,
     0.783,
-    1.924
+    1.925
    ],
    "renders": {
     "hero": "renders/bungalow-l/hero.png",
@@ -2475,13 +2480,13 @@
     "wire": "renders/bungalow-l/wire.png"
    },
    "exported": {
-    "triangles": 2407,
+    "triangles": 2494,
     "degenerate": 0
    },
    "glb": "out/bungalow-l.glb",
-   "triangles": 2409,
-   "vertices": 3852,
-   "bytes": 169020,
+   "triangles": 2494,
+   "vertices": 3969,
+   "bytes": 173748,
    "materials": [
     "bark",
     "concrete",
@@ -2498,12 +2503,12 @@
     "window"
    ],
    "min": [
-    -0.9145,
+    -0.905,
     -0.0085,
     -0.925
    ],
    "max": [
-    0.956,
+    0.975,
     0.775,
     1
    ],
@@ -2541,9 +2546,10 @@
    "notes": "A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; an asphalt drive with the bins, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.",
    "source": "models/homes/family-home.js",
    "stats": {
-    "tris": 2464,
-    "culled": 750,
-    "source": 2519,
+    "tris": 2581,
+    "culled": 641,
+    "source": 2429,
+    "overlaps": 39,
     "materials": [
      "asphalt",
      "bark",
@@ -2579,13 +2585,13 @@
     "wire": "renders/family-home/wire.png"
    },
    "exported": {
-    "triangles": 2464,
+    "triangles": 2581,
     "degenerate": 0
    },
    "glb": "out/family-home.glb",
-   "triangles": 2486,
-   "vertices": 4049,
-   "bytes": 177828,
+   "triangles": 2581,
+   "vertices": 4234,
+   "bytes": 185060,
    "materials": [
     "asphalt",
     "bark",
@@ -2646,9 +2652,10 @@
    "notes": "A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. Concrete drive with a hoop, paved path, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.",
    "source": "models/homes/garage-house-c.js",
    "stats": {
-    "tris": 2284,
-    "culled": 731,
-    "source": 2564,
+    "tris": 2353,
+    "culled": 606,
+    "source": 2432,
+    "overlaps": 38,
     "materials": [
      "bark",
      "brick",
@@ -2682,13 +2689,13 @@
     "wire": "renders/garage-house-c/wire.png"
    },
    "exported": {
-    "triangles": 2284,
+    "triangles": 2353,
     "degenerate": 0
    },
    "glb": "out/garage-house-c.glb",
-   "triangles": 2299,
-   "vertices": 3777,
-   "bytes": 164396,
+   "triangles": 2353,
+   "vertices": 3843,
+   "bytes": 167076,
    "materials": [
     "bark",
     "brick",
@@ -2747,10 +2754,12 @@
    "notes": "A contemporary house: light grey render below, a cedar-clad upper floor that juts over a timber entrance bay, a glazed corner, and a mono-pitch zinc roof with a solar array and a roof window. Flat-roofed garage with a slatted cedar door and a planted roof and a car charger. Paved drive and path, gravel bed with clipped balls, a corten planter and a bike in front; a cedar deck with loungers, raised vegetable boxes, a heat pump and bins behind.",
    "source": "models/homes/garage-house-o.js",
    "stats": {
-    "tris": 1941,
-    "culled": 586,
-    "source": 2148,
+    "tris": 1882,
+    "culled": 426,
+    "source": 1976,
+    "overlaps": 32,
     "materials": [
+     "bark",
      "concrete",
      "gravel",
      "leafcard",
@@ -2769,7 +2778,7 @@
    "ground": true,
    "size": [
     1.872,
-    1.005,
+    1,
     1.94
    ],
    "renders": {
@@ -2783,13 +2792,13 @@
     "wire": "renders/garage-house-o/wire.png"
    },
    "exported": {
-    "triangles": 1941,
+    "triangles": 1882,
     "degenerate": 0
    },
    "glb": "out/garage-house-o.glb",
-   "triangles": 1948,
-   "vertices": 3219,
-   "bytes": 143496,
+   "triangles": 1882,
+   "vertices": 3178,
+   "bytes": 141612,
    "materials": [
     "bark",
     "concrete",
@@ -2812,7 +2821,7 @@
    ],
    "max": [
     0.9134,
-    0.9975,
+    0.9925,
     1
    ],
    "current": [
@@ -2849,9 +2858,10 @@
    "notes": "A buff-brick house under a green-grey slate roof: a gabled bay carries a bedroom whose French door opens onto a railed balcony over the garage, with green boarded garage doors below and planted boxes on the rail; a red front door under a gabled hood, soldier-course lintels. Brick path, gravel drive with paved wheel strips and a white picket fence in front; a swing, a sandpit and a kennel behind.",
    "source": "models/homes/garage-house-s.js",
    "stats": {
-    "tris": 2319,
-    "culled": 728,
-    "source": 2684,
+    "tris": 2480,
+    "culled": 550,
+    "source": 2587,
+    "overlaps": 34,
     "materials": [
      "bark",
      "brick",
@@ -2889,13 +2899,13 @@
     "wire": "renders/garage-house-s/wire.png"
    },
    "exported": {
-    "triangles": 2319,
+    "triangles": 2480,
     "degenerate": 0
    },
    "glb": "out/garage-house-s.glb",
-   "triangles": 2321,
-   "vertices": 3976,
-   "bytes": 176432,
+   "triangles": 2480,
+   "vertices": 4280,
+   "bytes": 188332,
    "materials": [
     "bark",
     "brick",
@@ -2958,9 +2968,10 @@
    "notes": "A dark-brick house with a stone plinth, band and lintels under hipped slate roofs: a gabled porch on brick piers with a hanging lantern, a dormer, a tall stack and a weathervane, ivy on the side wall, and a set-back double garage. Asphalt drive edged in setts, paved path, clipped hedges and potted cones in front; a greenhouse, a log store and a bench on a terrace behind.",
    "source": "models/homes/garage-house-u.js",
    "stats": {
-    "tris": 2308,
-    "culled": 989,
-    "source": 2759,
+    "tris": 2408,
+    "culled": 879,
+    "source": 2641,
+    "overlaps": 38,
     "materials": [
      "asphalt",
      "bark",
@@ -2997,13 +3008,13 @@
     "wire": "renders/garage-house-u/wire.png"
    },
    "exported": {
-    "triangles": 2308,
+    "triangles": 2408,
     "degenerate": 0
    },
    "glb": "out/garage-house-u.glb",
-   "triangles": 2306,
-   "vertices": 3937,
-   "bytes": 173832,
+   "triangles": 2408,
+   "vertices": 4125,
+   "bytes": 181172,
    "materials": [
     "asphalt",
     "bark",
@@ -3065,9 +3076,10 @@
    "notes": "The grandest home in town: a wide symmetrical two-storey villa in white render on a stone base, under a hipped clay-tile roof with two rendered stacks. A four-column portico with a pediment and an oculus shelters a navy double-height entrance with an iron balcony; tall navy-shuttered windows. Gravel walk between lamp piers, clipped hedges, standard roses and potted cones in the forecourt; a paved terrace with a parasol and a climbing rose behind.",
    "source": "models/homes/big-house-d.js",
    "stats": {
-    "tris": 2848,
-    "culled": 693,
-    "source": 2936,
+    "tris": 2967,
+    "culled": 626,
+    "source": 2904,
+    "overlaps": 20,
     "materials": [
      "bark",
      "concrete",
@@ -3101,13 +3113,13 @@
     "wire": "renders/big-house-d/wire.png"
    },
    "exported": {
-    "triangles": 2848,
+    "triangles": 2967,
     "degenerate": 0
    },
    "glb": "out/big-house-d.glb",
-   "triangles": 2890,
-   "vertices": 4838,
-   "bytes": 206180,
+   "triangles": 2967,
+   "vertices": 4981,
+   "bytes": 211780,
    "materials": [
     "bark",
     "concrete",
@@ -3166,9 +3178,10 @@
    "notes": "A timber-and-stone lodge: rubble-stone ground floor, dark boards above, a long range and a cross wing with a trussed gable under dark shingles, dormers, a river-stone chimney up the gable end, and a wide railed deck with a gabled porch and two red chairs. Gravel path, a fire ring with log seats, an upturned canoe and firs in front; a barrel hot tub and a log store behind.",
    "source": "models/homes/big-house-n.js",
    "stats": {
-    "tris": 2425,
-    "culled": 816,
-    "source": 2721,
+    "tris": 2506,
+    "culled": 616,
+    "source": 2619,
+    "overlaps": 23,
     "materials": [
      "bark",
      "concrete",
@@ -3201,13 +3214,13 @@
     "wire": "renders/big-house-n/wire.png"
    },
    "exported": {
-    "triangles": 2425,
-    "degenerate": 0
+    "triangles": 2506,
+    "degenerate": 1
    },
    "glb": "out/big-house-n.glb",
-   "triangles": 2451,
-   "vertices": 4039,
-   "bytes": 173600,
+   "triangles": 2506,
+   "vertices": 4139,
+   "bytes": 177532,
    "materials": [
     "bark",
     "concrete",
@@ -3265,9 +3278,10 @@
    "notes": "A two-storey red-brick corner shop with a flat above under a slate hip roof: a green painted timber shop front on both street sides (pilasters, stallriser, recessed doorway, fascia lettering), a striped canvas awning over crates of produce, a hanging apple sign, papers and a headline board outside, the flat's red door and a wall post box on the side street, a painted advertisement on the blind wall, bins and a condenser in the yard behind.",
    "source": "models/shops/corner-shop.js",
    "stats": {
-    "tris": 4254,
-    "culled": 1350,
-    "source": 4642,
+    "tris": 4376,
+    "culled": 1326,
+    "source": 4554,
+    "overlaps": 69,
     "materials": [
      "brick",
      "brickDark",
@@ -3301,13 +3315,13 @@
     "wire": "renders/corner-shop/wire.png"
    },
    "exported": {
-    "triangles": 4254,
+    "triangles": 4376,
     "degenerate": 0
    },
    "glb": "out/corner-shop.glb",
-   "triangles": 4316,
-   "vertices": 7309,
-   "bytes": 303760,
+   "triangles": 4376,
+   "vertices": 7451,
+   "bytes": 309236,
    "materials": [
     "brick",
     "brickDark",
@@ -3366,9 +3380,10 @@
    "notes": "A small flat-roofed bakery kiosk: white render over a pink tiled dado, a pink parapet band with DONUTS in raised letters, a glazed serving hatch with a steel counter under a striped canvas awning, a glazed door and a wall menu. Its landmark is a glossy fibreglass iced doughnut with sprinkles in a steel cradle on the roof. A table for two under a parasol, planters and a board out front; the oven flue, gas cylinders, bread trays and a bin behind.",
    "source": "models/shops/donut-shop.js",
    "stats": {
-    "tris": 3829,
-    "culled": 993,
-    "source": 4452,
+    "tris": 3924,
+    "culled": 991,
+    "source": 4510,
+    "overlaps": 30,
     "materials": [
      "asphalt",
      "concrete",
@@ -3387,7 +3402,7 @@
    "ground": true,
    "size": [
     1.36,
-    0.758,
+    0.767,
     1.41
    ],
    "renders": {
@@ -3401,13 +3416,13 @@
     "wire": "renders/donut-shop/wire.png"
    },
    "exported": {
-    "triangles": 3829,
+    "triangles": 3924,
     "degenerate": 0
    },
    "glb": "out/donut-shop.glb",
-   "triangles": 3848,
-   "vertices": 5545,
-   "bytes": 236296,
+   "triangles": 3924,
+   "vertices": 5800,
+   "bytes": 245936,
    "materials": [
     "asphalt",
     "concrete",
@@ -3428,7 +3443,7 @@
    ],
    "max": [
     0.68,
-    0.7583,
+    0.7668,
     0.72
    ],
    "current": [
@@ -3465,9 +3480,10 @@
    "notes": "A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind.",
    "source": "models/shops/supermarket.js",
    "stats": {
-    "tris": 4783,
-    "culled": 1416,
-    "source": 5305,
+    "tris": 5011,
+    "culled": 1345,
+    "source": 5283,
+    "overlaps": 77,
     "materials": [
      "asphalt",
      "brick",
@@ -3500,13 +3516,13 @@
     "wire": "renders/supermarket/wire.png"
    },
    "exported": {
-    "triangles": 4783,
+    "triangles": 5011,
     "degenerate": 0
    },
    "glb": "out/supermarket.glb",
-   "triangles": 4806,
-   "vertices": 7085,
-   "bytes": 297508,
+   "triangles": 5011,
+   "vertices": 7315,
+   "bytes": 307024,
    "materials": [
     "asphalt",
     "brick",
@@ -3564,9 +3580,10 @@
    "notes": "A 1950s roadside diner: a dining car with rounded glazed street corners, a band of windows between chrome trims over fluted steel, cream enamel with red speed stripes above and BURGERS in red channel letters on the roof; a glazed vestibule, a patio with tables under parasols, and a glossy fibreglass burger on a pole over an arrow board as its landmark. A rendered kitchen block behind with a take-away hatch on the drive-through lane, an extract riser, gas cylinders, bins and crates in the yard.",
    "source": "models/shops/burger-restaurant.js",
    "stats": {
-    "tris": 4951,
-    "culled": 1179,
-    "source": 5465,
+    "tris": 5072,
+    "culled": 1054,
+    "source": 5331,
+    "overlaps": 39,
     "materials": [
      "asphalt",
      "concrete",
@@ -3599,13 +3616,13 @@
     "wire": "renders/burger-restaurant/wire.png"
    },
    "exported": {
-    "triangles": 4951,
+    "triangles": 5072,
     "degenerate": 0
    },
    "glb": "out/burger-restaurant.glb",
-   "triangles": 4980,
-   "vertices": 7461,
-   "bytes": 312112,
+   "triangles": 5072,
+   "vertices": 7577,
+   "bytes": 316852,
    "materials": [
     "asphalt",
     "concrete",
@@ -3685,9 +3702,10 @@
    ],
    "source": "models/civic/church.js",
    "stats": {
-    "tris": 4306,
-    "culled": 1178,
-    "source": 4510,
+    "tris": 4531,
+    "culled": 1268,
+    "source": 4546,
+    "overlaps": 86,
     "materials": [
      "bark",
      "concrete",
@@ -3704,7 +3722,7 @@
    "fits": true,
    "ground": true,
    "size": [
-    1.442,
+    1.444,
     1.863,
     1.898
    ],
@@ -3719,13 +3737,13 @@
     "wire": "renders/church/wire.png"
    },
    "exported": {
-    "triangles": 4306,
+    "triangles": 4531,
     "degenerate": 0
    },
    "glb": "out/church.glb",
-   "triangles": 4415,
-   "vertices": 7052,
-   "bytes": 292820,
+   "triangles": 4531,
+   "vertices": 7205,
+   "bytes": 299020,
    "materials": [
     "bark",
     "concrete",
@@ -3739,7 +3757,7 @@
     "tt-palette"
    ],
    "min": [
-    -0.693,
+    -0.695,
     -0.0083,
     -0.928
    ],
@@ -3804,9 +3822,10 @@
    ],
    "source": "models/civic/cinema.js",
    "stats": {
-    "tris": 5298,
-    "culled": 2408,
-    "source": 4924,
+    "tris": 5329,
+    "culled": 2506,
+    "source": 4978,
+    "overlaps": 134,
     "materials": [
      "asphalt",
      "brick",
@@ -3825,7 +3844,7 @@
    "size": [
     2.864,
     2.057,
-    1.887
+    1.89
    ],
    "renders": {
     "hero": "renders/cinema/hero.png",
@@ -3838,13 +3857,13 @@
     "wire": "renders/cinema/wire.png"
    },
    "exported": {
-    "triangles": 5298,
+    "triangles": 5329,
     "degenerate": 0
    },
    "glb": "out/cinema.glb",
-   "triangles": 5397,
-   "vertices": 8084,
-   "bytes": 335840,
+   "triangles": 5329,
+   "vertices": 7955,
+   "bytes": 330788,
    "materials": [
     "asphalt",
     "brick",
@@ -3860,7 +3879,7 @@
    "min": [
     -1.432,
     -0.0016,
-    -0.917
+    -0.9196
    ],
    "max": [
     1.432,
@@ -3923,9 +3942,10 @@
    ],
    "source": "models/civic/stadium.js",
    "stats": {
-    "tris": 12455,
-    "culled": 2051,
-    "source": 9668,
+    "tris": 12998,
+    "culled": 2115,
+    "source": 9644,
+    "overlaps": 133,
     "materials": [
      "asphalt",
      "bark",
@@ -3962,13 +3982,13 @@
     "wire": "renders/stadium/wire.png"
    },
    "exported": {
-    "triangles": 12455,
+    "triangles": 12998,
     "degenerate": 0
    },
    "glb": "out/stadium.glb",
-   "triangles": 12469,
-   "vertices": 18974,
-   "bytes": 776336,
+   "triangles": 12998,
+   "vertices": 19865,
+   "bytes": 811580,
    "materials": [
     "asphalt",
     "bark",
@@ -4030,6 +4050,7 @@
     "tris": 66,
     "culled": 0,
     "source": 66,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4112,6 +4133,7 @@
     "tris": 140,
     "culled": 0,
     "source": 140,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4194,6 +4216,7 @@
     "tris": 124,
     "culled": 0,
     "source": 124,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4276,6 +4299,7 @@
     "tris": 146,
     "culled": 0,
     "source": 146,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4356,6 +4380,7 @@
     "tris": 159,
     "culled": 0,
     "source": 159,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4438,6 +4463,7 @@
     "tris": 10,
     "culled": 0,
     "source": 10,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -4514,6 +4540,7 @@
     "tris": 154,
     "culled": 0,
     "source": 154,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4596,6 +4623,7 @@
     "tris": 126,
     "culled": 0,
     "source": 126,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4678,6 +4706,7 @@
     "tris": 118,
     "culled": 0,
     "source": 118,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4760,6 +4789,7 @@
     "tris": 154,
     "culled": 0,
     "source": 154,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -4842,6 +4872,7 @@
     "tris": 10,
     "culled": 0,
     "source": 10,
+    "overlaps": 0,
     "materials": [
      "paving"
     ]
@@ -4918,6 +4949,7 @@
     "tris": 1188,
     "culled": 0,
     "source": 1188,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "cobble",
@@ -5002,6 +5034,7 @@
     "tris": 414,
     "culled": 6,
     "source": 420,
+    "overlaps": 0,
     "materials": [
      "bark",
      "leafcard",
@@ -5086,6 +5119,7 @@
     "tris": 46,
     "culled": 0,
     "source": 46,
+    "overlaps": 0,
     "materials": [
      "paving"
     ]
@@ -5162,6 +5196,7 @@
     "tris": 14,
     "culled": 0,
     "source": 14,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -5241,6 +5276,7 @@
     "tris": 733,
     "culled": 8,
     "source": 741,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "cobble",
@@ -5334,6 +5370,7 @@
     "tris": 523,
     "culled": 10,
     "source": 533,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "cobble",
@@ -5427,6 +5464,7 @@
     "tris": 798,
     "culled": 41,
     "source": 839,
+    "overlaps": 8,
     "materials": [
      "asphalt",
      "cobble",
@@ -5461,8 +5499,8 @@
    },
    "glb": "out/parking-large.glb",
    "triangles": 798,
-   "vertices": 1255,
-   "bytes": 59708,
+   "vertices": 1249,
+   "bytes": 59492,
    "materials": [
     "asphalt",
     "cobble",
@@ -5517,6 +5555,7 @@
     "tris": 60,
     "culled": 0,
     "source": 60,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -5599,6 +5638,7 @@
     "tris": 54,
     "culled": 0,
     "source": 54,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -5681,6 +5721,7 @@
     "tris": 134,
     "culled": 0,
     "source": 134,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -5763,6 +5804,7 @@
     "tris": 134,
     "culled": 0,
     "source": 134,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -5845,6 +5887,7 @@
     "tris": 124,
     "culled": 0,
     "source": 124,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -5927,6 +5970,7 @@
     "tris": 122,
     "culled": 0,
     "source": 122,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6009,6 +6053,7 @@
     "tris": 130,
     "culled": 0,
     "source": 130,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6091,6 +6136,7 @@
     "tris": 124,
     "culled": 0,
     "source": 124,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6173,6 +6219,7 @@
     "tris": 122,
     "culled": 0,
     "source": 122,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6255,6 +6302,7 @@
     "tris": 120,
     "culled": 0,
     "source": 120,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6337,6 +6385,7 @@
     "tris": 124,
     "culled": 0,
     "source": 124,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6419,6 +6468,7 @@
     "tris": 118,
     "culled": 0,
     "source": 118,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6501,6 +6551,7 @@
     "tris": 152,
     "culled": 0,
     "source": 152,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6581,6 +6632,7 @@
     "tris": 154,
     "culled": 0,
     "source": 154,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6661,6 +6713,7 @@
     "tris": 158,
     "culled": 0,
     "source": 158,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6741,6 +6794,7 @@
     "tris": 156,
     "culled": 0,
     "source": 156,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6821,6 +6875,7 @@
     "tris": 154,
     "culled": 0,
     "source": 154,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6901,6 +6956,7 @@
     "tris": 153,
     "culled": 0,
     "source": 153,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -6983,6 +7039,7 @@
     "tris": 124,
     "culled": 0,
     "source": 124,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -7065,6 +7122,7 @@
     "tris": 122,
     "culled": 0,
     "source": 122,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -7147,6 +7205,7 @@
     "tris": 10,
     "culled": 0,
     "source": 10,
+    "overlaps": 0,
     "materials": [
      "stone"
     ]
@@ -7223,6 +7282,7 @@
     "tris": 26,
     "culled": 0,
     "source": 26,
+    "overlaps": 0,
     "materials": [
      "concrete",
      "gravel"
@@ -7301,6 +7361,7 @@
     "tris": 57,
     "culled": 0,
     "source": 57,
+    "overlaps": 0,
     "materials": [
      "concrete"
     ]
@@ -7377,6 +7438,7 @@
     "tris": 76,
     "culled": 0,
     "source": 76,
+    "overlaps": 0,
     "materials": [
      "concrete"
     ]
@@ -7453,9 +7515,10 @@
    "notes": "A pole-mounted signal at true size (3.6 m): a slim galvanised pole with a root section, a black three-aspect head with cowl visors on a white-bordered backing board facing −y, and a yellow pedestrian push-button unit.",
    "source": "models/street/traffic-light.js",
    "stats": {
-    "tris": 268,
-    "culled": 20,
-    "source": 288,
+    "tris": 300,
+    "culled": 24,
+    "source": 324,
+    "overlaps": 0,
     "materials": [
      "metal",
      "tt-palette"
@@ -7479,13 +7542,13 @@
     "wire": "renders/traffic-light/wire.png"
    },
    "exported": {
-    "triangles": 268,
+    "triangles": 300,
     "degenerate": 0
    },
    "glb": "out/traffic-light.glb",
-   "triangles": 268,
-   "vertices": 474,
-   "bytes": 21648,
+   "triangles": 300,
+   "vertices": 538,
+   "bytes": 24144,
    "materials": [
     "metal",
     "tt-palette"
@@ -7534,9 +7597,10 @@
    "notes": "A mast-arm signal: a tapered galvanised mast on a square base, an arm sweeping out toward −x with a gusset, the three-aspect head with a yellow-bordered backplate hung from its end facing −y, a green street-name blade (MILL LN) and a push-button unit.",
    "source": "models/street/traffic-light.js",
    "stats": {
-    "tris": 399,
+    "tris": 435,
     "culled": 37,
-    "source": 434,
+    "source": 470,
+    "overlaps": 0,
     "materials": [
      "metal",
      "tt-palette"
@@ -7547,7 +7611,7 @@
    "size": [
     0.372,
     0.582,
-    0.07
+    0.072
    ],
    "renders": {
     "hero": "renders/traffic-light-hanging/hero.png",
@@ -7560,13 +7624,13 @@
     "wire": "renders/traffic-light-hanging/wire.png"
    },
    "exported": {
-    "triangles": 399,
+    "triangles": 435,
     "degenerate": 0
    },
    "glb": "out/traffic-light-hanging.glb",
-   "triangles": 399,
-   "vertices": 655,
-   "bytes": 28972,
+   "triangles": 435,
+   "vertices": 726,
+   "bytes": 31748,
    "materials": [
     "metal",
     "tt-palette"
@@ -7579,7 +7643,7 @@
    "max": [
     0.134,
     0.582,
-    0.049
+    0.051
    ],
    "current": [
     {
@@ -7618,6 +7682,7 @@
     "tris": 421,
     "culled": 15,
     "source": 436,
+    "overlaps": 0,
     "materials": [
      "leafcard",
      "leaves",
@@ -7700,9 +7765,10 @@
    "notes": "A modern glazed bus shelter open to the road (−y), 2.6 m tall: a tinted glass roof on cantilevered rafters over three slim anthracite posts, a glazed back, a double-sided advertising end screen, a timber perch bench with a forgotten newspaper, a timetable case, a route flag on a pole (a bus pictogram over routes 7 and 41) and a litter bin, on a paved pad.",
    "source": "models/street/bus-stop.js",
    "stats": {
-    "tris": 464,
+    "tris": 488,
     "culled": 88,
-    "source": 424,
+    "source": 428,
+    "overlaps": 0,
     "materials": [
      "metal",
      "paving",
@@ -7728,13 +7794,13 @@
     "wire": "renders/bus-stop/wire.png"
    },
    "exported": {
-    "triangles": 464,
+    "triangles": 488,
     "degenerate": 0
    },
    "glb": "out/bus-stop.glb",
-   "triangles": 464,
-   "vertices": 744,
-   "bytes": 34840,
+   "triangles": 488,
+   "vertices": 754,
+   "bytes": 35344,
    "materials": [
     "metal",
     "paving",
@@ -7794,6 +7860,7 @@
     "tris": 321,
     "culled": 4,
     "source": 325,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -7803,7 +7870,7 @@
    "size": [
     0.066,
     0.2,
-    0.078
+    0.08
    ],
    "renders": {
     "hero": "renders/postbox/hero.png",
@@ -7834,7 +7901,7 @@
    "max": [
     0.0329,
     0.2,
-    0.0346
+    0.0369
    ],
    "current": [
     {
@@ -7966,9 +8033,10 @@
    "notes": "An American kerbside mailbox at true size (1.3 m to the flag): a grey steel tunnel box with its door and latch on −y on a braced 4 × 4 timber post, a raised red flag, the house number 12 on its side, long grass round the foot.",
    "source": "models/street/mailbox.js",
    "stats": {
-    "tris": 177,
-    "culled": 35,
+    "tris": 178,
+    "culled": 34,
     "source": 212,
+    "overlaps": 0,
     "materials": [
      "planks",
      "tt-palette"
@@ -7979,7 +8047,7 @@
    "size": [
     0.043,
     0.152,
-    0.08
+    0.082
    ],
    "renders": {
     "hero": "renders/mailbox/hero.png",
@@ -7992,13 +8060,13 @@
     "wire": "renders/mailbox/wire.png"
    },
    "exported": {
-    "triangles": 177,
+    "triangles": 178,
     "degenerate": 0
    },
    "glb": "out/mailbox.glb",
-   "triangles": 177,
-   "vertices": 308,
-   "bytes": 15028,
+   "triangles": 178,
+   "vertices": 311,
+   "bytes": 15140,
    "materials": [
     "planks",
     "tt-palette"
@@ -8011,7 +8079,7 @@
    "max": [
     0.0262,
     0.152,
-    0.0505
+    0.0525
    ],
    "current": [
     {
@@ -8042,9 +8110,10 @@
    "notes": "A red supermini hatchback, 3.4 m long: a lofted body with a raked screen, flush glazing with black pillars, a roof spoiler, alloy wheels, lamp lenses wrapped round the corners. Replaces public/assets/models/cars/hatchback-sports.glb.",
    "source": "models/vehicles/cars.js",
    "stats": {
-    "tris": 1104,
+    "tris": 1144,
     "culled": 46,
-    "source": 1144,
+    "source": 1184,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -8067,13 +8136,13 @@
     "wire": "renders/car-hatchback/wire.png"
    },
    "exported": {
-    "triangles": 1104,
+    "triangles": 1144,
     "degenerate": 0
    },
    "glb": "out/car-hatchback.glb",
-   "triangles": 1104,
-   "vertices": 1319,
-   "bytes": 55864,
+   "triangles": 1144,
+   "vertices": 1353,
+   "bytes": 57328,
    "materials": [
     "tt-palette"
    ],
@@ -8099,9 +8168,10 @@
    "notes": "A blue four-door saloon, 3.9 m long: three-box body with a chrome grille, flush glazing, alloy wheels, mirrors, handles and plates. Replaces public/assets/models/cars/sedan.glb.",
    "source": "models/vehicles/cars.js",
    "stats": {
-    "tris": 1128,
+    "tris": 1168,
     "culled": 38,
-    "source": 1150,
+    "source": 1190,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -8124,13 +8194,13 @@
     "wire": "renders/car-sedan/wire.png"
    },
    "exported": {
-    "triangles": 1128,
+    "triangles": 1168,
     "degenerate": 0
    },
    "glb": "out/car-sedan.glb",
-   "triangles": 1128,
-   "vertices": 1364,
-   "bytes": 57616,
+   "triangles": 1168,
+   "vertices": 1397,
+   "bytes": 59044,
    "materials": [
     "tt-palette"
    ],
@@ -8156,9 +8226,10 @@
    "notes": "A yellow taxi on the saloon body: an unlit white roof sign and the doors lettered TAXI, steel wheels with trims, a black grille. Replaces public/assets/models/cars/taxi.glb.",
    "source": "models/vehicles/cars.js",
    "stats": {
-    "tris": 1266,
+    "tris": 1306,
     "culled": 40,
-    "source": 1290,
+    "source": 1330,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -8181,13 +8252,13 @@
     "wire": "renders/car-taxi/wire.png"
    },
    "exported": {
-    "triangles": 1266,
+    "triangles": 1306,
     "degenerate": 0
    },
    "glb": "out/car-taxi.glb",
-   "triangles": 1266,
-   "vertices": 1521,
-   "bytes": 64096,
+   "triangles": 1306,
+   "vertices": 1554,
+   "bytes": 65524,
    "materials": [
     "tt-palette"
    ],
@@ -8213,9 +8284,10 @@
    "notes": "A white panel van, 2.1 m tall: a short sloping bonnet under a big raked screen, a load bay with a teal and orange livery stripe and TINY POST lettering, twin glazed rear doors, grey bumpers, steel wheels. Replaces public/assets/models/cars/van.glb.",
    "source": "models/vehicles/cars.js",
    "stats": {
-    "tris": 1160,
+    "tris": 1224,
     "culled": 40,
-    "source": 1184,
+    "source": 1244,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -8238,13 +8310,13 @@
     "wire": "renders/car-van/wire.png"
    },
    "exported": {
-    "triangles": 1160,
+    "triangles": 1224,
     "degenerate": 0
    },
    "glb": "out/car-van.glb",
-   "triangles": 1160,
-   "vertices": 1376,
-   "bytes": 58240,
+   "triangles": 1224,
+   "vertices": 1449,
+   "bytes": 61252,
    "materials": [
     "tt-palette"
    ],
@@ -8275,9 +8347,10 @@
    "notes": "A broad oak about 13 m tall: a stout, rooted bole forking into five limbs, a wide irregular dome of dark inner masses wrapped in cut-out leaf sprays, two outlying boughs below it.",
    "source": "models/trees/oak.js",
    "stats": {
-    "tris": 1105,
-    "culled": 44,
-    "source": 1073,
+    "tris": 1121,
+    "culled": 56,
+    "source": 1099,
+    "overlaps": 0,
     "materials": [
      "bark",
      "leafcard",
@@ -8302,13 +8375,13 @@
     "wire": "renders/oak/wire.png"
    },
    "exported": {
-    "triangles": 1105,
+    "triangles": 1121,
     "degenerate": 0
    },
    "glb": "out/oak.glb",
-   "triangles": 1105,
-   "vertices": 1802,
-   "bytes": 75424,
+   "triangles": 1121,
+   "vertices": 1821,
+   "bytes": 76204,
    "materials": [
     "bark",
     "leafcard",
@@ -8361,6 +8434,7 @@
     "tris": 900,
     "culled": 31,
     "source": 795,
+    "overlaps": 0,
     "materials": [
      "bark",
      "leafcard",
@@ -8443,9 +8517,10 @@
    "notes": "A slender silver birch about 9 m tall: a white trunk with dark scars and an old furrowed foot, ascending boughs whose dark twigs arch over and weep, an airy crown of small hanging leaves.",
    "source": "models/trees/birch.js",
    "stats": {
-    "tris": 645,
+    "tris": 659,
     "culled": 31,
-    "source": 640,
+    "source": 654,
+    "overlaps": 0,
     "materials": [
      "bark",
      "leafcard",
@@ -8472,13 +8547,13 @@
     "wire": "renders/birch/wire.png"
    },
    "exported": {
-    "triangles": 645,
+    "triangles": 659,
     "degenerate": 0
    },
    "glb": "out/birch.glb",
-   "triangles": 645,
-   "vertices": 1015,
-   "bytes": 46792,
+   "triangles": 659,
+   "vertices": 1026,
+   "bytes": 47272,
    "materials": [
     "bark",
     "leafcard",
@@ -8533,6 +8608,7 @@
     "tris": 440,
     "culled": 8,
     "source": 442,
+    "overlaps": 0,
     "materials": [
      "bark",
      "leafcard",
@@ -8619,9 +8695,10 @@
    "notes": "A garden shrub about 1.8 m tall, in flower: a dome and two lower shoulders of pink-flowered sprays over dark inner masses, on woody stems.",
    "source": "models/plants/bush.js",
    "stats": {
-    "tris": 195,
-    "culled": 13,
+    "tris": 201,
+    "culled": 7,
     "source": 208,
+    "overlaps": 0,
     "materials": [
      "bark",
      "leafcard",
@@ -8646,13 +8723,13 @@
     "wire": "renders/bush/wire.png"
    },
    "exported": {
-    "triangles": 195,
+    "triangles": 201,
     "degenerate": 0
    },
    "glb": "out/bush.glb",
-   "triangles": 195,
-   "vertices": 391,
-   "bytes": 19144,
+   "triangles": 201,
+   "vertices": 401,
+   "bytes": 19548,
    "materials": [
     "bark",
     "leafcard",
@@ -8705,6 +8782,7 @@
     "tris": 126,
     "culled": 0,
     "source": 126,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -8784,6 +8862,7 @@
     "tris": 126,
     "culled": 0,
     "source": 126,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -8863,6 +8942,7 @@
     "tris": 144,
     "culled": 0,
     "source": 144,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -8942,6 +9022,7 @@
     "tris": 40,
     "culled": 0,
     "source": 40,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -9021,6 +9102,7 @@
     "tris": 47,
     "culled": 0,
     "source": 47,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -9100,6 +9182,7 @@
     "tris": 59,
     "culled": 0,
     "source": 59,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -9176,9 +9259,10 @@
    "notes": "Three weathered boulders half sunk in the ground, the largest about 1.9 m long with a cushion of moss on its shoulder, and grass growing in their lee.",
    "source": "models/plants/rocks.js",
    "stats": {
-    "tris": 185,
-    "culled": 63,
+    "tris": 187,
+    "culled": 61,
     "source": 248,
+    "overlaps": 0,
     "materials": [
      "concrete",
      "leaves",
@@ -9203,13 +9287,13 @@
     "wire": "renders/decor-rocks/wire.png"
    },
    "exported": {
-    "triangles": 185,
+    "triangles": 187,
     "degenerate": 0
    },
    "glb": "out/decor-rocks.glb",
-   "triangles": 185,
-   "vertices": 322,
-   "bytes": 16776,
+   "triangles": 187,
+   "vertices": 326,
+   "bytes": 16936,
    "materials": [
     "concrete",
     "leaves",
@@ -9259,6 +9343,7 @@
     "tris": 8,
     "culled": 0,
     "source": 8,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -9337,6 +9422,7 @@
     "tris": 40,
     "culled": 0,
     "source": 40,
+    "overlaps": 0,
     "materials": [
      "sand",
      "stone",
@@ -9417,6 +9503,7 @@
     "tris": 40,
     "culled": 0,
     "source": 40,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -9495,6 +9582,7 @@
     "tris": 38,
     "culled": 0,
     "source": 38,
+    "overlaps": 0,
     "materials": [
      "cobble",
      "sand",
@@ -9577,6 +9665,7 @@
     "tris": 46,
     "culled": 0,
     "source": 46,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -9655,6 +9744,7 @@
     "tris": 69,
     "culled": 2,
     "source": 71,
+    "overlaps": 0,
     "materials": [
      "sand",
      "stone",
@@ -9735,6 +9825,7 @@
     "tris": 61,
     "culled": 0,
     "source": 61,
+    "overlaps": 0,
     "materials": [
      "cobble",
      "sand",
@@ -9817,6 +9908,7 @@
     "tris": 70,
     "culled": 0,
     "source": 70,
+    "overlaps": 0,
     "materials": [
      "sand",
      "stone",
@@ -9897,6 +9989,7 @@
     "tris": 25,
     "culled": 0,
     "source": 25,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -9975,6 +10068,7 @@
     "tris": 8,
     "culled": 0,
     "source": 8,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -10053,6 +10147,7 @@
     "tris": 40,
     "culled": 0,
     "source": 40,
+    "overlaps": 0,
     "materials": [
      "sand",
      "stone",
@@ -10133,6 +10228,7 @@
     "tris": 40,
     "culled": 0,
     "source": 40,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -10211,6 +10307,7 @@
     "tris": 38,
     "culled": 0,
     "source": 38,
+    "overlaps": 0,
     "materials": [
      "cobble",
      "sand",
@@ -10293,6 +10390,7 @@
     "tris": 46,
     "culled": 0,
     "source": 46,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -10371,6 +10469,7 @@
     "tris": 69,
     "culled": 2,
     "source": 71,
+    "overlaps": 0,
     "materials": [
      "sand",
      "stone",
@@ -10451,6 +10550,7 @@
     "tris": 61,
     "culled": 0,
     "source": 61,
+    "overlaps": 0,
     "materials": [
      "cobble",
      "sand",
@@ -10533,6 +10633,7 @@
     "tris": 70,
     "culled": 0,
     "source": 70,
+    "overlaps": 0,
     "materials": [
      "sand",
      "stone",
@@ -10613,6 +10714,7 @@
     "tris": 25,
     "culled": 0,
     "source": 25,
+    "overlaps": 0,
     "materials": [
      "sand",
      "tt-palette"
@@ -10694,6 +10796,7 @@
     "tris": 127,
     "culled": 0,
     "source": 127,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -10773,6 +10876,7 @@
     "tris": 230,
     "culled": 6,
     "source": 236,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -10852,6 +10956,7 @@
     "tris": 202,
     "culled": 6,
     "source": 208,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -10931,6 +11036,7 @@
     "tris": 338,
     "culled": 0,
     "source": 300,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -11010,6 +11116,7 @@
     "tris": 352,
     "culled": 0,
     "source": 322,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -11089,6 +11196,7 @@
     "tris": 222,
     "culled": 16,
     "source": 238,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -11168,6 +11276,7 @@
     "tris": 332,
     "culled": 28,
     "source": 360,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -11244,9 +11353,10 @@
    "notes": "A floating duck house: weathered deck boards on bearers across four blue plastic barrels, a boarded timber house at the back left under a felt-shingle roof with barge boards and a lead ridge; a doorway with bedding straw inside, a vent in the gable, a hinged nest hatch on the side; a cleated ramp into the water and a mooring line from a corner post. Drawn at 0.85 in the game.",
    "source": "models/pond/bird-house.js",
    "stats": {
-    "tris": 443,
-    "culled": 67,
+    "tris": 449,
+    "culled": 87,
     "source": 466,
+    "overlaps": 3,
     "materials": [
      "planks",
      "shingle",
@@ -11271,13 +11381,13 @@
     "wire": "renders/bird-house/wire.png"
    },
    "exported": {
-    "triangles": 443,
+    "triangles": 449,
     "degenerate": 0
    },
    "glb": "out/bird-house.glb",
-   "triangles": 443,
-   "vertices": 713,
-   "bytes": 32408,
+   "triangles": 449,
+   "vertices": 721,
+   "bytes": 32732,
    "materials": [
     "planks",
     "shingle",
@@ -11327,6 +11437,7 @@
     "tris": 297,
     "culled": 8,
     "source": 305,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -11403,6 +11514,7 @@
     "tris": 104,
     "culled": 0,
     "source": 104,
+    "overlaps": 0,
     "materials": [
      "leafcard",
      "leaves"
@@ -11481,6 +11593,7 @@
     "tris": 318,
     "culled": 2,
     "source": 320,
+    "overlaps": 0,
     "materials": [
      "tt-palette"
     ]
@@ -11557,6 +11670,7 @@
     "tris": 88,
     "culled": 13,
     "source": 97,
+    "overlaps": 0,
     "materials": [
      "concrete",
      "planks"
@@ -11567,7 +11681,7 @@
    "size": [
     0.5,
     0.225,
-    0.016
+    0.018
    ],
    "renders": {
     "hero": "renders/fence-tall/hero.png",
@@ -11594,12 +11708,12 @@
    "min": [
     -0.25,
     -0.0001,
-    -0.0082
+    -0.0088
    ],
    "max": [
     0.25,
     0.225,
-    0.0082
+    0.0088
    ],
    "current": [
     {
@@ -11638,6 +11752,7 @@
     "tris": 226,
     "culled": 44,
     "source": 258,
+    "overlaps": 0,
     "materials": [
      "leafcard",
      "leaves",
@@ -11722,9 +11837,10 @@
    "notes": "A park bench facing the front, seat at 44 cm: black cast-iron ends with curved legs and scrolled arms, teak seat and back slats, a brass plaque, and a newspaper and a coffee left on the seat.",
    "source": "models/garden/furniture.js",
    "stats": {
-    "tris": 385,
-    "culled": 57,
+    "tris": 397,
+    "culled": 45,
     "source": 440,
+    "overlaps": 0,
     "materials": [
      "planks",
      "tt-palette"
@@ -11748,13 +11864,13 @@
     "wire": "renders/bench/wire.png"
    },
    "exported": {
-    "triangles": 385,
+    "triangles": 397,
     "degenerate": 0
    },
    "glb": "out/bench.glb",
-   "triangles": 385,
-   "vertices": 529,
-   "bytes": 24236,
+   "triangles": 397,
+   "vertices": 558,
+   "bytes": 25352,
    "materials": [
     "planks",
     "tt-palette"
@@ -11803,9 +11919,10 @@
    "notes": "A backless oak bench along x, 2.4 m long: three planks on slab ends with arched feet, a through-tenoned stretcher, a straw sun hat and a book left on it.",
    "source": "models/garden/furniture.js",
    "stats": {
-    "tris": 320,
-    "culled": 36,
-    "source": 332,
+    "tris": 316,
+    "culled": 68,
+    "source": 356,
+    "overlaps": 0,
     "materials": [
      "planks",
      "tt-palette"
@@ -11829,13 +11946,13 @@
     "wire": "renders/long-bench/wire.png"
    },
    "exported": {
-    "triangles": 320,
+    "triangles": 316,
     "degenerate": 0
    },
    "glb": "out/long-bench.glb",
-   "triangles": 320,
-   "vertices": 400,
-   "bytes": 19216,
+   "triangles": 316,
+   "vertices": 408,
+   "bytes": 19480,
    "materials": [
     "planks",
     "tt-palette"
@@ -11884,9 +12001,10 @@
    "notes": "An A-frame pine picnic table with its two attached benches, laid for lunch: a red cloth across the middle, a jug of lemonade with two glasses and a wicker basket with a loaf.",
    "source": "models/garden/furniture.js",
    "stats": {
-    "tris": 447,
-    "culled": 95,
-    "source": 526,
+    "tris": 487,
+    "culled": 135,
+    "source": 606,
+    "overlaps": 0,
     "materials": [
      "fabric",
      "planks",
@@ -11911,13 +12029,13 @@
     "wire": "renders/garden-table/wire.png"
    },
    "exported": {
-    "triangles": 447,
+    "triangles": 487,
     "degenerate": 0
    },
    "glb": "out/garden-table.glb",
-   "triangles": 447,
-   "vertices": 662,
-   "bytes": 30600,
+   "triangles": 487,
+   "vertices": 736,
+   "bytes": 33504,
    "materials": [
     "fabric",
     "planks",
@@ -11967,9 +12085,10 @@
    "notes": "A black enamel kettle barbecue on three legs (two wheeled): glowing coals under a wire grate with two sausages on it, the lid parked in its holder behind the bowl, a slatted side shelf with tongs, buns and sauces, a sack of charcoal beside it.",
    "source": "models/garden/furniture.js",
    "stats": {
-    "tris": 503,
-    "culled": 89,
+    "tris": 511,
+    "culled": 81,
     "source": 592,
+    "overlaps": 0,
     "materials": [
      "planks",
      "tt-palette"
@@ -11993,13 +12112,13 @@
     "wire": "renders/barbecue/wire.png"
    },
    "exported": {
-    "triangles": 503,
+    "triangles": 511,
     "degenerate": 0
    },
    "glb": "out/barbecue.glb",
-   "triangles": 503,
-   "vertices": 668,
-   "bytes": 29944,
+   "triangles": 511,
+   "vertices": 680,
+   "bytes": 30424,
    "materials": [
     "planks",
     "tt-palette"
@@ -12051,6 +12170,7 @@
     "tris": 420,
     "culled": 54,
     "source": 424,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -12131,9 +12251,10 @@
    "notes": "A playground slide along x: a ladder with handrails up to a boarded tower with red infill panels and top rails, a stainless-steel chute on two trestles, all on rubber safety surfacing inside a concrete edging.",
    "source": "models/garden/play.js",
    "stats": {
-    "tris": 468,
-    "culled": 76,
-    "source": 492,
+    "tris": 464,
+    "culled": 84,
+    "source": 496,
+    "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
@@ -12160,13 +12281,13 @@
     "wire": "renders/slide/wire.png"
    },
    "exported": {
-    "triangles": 468,
+    "triangles": 464,
     "degenerate": 0
    },
    "glb": "out/slide.glb",
-   "triangles": 468,
-   "vertices": 682,
-   "bytes": 33956,
+   "triangles": 464,
+   "vertices": 674,
+   "bytes": 33644,
    "materials": [
     "asphalt",
     "concrete",
@@ -12221,6 +12342,7 @@
     "tris": 496,
     "culled": 64,
     "source": 560,
+    "overlaps": 0,
     "materials": [
      "concrete",
      "stone",
@@ -12251,8 +12373,8 @@
    },
    "glb": "out/fountain.glb",
    "triangles": 496,
-   "vertices": 648,
-   "bytes": 31544,
+   "vertices": 646,
+   "bytes": 31472,
    "materials": [
     "concrete",
     "stone",
@@ -12306,6 +12428,7 @@
     "tris": 1090,
     "culled": 110,
     "source": 1200,
+    "overlaps": 0,
     "materials": [
      "concrete",
      "paving",
@@ -12390,9 +12513,10 @@
    "notes": "A garden pool on a sandstone terrace that fills its lot: a bullnosed coping and a band of blue tile round water that deepens towards the diving board, submerged steps with grab rails, a chrome ladder, a floating ring; two teak loungers under a canvas parasol, a table and two chairs, a ball, a clipped hedge along the back and potted shrubs.",
    "source": "models/garden/water.js",
    "stats": {
-    "tris": 1268,
-    "culled": 221,
-    "source": 1437,
+    "tris": 1288,
+    "culled": 230,
+    "source": 1443,
+    "overlaps": 23,
     "materials": [
      "concrete",
      "fabric",
@@ -12424,13 +12548,13 @@
     "wire": "renders/swimming-pool/wire.png"
    },
    "exported": {
-    "triangles": 1268,
+    "triangles": 1288,
     "degenerate": 0
    },
    "glb": "out/swimming-pool.glb",
-   "triangles": 1268,
-   "vertices": 1791,
-   "bytes": 84308,
+   "triangles": 1288,
+   "vertices": 1835,
+   "bytes": 86012,
    "materials": [
     "concrete",
     "fabric",

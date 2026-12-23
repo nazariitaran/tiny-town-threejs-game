@@ -1,6 +1,6 @@
 // Shared construction and garden parts for the townhouses, the bungalows and the family home, at true
 // scale (1 unit = 8 m). Wall parts are drawn in a wall frame (m.side): x along the wall, z up, −y out of it.
-import { wall, win, door } from 'kit/real.js';
+import { wall, win, door, roof } from 'kit/real.js';
 import { leafMass, limb } from 'kit/flora.js';
 
 export const STONE = { c: 'concrete', tint: '#d9d0c0' };
@@ -13,10 +13,9 @@ export function along(m, a, b, fn) {
   m.group({ at: [a[0], a[1], a[2] || 0], rz: Math.atan2(b[1] - a[1], b[0] - a[0]) * DEG }, () => fn(len));
 }
 
-/** A rectangle seen from both sides (cloth, a gate leaf, a baluster). */
+/** A thin slab standing on z = 0 across y = 0, seen from every side (cloth on a line). */
 export function sheet(m, w, h, o) {
-  m.panel(w, h, o);
-  m.poly([[w / 2, 0.002, 0], [-w / 2, 0.002, 0], [-w / 2, 0.002, h], [w / 2, 0.002, h]], o);
+  m.box(w, 0.004, h, o);
 }
 
 // ---- walls and roofs -------------------------------------------------------
@@ -27,7 +26,7 @@ export function shutters(m, x, z, w, h, o) {
   for (const s of [-1, 1]) {
     const cx = x + s * (w / 2 + sw / 2 + 0.003);
     m.box(sw, 0.006, h, { ...o, at: [cx, -0.003, z] });
-    for (let k = 0; k < 4; k++) m.panel(sw * 0.74, h * 0.15, { ...o, at: [cx, -0.0095, z + h * (0.07 + k * 0.225)], g: [0, 0.4] });
+    for (let k = 0; k < 4; k++) m.panel(sw * 0.74, h * 0.15, { ...o, at: [cx, -0.0105, z + h * (0.07 + k * 0.225)], g: [0, 0.4] });
   }
 }
 
@@ -38,7 +37,7 @@ export function shutters(m, x, z, w, h, o) {
 export function face(m, w, h, items, o) {
   wall(m, w, h, items, o);
   for (const { x, z, w: iw, h: ih, door: isDoor, blank, lintel, ...rest } of items) {
-    if (lintel) m.panel(iw + 0.034, 0.024, { ...lintel, at: [x, -0.003, z + ih + 0.001] });
+    if (lintel) m.panel(iw + 0.034, 0.024, { ...lintel, at: [x, -0.005, z + ih + 0.001] });
     if (rest.shutters && typeof rest.shutters === 'object') {
       shutters(m, x, z, iw, ih, rest.shutters);
       rest.shutters = null;
@@ -65,8 +64,21 @@ export function gable(m, w, rise, o, attic = null) {
   m.tri([-half(t), 0, t], [half(t), 0, t], [0, 0, rise], o);
   m.group({ at: [0, 0, z] }, () => {
     wall(m, ww, h, [{ x: 0, z: 0, w: ww, h }], o);
+    // wall() leaves an opening that starts at z = 0 without a floor.
+    m.quad([-b, 0.024, 0], [-b, 0, 0], [b, 0, 0], [b, 0.024, 0], { ...o, g: 0.35, gz: undefined });
     win(m, 0, 0, ww, h, rest);
   });
+}
+
+/** How far ridge tiles run past a bargeboard: their end caps lie over its face. */
+const RIDGE_END = 0.005;
+
+/** kit roof() of type 'gable' with its ridge tiles drawn here: the kit's end 0.002 proud of the bargeboards. */
+export function gableRoof(m, o) {
+  roof(m, { ...o, type: 'gable', ridge: null });
+  const { d, rise, c = 'rooftile', tint, uv, overEnd = 0.03, th = 0.012, at = [0, 0, 0], rz = 0 } = o;
+  const L = d / 2 + overEnd + RIDGE_END;
+  m.group({ at, rz }, () => m.rod([0, -L, rise + th], [0, L, rise + th], 0.011, { c, tint, uv, g: 0.45, sides: 6 }));
 }
 
 /**
@@ -84,44 +96,69 @@ export function crossGable(m, { w, rise, front = 0, kMain, h = 0, over = 0.045, 
     m.poly(f([[s * E, yf, ze - fb], [s * E, ye, ze - fb], [s * E, ye, ze + th], [s * E, yf, ze + th]]), { c: trim });
     m.poly(f([[s * E, ye, ze - fb], [s * E, yf, ze - fb], [0, yf, top - fb], [0, yr, top - fb]]), { c: trim, g: 0.3 });
     m.poly(f([[s * E, yf, ze + th], [0, yf, top + th], [0, yf, top - fb], [s * E, yf, ze - fb]]), { c: trim });
-    if (gutter) m.rod([s * (E + 0.007), yf, ze - 0.004], [s * (E + 0.007), ye, ze - 0.004], 0.008, { c: gutter, sides: 6 });
+    if (gutter) m.rod([s * (E + 0.007), yf, ze - 0.004], [s * (E + 0.007), ye, ze - 0.004], 0.008, { c: gutter, sides: 6, phase: 0 });
   }
-  if (ridge) m.rod([0, yf - 0.002, top + th], [0, yr, top + th], ridge, { c, tint, uv, g: 0.45, sides: 6 });
+  if (ridge) m.rod([0, yf - RIDGE_END, top + th], [0, yr, top + th], ridge, { c, tint, uv, g: 0.45, sides: 6 });
 }
 
 /**
  * A dormer standing on a roof slope that climbs kMain per unit of y: front wall w × h at y = 0 with a
- * window, boarded cheeks and a small gable roof. Place it with a group at the foot of its front wall.
+ * window, boarded cheeks and a small gable roof. Place it with a group at the foot of its front wall, on the
+ * surface of the covering: it is built `th` lower, so that its walls run into the slope and its valleys land on it.
  */
-export function dormer(m, { w = 0.17, h = 0.13, rise = 0.055, kMain, c, tint, wallC = { c: 'trimWhite' }, cheek = { c: 'metalMid' }, glazing = {} }) {
+export function dormer(m, { w = 0.17, h = 0.13, rise = 0.055, kMain, c, tint, wallC = { c: 'trimWhite' }, cheek = { c: 'metalMid' }, glazing = {}, th = 0.008 }) {
   const a = w / 2;
-  face(m, w, h, [{ x: 0, z: 0.014, w: w - 0.04, h: h - 0.022, sill: null, ...glazing }], wallC);
-  m.group({ at: [0, 0, h] }, () => gable(m, w, rise, wallC));
-  for (const s of [1, -1]) {
-    const pts = [[s * a, 0, 0], [s * a, h / kMain, h], [s * a, 0, h]];
-    m.poly(s > 0 ? pts : pts.reverse(), cheek);
-  }
-  crossGable(m, { w, rise, kMain, h, over: 0.014, overEnd: 0.016, c, tint, th: 0.008, fb: 0.009, gutter: null, ridge: 0.007 });
+  m.group({ at: [0, 0, -th] }, () => {
+    face(m, w, h, [{ x: 0, z: 0.014, w: w - 0.04, h: h - 0.022, sill: null, ...glazing }], wallC);
+    m.group({ at: [0, 0, h] }, () => gable(m, w, rise, wallC));
+    for (const s of [1, -1]) {
+      const pts = [[s * a, 0, 0], [s * a, h / kMain, h], [s * a, 0, h]];
+      m.poly(s > 0 ? pts : pts.reverse(), cheek);
+    }
+    crossGable(m, { w, rise, kMain, h, over: 0.014, overEnd: 0.016, c, tint, th, fb: 0.009, gutter: null, ridge: 0.007 });
+  });
 }
 
 /**
  * A lean-to roof on a wall frame: w wide centred on x, its top edge on the wall at height z, falling
  * `drop` over `out`. Covering, fascia, verges, soffit, a gutter and lead flashing against the wall.
+ * flashX: [x0, x1] where the flashing runs, when the roof is wider than the wall behind it.
  */
-export function leanTo(m, x, z, w, { out = 0.2, drop = 0.07, c, tint, uv, over = 0.025, th = 0.012, fb = 0.014, trim = 'trimWhite', gutter = 'metalWhite', flash = 'metalMid' }) {
+export function leanTo(m, x, z, w, { out = 0.2, drop = 0.07, c, tint, uv, over = 0.025, th = 0.012, fb = 0.014, trim = 'trimWhite', gutter = 'metalWhite', flash = 'metalMid', flashX = null }) {
   const x0 = x - w / 2 - over, x1 = x + w / 2 + over, zb = z - drop;
   m.quad([x0, -out, zb + th], [x1, -out, zb + th], [x1, 0, z + th], [x0, 0, z + th], { c, tint, uv, g: [0.55, 1] });
   m.quad([x0, -out, zb - fb], [x1, -out, zb - fb], [x1, -out, zb + th], [x0, -out, zb + th], { c: trim });
   m.quad([x1, -out, zb - fb], [x1, 0, z - fb], [x1, 0, z + th], [x1, -out, zb + th], { c: trim });
   m.quad([x0, 0, z - fb], [x0, -out, zb - fb], [x0, -out, zb + th], [x0, 0, z + th], { c: trim });
   m.quad([x0, 0, z - fb], [x1, 0, z - fb], [x1, -out, zb - fb], [x0, -out, zb - fb], { c: trim, g: 0.3 });
-  if (gutter) m.rod([x0, -out - 0.007, zb - 0.004], [x1, -out - 0.007, zb - 0.004], 0.008, { c: gutter, sides: 6 });
-  if (flash) m.box(x1 - x0, 0.006, 0.016, { c: flash, at: [x, -0.003, z + th - 0.004] });
+  // The back, seen where the roof runs past the end of its wall.
+  m.quad([x1, 0, z - fb], [x0, 0, z - fb], [x0, 0, z + th], [x1, 0, z + th], { c: trim });
+  if (gutter) m.rod([x0, -out - 0.007, zb - 0.004], [x1, -out - 0.007, zb - 0.004], 0.008, { c: gutter, sides: 6, phase: 0 });
+  const [f0, f1] = flashX || [x0, x1];
+  if (flash) m.box(f1 - f0, 0.006, 0.016, { c: flash, at: [(f0 + f1) / 2, -0.003, z + th - 0.004] });
 }
 
-/** A string course, band or corner-board ring round a w × d block: a box that shows only its rim. */
-export function band(m, w, d, z, h, o, out = 0.006) {
-  m.box(w + 2 * out, d + 2 * out, h, { ...o, at: [0, 0, z] });
+/**
+ * A string course, band or corner-board ring round a w × d block: a box that shows only its rim.
+ * gaps: { w: [[x0, x1]] } stops it either side of an opening that crosses it, in that side's wall frame;
+ * the ring is then four strips let 0.004 into the walls.
+ */
+export function band(m, w, d, z, h, o, out = 0.006, gaps = null) {
+  if (!gaps) {
+    m.box(w + 2 * out, d + 2 * out, h, { ...o, at: [0, 0, z] });
+    return;
+  }
+  const into = 0.004;
+  for (const side of ['s', 'e', 'n', 'w']) {
+    const half = side === 's' || side === 'n' ? w / 2 + out : d / 2 - into;
+    m.side(side, w, d, () => {
+      let x = -half;
+      for (const [a, b] of [...(gaps[side] || []), [half, half]]) {
+        if (a - x > 1e-6) m.box(a - x, out + into, h, { ...o, at: [(a + x) / 2, (into - out) / 2, z] });
+        x = b;
+      }
+    });
+  }
 }
 
 /** Painted corner boards on the four corners of a w × d block, from z0 to z1. */
@@ -129,11 +166,14 @@ export function cornerBoards(m, w, d, z0, z1, { c = 'trimWhite', bw = 0.022 } = 
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) m.box(bw, bw, z1 - z0, { c, at: [sx * (w / 2 - bw / 2 + 0.005), sy * (d / 2 - bw / 2 + 0.005), z0] });
 }
 
-/** Steps on a wall frame up to `top` at the wall: n risers, treads `run` deep, a landing `land` deep at the top. */
-export function steps(m, x, { w = 0.2, top = 0.07, n = 3, run = 0.035, land = 0.06, c = 'concrete', tint = '#cfc9bc' } = {}) {
+/**
+ * Steps on a wall frame up to `top` at the wall: n risers, treads `run` deep, a landing `land` deep at the top.
+ * The lowest tread is at `foot` or higher: the ground lies at 0.02.
+ */
+export function steps(m, x, { w = 0.2, top = 0.07, n = 3, run = 0.035, land = 0.06, foot = 0.025, c = 'concrete', tint = '#cfc9bc' } = {}) {
   for (let i = 0; i < n; i++) {
-    const depth = land + run * (n - 1 - i);
-    m.box(w, depth, top / n, { c, tint, at: [x, -depth / 2, (top * i) / n], open: i ? 'b' : '' });
+    const depth = land + run * (n - 1 - i), z = (top * i) / n;
+    m.box(w, depth, Math.max((top * (i + 1)) / n, foot) - z, { c, tint, at: [x, -depth / 2, z], open: i ? 'b' : '' });
   }
 }
 
@@ -157,8 +197,8 @@ export function railing(m, a, b, { h = 0.125, c = IRON, gap = 0.028, r = 0.003, 
 }
 
 /**
- * A painted timber balustrade from a to b between posts built elsewhere: two rails and square balusters.
- * The balusters face the right-hand side of a → b only (the outside of a veranda).
+ * A painted timber balustrade from a to b between posts built elsewhere: two rails and three-sided balusters
+ * with a flat face to the right-hand side of a → b (the outside of a veranda).
  */
 export function balustrade(m, a, b, { h = 0.115, c = 'trimWhite', gap = 0.034, low = 0.016 } = {}) {
   along(m, a, b, (len) => {
@@ -166,7 +206,7 @@ export function balustrade(m, a, b, { h = 0.115, c = 'trimWhite', gap = 0.034, l
     m.box(len, 0.01, 0.008, { c, at: [len / 2, 0, low] });
     const n = Math.max(2, Math.round(len / gap));
     for (let i = 1; i < n; i++) {
-      m.panel(0.008, h - low - 0.018, { c, g: 0.85, at: [(len * i) / n, -0.002, low + 0.008] });
+      m.rod([(len * i) / n, 0, low + 0.006], [(len * i) / n, 0, h - 0.008], 0.0046, { c, g: 0.85, sides: 3, phase: 90, smooth: false, capTop: false, capBottom: false });
     }
   });
 }
@@ -181,8 +221,8 @@ export function lowWall(m, a, b, { h = 0.1, th = 0.035, c = 'brick', tint, uv, c
   });
 }
 
-/** A square pier with a cap stone. */
-export function pier(m, at, { w = 0.05, h = 0.14, c = 'brick', tint, uv, cap = STONE } = {}) {
+/** A square pier with a cap stone, wide enough to stand 0.004 proud of the coping of a wall that ends in it. */
+export function pier(m, at, { w = 0.054, h = 0.14, c = 'brick', tint, uv, cap = STONE } = {}) {
   m.box(w, w, h, { c, tint, uv, at: [at[0], at[1], 0], open: 'b' });
   if (cap) m.box(w + 0.014, w + 0.014, 0.012, { ...cap, at: [at[0], at[1], h] });
 }
@@ -273,9 +313,8 @@ export function bike(m, { at, rz = 0, lean = 0, c = 'metalBlue' }) {
   m.group({ at, rz }, () => {
     m.group({ rx: lean }, () => {
       const R = 0.041, rear = [-0.064, 0, R], front = [0.066, 0, R], bb = [-0.012, 0, R + 0.004], seat = [-0.03, 0, 0.098], head = [0.046, 0, 0.1];
-      for (const hub of [rear, front]) {
-        for (const s of [1, -1]) m.lathe([[R - 0.006, 0], [R, 0]], { c: 'tyre', sides: 8, smooth: false, capTop: false, capBottom: false, at: [hub[0], s * 0.002, hub[2]], rx: s * 90 });
-      }
+      // A tyre is a closed ring, thin at the rim and 0.005 across the tread.
+      for (const hub of [rear, front]) m.lathe([[R - 0.006, 0], [R, -0.0025], [R, 0.0025], [R - 0.006, 0]], { c: 'tyre', sides: 8, smooth: false, capTop: false, capBottom: false, at: hub, rx: 90 });
       const tube = (a, b, r = 0.003) => m.rod(a, b, r, { c, sides: 3, capTop: false, capBottom: false });
       tube(bb, seat);
       tube(bb, head);
@@ -294,7 +333,7 @@ export function bench(m, { at, rz = 0, w = 0.175, tint = '#8a6244' }) {
   const o = { c: 'planks', tint, uv: { scale: 0.3 } };
   m.group({ at, rz }, () => {
     m.box(w, 0.05, 0.007, { ...o, at: [0, 0, 0.05] });
-    m.box(w, 0.007, 0.05, { ...o, at: [0, 0.026, 0.066], rx: -8 });
+    m.box(w, 0.007, 0.061, { ...o, at: [0, 0.026, 0.055], rx: -8 });
     for (const s of [-1, 1]) {
       m.box(0.008, 0.05, 0.05, { ...o, at: [s * (w / 2 - 0.014), 0, 0] });
       m.box(0.008, 0.008, 0.07, { ...o, at: [s * (w / 2 - 0.014), 0.027, 0.05] });
@@ -329,11 +368,12 @@ export function washing(m, a, b, { h = 0.215, post = 'metalLight', items = [['se
       m.cyl(0.005, h + 0.01, { c: post, sides: 5, at: [x, 0, 0] });
       m.rod([x, -0.04, h], [x, 0.04, h], 0.004, { c: post, sides: 4 });
     }
-    for (const y of [-0.035, 0.035]) m.rod([0, y, h + 0.002], [len, y, h + 0.002], 0.0012, { c: 'greyLight', sides: 3, capTop: false, capBottom: false });
+    // The lines are turned so that no side of them is parallel to the cloth folded over them.
+    for (const y of [-0.035, 0.035]) m.rod([0, y, h + 0.002], [len, y, h + 0.002], 0.0012, { c: 'greyLight', sides: 3, phase: 75, capTop: false, capBottom: false });
     let x = len * 0.12;
     items.forEach(([c, w, drop], i) => {
       const y = i % 2 ? 0.035 : -0.035;
-      m.group({ at: [x + w / 2, y, h + 0.002 - drop] }, () => sheet(m, w, drop, { c, g: [0.75, 1] }));
+      m.group({ at: [x + w / 2, y, h + 0.002 - drop] }, () => sheet(m, w, drop + 0.002, { c, g: [0.75, 1] }));
       x += w + len * 0.05;
     });
   });
@@ -360,22 +400,22 @@ export function shed(m, { at, rz = 0, w = 0.23, d = 0.29, h = 0.215, rise = 0.05
       }
     }
     m.box(0.09, 0.006, 0.195, { c: 'planks', tint: doorTint, uv: { rot: 90, scale: 0.4 }, at: [-0.03, -d / 2 - 0.003, 0.008] });
-    m.box(0.007, 0.004, 0.012, { c: 'metalBlack', at: [0.004, -d / 2 - 0.008, 0.1] });
+    m.box(0.007, 0.006, 0.012, { c: 'metalBlack', at: [0.004, -d / 2 - 0.008, 0.1] });
     m.box(0.06, 0.004, 0.06, { c: 'planks', tint: doorTint, at: [0.068, -d / 2 - 0.002, 0.105] });
-    m.panel(0.046, 0.046, { c: 'glassDark', at: [0.068, -d / 2 - 0.007, 0.112] });
+    m.panel(0.046, 0.046, { c: 'glassDark', at: [0.068, -d / 2 - 0.009, 0.112] });
   });
 }
 
 /** A wall lantern on a wall frame at x, z. */
 export function lantern(m, x, z) {
-  m.box(0.02, 0.03, 0.006, { c: IRON, at: [x, -0.015, z + 0.027] });
+  m.box(0.024, 0.032, 0.006, { c: IRON, at: [x, -0.016, z + 0.027] });
   m.box(0.014, 0.014, 0.027, { c: 'lampGlass', at: [x, -0.02, z] });
 }
 
 /** Small things fixed to a wall frame: a meter box, a garden tap. */
 export function meterBox(m, x, z) {
   m.box(0.05, 0.014, 0.065, { c: 'greyLight', at: [x, -0.007, z] });
-  m.panel(0.038, 0.05, { c: 'trimWhite', at: [x, -0.017, z + 0.008] });
+  m.panel(0.038, 0.05, { c: 'trimWhite', at: [x, -0.019, z + 0.008] });
 }
 export function tap(m, x, z) {
   m.pipe([[x, -0.004, z - 0.06], [x, -0.004, z], [x, -0.016, z], [x, -0.016, z - 0.008]], 0.003, { c: 'brass', sides: 4 });
@@ -384,7 +424,7 @@ export function tap(m, x, z) {
 /** An air-source heat pump on a wall frame, standing on the ground against the wall. */
 export function heatPump(m, x, z = 0.02) {
   m.box(0.115, 0.045, 0.09, { c: 'metalWhite', at: [x, -0.036, z + 0.01], bevel: 0.004 });
-  m.cyl(0.032, 0.003, { c: 'metalDark', sides: 10, rx: 90, at: [x - 0.018, -0.0585, z + 0.055] });
+  m.cyl(0.032, 0.007, { c: 'metalDark', sides: 10, rx: 90, at: [x - 0.018, -0.0565, z + 0.055] });
   for (const s of [-1, 1]) m.box(0.012, 0.045, 0.012, { c: 'greyDark', at: [x + s * 0.04, -0.036, z - 0.002] });
 }
 
@@ -397,7 +437,7 @@ export function waterButt(m, at, { c = 'metalGreen', tint = '#7f8f86' } = {}) {
 /** A rooflight lying on a slope: place it in a group turned to the slope (local y up the slope). */
 export function rooflight(m, w = 0.09, l = 0.12) {
   m.box(w, l, 0.012, { c: 'trimDark' });
-  m.decal(w - 0.016, l - 0.016, { c: 'glassDark', at: [0, 0, 0.015] });
+  m.decal(w - 0.016, l - 0.016, { c: 'glassDark', at: [0, 0, 0.017] });
 }
 
 /** A group lying on a roof slope that faces `facing` ('s' | 'n' | 'e' | 'w') at `pitch` degrees: local y runs up the slope. */
@@ -410,7 +450,7 @@ export function letterbox(m, at, { rz = 0, c = 'metalDark', post = 'woodGrey' } 
   m.group({ at, rz }, () => {
     m.box(0.012, 0.012, 0.13, { c: post, open: 'b' });
     m.box(0.036, 0.06, 0.03, { c, at: [0, 0, 0.13] });
-    m.panel(0.022, 0.004, { c: 'chrome', at: [0, -0.031, 0.148] });
+    m.panel(0.022, 0.004, { c: 'chrome', at: [0, -0.035, 0.145] });
   });
 }
 
@@ -423,19 +463,20 @@ export function cypress(m, x, y, { h = 0.44, r = 0.045, seed = 1 } = {}) {
 
 /** A small stone bowl fountain. */
 export function fountain(m, at, { r = 0.055 } = {}) {
-  m.lathe([[r * 0.6, 0], [r * 0.18, 0.018], [r * 0.16, 0.05], [r, 0.066], [r, 0.074], [r * 0.86, 0.074]], { ...STONE, sides: 8, at, capTop: false });
-  m.cyl(r * 0.87, 0.002, { c: 'water', tint: '#7fc4e6', sides: 8, at: [at[0], at[1], at[2] + 0.068], capBottom: false });
+  // The rim has an inner wall that goes down below the water.
+  m.lathe([[r * 0.6, 0], [r * 0.18, 0.018], [r * 0.16, 0.05], [r, 0.066], [r, 0.074], [r * 0.86, 0.074], [r * 0.86, 0.064]], { ...STONE, sides: 8, at, capTop: false });
+  m.cyl(r * 0.9, 0.002, { c: 'water', tint: '#7fc4e6', sides: 8, at: [at[0], at[1], at[2] + 0.068], capBottom: false });
   m.cyl(r * 0.12, 0.022, { ...STONE, sides: 6, at: [at[0], at[1], at[2] + 0.066] });
 }
 
-/** A timber pergola: posts along the front, a beam on them and one against the wall behind, rafters across. */
+/** A timber pergola: posts along the front, a beam on them and one against the wall behind (at y1), rafters across. */
 export function pergola(m, { x0, x1, y0, y1, h = 0.29, posts = 2, rafters = 7, tint = '#7a5a40' }) {
   const o = { c: 'planks', tint, uv: { scale: 0.3 } };
   for (let i = 0; i < posts; i++) m.box(0.02, 0.02, h, { ...o, uv: { scale: 0.3, rot: 90 }, at: [x0 + 0.02 + ((x1 - x0 - 0.04) * i) / (posts - 1), y0, 0], open: 'b' });
-  for (const y of [y0, y1 - 0.012]) m.bar([x0 - 0.03, y, h + 0.013], [x1 + 0.03, y, h + 0.013], 0.016, { ...o, d: 0.026 });
+  for (const y of [y0, y1 - 0.006]) m.bar([x0 - 0.03, y, h + 0.013], [x1 + 0.03, y, h + 0.013], 0.016, { ...o, d: 0.026 });
   for (let i = 0; i < rafters; i++) {
     const x = x0 + ((x1 - x0) * i) / (rafters - 1);
-    m.bar([x, y0 - 0.05, h + 0.037], [x, y1 - 0.004, h + 0.037], 0.012, { ...o, d: 0.022 });
+    m.bar([x, y0 - 0.05, h + 0.037], [x, y1 + 0.002, h + 0.037], 0.012, { ...o, d: 0.022 });
   }
 }
 

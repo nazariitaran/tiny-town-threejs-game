@@ -20,10 +20,10 @@ function suburbanB() {
       e: [
         { t: 'ribbon', x: -0.282, z: 0.015, w: 0.224, h: 0.29, n: 2, cells: [0, 3], ...DARK, sill: null },
         { x: 0.2, z: 0.11, w: 0.12, h: 0.17, cell: 2, ...DARK },
-        { fn: () => dpipe(m, 0.43, 0, H1 + LOW - 0.02, 0.066, 'metalDark') },
+        { fn: () => dpipe(m, 0.4, 0, H1 + LOW - 0.012, 0.066, 'metalDark') },
       ],
       n: [
-        { t: 'ribbon', x: -0.2, z: 0.012, w: 0.32, h: 0.28, n: 2, cells: [3, 0], ...DARK, sill: null },
+        { t: 'ribbon', x: -0.2, z: 0.015, w: 0.32, h: 0.277, n: 2, cells: [3, 0], ...DARK, sill: null },
         { t: 'ribbon', x: 0.22, z: 0.16, w: 0.24, h: 0.1, n: 2, cells: [2, 1], ...DARK },
       ],
       w: [],
@@ -31,7 +31,7 @@ function suburbanB() {
   });
   m.group({ at: [MX, MY, P] }, () => {
     m.side('s', W, D, () => {
-      const glass = { x: 0.14, z: 0.015, w: 0.3, h: 0.29 }, dr = { x: 0.03, z: 0, w: 0.12, h: 0.27 };
+      const glass = { x: 0.128, z: 0.015, w: 0.276, h: 0.29 }, dr = { x: 0.03, z: 0, w: 0.12, h: 0.27 };
       m.group({ at: [0.19, 0, 0] }, () => {
         wall(m, 0.54, H1, [glass], render);
         fill(m, { t: 'ribbon', ...glass, n: 2, cells: [3, 0], ...DARK, sill: null });
@@ -43,7 +43,7 @@ function suburbanB() {
         m.box(0.012, 0.01, 0.05, { c: 'lampGlass', at: [-0.07, -0.005, 0.19] });
         m.box(0.045, 0.012, 0.03, { c: 'metalDark', at: [-0.13, -0.006, 0.13] });
       });
-      m.box(0.34, 0.12, 0.022, { c: 'concrete', tint: '#c9c6bf', at: [-0.26, -0.06, -P], open: 'b' });
+      m.box(0.34, 0.12, 0.026, { c: 'concrete', tint: '#c9c6bf', at: [-0.26, -0.06, -P], open: 'b' });
     });
   });
 
@@ -66,20 +66,20 @@ function suburbanB() {
     },
   });
   function fillStrip(mm) {
-    for (const x of [-0.2, 0.0, 0.2]) mm.panel(0.17, 0.07, { c: 'window', uv: { fit: 1 }, at: [x, -0.003, 0.34] });
-    mm.frame(0.6, 0.086, 0.008, 0.006, { c: 'trimDark', at: [0, 0, 0.332] });
+    for (const x of [-0.2, 0.0, 0.2]) mm.panel(0.17, 0.07, { c: 'window', uv: { fit: 1 }, at: [x, -0.004, 0.34] });
+    mm.frame(0.6, 0.086, 0.008, 0.008, { c: 'trimDark', at: [0, 0, 0.332] });
   }
-  m.box(W + 0.004, D2 + 0.004, 0.02, { c: 'metalDark', at: [MX, Y2, Z2 - 0.01] });
+  m.box(W + 0.008, D2 + 0.008, 0.02, { c: 'metalDark', at: [MX, Y2, Z2 - 0.01] });
   const pitch = Math.atan2(HIGH - LOW, W), over = 0.06;
-  m.group({ at: [MX, Y2, Z2 + (LOW + HIGH) / 2 + 0.024], ry: (pitch * 180) / Math.PI }, () => {
+  m.group({ at: [MX, Y2, Z2 + (LOW + HIGH) / 2 + 0.019], ry: (pitch * 180) / Math.PI }, () => {
     const A = (W / 2 + over) / Math.cos(pitch), B = D2 / 2 + over;
     slab(m, [[-A, -B, 0], [A, -B, 0], [A, B, 0], [-A, B, 0]], { c: 'seam', tint: ZINC, uv: { rot: 90, scale: 0.6 }, th: 0.022, edge: 'metalDark', under: 'trimDark' });
     m.rod([A + 0.008, -B, -0.016], [A + 0.008, B, -0.016], 0.009, { c: 'metalDark', sides: 5 });
     // Solar array, a roof window and a flue.
-    m.box(0.4, 0.44, 0.008, { c: 'metalMid', at: [-0.2, -0.16, 0.004] });
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.decal(0.122, 0.208, { c: 'glassDark', at: [-0.2 + (i - 1) * 0.13, -0.16 + (j - 0.5) * 0.216, 0.0155], g: 0.2 });
+    m.box(0.4, 0.44, 0.012, { c: 'metalMid', at: [-0.2, -0.16, 0] });
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.decal(0.122, 0.208, { c: 'glassDark', at: [-0.2 + (i - 1) * 0.13, -0.16 + (j - 0.5) * 0.216, 0.016], g: 0.2 });
     m.box(0.1, 0.14, 0.012, { c: 'metalDark', at: [0.2, 0.22, 0] });
-    m.decal(0.08, 0.12, { c: 'glassDark', at: [0.2, 0.22, 0.0155] });
+    m.decal(0.08, 0.12, { c: 'glassDark', at: [0.2, 0.22, 0.016] });
     m.cyl(0.013, 0.09, { c: 'metalLight', sides: 8, at: [-0.34, 0.3, 0] });
     m.cyl(0.02, 0.008, { c: 'metalLight', sides: 8, at: [-0.34, 0.3, 0.09] });
   });
@@ -94,13 +94,17 @@ function suburbanB() {
       w: [{ t: 'door', x: 0.12, z: GROUND + 0.006, w: 0.105, h: 0.255, c: 'doorBlack', frame: 'trimDark', light: null, panels: [1, 1] }],
     },
   });
-  m.box(GW - 0.04, GD - 0.04, 0.02, { c: 'gravel', tint: '#8f9a66', at: [GX, GY, GH - 0.035], uv: { scale: 0.7 } });
+  m.box(GW - 0.016, GD - 0.04, 0.02, { c: 'gravel', tint: '#8f9a66', at: [GX + 0.012, GY, GH - 0.035], uv: { scale: 0.7 } });
+  const ix = GX - GW / 2 + 0.03, ex = GX + GW / 2, iy = GD / 2 - 0.03, rz0 = GH - 0.015, rz1 = GH - 0.004;
+  m.quad([ex, GY - iy, rz0], [ix, GY - iy, rz0], [ix, GY - iy, rz1], [ex, GY - iy, rz1], { ...render, g: 0.6 });
+  m.quad([ix, GY + iy, rz0], [ex, GY + iy, rz0], [ex, GY + iy, rz1], [ix, GY + iy, rz1], { ...render, g: 0.6 });
+  m.quad([ix, GY - iy, rz0], [ix, GY + iy, rz0], [ix, GY + iy, rz1], [ix, GY - iy, rz1], { ...render, g: 0.6 });
   for (const [x, y, w, d] of [[0, -GD / 2 + 0.014, GW + 0.012, 0.04], [0, GD / 2 - 0.014, GW + 0.012, 0.04], [-GW / 2 + 0.014, 0, 0.04, GD - 0.056]]) {
     m.box(w, d, 0.012, { c: 'metalDark', at: [GX + x, GY + y, GH - 0.004] });
   }
   for (const [x, y, s] of [[-0.12, -0.2, 1], [0.1, -0.05, 2], [-0.08, 0.2, 3], [0.12, 0.24, 4], [0.02, -0.25, 5]]) shrub(m, GX + x, GY + y, 0.03, { cell: s % 2 ? 1 : 3, seed: s, cards: 4, z: GH - 0.03, tall: 0.5, dark: '#8a9a68' });
   m.box(0.12, 0.16, 0.03, { c: 'metalLight', at: [GX - 0.02, GY + 0.06, GH - 0.02] });
-  m.decal(0.1, 0.14, { c: 'glassDark', at: [GX - 0.02, GY + 0.06, GH + 0.0135] });
+  m.decal(0.1, 0.14, { c: 'glassDark', at: [GX - 0.02, GY + 0.06, GH + 0.014] });
 
   // Front: a paved drive and path, a gravel bed with clipped balls and slim firs, a bike by the door.
   pad(m, GX - 0.19, -1, GX + 0.19, GY - GD / 2 + 0.01, { c: 'paving', tint: '#b7b5ae', uv: { scale: 1.2 } });
@@ -109,12 +113,12 @@ function suburbanB() {
   for (const [x, y, r, s] of [[0.36, -0.5, 0.055, 1], [0.52, -0.42, 0.045, 2], [0.66, -0.52, 0.06, 3]]) shrub(m, x, y, r, { cell: 1, seed: s, cards: 8, dark: '#7f9a6c', light: '#e2edc0' });
   conifer(m, 0.8, -0.4, 0.3, { seed: 2, r: 0.045 });
   m.box(0.5, 0.09, 0.07, { c: 'metal', tint: '#8f5f3f', at: [0.6, -0.9, 0], open: 'b' });
-  m.decal(0.48, 0.07, { c: 'soil', tint: '#7a5f4a', at: [0.6, -0.9, 0.0735] });
+  m.decal(0.48, 0.07, { c: 'soil', tint: '#7a5f4a', at: [0.6, -0.9, 0.074] });
   for (const [x, s] of [[0.42, 4], [0.54, 5], [0.66, 6], [0.78, 7]]) shrub(m, x, -0.9, 0.04, { cell: s % 2 ? 0 : 3, seed: s, cards: 5, z: 0.07 });
   bike(m, 0.3, -0.36, 8);
 
   // Back: a cedar deck with loungers, raised vegetable boxes, a heat pump and bins.
-  m.box(0.62, 0.34, 0.045, { c: 'planks', tint: '#a9855f', at: [0.36, 0.72, 0], open: 'b', uv: { scale: 0.5 } });
+  m.box(0.62, 0.35, 0.045, { c: 'planks', tint: '#a9855f', at: [0.36, MY + D / 2 + 0.175, 0], open: 'b', uv: { scale: 0.5 } });
   for (const x of [0.2, 0.36]) {
     m.box(0.07, 0.2, 0.012, { c: 'woodLight', at: [x, 0.74, 0.075] });
     m.box(0.07, 0.075, 0.012, { c: 'woodLight', at: [x, 0.845, 0.085], rx: 35 });
@@ -122,12 +126,12 @@ function suburbanB() {
   }
   for (const y of [0.62, 0.82]) {
     m.box(0.3, 0.13, 0.055, { c: 'planks', tint: '#9a7b5a', at: [-0.42, y, 0], open: 'b', uv: { scale: 0.4 } });
-    m.decal(0.28, 0.11, { c: 'soil', tint: '#6f5645', at: [-0.42, y, 0.0585] });
+    m.decal(0.28, 0.11, { c: 'soil', tint: '#6f5645', at: [-0.42, y, 0.059] });
     for (let i = 0; i < 4; i++) shrub(m, -0.52 + i * 0.068, y, 0.026, { cell: y > 0.7 ? 0 : 1, seed: i + y * 10, cards: 3, z: 0.055, light: '#dff0b8' });
   }
-  m.group({ at: [MX + W / 2 + 0.03, MY + 0.3, GROUND] }, () => {
-    m.box(0.05, 0.12, 0.1, { c: 'metalWhite' });
-    m.cyl(0.036, 0.003, { c: 'metalDark', sides: 10, at: [0.0255, 0, 0.05], ry: 90 });
+  m.group({ at: [MX + W / 2 + 0.03, MY + 0.3, 0] }, () => {
+    m.box(0.05, 0.12, GROUND + 0.1, { c: 'metalWhite', open: 'b' });
+    m.cyl(0.036, 0.004, { c: 'metalDark', sides: 10, at: [0.025, 0, GROUND + 0.05], ry: 90 });
   });
   bin(m, -0.68, 0.3, 'metalDark', 90);
   bin(m, -0.68, 0.41, 'metalBlue', 90);

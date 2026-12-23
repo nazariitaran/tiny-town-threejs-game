@@ -52,7 +52,7 @@ function suburbanD() {
   for (const s of [-1, 1]) {
     m.box(0.05, 0.05, 0.125, { c: 'brickDark', at: [PX + s * 0.125, FY - PD + 0.025, 0.03], open: 'b' });
     m.box(0.062, 0.062, 0.012, { ...STONE, at: [PX + s * 0.125, FY - PD + 0.025, 0.155] });
-    post(m, PX + s * 0.125, FY - PD + 0.025, 0.167, P + 0.3, { c: 'trimCream', w: 0.02 });
+    post(m, PX + s * 0.125, FY - PD + 0.025, 0.167, P + 0.29, { c: 'trimCream', w: 0.02 });
   }
   m.box(0.29, 0.016, 0.02, { c: 'trimCream', at: [PX, FY - PD + 0.025, P + 0.29] });
   roof(m, { type: 'gable', w: 0.28, d: PD, rise: 0.095, c: 'slate', tint: SLATE, at: [PX, FY - PD / 2, P + 0.31], over: 0.025, overEnd: 0.02, trim: 'trimCream', gutter: null });
@@ -63,23 +63,24 @@ function suburbanD() {
   // Double garage, set back, its hipped roof running into the house wall.
   const GW = 0.74, GD = 0.66, GH = 0.335, GX = MX + W / 2 + GW / 2, GY = FY + 0.06 + GD / 2;
   m.box(GW, GD - 0.02, P, { c: 'stone', at: [GX + 0.012, GY + 0.022, 0], open: 'b' });
+  const G0 = GROUND;
   block(m, {
-    w: GW, d: GD, h: GH, at: [GX, GY, GROUND], mat: brick, skip: 'w',
+    w: GW, d: GD, h: G0 + GH, at: [GX, GY, 0], mat: brick, skip: 'w',
     sides: {
       s: [
-        { t: 'garage', x: 0, z: 0, w: 0.58, h: 0.27, tint: '#f1e8d6', frame: 'trimCream', lights: 6, head: HEAD },
-        { fn: () => { lantern(m, -0.33, 0.2); lantern(m, 0.33, 0.2); } },
+        { t: 'garage', x: 0, z: G0, w: 0.58, h: 0.27, tint: '#f1e8d6', frame: 'trimCream', lights: 6, head: HEAD },
+        { fn: () => { lantern(m, -0.33, G0 + 0.2); lantern(m, 0.33, G0 + 0.2); } },
       ],
-      e: [{ x: -0.08, z: 0.13, w: 0.14, h: 0.13, cell: 1, bars: [1, 1], head: HEAD, sill: STONE }, { fn: () => dpipe(m, 0.3, 0, GH - 0.04, 0.052, 'metalBlack') }],
-      n: [{ t: 'door', x: -0.2, z: 0.016, w: 0.105, h: 0.255, c: 'doorBlack', light: null, head: HEAD }],
+      e: [{ x: -0.08, z: G0 + 0.13, w: 0.14, h: 0.13, cell: 1, bars: [1, 1], head: HEAD, sill: STONE }, { fn: () => dpipe(m, 0.3, 0, G0 + GH - 0.034, 0.052, 'metalBlack') }],
+      n: [{ t: 'door', x: -0.2, z: P, w: 0.105, h: 0.255, c: 'doorBlack', light: null, head: HEAD }],
     },
   });
   roof(m, { type: 'hip', w: GW + 0.7, d: GD, rise: 0.2, c: 'slate', tint: SLATE, at: [GX - 0.35, GY, GROUND + GH], over: 0.045, trim: 'trimCream', gutter: 'metalBlack' });
 
   // Front: an asphalt drive edged in setts, a paved path, clipped hedges and two cones in pots.
   const DY = GY - GD / 2;
-  pad(m, GX - 0.31, -1, GX + 0.31, DY + 0.01, { c: 'asphalt', tint: '#5d6068' });
-  pad(m, GX - 0.35, -1, GX - 0.31, DY - 0.02, { c: 'cobble', tint: '#bdb6a8', uv: { scale: 0.5 } }, 0.003);
+  pad(m, GX - 0.31, -1, GX + 0.31, DY + 0.03, { c: 'asphalt', tint: '#5d6068' });
+  pad(m, GX - 0.35, -1, GX - 0.31, DY - 0.02, { c: 'cobble', tint: '#bdb6a8', uv: { scale: 0.5 } }, 0.004);
   pad(m, PX - 0.07, -1, PX + 0.07, FY - PD - 0.01, { c: 'paving', tint: '#cfc6b3', uv: { scale: 0.5 } }, 0.002);
   hedge(m, [-0.9, -0.92], [PX - 0.12, -0.92], { h: 0.11, seed: 2 });
   for (const s of [-1, 1]) {
@@ -93,10 +94,10 @@ function suburbanD() {
 
   // Back: a greenhouse on a brick base, a log store against the garage, a bench on a small terrace.
   greenhouse(m, 0.42, 0.76);
-  m.group({ at: [GX - 0.2, GY + GD / 2 + 0.045, GROUND - 0.005] }, () => {
+  m.group({ at: [GX - 0.23, GY + GD / 2 + 0.045, GROUND - 0.005] }, () => {
     m.box(0.2, 0.07, 0.11, { c: 'bark', tint: '#c9b79d', uv: { scale: 0.3 }, open: 'b' });
     m.quad([-0.11, -0.045, 0.125], [0.11, -0.045, 0.125], [0.11, 0.045, 0.14], [-0.11, 0.045, 0.14], { c: 'shingle', tint: '#5a5550' });
-    for (const s of [-1, 1]) post(m, s * 0.1, 0.04, 0, 0.135, { c: 'woodDark', w: 0.012 });
+    for (const s of [-1, 1]) post(m, s * 0.098, 0.036, 0, 0.133, { c: 'woodDark', w: 0.012 });
   });
   pad(m, MX - 0.3, MY + D / 2, MX + 0.36, 0.93, { c: 'paving', tint: '#c4bcab' }, 0.001);
   m.group({ at: [MX - 0.12, 0.86, GROUND] }, () => {
@@ -121,14 +122,15 @@ function greenhouse(m, x, y) {
       const end = [[s * (w / 2 - 0.006), -d / 2 + 0.006, eave], [s * (w / 2 - 0.006), d / 2 - 0.006, eave], [s * (w / 2 - 0.006), 0, ridge]];
       m.poly(s > 0 ? end : end.slice().reverse(), glass);
       m.bar([-w / 2, s * d / 2, eave], [w / 2, s * d / 2, eave], 0.012, { c: bar });
+      // Glazing bars straddle the glass, 0.004 proud on either side of it.
       for (let i = 0; i <= 4; i++) {
-        const px = -w / 2 + 0.005 + (i / 4) * (w - 0.01);
-        m.bar([px, s * (d / 2 - 0.002), base], [px, s * (d / 2 - 0.002), eave], 0.008, { c: bar });
-        m.bar([px, s * (d / 2 - 0.002), eave], [px, 0, ridge + 0.002], 0.008, { c: bar });
+        const px = -w / 2 + 0.006 + (i / 4) * (w - 0.012);
+        m.bar([px, s * (d / 2 - 0.006), base], [px, s * (d / 2 - 0.006), eave], 0.008, { c: bar });
+        m.bar([px, s * (d / 2 - 0.006), eave], [px, 0, ridge], 0.008, { c: bar });
       }
     }
     m.bar([-w / 2, 0, ridge + 0.003], [w / 2, 0, ridge + 0.003], 0.012, { c: bar });
-    m.frame(0.085, 0.19, 0.008, 0.005, { c: bar, at: [-w / 2 + 0.004, 0, 0.012], rz: -90 });
+    m.frame(0.085, 0.19, 0.008, 0.005, { c: bar, at: [-w / 2 + 0.001, 0, 0.012], rz: -90 });
   });
 }
 

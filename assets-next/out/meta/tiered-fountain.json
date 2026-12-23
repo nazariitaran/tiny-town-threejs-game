@@ -16,6 +16,7 @@
   "tris": 1090,
   "culled": 110,
   "source": 1200,
+  "overlaps": 0,
   "materials": [
    "concrete",
    "paving",

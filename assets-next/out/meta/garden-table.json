@@ -13,9 +13,10 @@
  "notes": "An A-frame pine picnic table with its two attached benches, laid for lunch: a red cloth across the middle, a jug of lemonade with two glasses and a wicker basket with a loaf.",
  "source": "models/garden/furniture.js",
  "stats": {
-  "tris": 447,
-  "culled": 95,
-  "source": 526,
+  "tris": 487,
+  "culled": 135,
+  "source": 606,
+  "overlaps": 0,
   "materials": [
    "fabric",
    "planks",
@@ -40,7 +41,7 @@
   "wire": "renders/garden-table/wire.png"
  },
  "exported": {
-  "triangles": 447,
+  "triangles": 487,
   "degenerate": 0
  }
 }

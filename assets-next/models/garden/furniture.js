@@ -3,6 +3,8 @@ import { leafMass } from 'kit/flora.js';
 import { ring, polar, spray, inlay, dropFace, holed } from 'models/garden/_lib.js';
 
 const OAK = '#b98b5e', TEAK = '#a87a50', PINE = '#c2a274', DARK = '#8a6244';
+// The shadowed joint between two boards laid side by side.
+const JOINT = '#4a3a2a';
 
 /**
  * A timber board along x in the 'planks' texture: w long, d across, th thick, its top at `top`. The grain is
@@ -47,7 +49,7 @@ function planter() {
 
 function bench() {
   const m = new Mesh();
-  const W = 0.22, EX = 0.098, TH = 0.004;
+  const W = 0.22, EX = 0.098, TH = 0.004, SEAT = 0.0555;
   // A cast-iron end drawn from the side (y, z): curved legs, the seat rail and a back that leans.
   const end = [[-0.034, 0], [-0.027, 0], [-0.029, 0.022], [-0.026, 0.04], [-0.021, 0.0455], [0.019, 0.0455], [0.025, 0.032], [0.031, 0], [0.038, 0],
     [0.033, 0.032], [0.0315, 0.052], [0.047, 0.102], [0.0415, 0.1035], [0.0265, 0.0515], [-0.031, 0.0515], [-0.0345, 0.04], [-0.0365, 0.022]];
@@ -58,8 +60,8 @@ function bench() {
     m.pipe([[x, 0.038, 0.083], [x, 0.004, 0.0815], [x, -0.024, 0.0805], [x, -0.0325, 0.077], [x, -0.0345, 0.07], [x, -0.0315, 0.062], [x, -0.03, 0.05]], 0.0027, { c: 'metalBlack', sides: 5 });
   }
   m.rod([-EX, 0.022, 0.03], [EX, 0.022, 0.03], 0.0018, { c: 'metalBlack', sides: 4 });
-  // Seat slats on the rails, back slats on the leaning uprights.
-  [-0.0255, -0.0125, 0.0005, 0.0135].forEach((y, i) => board(m, W, 0.011, 0.0036, [0, y, 0], 0.0552, TEAK, i + 1));
+  // Seat slats on the rails (0.004 thick, so their tops clear the rails by as much), back slats on the leaning uprights.
+  [-0.0255, -0.0125, 0.0005, 0.0135].forEach((y, i) => board(m, W, 0.0104, 0.004, [0, y, 0], SEAT, TEAK, i + 1));
   const A = [0.0265, 0.0515], B = [0.0415, 0.1035], lean = (Math.atan2(B[0] - A[0], B[1] - A[1]) * 180) / Math.PI;
   // Each slat is let 0.0006 into the uprights and stands 0.004 proud of them; the plaque is set into the top one.
   const SD = 0.0046, SH = 0.0115, FRONT = -0.0052, cs = Math.cos((lean * Math.PI) / 180), sn = Math.sin((lean * Math.PI) / 180);
@@ -75,15 +77,15 @@ function bench() {
     });
   });
   // Someone's morning paper and a coffee; the print is part of the paper's top.
-  m.group({ at: [-0.05, -0.007, 0.0552], rz: 12 }, () => {
+  m.group({ at: [-0.05, -0.007, SEAT], rz: 12 }, () => {
     m.box(0.03, 0.021, 0.004, { c: 'chalk', open: 't' });
     inlay(m, [-0.015, -0.0105, 0.015, 0.0105], 0.004, { c: 'chalk' }, [
       { r: [-0.012, 0.0025, 0.012, 0.0085], c: 'greyDark' },
       { r: [-0.012, -0.008, -0.001, 0], c: 'greyMid' },
     ]);
   });
-  m.cyl(0.0042, 0.0115, { c: 'cream', r2: 0.0052, sides: 7, at: [0.058, -0.012, 0.0552] });
-  m.cyl(0.0056, 0.0018, { c: 'trimDark', sides: 7, at: [0.058, -0.012, 0.0667] });
+  m.cyl(0.0042, 0.0115, { c: 'cream', r2: 0.0052, sides: 7, at: [0.058, -0.012, SEAT] });
+  m.cyl(0.0056, 0.0018, { c: 'trimDark', sides: 7, at: [0.058, -0.012, SEAT + 0.0115] });
   return m;
 }
 
@@ -91,6 +93,8 @@ function longBench() {
   const m = new Mesh();
   const LEN = 0.3, TOP = 0.055, TH = 0.0055, LX = 0.112;
   [-0.0158, 0, 0.0158].forEach((y, i) => board(m, LEN, 0.0146, TH, [0, y, 0], TOP, OAK, i + 4, { bevel: 0.0008 }));
+  // The joints between the planks are closed at the foot of their chamfers: nothing shows through.
+  for (const y of [-0.0079, 0.0079]) board(m, LEN - 0.0016, 0.0012, TH - 0.0008, [0, y, 0], TOP - 0.0008, JOINT, 9);
   // Slab ends with an arched foot, tied by a stretcher whose tenons come through.
   const leg = [[-0.021, 0], [-0.012, 0], [-0.0085, 0.031], [0.0085, 0.031], [0.012, 0], [0.021, 0], [0.019, TOP - TH], [-0.019, TOP - TH]];
   for (const sx of [-1, 1]) m.sweep(leg, 0.0075, { c: 'planks', tint: DARK, uv: { rot: 90, scale: 1.2 }, rz: 90, at: [sx * LX, 0, 0] });
@@ -141,8 +145,12 @@ function gardenTable() {
   const LEN = 0.23, TOP = 0.095, SEAT = 0.055, TH = 0.0048, LX = 0.083, T = PINE;
   // The cloth lies across the middle of the top, edge to edge: the boards have no top face under it.
   const CX = 0.03, CW = 0.085, CD = 2 * (0.036 + 0.0084), CLOTH = 0.0012, Z = TOP + CLOTH;
-  for (let i = 0; i < 5; i++) board(m, LEN, 0.0168, TH, [0, (i - 2) * 0.018, 0], TOP, T, i + 1, { cut: [CX - CW / 2, CX + CW / 2] });
+  const under = { cut: [CX - CW / 2, CX + CW / 2] };
+  for (let i = 0; i < 5; i++) board(m, LEN, 0.0168, TH, [0, (i - 2) * 0.018, 0], TOP, T, i + 1, under);
   for (const sy of [-1, 1]) for (let i = 0; i < 2; i++) board(m, LEN, 0.0168, TH, [0, sy * (0.078 + i * 0.018), 0], SEAT, T, 7 + i + sy);
+  // The joints between the boards are closed with a dark strip level with them: nothing shows through.
+  for (let i = 0; i < 4; i++) board(m, LEN, 0.0012, TH, [0, (i - 1.5) * 0.018, 0], TOP, JOINT, 11, under);
+  for (const sy of [-1, 1]) board(m, LEN, 0.0012, TH, [0, sy * 0.087, 0], SEAT, JOINT, 12);
   const frame = { c: 'planks', tint: '#a88a62', uv: { scale: 1.6, off: [0.2, 0.05] } };
   for (const sx of [-1, 1]) {
     const x = sx * LX;

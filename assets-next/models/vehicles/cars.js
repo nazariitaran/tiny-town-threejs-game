@@ -1,5 +1,5 @@
 import { text } from 'kit/real.js';
-import { makeCar, mirrors, plate, handles } from 'models/vehicles/_lib.js';
+import { makeCar, mirrors, plate, handles, FLAT_LIFT } from 'models/vehicles/_lib.js';
 
 const GLASS = ['carGlass', [0, 0.4], '#a9b4bd'];
 const TAIL = ['taillight', undefined, '#c8b4b4'];
@@ -114,9 +114,9 @@ function saloon(paint, taxi) {
   if (taxi) {
     // Roof sign and door lettering.
     m.group({ at: [0, 0.02, 0.1765] }, () => {
-      m.box(0.07, 0.022, 0.004, { c: 'carTrim' });
-      m.box(0.062, 0.016, 0.016, { c: 'white', at: [0, 0, 0.004] });
-      for (const rz of [0, 180]) m.group({ rz }, () => m.group({ at: [0, -0.008, 0.0075] }, () => text(m, 'TAXI', { h: 0.0095, c: 'black' })));
+      m.box(0.07, 0.022, 0.005, { c: 'carTrim' });
+      m.box(0.062, 0.016, 0.015, { c: 'white', at: [0, 0, 0.005] });
+      for (const rz of [0, 180]) m.group({ rz }, () => m.group({ at: [0, -0.008, 0.008] }, () => text(m, 'TAXI', { h: 0.0095, c: 'black' })));
     });
     for (const s of [-1, 1]) {
       m.group({ at: [s * 0.1078, -0.02, 0.066], rz: s * 90 }, () => text(m, 'TAXI', { h: 0.018, c: 'black' }));
@@ -160,16 +160,19 @@ function van() {
     },
   });
   const { m } = car;
+  const DOOR = 0.086, GRIP = 0.064;
   car.line(-0.09, 0, 2);
   car.line(-0.007, 0, 2);
-  car.line(0.086, 0, 3);
+  car.line(DOOR, 0, 3);
   car.across('carTrim', -0.137, -0.132, 5, 7);
-  handles(car, [-0.03, 0.064], { c: 'carTrim' });
+  handles(car, [-0.03, GRIP], { c: 'carTrim' });
   mirrors(car, -0.098, { c: 'carTrim', dz: 0.006 });
 
-  // Livery: a stripe along the load bay under the company name.
-  car.strip('carTeal', 2, -0.002, 0.224, 0.5, 0.92, { off: 0.003 });
-  car.strip('carOrange', 2, -0.002, 0.224, 0.3, 0.5, { off: 0.003 });
+  // Livery: a stripe along the load bay under the company name. It lies in the same layer as the sliding
+  // door's shut line and handle, so it is laid in pieces round them.
+  const d0 = DOOR - 0.0009, d1 = DOOR + 0.0009, g0 = GRIP, g1 = GRIP + 0.017;
+  for (const [y0, y1, v0, v1] of [[-0.002, g0, 0.5, 0.92], [g0, g1, 0.5, 0.72], [g0, g1, 0.82, 0.92], [g1, d0, 0.5, 0.92], [d1, 0.224, 0.5, 0.92]]) car.strip('carTeal', 2, y0, y1, v0, v1);
+  for (const [y0, y1] of [[-0.002, d0], [d1, 0.224]]) car.strip('carOrange', 2, y0, y1, 0.3, 0.5);
   for (const s of [-1, 1]) {
     m.group({ at: [s * 0.1125, 0.155, 0.16], rz: s * 90, rx: -3.7 }, () => text(m, 'TINY POST', { h: 0.016, c: 'carTeal' }));
   }
@@ -178,9 +181,9 @@ function van() {
   car.rear(() => {
     plate(m, 0.062, { c: 'paintYellow' });
     // Twin doors: a centre gap, glazing, handles.
-    m.panel(0.003, 0.17, { c: 'carTrim', at: [0, -0.003, 0.08], g: 0.5 });
-    for (const s of [-1, 1]) m.panel(0.07, 0.056, { c: 'carGlass', g: [0.1, 0.4], tint: '#a9b4bd', at: [s * 0.046, -0.003, 0.165] });
-    m.panel(0.014, 0.005, { c: 'carTrim', at: [0.012, -0.003, 0.125] });
+    m.panel(0.003, 0.17, { c: 'carTrim', at: [0, -FLAT_LIFT, 0.08], g: 0.5 });
+    for (const s of [-1, 1]) m.panel(0.07, 0.056, { c: 'carGlass', g: [0.1, 0.4], tint: '#a9b4bd', at: [s * 0.046, -FLAT_LIFT, 0.165] });
+    m.panel(0.014, 0.005, { c: 'carTrim', at: [0.012, -FLAT_LIFT, 0.125] });
   });
   return m;
 }

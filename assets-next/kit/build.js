@@ -114,33 +114,158 @@ for (const [el, count] of [[9, 16], [20, 16], [34, 12], [48, 10], [62, 8], [78, 
     EYES.push([Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)]);
   }
 }
-// The hidden-face test: elevations a wall is also seen from head on; how far inside a face's outline it
-// looks, how far apart and at most how often along one edge; the spacing and size of the grid over its inside;
-// how close over a point a covering part counts as lying on it.
+// The hidden-face test. A wall is also seen from head on, at these elevations. Points a hair inside the
+// outline: how far inside, how far apart and at most how many along one edge. Lines across the face: how far
+// apart the points on a line and the lines are, and at most how many of each.
 const CULL_FRONT = [12, 35, 60];
 const CULL_RIM = 0.0012;
-const CULL_STEP = 0.012;
-const CULL_MAX = 24;
-const CULL_GRID = 0.03;
-const CULL_GRID_MAX = 10;
-const CULL_LID = 0.0015;
+const CULL_RIM_STEP = 0.02;
+const CULL_RIM_MAX = 16;
+const CULL_SCAN = 0.005;
+const CULL_SCAN_MAX = 80;
+const CULL_LINES = 0.04;
+const CULL_LINES_MAX = 8;
+
+// Two faces lying in one plane and facing the same way flicker where they overlap: no renderer can tell which
+// is in front. Planes this close count as one; a smaller overlap than CUT_MIN is two faces that only touch.
+const SAME_PLANE = 2e-5;
+const CUT_MIN = 2e-7;
+const CUT_EDGE = 1e-7;
+
+const area2 = (q) => {
+  let a = 0;
+  for (let i = 0; i < q.length; i++) {
+    const b = q[(i + 1) % q.length];
+    a += q[i].x * b.y - b.x * q[i].y;
+  }
+  return a / 2;
+};
+const mix = (a, b, s) => (a === null || a === undefined ? a : a.map((x, i) => x + (b[i] - x) * s));
+// The part of a 2D polygon on the left (keep > 0) or the right of the line a → b; corners carry their attributes.
+function clipHalf(poly, a, b, keep) {
+  const ex = b.x - a.x, ey = b.y - a.y, len = Math.hypot(ex, ey) || 1;
+  const dist = poly.map((q) => (keep * (ex * (q.y - a.y) - ey * (q.x - a.x))) / len);
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const j = (i + 1) % poly.length;
+    if (dist[i] >= -CUT_EDGE) out.push(poly[i]);
+    if ((dist[i] > CUT_EDGE && dist[j] < -CUT_EDGE) || (dist[i] < -CUT_EDGE && dist[j] > CUT_EDGE)) {
+      const t = dist[i] / (dist[i] - dist[j]), q = poly[i], r = poly[j];
+      out.push({ x: q.x + (r.x - q.x) * t, y: q.y + (r.y - q.y) * t, p: mix(q.p, r.p, t), t: q.t + (r.t - q.t) * t, uv: mix(q.uv, r.uv, t), n: q.n ? V.norm(mix(q.n, r.n, t)) : null });
+    }
+  }
+  return out;
+}
+
+// Two small flat-painted faces in one swatch, tint and shade look the same whichever wins (crossing glazing
+// bars): cutting them would only add triangles. Larger ones are shaded differently enough to show.
+const SAME_LOOK_AREA = 0.0015;
+const mean = (t) => t.reduce((a, x) => a + x, 0) / t.length;
+const sameLook = (f, g) => f.mat === PALETTE && f.sw === g.sw && Math.max(f.area, g.area) < SAME_LOOK_AREA && Math.abs(mean(f.t) - mean(g.t)) < 0.1 && (f.tint || []).join() === (g.tint || []).join();
+
+/**
+ * Where two faces lie in one plane facing the same way, the one built later stays whole and its outline is
+ * cut out of the earlier one (a sill out of the floor of its opening, a step out of the plinth it lands on).
+ * Returns the new list of faces and how many were cut.
+ */
+export function cutCoplanar(polys) {
+  const takes = (f) => !(MATERIALS[f.mat] && MATERIALS[f.mat].cutout);
+  // Faces by direction, on two staggered grids so that equal normals always share a cell of one of them.
+  const cells = new Map();
+  polys.forEach((f, i) => {
+    if (!takes(f)) return;
+    for (const shift of [0, 0.5]) {
+      const key = `${shift}|${Math.floor(f.fn[0] * 50 + shift)},${Math.floor(f.fn[1] * 50 + shift)},${Math.floor(f.fn[2] * 50 + shift)}`;
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(i);
+    }
+  });
+  const height = polys.map((f) => V.dot(f.fn, f.p[0]));
+  const cutters = new Map();
+  for (const list of cells.values()) {
+    list.sort((a, b) => height[a] - height[b]);
+    for (let x = 0; x < list.length; x++) {
+      for (let y = x + 1; y < list.length && height[list[y]] - height[list[x]] <= 2 * SAME_PLANE; y++) {
+        const i = Math.min(list[x], list[y]), j = Math.max(list[x], list[y]);
+        if (V.dot(polys[i].fn, polys[j].fn) < 1 - 1e-8 || sameLook(polys[i], polys[j])) continue;
+        if (!cutters.has(i)) cutters.set(i, new Set());
+        cutters.get(i).add(j);
+      }
+    }
+  }
+  if (!cutters.size) return { polys, cut: 0 };
+  const out = [];
+  let cut = 0;
+  polys.forEach((f, i) => {
+    if (!cutters.has(i)) {
+      out.push(f);
+      return;
+    }
+    const u = V.norm(V.cross(Math.abs(f.fn[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0], f.fn)), v = V.cross(f.fn, u);
+    const flat = (g) => g.p.map((q, k) => ({ x: V.dot(q, u), y: V.dot(q, v), p: q, t: g.t[k], uv: g.uv ? g.uv[k] : null, n: g.n ? g.n[k] : null }));
+    let pieces = [flat(f)];
+    let changed = false;
+    for (const j of [...cutters.get(i)].sort((a, b) => a - b)) {
+      const g = polys[j];
+      if (g.p.some((q) => Math.abs(V.dot(f.fn, q) - height[i]) > SAME_PLANE)) continue;
+      const knife = flat(g);
+      // Only a convex outline can be cut out one edge at a time.
+      if (knife.some((q, k) => { const a = knife[(k + 1) % knife.length], b = knife[(k + 2) % knife.length]; return (a.x - q.x) * (b.y - a.y) - (a.y - q.y) * (b.x - a.x) < -1e-12; })) continue;
+      const next = [];
+      for (const piece of pieces) {
+        const off = [];
+        let rest = piece;
+        for (let k = 0; k < knife.length && rest.length >= 3; k++) {
+          const a = knife[k], b = knife[(k + 1) % knife.length];
+          const outside = clipHalf(rest, a, b, -1);
+          if (outside.length >= 3 && area2(outside) > CUT_MIN / 50) off.push(outside);
+          rest = clipHalf(rest, a, b, 1);
+        }
+        if (rest.length >= 3 && area2(rest) > CUT_MIN) {
+          next.push(...off);
+          changed = true;
+        } else next.push(piece);
+      }
+      pieces = next;
+    }
+    if (!changed) {
+      out.push(f);
+      return;
+    }
+    cut += 1;
+    // Faces with more than four corners are kept whole by the shading pass, and so are their pieces.
+    const whole = f.whole || f.p.length > 4;
+    for (const piece of pieces) {
+      const fans = whole || piece.length <= 4 ? [piece] : piece.slice(1, -1).map((q, k) => [piece[0], q, piece[k + 2]]);
+      for (const q of fans) {
+        const g = { ...f, p: q.map((c) => c.p), t: q.map((c) => c.t), uv: f.uv ? q.map((c) => c.uv) : null, n: f.n ? q.map((c) => c.n) : null, whole };
+        g.area = V.len(faceNormal(g.p)) / 2;
+        if (g.area > 1e-10) out.push(g);
+      }
+    }
+  });
+  return { polys: out, cut };
+}
 
 /**
  * Finish a Mesh as the object `name` at the origin.
  *   ground: the model stands on the town's ground, which hides everything below 0.02 and shades its foot
  *           (default true; false for roads, shores, slabs and anything that is itself ground or floats).
  *   ao / cull: switch the bake or the hidden-face pass off (both default on).
- * Returns { tris, culled, source, materials }.
+ * Returns { tris, culled, source, overlaps (faces that had a later coplanar face cut out of them), materials }.
  */
 export async function finish(mesh, name, opts = {}) {
   const ground = opts.ground !== false;
-  const polys = mesh.polys
+  let polys = mesh.polys
     .map((f) => {
       const n = faceNormal(f.p);
       return { ...f, mat: MATERIALS[f.sw] ? f.sw : PALETTE, area: V.len(n) / 2, fn: V.norm(n) };
     })
     .filter((f) => f.area > 1e-10);
   if (!polys.length) throw new Error(`${name}: the mesh is empty`);
+  const source = polys.reduce((a, f) => a + f.p.length - 2, 0);
+  const flat = cutCoplanar(polys);
+  polys = flat.polys;
   for (const f of polys) if (f.mat === PALETTE) uvOf(f.sw, 0);
 
   // Cut-out foliage cards are mostly holes: they neither shade nor hide what is behind them.
@@ -202,7 +327,7 @@ export async function finish(mesh, name, opts = {}) {
         return v;
       });
       const c = f.p.length;
-      if ((c === 3 || c === 4) && f.depth < AO_SPLIT_DEPTH) {
+      if ((c === 3 || c === 4) && !f.whole && f.depth < AO_SPLIT_DEPTH) {
         let e = 0, longest = 0;
         for (let i = 0; i < c; i++) {
           const l = V.len(V.sub(f.p[(i + 1) % c], f.p[i]));
@@ -254,46 +379,72 @@ export async function finish(mesh, name, opts = {}) {
     kept = work.filter((f) => {
       const eyes = EYES.filter((d) => V.dot(d, f.fn) > 0.02);
       if (!eyes.length) return false;
-      // A wall is also looked at straight on, which the ring of eyes can miss by a few degrees.
-      const flat = Math.hypot(f.fn[0], f.fn[1]);
-      if (flat > 0.3) {
+      const origin = (q) => V.add(q, V.mul(f.fn, 0.0006));
+      const from = (o) => eyes.some((d) => blocked(o, d) < 0);
+      const below = (q) => ground && q[2] < GROUND_Y - 1e-4;
+      const c = centroid(f.p), n = f.p.length;
+      const first = [c];
+      for (let i = 0; i < n; i++) first.push(V.lerp(f.p[i], c, 0.12), V.lerp(V.lerp(f.p[i], f.p[(i + 1) % n], 0.5), c, 0.08));
+      for (const q of first) if (!below(q) && from(origin(q))) return true;
+
+      // Most of the face is covered. A strip of it can still show: along an edge (a plinth's ledge under a
+      // wall, the wall beside a shutter) or across it (the wall between a canopy and the sign above it).
+      // So look a hair inside the outline all the way round, then along lines across the face; to afford
+      // those, the eyes are tried only from a point with open air somewhere in front of it. A wall is also
+      // looked at head on, which the ring of eyes misses by a few degrees.
+      let e = 0, longest = 0;
+      for (let i = 0; i < n; i++) {
+        const l = V.len(V.sub(f.p[(i + 1) % n], f.p[i]));
+        if (l > longest) {
+          longest = l;
+          e = i;
+        }
+      }
+      const u = V.norm(V.sub(f.p[(e + 1) % n], f.p[e])), v = V.cross(f.fn, u);
+      const probes = [f.fn, ...[0.8, -0.8, 2.5, -2.5].flatMap((k) => [u, v].map((t) => V.norm(V.add(f.fn, V.mul(t, k)))))];
+      const level = Math.hypot(f.fn[0], f.fn[1]);
+      if (level > 0.3) {
         for (const el of CULL_FRONT) {
-          const e = (el * Math.PI) / 180, k = Math.cos(e) / flat;
-          const d = [f.fn[0] * k, f.fn[1] * k, Math.sin(e)];
-          if (V.dot(d, f.fn) > 0.02) eyes.push(d);
+          const a = (el * Math.PI) / 180, k = Math.cos(a) / level;
+          const d = [f.fn[0] * k, f.fn[1] * k, Math.sin(a)];
+          if (V.dot(d, f.fn) > 0.02) {
+            probes.push(d);
+            eyes.push(d);
+          }
         }
       }
       const seen = (q) => {
-        if (ground && q[2] < GROUND_Y - 1e-4) return false;
-        const o = V.add(q, V.mul(f.fn, 0.0006));
-        // Something lies on the face here: no need to try every eye.
-        if (blocked(o, f.fn, CULL_LID) >= 0) return false;
-        for (const d of eyes) if (blocked(o, d) < 0) return true;
-        return false;
+        if (below(q)) return false;
+        const o = origin(q);
+        return probes.some((d) => blocked(o, d) < 0) && from(o);
       };
-      const c = centroid(f.p), n = f.p.length;
-      if (seen(c)) return true;
-      for (let i = 0; i < n; i++) {
-        if (seen(V.lerp(f.p[i], c, 0.12)) || seen(V.lerp(V.lerp(f.p[i], f.p[(i + 1) % n], 0.5), c, 0.08))) return true;
-      }
-      // A face that parts lie on can still show as a strip along its edge (a plinth's ledge under a wall, the
-      // wall beside a shutter): look a hair inside the outline all the way round.
       for (let i = 0; i < n; i++) {
         const a = f.p[i], b = f.p[(i + 1) % n];
         const len = V.len(V.sub(b, a));
         if (len < 4 * CULL_RIM) continue;
         const inward = V.mul(V.norm(V.cross(f.fn, V.sub(b, a))), CULL_RIM);
-        const steps = Math.min(CULL_MAX, Math.ceil(len / CULL_STEP));
+        const steps = Math.min(CULL_RIM_MAX, Math.ceil(len / CULL_RIM_STEP));
         for (let j = 0; j < steps; j++) if (seen(V.add(V.lerp(a, b, (j + 0.5) / steps), inward))) return true;
       }
-      // Or through an opening in what covers it (a floor behind a doorway): a grid over the inside.
-      for (let i = 0; i < n; i++) {
-        const a = f.p[i], b = f.p[(i + 1) % n];
-        const steps = Math.min(CULL_GRID_MAX, Math.ceil(Math.max(V.len(V.sub(b, a)), V.len(V.sub(a, c)), V.len(V.sub(b, c))) / CULL_GRID));
-        for (let u = 0; u < steps; u++) {
-          for (let v = 0; u + v < steps; v++) {
-            const wa = (u + 1 / 3) / steps, wb = (v + 1 / 3) / steps;
-            if (seen([c[0] + (a[0] - c[0]) * wa + (b[0] - c[0]) * wb, c[1] + (a[1] - c[1]) * wa + (b[1] - c[1]) * wb, c[2] + (a[2] - c[2]) * wa + (b[2] - c[2]) * wb])) return true;
+      const flat = f.p.map((q) => [V.dot(V.sub(q, c), u), V.dot(V.sub(q, c), v)]);
+      const inside = (x, y) => {
+        let odd = false;
+        for (let i = 0, j = n - 1; i < n; j = i++) {
+          if (flat[i][1] > y !== flat[j][1] > y && x < flat[i][0] + ((flat[j][0] - flat[i][0]) * (y - flat[i][1])) / (flat[j][1] - flat[i][1])) odd = !odd;
+        }
+        return odd;
+      };
+      const lo = [0, 1].map((k) => Math.min(...flat.map((q) => q[k]))), size = [0, 1].map((k) => Math.max(...flat.map((q) => q[k])) - lo[k]);
+      // Lines across the face both ways: close points along a line, the lines themselves further apart.
+      for (const along of [0, 1]) {
+        const lines = Math.min(CULL_LINES_MAX, Math.max(3, Math.ceil(size[1 - along] / CULL_LINES)));
+        const steps = Math.min(CULL_SCAN_MAX, Math.ceil(size[along] / CULL_SCAN));
+        for (let l = 0; l < lines; l++) {
+          for (let k = 0; k < steps; k++) {
+            const q = [0, 0];
+            q[along] = lo[along] + ((k + 0.5) / steps) * size[along];
+            q[1 - along] = lo[1 - along] + ((l + 0.5) / lines) * size[1 - along];
+            if (inside(q[0], q[1]) && seen([c[0] + u[0] * q[0] + v[0] * q[1], c[1] + u[1] * q[0] + v[1] * q[1], c[2] + u[2] * q[0] + v[2] * q[1]])) return true;
           }
         }
       }
@@ -321,7 +472,7 @@ export async function finish(mesh, name, opts = {}) {
   if (me.materials.length !== slots.length) throw new Error(`${name}: material slots were lost on upload`);
   C.view_layer.update();
   const tris = kept.reduce((a, f) => a + f.p.length - 2, 0);
-  return { tris, culled: work.reduce((a, f) => a + f.p.length - 2, 0) - tris, source: polys.reduce((a, f) => a + f.p.length - 2, 0), materials: slots };
+  return { tris, culled: work.reduce((a, f) => a + f.p.length - 2, 0) - tris, source, overlaps: flat.cut, materials: slots };
 }
 
 let atlasDir = null;

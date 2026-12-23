@@ -16,7 +16,7 @@ function swing() {
     for (const sy of [-1, 1]) {
       const foot = [sx * (EX + SPLAY), sy * FY, 0.02], head = [sx * EX, sy * 0.003, TOP - 0.001];
       m.rod(foot, head, 0.0047, { c: FRAME, sides: 5, smooth: 'all' });
-      m.box(0.022, 0.022, 0.0025, { c: 'metalMid', at: [foot[0], foot[1], MAT_Z] });
+      m.box(0.022, 0.022, 0.004, { c: 'metalMid', at: [foot[0], foot[1], MAT_Z] });
     }
     const t = 0.36, bx = sx * (EX + SPLAY * (1 - t)), by = FY * (1 - t), bz = 0.02 + (TOP - 0.02) * t;
     m.rod([bx, -by, bz], [bx, by, bz], 0.0032, { c: FRAME, sides: 5 });
@@ -45,7 +45,7 @@ function slide() {
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) m.rod([PX + sx * HX, sy * HY, 0.02], [PX + sx * HX, sy * HY, RAIL + 0.004], 0.0042, { c: FRAME, sides: 5, smooth: 'all' });
     m.box(2 * HX + 0.01, 2 * HY + 0.01, 0.005, { c: 'planks', tint: '#b59a72', uv: { scale: 0.3 }, at: [PX, 0, DECK - 0.005] });
     for (const sy of [-1, 1]) {
-      m.box(2 * HX - 0.01, 0.003, 0.06, { c: 'doorRed', at: [PX, sy * HY, DECK + 0.012] });
+      m.box(2 * HX, 0.004, 0.06, { c: 'doorRed', at: [PX, sy * HY, DECK + 0.012] });
       m.rod([PX - HX, sy * HY, RAIL], [PX + HX, sy * HY, RAIL], 0.003, { c: FRAME, sides: 4 });
     }
     m.rod([PX + HX, -HY, RAIL], [PX + HX, HY, RAIL], 0.003, { c: FRAME, sides: 4 });
@@ -59,8 +59,9 @@ function slide() {
       const t = (i + 0.7) / 5.4;
       m.box(0.016, 2 * LY - 0.004, 0.003, { c: 'metalMid', at: [L0[0] + (L1[0] - L0[0]) * t, 0, L0[1] + (L1[1] - L0[1]) * t] });
     }
-    // The chute: a stainless U section carried down a curve and levelled out at the bottom.
-    const path = [[PX + HX - 0.002, DECK + 0.001], [-0.058, 0.158], [-0.022, 0.14], [0.05, 0.093], [0.11, 0.066], [0.18, 0.055], [0.27, 0.053]];
+    // The chute: a stainless U section that starts flush at the edge of the deck, is carried down a curve and
+    // levels out at the bottom.
+    const path = [[PX + HX + 0.005, DECK], [-0.058, 0.158], [-0.022, 0.14], [0.05, 0.093], [0.11, 0.066], [0.18, 0.055], [0.27, 0.053]];
     const sec = [[-0.034, -0.004], [0.034, -0.004], [0.034, 0.017], [0.029, 0.017], [0.029, 0], [-0.029, 0], [-0.029, 0.017], [-0.034, 0.017]];
     const last = path.length - 1;
     const tan = path.map((_, i) => {
@@ -78,6 +79,7 @@ function slide() {
       }
     }
     for (const q of [[0, 1, 4, 5], [1, 2, 3, 4], [5, 6, 7, 0]]) m.poly(q.map((j) => P(last, j)), steel);
+    for (const q of [[4, 3, 2, 1], [0, 7, 6, 5]]) m.poly(q.map((j) => P(0, j)), steel);
     // Trestles under the chute.
     for (const [x, z] of [[0.08, 0.074], [0.24, 0.05]]) {
       for (const sy of [-1, 1]) m.rod([x, sy * 0.03, 0.02], [x, sy * 0.03, z], 0.0034, { c: FRAME, sides: 4 });

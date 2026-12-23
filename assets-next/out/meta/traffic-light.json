@@ -13,9 +13,10 @@
  "notes": "A pole-mounted signal at true size (3.6 m): a slim galvanised pole with a root section, a black three-aspect head with cowl visors on a white-bordered backing board facing −y, and a yellow pedestrian push-button unit.",
  "source": "models/street/traffic-light.js",
  "stats": {
-  "tris": 268,
-  "culled": 20,
-  "source": 288,
+  "tris": 300,
+  "culled": 24,
+  "source": 324,
+  "overlaps": 0,
   "materials": [
    "metal",
    "tt-palette"
@@ -39,7 +40,7 @@
   "wire": "renders/traffic-light/wire.png"
  },
  "exported": {
-  "triangles": 268,
+  "triangles": 300,
   "degenerate": 0
  }
 }

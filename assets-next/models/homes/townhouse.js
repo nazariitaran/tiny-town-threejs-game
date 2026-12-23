@@ -77,7 +77,8 @@ function townhouse() {
         });
       }
       roof(m, { type: 'gable', w: D, d: W, rise: RISE, ...slate, at: [0, 0, H], rz: 90, over: 0.03, overEnd: -TW + 0.012, gutter: 'metalBlack' });
-      band(m, W, D, 0.34, 0.014, STONE);
+      // The string course stops at the stair window, which crosses it.
+      band(m, W, D, 0.34, 0.014, STONE, 0.006, { w: [[-0.25, -0.15]] });
 
       // A white dormer on the front slope, a rooflight on the back one.
       m.side('s', W, D, () => m.group({ at: [0, 0.1, H + K * 0.1 + 0.012] }, () => dormer(m, { kMain: K, ...slate, glazing: { cell: 0, bars: [1, 1] } })));
@@ -102,7 +103,7 @@ function townhouse() {
   lowWall(m, [-EX, -0.56], [-EX, BY], yard);
   lowWall(m, [EX, -0.56], [EX, BY], yard);
   for (const x of [-EX, EX]) pier(m, [x, BY], { ...brick, h: 0.2 });
-  shed(m, { at: [-0.52, 0.74, 0.01], rz: 90 });
+  shed(m, { at: [-0.5225, 0.74, 0.01], rz: 90 });
   washing(m, [-0.3, 0.78], [0.5, 0.78]);
   bin(m, { at: [0.59, 0.1, 0.03], rz: -90 });
   bin(m, { at: [0.59, 0.0, 0.03], rz: -90, c: 'metalBlue', tint: '#7f8894' });
@@ -117,7 +118,7 @@ function townhouse() {
   lowWall(m, [-EX, FY], [-EX, -0.56], dwarf);
   lowWall(m, [EX, FY], [EX, -0.56], dwarf);
   for (const [x, y] of [[-EX, FY], [EX, FY], [gx - 0.1, FY], [gx + 0.1, FY]]) pier(m, [x, y], brick);
-  railing(m, [gx + 0.1, FY + 0.025, 0.02], [gx + 0.1, FY + 0.2, 0.02], { h: 0.105 });
+  railing(m, [gx + 0.1, FY + 0.031, 0.02], [gx + 0.1, FY + 0.2, 0.02], { h: 0.105 });
   m.box(0.82, 0.2, 0.012, { c: 'gravel', tint: '#cfc6b4', at: [0.23, -0.69, 0.016] });
   bed(m, 0.82, 0.1, [0.23, -0.85], [[-0.3, 0, 0.05, 0], [-0.08, 0, 0.058, 3], [0.14, 0, 0.05, 1], [0.33, 0, 0.056, 3]], { seed: 3, cards: 6 });
   bed(m, 0.2, 0.3, [-0.54, -0.74], [[0, 0.02, 0.075, 1]], { seed: 9 });

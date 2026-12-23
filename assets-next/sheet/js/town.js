@@ -39,8 +39,7 @@ function buildGround(layout) {
   lawns.push(cells);
   const { minX, maxX, minZ, maxZ } = layout.rect;
   const far = 600;
-  const c = layout.cell / 2;
-  const [x0, x1, z0, z1] = [minX - c, maxX - c, minZ - c, maxZ - c];
+  const [x0, x1, z0, z1] = [minX, maxX, minZ, maxZ];
   for (const [ax, az, bx, bz] of [
     [-far, -far, far, z0],
     [-far, z1, far, far],

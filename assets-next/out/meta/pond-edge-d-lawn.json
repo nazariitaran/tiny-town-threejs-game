@@ -13,6 +13,7 @@
   "tris": 38,
   "culled": 0,
   "source": 38,
+  "overlaps": 0,
   "materials": [
    "cobble",
    "sand",

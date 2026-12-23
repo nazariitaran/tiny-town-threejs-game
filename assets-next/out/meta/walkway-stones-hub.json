@@ -13,6 +13,7 @@
   "tris": 57,
   "culled": 0,
   "source": 57,
+  "overlaps": 0,
   "materials": [
    "concrete"
   ]

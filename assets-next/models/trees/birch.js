@@ -62,9 +62,10 @@ function birch() {
   const m = new Mesh();
   const pts = [[0, 0, 0], [0.004, 0, 0.07], [-0.012, 0.006, 0.3], [0.01, -0.006, 0.58], [-0.004, 0.004, 0.82], [0, 0, 1.02]];
   const radii = [0.042, 0.028, 0.024, 0.018, 0.011, 0.004];
-  // The foot is old, dark and furrowed; above it the bark is white.
-  tube(m, [pts[0], [0.003, 0, 0.05]], [radii[0] + 0.003, 0.033], { sides: 7, tint: '#8f8a86', cap: false });
-  tube(m, [[0.003, 0, 0.04], ...pts.slice(1)], [0.031, ...radii.slice(1)], { sides: 7, c: 'plaster', tint: WHITE });
+  // The foot is old, dark and furrowed; above it the bark is white. The old bark ends in a shoulder that runs
+  // into the white trunk, which starts level with it: the two skins never lie one over the other.
+  tube(m, [pts[0], [0.003, 0, 0.05], [0.0033, 0, 0.057]], [radii[0] + 0.003, 0.033, 0.027], { sides: 7, tint: '#8f8a86', cap: false });
+  tube(m, [[0.003, 0, 0.05], ...pts.slice(1)], [0.03, ...radii.slice(1)], { sides: 7, c: 'plaster', tint: WHITE });
   fissures(m, pts, radii, 0.045, [[25, 22, 0.05], [100, 14, 0.028], [155, 26, 0.1], [225, 16, 0.035], [285, 24, 0.07]]);
   marks(m, pts, radii, [
     [0.15, 250, 64, 0.012], [0.2, 30, 50, 0.008], [0.25, 150, 46, 0.007], [0.31, 300, 56, 0.009], [0.37, 90, 44, 0.006],

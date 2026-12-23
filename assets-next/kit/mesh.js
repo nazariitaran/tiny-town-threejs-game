@@ -601,7 +601,10 @@ export class Mesh {
     });
   }
 
-  /** A flat picture frame in the x-z plane facing −y: outer w × h, bars `bar` wide, `depth` thick, bottom edge on z = 0. */
+  /**
+   * A flat picture frame in the x-z plane facing −y: outer w × h, bars `bar` wide, `depth` thick, bottom edge on z = 0.
+   * o.outer: false leaves out its outer walls, for a frame set in an opening: there they would lie back to back with the reveal.
+   */
   frame(w, h, bar, depth, o) {
     const x0 = -w / 2, x1 = w / 2, xi0 = x0 + bar, xi1 = x1 - bar, zi0 = bar, zi1 = h - bar;
     return this._prim(o, (emit) => {
@@ -611,10 +614,12 @@ export class Mesh {
       emit([F(x1, h), F(x0, h), F(xi0, zi1), F(xi1, zi1)]);
       emit([F(x0, h), F(x0, 0), F(xi0, zi0), F(xi0, zi1)]);
       // outer and inner walls
-      emit([K(x0, 0), K(x1, 0), F(x1, 0), F(x0, 0)]);
-      emit([K(x1, 0), K(x1, h), F(x1, h), F(x1, 0)]);
-      emit([K(x1, h), K(x0, h), F(x0, h), F(x1, h)]);
-      emit([K(x0, h), K(x0, 0), F(x0, 0), F(x0, h)]);
+      if (o.outer !== false) {
+        emit([K(x0, 0), K(x1, 0), F(x1, 0), F(x0, 0)]);
+        emit([K(x1, 0), K(x1, h), F(x1, h), F(x1, 0)]);
+        emit([K(x1, h), K(x0, h), F(x0, h), F(x1, h)]);
+        emit([K(x0, h), K(x0, 0), F(x0, 0), F(x0, h)]);
+      }
       emit([F(xi0, zi0), F(xi1, zi0), K(xi1, zi0), K(xi0, zi0)]);
       emit([F(xi1, zi0), F(xi1, zi1), K(xi1, zi1), K(xi1, zi0)]);
       emit([F(xi1, zi1), F(xi0, zi1), K(xi0, zi1), K(xi1, zi1)]);

@@ -9,15 +9,26 @@ const STEEL = { c: 'metalLight' };
 
 // The roof sign: a fibreglass ring doughnut standing on edge, iced on the street face, with sprinkles.
 function doughnut(m, { at, tilt = 82 }) {
-  const R = 0.108, r = 0.066, seg = 28, squash = 0.9;
+  const R = 0.108, r = 0.066, seg = 28, squash = 0.9, ICE = 0.008;
   const wave = (i, k, p) => 11 * Math.sin((i / seg) * TAU * k + p) + 6 * Math.sin((i / seg) * TAU * (k + 3) + p * 2);
   m.group({ at, rx: tilt }, () => {
     torus(m, R, r, { c: 'shopGlossDough', seg, tube: 12, squash, g: [0.25, 1] });
-    torus(m, R, r + 0.005, { c: 'shopGlossPink', seg, tube: 7, t0: -6, t1: 186, edge0: (i) => wave(i, 5, 0.4), edge1: (i) => wave(i, 4, 2), squash, sink: 0.009, g: [0.35, 1] });
+    // The icing stands ICE off the dough, far enough that its flat facets never come near the dough's, and
+    // ends in a lip that drops straight into it.
+    torus(m, R, r + ICE, { c: 'shopGlossPink', seg, tube: 7, t0: -6, t1: 186, edge0: (i) => wave(i, 5, 0.4), edge1: (i) => wave(i, 4, 2), squash, g: [0.35, 1] });
+    for (const [t, edge] of [[-6, (i) => wave(i, 5, 0.4)], [186, (i) => wave(i, 4, 2)]]) {
+      m._prim({ c: 'shopGlossPink', g: 0.35 }, (emit) => {
+        for (let i = 0; i < seg; i++) {
+          const q = [i, i + 1].map((k) => [torusPoint(R, r + ICE, (k / seg) * 360, t + edge(k % seg), squash), torusPoint(R, r - 0.006, (k / seg) * 360, t + edge(k % seg), squash)]);
+          const pts = [q[0][0][0], q[1][0][0], q[1][1][0], q[0][1][0]], nrm = [q[0][0][1], q[1][0][1], q[1][1][1], q[0][1][1]];
+          emit(t > 90 ? pts : pts.reverse(), t > 90 ? nrm : nrm.reverse());
+        }
+      });
+    }
     const colours = ['white', 'flowerYellow', 'playBlue', 'flowerOrange', 'leafLime', 'flowerPurple'];
     for (let i = 0; i < 34; i++) {
       const ph = i * 137.5 + 11, t = 28 + ((i * 53) % 124), a = i * 1.9;
-      const [p, n, u, v] = torusPoint(R, r + 0.007, ph, t, squash);
+      const [p, n, u, v] = torusPoint(R, r + ICE + 0.002, ph, t, squash);
       const d = [0, 1, 2].map((k) => (u[k] * Math.cos(a) + v[k] * Math.sin(a)) * 0.012);
       const c = [0, 1, 2].map((k) => p[k] + n[k] * 0.001);
       m.rod([c[0] - d[0], c[1] - d[1], c[2] - d[2]], [c[0] + d[0], c[1] + d[1], c[2] + d[2]], 0.0034, { c: colours[i % colours.length], sides: 4 });
@@ -73,11 +84,11 @@ function donutShop() {
       glassDoor(m, 0.28, FLOOR, 0.12, 0.262, { c: { c: 'trimWhite' }, glass: GLASS_SHOP, handle: 'chrome', kick: 0.03, mid: true, side: -1 });
       m.box(0.17, 0.05, 0.012, { ...STONE, at: [0.28, -0.025, FLOOR - 0.012] });
       canvasAwning(m, -0.13, 0.352, 0.5, { out: 0.16, drop: 0.055, stripes: 10, tints: [PINK, '#f3ecdd'] });
-      text(m, 'DONUTS', { h: 0.052, depth: 0.012, c: 'trimWhite', at: [-0.13, -0.006, H + PAR - BAND + 0.019] });
+      text(m, 'DONUTS', { h: 0.052, depth: 0.012, c: 'trimWhite', at: [-0.13, 0, H + PAR - BAND + 0.019] });
       // The menu on the wall, a lamp over the door.
       m.box(0.085, 0.008, 0.13, { c: 'trimDark', at: [0.145, -0.004, 0.15] });
-      m.panel(0.065, 0.014, { c: 'shopGlossPink', at: [0.145, -0.011, 0.252] });
-      for (let i = 0; i < 6; i++) m.panel(i % 2 ? 0.04 : 0.058, 0.005, { c: 'chalk', at: [0.145 - (i % 2 ? 0.009 : 0), -0.011, 0.165 + i * 0.014] });
+      m.panel(0.065, 0.014, { c: 'shopGlossPink', at: [0.145, -0.012, 0.252] });
+      for (let i = 0; i < 6; i++) m.panel(i % 2 ? 0.04 : 0.058, 0.005, { c: 'chalk', at: [0.145 - (i % 2 ? 0.009 : 0), -0.012, 0.165 + i * 0.014] });
       m.box(0.016, 0.02, 0.012, { c: 'metalWhite', at: [0.28, -0.01, 0.325] });
     });
 
@@ -109,7 +120,7 @@ function donutShop() {
       // The oven flue: out through the wall and up past the parapet.
       m.pipe([[-0.33, 0.01, 0.3], [-0.33, -0.03, 0.3], [-0.33, -0.03, H + PAR + 0.1]], 0.014, { c: 'metalLight', sides: 8 });
       m.cone(0.026, 0.014, { c: 'metalMid', sides: 8, at: [-0.33, -0.03, H + PAR + 0.108] });
-      m.box(0.034, 0.008, 0.008, { c: 'metalMid', at: [-0.33, -0.012, H - 0.02] });
+      m.box(0.034, 0.02, 0.008, { c: 'metalMid', at: [-0.33, -0.01, H - 0.02] });
     });
 
     // On the roof: the doughnut in a steel cradle with two floodlights, an air unit and a vent.
@@ -122,8 +133,8 @@ function donutShop() {
       doughnut(m, { at: [0, 0, 0.014 + 0.168] });
     });
     for (const s of [-1, 1]) {
-      m.bar([0.03 + s * 0.2, -hd + 0.04, H + PAR], [0.03 + s * 0.2, -hd + 0.04, H + PAR + 0.03], 0.004, { c: 'metalBlack' });
-      m.box(0.022, 0.014, 0.016, { c: 'metalBlack', at: [0.03 + s * 0.2, -hd + 0.044, H + PAR + 0.028], rx: -35 });
+      m.bar([0.03 + s * 0.2, -hd + 0.02, H + PAR + 0.007], [0.03 + s * 0.2, -hd + 0.02, H + PAR + 0.03], 0.004, { c: 'metalBlack' });
+      m.box(0.022, 0.014, 0.016, { c: 'metalBlack', at: [0.03 + s * 0.2, -hd + 0.024, H + PAR + 0.028], rx: -35 });
     }
     condenser(m, { at: [-0.27, 0.13, H + 0.004], rz: 180 });
     roofVent(m, { at: [0.3, 0.16, H + 0.004] });
@@ -144,15 +155,15 @@ function donutShop() {
   chair(m, { at: [-0.2, -0.52, 0.03], rz: 0, c: 'shopGlossPink' });
   chair(m, { at: [-0.12, -0.61, 0.03], rz: -90, c: 'shopGlossPink' });
   // A bench against the wall by the door.
-  m.group({ at: [CX + 0.145, CY - 0.29 - 0.035, 0.03] }, () => {
+  m.group({ at: [CX + 0.14, CY - 0.29 - 0.035, 0.03] }, () => {
     m.box(0.15, 0.04, 0.006, { c: 'planks', tint: '#d9c7a6', at: [0, 0, 0.05], uv: { scale: 0.3 } });
-    for (const sx of [-1, 1]) m.box(0.008, 0.036, 0.05, { c: 'metalWhite', at: [sx * 0.062, 0, 0] });
+    for (const sx of [-1, 1]) m.box(0.008, 0.032, 0.05, { c: 'metalWhite', at: [sx * 0.047, 0, 0] });
   });
   aBoard(m, { at: [0.28, -0.52, 0.03], rz: -18, word: 'FRESH', th: 0.013, face: 'trimDark', ink: 'chalk', c: 'woodLight', lines: 3 });
   planter(m, { at: [-0.56, -0.13, 0.03], rz: 90, w: 0.18, d: 0.06, body: { c: 'planks', tint: '#d9c7a6' }, plants: [{ cell: 3 }, { cell: 0 }, { cell: 3 }], seed: 2 });
   planter(m, { at: [0.45, -0.13, 0.03], rz: 90, w: 0.18, d: 0.06, body: { c: 'planks', tint: '#d9c7a6' }, plants: [{ cell: 0 }, { cell: 3 }, { cell: 0 }], seed: 6 });
   m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [0.4, -0.3, 0.03] });
-  m.cyl(0.027, 0.008, { c: 'metalBlack', sides: 10, at: [0.4, -0.3, 0.115] });
+  m.cyl(0.029, 0.008, { c: 'metalBlack', sides: 10, at: [0.4, -0.3, 0.115] });
   return m;
 }
 

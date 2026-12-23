@@ -24,6 +24,9 @@ const PIXEL = 0.004;
 const MAX_SIDE = 1500;
 const K = 4;
 const CUTOUT = new Set(['leafcard']);
+const PALETTE = 'tt-palette';
+/** Swatch columns and rows of the palette atlas. */
+const ATLAS = [16, 32];
 const WALLS = new Set(['brick', 'brickBuff', 'brickDark', 'plaster', 'siding', 'planks', 'stone', 'concrete']);
 /** The game's build camera tilts 30–70° from vertical; the title pose sits at 78°. */
 const ELEVATIONS = [12, 20, 35, 60];
@@ -57,6 +60,7 @@ function load(id) {
     for (const prim of mesh.primitives) {
       const pos = accessor(glb, prim.attributes.POSITION);
       const col = prim.attributes.COLOR_0 !== undefined ? accessor(glb, prim.attributes.COLOR_0) : null;
+      const uv = materials[prim.material] === PALETTE && prim.attributes.TEXCOORD_0 !== undefined ? accessor(glb, prim.attributes.TEXCOORD_0) : null;
       const colStride = col ? col.length / (pos.length / 3) : 0;
       const idx = prim.indices !== undefined ? accessor(glb, prim.indices) : Uint32Array.from({ length: pos.length / 3 }, (_, i) => i);
       for (let i = 0; i < idx.length; i += 3) {
@@ -73,7 +77,9 @@ function load(id) {
           const scale = col instanceof Uint8Array ? 255 : 1;
           for (let k = 0; k < 3; k++) rgb[k] = (col[idx[i] * colStride + k] + col[idx[i + 1] * colStride + k] + col[idx[i + 2] * colStride + k]) / (3 * scale);
         }
-        tris.push({ p, n: [nx, ny, nz], m: prim.material, rgb, area: len / 2 });
+        // On the palette atlas the colour is the swatch, so two swatches are two appearances whatever their shading.
+        const swatch = uv ? Math.floor(((uv[idx[i] * 2] + uv[idx[i + 1] * 2] + uv[idx[i + 2] * 2]) / 3) * ATLAS[0]) + ATLAS[0] * Math.floor(((uv[idx[i] * 2 + 1] + uv[idx[i + 1] * 2 + 1] + uv[idx[i + 2] * 2 + 1]) / 3) * ATLAS[1]) : -1;
+        tris.push({ p, n: [nx, ny, nz], m: prim.material, rgb, swatch, area: len / 2 });
       }
     }
   }
@@ -81,7 +87,7 @@ function load(id) {
 }
 
 function differs(a, b) {
-  if (a.m !== b.m) return true;
+  if (a.m !== b.m || a.swatch !== b.swatch) return true;
   return Math.abs(a.rgb[0] - b.rgb[0]) + Math.abs(a.rgb[1] - b.rgb[1]) + Math.abs(a.rgb[2] - b.rgb[2]) > 0.3;
 }
 

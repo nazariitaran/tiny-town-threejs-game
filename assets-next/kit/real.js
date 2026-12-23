@@ -52,12 +52,12 @@ export function win(m, x, z, w, h, { depth = 0.024, frame = 'trimWhite', bars = 
     const gy = depth - 0.005;
     if (glass) m.panel(w - fw, h - fw, { c: glass, at: [0, gy, fw / 2] });
     else m.panel(w - fw, h - fw, { c: 'window', uv: { fit: cell }, at: [0, gy, fw / 2] });
-    m.frame(w, h, fw, 0.007, { c: frame, at: [0, gy, 0] });
+    m.frame(w, h, fw, 0.007, { c: frame, at: [0, gy, 0], outer: false });
     const iw = w - 2 * fw, ih = h - 2 * fw, bw = 0.006;
     for (let i = 1; i <= bars[0]; i++) m.panel(bw, ih, { c: frame, at: [-iw / 2 + (iw * i) / (bars[0] + 1), gy - 0.004, fw], g: 0.9 });
     for (let i = 1; i <= bars[1]; i++) m.panel(iw, bw, { c: frame, at: [0, gy - 0.004, fw + (ih * i) / (bars[1] + 1) - bw / 2], g: 0.9 });
-    // The sill covers the reveal's floor from 0.004 above it; level with it the two would flicker.
-    if (sill) m.box(w + 0.02, depth + 0.012, 0.009, { ...sill, at: [0, depth / 2 - 0.006, -0.005] });
+    // The sill's top lies in the plane of the opening's floor: built after the wall, it replaces that floor.
+    if (sill) m.box(w + 0.02, depth + 0.012, 0.009, { ...sill, at: [0, depth / 2 - 0.006, -0.009] });
     if (lintel) m.box(w + 0.03, 0.006, 0.022, { ...lintel, at: [0, -0.003, h] });
     if (shutters) {
       const sw = w / 2;
@@ -76,10 +76,10 @@ export function win(m, x, z, w, h, { depth = 0.024, frame = 'trimWhite', bars = 
 export function door(m, x, z, w, h, { depth = 0.024, c = 'doorNavy', frame = 'trimWhite', light = 0, handle = 'brass', step = { c: 'concrete', tint: '#cfc9bc' }, panels = [2, 2], fw = 0.012 } = {}) {
   m.group({ at: [x, 0, z] }, () => {
     const gy = depth - 0.005, lh = light === null ? 0 : h * 0.18;
-    // The frame and the leaf start below the floor the door stands on, and the step ends above it:
-    // nothing of the door lies in the floor's plane.
+    // The frame and the leaf start below the floor the door stands on, so that the frame's bottom bar is
+    // not a strip lying in the floor's plane.
     const sunk = 0.004, bar = light === null ? 0 : fw * 0.6;
-    m.frame(w, h + fw + sunk, fw, 0.008, { c: frame, at: [0, gy, -fw - sunk] });
+    m.frame(w, h + fw + sunk, fw, 0.008, { c: frame, at: [0, gy, -fw - sunk], outer: false });
     const dw = w - 2 * fw, dh = h - fw - lh;
     m.panel(dw, dh + bar + sunk, { c, at: [0, gy, -sunk] });
     if (light !== null) {
@@ -94,7 +94,7 @@ export function door(m, x, z, w, h, { depth = 0.024, c = 'doorNavy', frame = 'tr
       }
     }
     if (handle) m.box(0.008, 0.006, 0.02, { c: handle, at: [dw * 0.36, gy - 0.007, dh * 0.45] });
-    if (step) m.box(w + 0.05, 0.05, 0.016, { ...step, at: [0, -0.025, -0.012] });
+    if (step) m.box(w + 0.05, 0.05, 0.012, { ...step, at: [0, -0.025, -0.012] });
   });
 }
 

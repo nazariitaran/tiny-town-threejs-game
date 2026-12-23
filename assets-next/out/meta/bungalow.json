@@ -13,9 +13,10 @@
  "notes": "A low, wide weatherboard bungalow under one hipped standing-seam roof that runs out over a veranda: six posts, a balustrade, a gablet over the steps, a bench and hanging baskets; green door and shutters, a brick stack; a white rail fence and planted beds in front, the washing line, a water butt and a vegetable patch behind.",
  "source": "models/homes/bungalow.js",
  "stats": {
-  "tris": 2507,
-  "culled": 744,
-  "source": 2691,
+  "tris": 2693,
+  "culled": 677,
+  "source": 2763,
+  "overlaps": 30,
   "materials": [
    "bark",
    "brick",
@@ -49,7 +50,7 @@
   "wire": "renders/bungalow/wire.png"
  },
  "exported": {
-  "triangles": 2507,
+  "triangles": 2693,
   "degenerate": 0
  }
 }

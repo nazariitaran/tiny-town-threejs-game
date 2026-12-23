@@ -134,6 +134,9 @@ export function roots(m, { n = 5, r0 = 0.05, r1 = 0.16, z = 0.1, thick = 0.03, s
   for (let i = 0; i < n; i++) {
     const a = ((i + rand.range(-0.25, 0.25)) / n) * Math.PI * 2 + seed;
     const reach = r1 * rand.range(0.8, 1.1), d = [Math.cos(a), Math.sin(a)];
-    tube(m, [[d[0] * r0, d[1] * r0, z * rand.range(0.85, 1.2)], [d[0] * reach, d[1] * reach, -0.01]], [thick, thick * 0.4], { sides, tint, c, cap: false });
+    const from = [d[0] * r0, d[1] * r0, z * rand.range(0.85, 1.2)], to = [d[0] * reach, d[1] * reach, -0.01];
+    // The root starts as a point inside the trunk, so its top is closed where a corner of it shows.
+    const tip = V.sub(from, V.mul(V.norm(V.sub(to, from)), thick * 0.9));
+    tube(m, [tip, from, to], [0, thick, thick * 0.4], { sides, tint, c, cap: false });
   }
 }

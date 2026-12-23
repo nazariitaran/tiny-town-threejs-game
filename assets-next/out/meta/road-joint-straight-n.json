@@ -13,6 +13,7 @@
   "tris": 60,
   "culled": 0,
   "source": 60,
+  "overlaps": 0,
   "materials": [
    "asphalt",
    "concrete",

@@ -16,6 +16,7 @@
   "tris": 798,
   "culled": 41,
   "source": 839,
+  "overlaps": 8,
   "materials": [
    "asphalt",
    "cobble",

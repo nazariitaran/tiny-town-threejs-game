@@ -13,6 +13,7 @@
   "tris": 26,
   "culled": 0,
   "source": 26,
+  "overlaps": 0,
   "materials": [
    "concrete",
    "gravel"

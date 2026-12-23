@@ -1,6 +1,6 @@
 import { Mesh } from 'kit/mesh.js';
-import { roof, chimney, downpipe } from 'kit/real.js';
-import { face, gable, crossGable, leanTo, cornerBoards, steps, balustrade, hedge, bed, shrub, smallTree, bin, bench, lantern, heatPump, letterbox, swing, sandpit } from 'models/homes/_a.js';
+import { chimney, downpipe } from 'kit/real.js';
+import { face, gable, gableRoof, crossGable, leanTo, cornerBoards, steps, balustrade, hedge, bed, shrub, smallTree, bin, bench, lantern, heatPump, letterbox, swing, sandpit } from 'models/homes/_a.js';
 
 const BLUE = '#a3b8c8';
 const SLATE = '#5f6672';
@@ -52,12 +52,12 @@ function familyHome() {
         m.group({ at: [BX, 0, H] }, () => crossGable(m, { w: BW, rise: BR, front: BP, kMain: K, over: 0.045, overEnd: 0.035, ...slate }));
 
         // White porch across the rest of the front: a slated lean-to on posts, a balustrade, a bench.
-        leanTo(m, PCX - 0.012, 0.35, PX1 - PX0 + 0.024, { out: PD + 0.03, drop: 0.07, ...slate });
-        for (const x of [PX0 + 0.012, -0.27, -0.01]) m.box(0.022, 0.022, 0.277, { c: 'trimWhite', at: [x, -PD + 0.012, 0] });
-        m.box(PX1 - PX0, 0.026, 0.03, { c: 'trimWhite', at: [PCX, -PD + 0.012, 0.25] });
+        leanTo(m, PCX - 0.012, 0.35, PX1 - PX0 + 0.024, { out: PD + 0.03, drop: 0.07, ...slate, flashX: [PX0 + 0.017, PX1] });
+        for (const x of [PX0 + 0.012, -0.27, -0.01]) m.box(0.022, 0.022, 0.25, { c: 'trimWhite', at: [x, -PD + 0.012, 0] });
+        m.box(PX1 - PX0, 0.03, 0.03, { c: 'trimWhite', at: [PCX, -PD + 0.012, 0.25] });
         balustrade(m, [PX0 + 0.023, -PD + 0.012, 0], [-0.281, -PD + 0.012, 0]);
-        balustrade(m, [PX0 + 0.012, -0.004, 0], [PX0 + 0.012, -PD + 0.023, 0]);
-        bench(m, { at: [-0.4, -0.04, 0], w: 0.15 });
+        balustrade(m, [PX0 + 0.012, 0.002, 0], [PX0 + 0.012, -PD + 0.023, 0]);
+        bench(m, { at: [-0.4, -0.066, 0], w: 0.15 });
       });
 
       m.side('n', W, D, () => {
@@ -83,7 +83,7 @@ function familyHome() {
         m.sweep([[-0.085, 0.5], [0.085, 0.5], [0.048, 0.58], [-0.048, 0.58]], 0.05, { c: 'brick', at: [0, -0.025, 0] });
         chimney(m, { w: 0.096, d: 0.07, h: H + RISE + 0.09 - 0.58, at: [0, -0.015, 0.58], pots: 1 });
       });
-      roof(m, { type: 'gable', w: D, d: W, rise: RISE, ...slate, at: [0, 0, H], rz: 90, over: 0.045, overEnd: 0.035 });
+      gableRoof(m, { w: D, d: W, rise: RISE, ...slate, at: [0, 0, H], rz: 90, over: 0.045, overEnd: 0.035 });
       cornerBoards(m, W, D, 0, H);
     });
   });

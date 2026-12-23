@@ -1,6 +1,6 @@
 import { Mesh } from 'kit/mesh.js';
 import { leafMass } from 'kit/flora.js';
-import { ring, polar, face5, rectLathe, spray, pot } from 'models/garden/_lib.js';
+import { ring, polar, face5, rectLathe, spray, pot, inlay, dropFace } from 'models/garden/_lib.js';
 
 const CAST = { c: 'concrete', tint: '#dbd2c0' };
 const FOAM = 'waterFoam';
@@ -32,11 +32,11 @@ function fountain() {
   m.cone(0.007, 0.014, { c: FOAM, sides: 5, at: [0, 0, 0.192] });
   for (let k = 0; k < 6; k++) {
     stream(m, k * 60 + 15, 0.115, 0.1745, 0.134, WZ, 0.0026, [0.22]);
-    ring(m, 0, 0.012, WZ + 0.002, { c: FOAM, sides: 5, at: polar(0.134, k * 60 + 15, 0) });
+    ring(m, 0, 0.012, WZ + 0.004, { c: FOAM, sides: 5, at: polar(0.134, k * 60 + 15, 0) });
   }
   // A lily pad in flower.
-  ring(m, 0, 0.02, WZ + 0.002, { c: 'lilyPad', sides: 6, phase: 0, at: polar(0.2, -35, 0) });
-  m.lathe([[0, -0.003], [0.006, 0], [0, 0.005]], { c: 'flowerPink', sides: 5, smooth: 'all', at: polar(0.203, -33, WZ + 0.006) });
+  ring(m, 0, 0.02, WZ + 0.004, { c: 'lilyPad', sides: 6, phase: 0, at: polar(0.2, -35, 0) });
+  m.lathe([[0, -0.003], [0.006, 0], [0, 0.005]], { c: 'flowerPink', sides: 5, smooth: 'all', at: polar(0.203, -33, WZ + 0.008) });
   return m;
 }
 
@@ -77,7 +77,7 @@ function tieredFountain() {
   for (let k = 0; k < 6; k++) stream(m, k * 60 + 5, 0.136, 0.419, 0.152, 0.292, 0.0026);
   for (let k = 0; k < 8; k++) {
     stream(m, k * 45 + 11, 0.22, 0.301, 0.25, WZ, 0.003, [0.35]);
-    ring(m, 0, 0.016, WZ + 0.002, { c: FOAM, sides: 5, at: polar(0.25, k * 45 + 11, 0) });
+    ring(m, 0, 0.016, WZ + 0.004, { c: FOAM, sides: 5, at: polar(0.25, k * 45 + 11, 0) });
   }
   pigeon(m, polar(0.459, 205, 0.135), 100);
   pigeon(m, polar(0.456, 229, 0.135), -40, 'greyLight');
@@ -97,10 +97,11 @@ function lounger(m, at, tint, towel = null) {
     });
     m.bar([0, -0.098, 0], [0, -0.092, 0.05], 0.05, { ...wood, d: 0.004 });
     if (towel) {
-      m.box(W + 0.0012, 0.07, 0.0016, { c: 'fabric', tint: towel, at: [0, 0.07, Z + 0.006] });
+      // The folded towel lies 0.004 clear of the cushion and hangs 0.004 off the frame on both sides.
+      m.box(W + 0.008, 0.07, 0.004, { c: 'fabric', tint: towel, at: [0, 0.07, Z + 0.006] });
       for (const sx of [-1, 1]) {
-        const x = sx * (W / 2 + 0.0006), y0 = 0.07 - sx * 0.035, y1 = 0.07 + sx * 0.035;
-        m.quad([x, y0, Z - 0.016], [x, y1, Z - 0.016], [x, y1, Z + 0.0076], [x, y0, Z + 0.0076], { c: 'fabric', tint: towel });
+        const x = sx * (W / 2 + 0.004), y0 = 0.07 - sx * 0.035, y1 = 0.07 + sx * 0.035;
+        m.quad([x, y0, Z - 0.016], [x, y1, Z - 0.016], [x, y1, Z + 0.006], [x, y0, Z + 0.006], { c: 'fabric', tint: towel });
       }
     }
   });
@@ -139,8 +140,11 @@ function swimmingPool() {
   m.box(0.1, 0.09, 0.03, { ...edge, at: [0.83, BY, Z], bevel: 0.004 });
   m.box(0.012, 0.07, BZ - Z, { c: 'metalMid', at: [0.66, BY, Z] });
   m.box(0.016, 0.06, BZ - Z - 0.03, { c: 'metalMid', at: [0.83, BY, Z + 0.03] });
-  m.box(0.47, 0.058, 0.0065, { c: 'white', at: [0.635, BY, BZ], bevel: 0.0015 });
-  m.decal(0.36, 0.044, { c: 'seatBlue', at: [0.6, BY, BZ + 0.0068] });
+  m.group({ at: [0.635, BY, BZ] }, () => {
+    // The blue tread is a face of the board's top.
+    dropFace(m, () => m.box(0.47, 0.058, 0.0065, { c: 'white', bevel: 0.0015 }));
+    inlay(m, [-0.2335, -0.0275, 0.2335, 0.0275], 0.0065, { c: 'white' }, [{ r: [-0.215, -0.022, 0.145, 0.022], c: 'seatBlue' }]);
+  });
   for (const sy of [-1, 1]) m.pipe([[0.86, BY + sy * 0.038, Z + 0.03], [0.86, BY + sy * 0.038, 0.17], [0.8, BY + sy * 0.038, 0.182], [0.72, BY + sy * 0.038, 0.17], [0.7, BY + sy * 0.038, BZ]], 0.0028, { c: 'chrome', sides: 4 });
   // The sunny side: two loungers under a canvas parasol, a table with a drink, a ball.
   lounger(m, [-0.54, -0.42, Z], '#e9e2d0', '#4f7fa8');
@@ -165,7 +169,7 @@ function swimmingPool() {
   m.group({ at: [0.5, -0.47, Z] }, () => {
     m.cyl(0.046, 0.004, { ...teak, sides: 10, at: [0, 0, 0.088] });
     m.rod([0, 0, 0], [0, 0, 0.088], 0.004, { c: 'metalDark', sides: 5 });
-    m.cyl(0.024, 0.003, { c: 'metalDark', sides: 6 });
+    m.cyl(0.024, 0.004, { c: 'metalDark', sides: 6 });
     for (const [a, turn] of [[200, 14], [-15, -10]]) {
       m.group({ at: polar(0.075, a, 0), rz: a + 90 + turn }, () => {
         m.box(0.05, 0.048, 0.004, { ...teak, at: [0, 0, 0.052] });

@@ -119,11 +119,11 @@ export function wallA(m, w, h, openings, o = {}) {
  * branch into intersecting tracery in the head, tinted glass in the eyes and a sloping sill.
  */
 export function lancet(m, p, { depth = 0.024, lights = 2, glass = 'glassDark', eye = { c: 'glassTint', tint: '#b9c7e6' }, quarry = null, bar = 0.008, stone = ASHLAR, sill = true, n = 4 } = {}) {
-  const out = outlineOf(p, n), gy = depth - 0.004, ty = gy - 0.007;
+  const out = outlineOf(p, n), gy = depth - 0.004, ty = gy - 0.008;
   const x0 = p.x - p.w / 2, zs = p.z + p.h - p.rise;
   const { c, R } = arcOf(p.w, p.rise);
   flat(m, out, gy, { c: glass });
-  if (eye && lights > 1) flat(m, out.slice(2), gy - 0.003, eye);
+  if (eye && lights > 1) flat(m, out.slice(2), gy - 0.004, eye);
   const st = { ...stone, g: 0.95 };
   for (let k = 1; k < lights; k++) {
     const xm = x0 + (k * p.w) / lights;
@@ -143,7 +143,7 @@ export function lancet(m, p, { depth = 0.024, lights = 2, glass = 'glassDark', e
     const lw = p.w / lights;
     for (let k = 0; k < lights; k++) {
       const xc = x0 + (k + 0.5) * lw, q = quarry[k % quarry.length];
-      flat(m, [[xc - lw * 0.26, p.z + (zs - p.z) * 0.3], [xc + lw * 0.26, p.z + (zs - p.z) * 0.3], [xc + lw * 0.26, p.z + (zs - p.z) * 0.82], [xc - lw * 0.26, p.z + (zs - p.z) * 0.82]], gy - 0.003, q);
+      flat(m, [[xc - lw * 0.26, p.z + (zs - p.z) * 0.3], [xc + lw * 0.26, p.z + (zs - p.z) * 0.3], [xc + lw * 0.26, p.z + (zs - p.z) * 0.82], [xc - lw * 0.26, p.z + (zs - p.z) * 0.82]], gy - 0.004, q);
     }
   }
   if (sill) m.sweep([[0.004, 0], [depth, 0.012], [depth, -0.004], [0.004, -0.012], [-0.008, -0.012], [-0.008, -0.004]], p.w + 0.012, { ...stone, at: [p.x, 0, p.z], rz: 90 });
@@ -163,9 +163,9 @@ export function louvre(m, p, { depth = 0.024, c = 'woodGrey', tint = '#b9b3a6', 
 export function archDoor(m, p, { depth = 0.024, tint = '#7d5b3f', iron = 'metalBlack', n = 4 } = {}) {
   const gy = depth - 0.004, zs = p.z + p.h - p.rise;
   flat(m, outlineOf(p, n), gy, { c: 'planks', tint, uv: { rot: 90, scale: 0.35 } });
-  strip(m, [[p.x, p.z], [p.x, p.z + p.h - 0.004]], 0.004, gy - 0.003, { c: iron });
+  strip(m, [[p.x, p.z], [p.x, p.z + p.h - 0.004]], 0.004, gy - 0.004, { c: iron });
   for (const s of [-1, 1]) {
-    for (const t of [0.2, 0.78]) strip(m, [[p.x + s * (p.w / 2 - 0.004), p.z + (zs - p.z) * t], [p.x + s * p.w * 0.1, p.z + (zs - p.z) * t]], 0.007, gy - 0.003, { c: iron });
+    for (const t of [0.2, 0.78]) strip(m, [[p.x + s * (p.w / 2 - 0.004), p.z + (zs - p.z) * t], [p.x + s * p.w * 0.1, p.z + (zs - p.z) * t]], 0.007, gy - 0.004, { c: iron });
     m.box(0.008, 0.005, 0.012, { c: iron, at: [p.x + s * 0.014, gy - 0.005, p.z + (zs - p.z) * 0.5] });
   }
   m.box(p.w + 0.05, 0.04, 0.012, { ...ASHLAR, at: [p.x, -0.012, p.z - 0.012] });

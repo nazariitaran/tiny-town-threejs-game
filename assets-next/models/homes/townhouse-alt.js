@@ -1,6 +1,6 @@
 import { Mesh } from 'kit/mesh.js';
-import { roof, chimney, downpipe } from 'kit/real.js';
-import { STONE, face, gable, leanTo, steps, railing, boardFence, hedge, bed, pot, smallTree, bin, parasolSet, lantern, meterBox, tap, rooflight, onSlope } from 'models/homes/_a.js';
+import { chimney, downpipe } from 'kit/real.js';
+import { STONE, face, gable, gableRoof, leanTo, steps, railing, boardFence, hedge, bed, pot, smallTree, bin, parasolSet, lantern, meterBox, tap, rooflight, onSlope } from 'models/homes/_a.js';
 
 const SAGE = '#c3d0b6';
 const DEG = 180 / Math.PI;
@@ -61,7 +61,7 @@ function townhouseAlt() {
         m.box(0.3, 0.04, 0.012, { ...STONE, at: [0.12, -0.012, -0.012] });
       });
 
-      m.side('e', D, W, () => {
+      m.side('e', W, D, () => {
         face(m, D, H, [
           { x: -0.24, z: 0.1, w: 0.14, h: 0.17, cell: 1 },
           { x: 0.2, z: 0.1, w: 0.14, h: 0.17, cell: 0 },
@@ -70,7 +70,7 @@ function townhouseAlt() {
         ], walls);
         downpipe(m, D / 2 - 0.035, -P + 0.02, H - 0.05, { out: 0.057 });
       });
-      m.side('w', D, W, () => {
+      m.side('w', W, D, () => {
         face(m, D, H, [
           { x: -0.2, z: 0.1, w: 0.14, h: 0.17, cell: 3 },
           { x: 0.25, z: 0.46, w: 0.14, h: 0.17, cell: 0 },
@@ -81,13 +81,13 @@ function townhouseAlt() {
         downpipe(m, -D / 2 + 0.035, -P + 0.02, H - 0.05, { out: 0.057 });
       });
 
-      roof(m, { type: 'gable', w: W, d: D, rise: RISE, ...slate, at: [0, 0, H], over: 0.05, overEnd: 0.045 });
+      gableRoof(m, { w: W, d: D, rise: RISE, ...slate, at: [0, 0, H], over: 0.05, overEnd: 0.045 });
       chimney(m, { w: 0.075, d: 0.095, h: RISE + 0.07, c: 'brick', at: [-0.13, 0.22, H], pots: 1 });
 
       // Solar panels on the east slope, a rooflight on the west one.
       onSlope(m, [0.2, -0.04, H + K * 0.2 + 0.012], 'e', PITCH, () => {
         m.box(0.4, 0.42, 0.012, { c: 'metalMid' });
-        for (let i = -1; i <= 1; i++) for (const j of [-0.5, 0.5]) m.decal(0.124, 0.2, { c: 'glassDark', tint: '#56648a', at: [i * 0.131, j * 0.207, 0.015] });
+        for (let i = -1; i <= 1; i++) for (const j of [-0.5, 0.5]) m.decal(0.124, 0.2, { c: 'glassDark', tint: '#56648a', at: [i * 0.131, j * 0.207, 0.017] });
       });
       onSlope(m, [-0.2, -0.18, H + K * 0.2 + 0.012], 'w', PITCH, () => rooflight(m));
     });
@@ -101,7 +101,7 @@ function townhouseAlt() {
   boardFence(m, [0.7, 0.42], [0.7, 0.95], { ends: 'a' });
   bin(m, { at: [-0.55, 0.3, 0.02], rz: 90 });
   bin(m, { at: [-0.55, 0.19, 0.02], rz: 90, c: 'carBlack', tint: '#9a9da3' });
-  bed(m, 0.4, 0.09, [-0.44, 0.88], [[-0.1, 0, 0.055, 0], [0.1, 0, 0.06, 3]], { seed: 31, cards: 6 });
+  bed(m, 0.4, 0.09, [-0.44, 0.885], [[-0.1, 0, 0.055, 0], [0.1, 0, 0.06, 3]], { seed: 31, cards: 6 });
 
   // Front garden: clipped hedges either side of the flagged path, a bay tree by the steps, a small tree.
   const px = CX - 0.22;

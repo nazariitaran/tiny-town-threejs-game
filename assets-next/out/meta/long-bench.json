@@ -13,9 +13,10 @@
  "notes": "A backless oak bench along x, 2.4 m long: three planks on slab ends with arched feet, a through-tenoned stretcher, a straw sun hat and a book left on it.",
  "source": "models/garden/furniture.js",
  "stats": {
-  "tris": 320,
-  "culled": 36,
-  "source": 332,
+  "tris": 316,
+  "culled": 68,
+  "source": 356,
+  "overlaps": 0,
   "materials": [
    "planks",
    "tt-palette"
@@ -39,7 +40,7 @@
   "wire": "renders/long-bench/wire.png"
  },
  "exported": {
-  "triangles": 320,
+  "triangles": 316,
   "degenerate": 0
  }
 }

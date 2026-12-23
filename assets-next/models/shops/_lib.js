@@ -70,7 +70,7 @@ export function parapetRoof(m, { w, d, h = 0.06, t = 0.03, deck = { c: 'asphalt'
     m.quad([a, b, 0], [a, -b, 0], [a, -b, h], [a, b, h], face);
     for (const s of [-1, 1]) {
       m.box(w + 2 * lip, t + 2 * lip, ch, { ...coping, at: [0, s * (d / 2 - t / 2), h] });
-      m.box(t + 2 * lip, d - 2 * t - 2 * lip, ch, { ...coping, at: [s * (w / 2 - t / 2), 0, h] });
+      m.box(t + 2 * lip, d - 2 * t - 2 * lip + 0.004, ch, { ...coping, at: [s * (w / 2 - t / 2), 0, h] });
     }
   });
 }
@@ -78,6 +78,7 @@ export function parapetRoof(m, { w, d, h = 0.06, t = 0.03, deck = { c: 'asphalt'
 /**
  * A canvas awning on a wall frame, its top edge at z: striped cloth falling `drop` over `out`, a valance,
  * a front bar, two folding arms and a cassette on the wall. tints: the stripe colours of the `fabric`.
+ * The cloth is one skin, seen from both sides: a second skin a hair below it would flicker.
  */
 export function canvasAwning(m, x, z, w, { out = 0.16, drop = 0.07, stripes = 9, tints = ['#3f6b55', '#efe6d2'], valance = 0.022, arms = true, metal = 'metalWhite' } = {}) {
   m.group({ at: [x, 0, z] }, () => {
@@ -87,12 +88,11 @@ export function canvasAwning(m, x, z, w, { out = 0.16, drop = 0.07, stripes = 9,
       m.quad([x0, -out, -drop], [x1, -out, -drop], [x1, -0.01, 0], [x0, -0.01, 0], { c: 'fabric', tint, g: [0.75, 1] });
       m.quad([x0, -out, -drop - valance], [x1, -out, -drop - valance], [x1, -out, -drop], [x0, -out, -drop], { c: 'fabric', tint, g: [0.6, 0.9] });
     }
-    m.quad([w / 2, -out, -drop - 0.002], [-w / 2, -out, -drop - 0.002], [-w / 2, -0.01, -0.002], [w / 2, -0.01, -0.002], { c: 'fabric', tint: tints[tints.length - 1], g: 0.45 });
     m.box(w + 0.012, 0.016, 0.016, { c: metal, at: [0, -0.008, -0.006] });
     m.rod([-w / 2, -out, -drop], [w / 2, -out, -drop], 0.004, { c: metal, sides: 5 });
     if (arms) for (const s of [-1, 1]) {
       const ax = s * (w / 2 - 0.012);
-      m.bar([ax, -0.006, -drop - 0.03], [ax, -out, -drop - 0.004], 0.005, { c: metal });
+      m.bar([ax, -0.006, -drop - 0.03], [ax, -out + 0.006, -drop - 0.005], 0.005, { c: metal });
     }
   });
 }
@@ -101,9 +101,9 @@ export function canvasAwning(m, x, z, w, { out = 0.16, drop = 0.07, stripes = 9,
 export function wheelieBin(m, { at = [0, 0, 0], rz = 0, c = 'metalGreen', lid = null, tint = undefined }) {
   m.group({ at, rz }, () => {
     m.cyl(0.048, 0.112, { c, tint, r2: 0.058, sides: 4, smooth: false, at: [0, 0, 0.01], s: [1, 1.15, 1] });
-    m.box(0.088, 0.1, 0.012, { c: lid || c, tint: lid ? undefined : tint, at: [0, -0.002, 0.122], g: [0.6, 1] });
+    m.box(0.09, 0.1, 0.012, { c: lid || c, tint: lid ? undefined : tint, at: [0, -0.002, 0.122], g: [0.6, 1] });
     m.rod([-0.03, 0.05, 0.12], [0.03, 0.05, 0.12], 0.004, { c: 'black', sides: 4 });
-    for (const sx of [-1, 1]) m.cyl(0.013, 0.008, { c: 'tyre', sides: 7, at: [sx * 0.036 - 0.004, 0.04, 0.013], ry: 90 });
+    for (const sx of [-1, 1]) m.cyl(0.013, 0.012, { c: 'tyre', sides: 7, at: [sx * 0.034 - 0.006, 0.04, 0.013], ry: 90 });
   });
 }
 
@@ -111,7 +111,7 @@ export function wheelieBin(m, { at = [0, 0, 0], rz = 0, c = 'metalGreen', lid = 
 export function tradeBin(m, { at = [0, 0, 0], rz = 0, c = 'metalBlue', lid = 'black', tint = undefined }) {
   m.group({ at, rz }, () => {
     m.sweep([[-0.075, 0.03], [0.075, 0.03], [0.085, 0.14], [-0.085, 0.14]], 0.125, { c, tint });
-    m.sweep([[-0.087, 0.14], [0.087, 0.14], [0.087, 0.148], [0.05, 0.166], [-0.05, 0.166], [-0.087, 0.148]], 0.133, { c: lid, g: [0.5, 1] });
+    m.sweep([[-0.089, 0.14], [0.089, 0.14], [0.089, 0.148], [0.05, 0.166], [-0.05, 0.166], [-0.089, 0.148]], 0.133, { c: lid, g: [0.5, 1] });
     for (const sx of [-1, 1]) {
       m.box(0.012, 0.012, 0.03, { c, tint, at: [sx * 0.089, 0, 0.11] });
       for (const sy of [-1, 1]) m.cyl(0.012, 0.008, { c: 'tyre', sides: 6, at: [sx * 0.062 - 0.004, sy * 0.045, 0.012], ry: 90 });
@@ -125,7 +125,7 @@ export function produceCrate(m, { at = [0, 0, 0], rz = 0, rx = 0, w = 0.076, d =
   m.group({ at, rz, rx }, () => {
     m.box(w, d, h, { c: 'planks', tint, uv: { scale: 0.25 } });
     const iw = w - 2 * t, id = d - 2 * t, r = Math.min(iw / n[0], id / n[1]) * 0.5;
-    m.decal(iw, id, { c: 'soilDark', at: [0, 0, h + 0.003], g: 0.3 });
+    m.decal(iw, id, { c: 'soilDark', at: [0, 0, h], g: 0.3 });
     for (let i = 0; i < n[0]; i++) {
       for (let j = 0; j < n[1]; j++) {
         const k = (i * 3 + j * 5 + seed) % fruit.length;
@@ -139,7 +139,7 @@ export function produceCrate(m, { at = [0, 0, 0], rz = 0, rx = 0, w = 0.076, d =
 export function carton(m, { at = [0, 0, 0], rz = 0, w = 0.06, d = 0.045, h = 0.04, c = 'woodLight', tint = '#e2c9a4' }) {
   m.group({ at, rz }, () => {
     m.box(w, d, h, { c, tint, open: 'b' });
-    m.decal(w * 0.16, d, { c: 'woodMid', at: [0, 0, h + 0.003], g: 0.9 });
+    m.decal(w * 0.16, d, { c: 'woodMid', at: [0, 0, h], g: 0.9 });
   });
 }
 
@@ -154,10 +154,10 @@ export function pallet(m, { at = [0, 0, 0], rz = 0, tint = '#c9ab7e' }) {
 /** A split-system condenser: a cabinet on two feet with a fan grille on its front (−y). */
 export function condenser(m, { at = [0, 0, 0], rz = 0, w = 0.11, d = 0.042, h = 0.078, c = 'metalWhite' }) {
   m.group({ at, rz }, () => {
-    for (const sx of [-1, 1]) m.box(0.01, d * 0.9, 0.012, { c: 'metalDark', at: [sx * (w / 2 - 0.016), 0, 0] });
+    for (const sx of [-1, 1]) m.box(0.01, d * 0.8, 0.012, { c: 'metalDark', at: [sx * (w / 2 - 0.016), 0, 0] });
     m.box(w, d, h, { c, at: [0, 0, 0.012] });
-    m.cyl(h * 0.36, 0.003, { c: 'metalDark', sides: 10, at: [-w * 0.14, -d / 2 - 0.0005, 0.012 + h / 2], rx: 90 });
-    m.cyl(h * 0.1, 0.003, { c: 'metalMid', sides: 6, at: [-w * 0.14, -d / 2 - 0.0035, 0.012 + h / 2], rx: 90 });
+    m.cyl(h * 0.36, 0.004, { c: 'metalDark', sides: 10, at: [-w * 0.14, -d / 2, 0.012 + h / 2], rx: 90, capBottom: false });
+    m.cyl(h * 0.1, 0.004, { c: 'metalMid', sides: 6, at: [-w * 0.14, -d / 2 - 0.004, 0.012 + h / 2], rx: 90, capBottom: false });
   });
 }
 
@@ -166,11 +166,11 @@ export function roofUnit(m, { at = [0, 0, 0], rz = 0, w = 0.26, d = 0.15, h = 0.
   m.group({ at, rz }, () => {
     m.box(w - 0.02, d - 0.02, 0.016, { c: 'metalDark', open: 'bt' });
     m.box(w, d, h, { c: 'metal', tint, at: [0, 0, 0.016] });
-    for (const sy of [-1, 1]) m.quad([-sy * w * 0.42, sy * (d / 2 + 0.003), 0.03], [sy * w * 0.42, sy * (d / 2 + 0.003), 0.03], [sy * w * 0.42, sy * (d / 2 + 0.003), 0.016 + h - 0.016], [-sy * w * 0.42, sy * (d / 2 + 0.003), 0.016 + h - 0.016], { c: 'seam', tint: '#7f868d', uv: { rot: 90, scale: 0.3 } });
+    for (const sy of [-1, 1]) m.quad([-sy * w * 0.42, sy * (d / 2 + 0.004), 0.03], [sy * w * 0.42, sy * (d / 2 + 0.004), 0.03], [sy * w * 0.42, sy * (d / 2 + 0.004), 0.016 + h - 0.016], [-sy * w * 0.42, sy * (d / 2 + 0.004), 0.016 + h - 0.016], { c: 'seam', tint: '#7f868d', uv: { rot: 90, scale: 0.3 } });
     for (let i = 0; i < fans; i++) {
       const x = (i - (fans - 1) / 2) * (w / fans), r = Math.min(d, w / fans) * 0.36;
       m.cyl(r, 0.006, { c: 'metalDark', sides: 12, at: [x, 0, 0.016 + h - 0.001] });
-      m.cyl(r * 0.28, 0.004, { c: 'metalMid', sides: 6, at: [x, 0, 0.016 + h + 0.005] });
+      m.cyl(r * 0.28, 0.004, { c: 'metalMid', sides: 6, at: [x, 0, 0.016 + h + 0.005], capBottom: false });
     }
   });
 }
@@ -188,7 +188,7 @@ export function rooflight(m, { at = [0, 0, 0], w = 0.14, d = 0.14, h = 0.035, gl
   m.group({ at }, () => {
     m.box(w, d, 0.018, { c: frame, open: 'b' });
     const a = w / 2 - 0.008, b = d / 2 - 0.008, r = Math.max(0, (w - d) / 2), top = 0.018 + h;
-    const P = [[-a, -b, 0.02], [a, -b, 0.02], [a, b, 0.02], [-a, b, 0.02]], A = [-r, 0, top], B = [r, 0, top];
+    const P = [[-a, -b, 0.016], [a, -b, 0.016], [a, b, 0.016], [-a, b, 0.016]], A = [-r, 0, top], B = [r, 0, top];
     const o = { ...glass, g: [0.4, 1] };
     m.poly([P[0], P[1], B, A], o);
     m.poly([P[1], P[2], B], o);
@@ -208,19 +208,24 @@ export function bistroTable(m, { at = [0, 0, 0], r = 0.042, h = 0.092, top = 'me
 /** A café chair facing −y: a seat, a back on two posts and four slim legs. */
 export function chair(m, { at = [0, 0, 0], rz = 0, c = 'metalRed', leg = 'metalLight', tint = undefined }) {
   m.group({ at, rz }, () => {
-    const s = 0.022, zs = 0.055;
-    for (const [sx, sy] of [[-1, -1], [1, -1]]) m.rod([sx * s, sy * s, 0], [sx * s * 0.9, sy * s * 0.9, zs], 0.0028, { c: leg, sides: 3 });
-    for (const sx of [-1, 1]) m.rod([sx * s, s, 0], [sx * s * 0.9, s * 1.05, 0.108], 0.0028, { c: leg, sides: 3 });
-    m.box(0.05, 0.05, 0.006, { c, tint, at: [0, 0, zs] });
+    // The legs stand well inside the seat's edges, and the back posts stop in the foot of the backrest.
+    const s = 0.022, lx = 0.019, zs = 0.055;
+    for (const sx of [-1, 1]) m.rod([sx * lx, -lx, 0], [sx * lx * 0.9, -lx * 0.9, zs], 0.0028, { c: leg, sides: 3 });
+    for (const sx of [-1, 1]) m.rod([sx * lx, s, 0], [sx * lx * 0.9, s * 1.05, 0.083], 0.0028, { c: leg, sides: 3 });
+    m.box(0.05, 0.056, 0.006, { c, tint, at: [0, 0.003, zs] });
     m.box(0.05, 0.005, 0.03, { c, tint, at: [0, s * 1.08, 0.08] });
   });
 }
 
-/** A parasol: a pole in a weighted base and an eight-panel canvas canopy with a valance. tints: one or two cloth colours. */
-export function parasol(m, { at = [0, 0, 0], r = 0.16, h = 0.3, drop = 0.045, tints = ['#b9433a', '#efe6d2'], n = 8, pole = 'woodLight', phase = 0 }) {
+/**
+ * A parasol: a pole in a weighted base and an eight-panel canvas canopy with a valance. tints: one or two cloth
+ * colours. from: the height its pole starts at, with no base, when it stands in the middle of a table.
+ * The canopy is one skin of cloth, seen from both sides.
+ */
+export function parasol(m, { at = [0, 0, 0], r = 0.16, h = 0.3, drop = 0.045, tints = ['#b9433a', '#efe6d2'], n = 8, pole = 'woodLight', phase = 0, from = 0 }) {
   m.group({ at }, () => {
-    m.cyl(0.004, h + 0.008, { c: pole, sides: 5 });
-    m.cyl(0.028, 0.012, { c: 'concreteDark', sides: 8 });
+    m.cyl(0.004, h + 0.008 - from, { c: pole, sides: 5, at: [0, 0, from] });
+    if (!from) m.cyl(0.028, 0.012, { c: 'concreteDark', sides: 8 });
     const zr = h - drop, val = 0.014;
     const R = (i) => {
       const a = ((i + phase) / n) * TAU;
@@ -229,7 +234,6 @@ export function parasol(m, { at = [0, 0, 0], r = 0.16, h = 0.3, drop = 0.045, ti
     for (let i = 0; i < n; i++) {
       const [x0, y0] = R(i), [x1, y1] = R(i + 1), tint = tints[i % tints.length];
       m.tri([x0, y0, zr], [x1, y1, zr], [0, 0, h], { c: 'fabric', tint, g: [0.7, 1] });
-      m.tri([x1, y1, zr - 0.002], [x0, y0, zr - 0.002], [0, 0, h - 0.008], { c: 'fabric', tint, g: 0.4 });
       m.quad([x0, y0, zr - val], [x1, y1, zr - val], [x1, y1, zr], [x0, y0, zr], { c: 'fabric', tint, g: [0.6, 0.9] });
     }
     m.cyl(0.006, 0.01, { c: pole, sides: 5, at: [0, 0, h] });
@@ -242,11 +246,12 @@ export function aBoard(m, { at = [0, 0, 0], rz = 0, w = 0.07, h = 0.115, c = 'wo
     for (const s of [1, -1]) {
       m.group({ at: [0, -s * 0.024, 0], rx: -12, rz: s === 1 ? 0 : 180 }, () => {
         m.box(w, 0.006, h, { c, at: [0, 0.003, 0], open: 'b' });
-        m.panel(w - 0.012, h - 0.022, { c: face, at: [0, -0.003, 0.014] });
-        if (head) m.panel(w - 0.012, 0.018, { c: head, at: [0, -0.0045, h - 0.026] });
-        if (word && s === 1) text(m, word, { h: th, c: ink, at: [0, -0.003, h - (head ? 0.05 : 0.036)] });
+        // The face lies in the plane of the board, which finish cuts out under it; the writing stands 0.004 off it.
+        m.panel(w - 0.012, h - 0.022, { c: face, at: [0, 0, 0.014] });
+        if (head) m.panel(w - 0.012, 0.018, { c: head, at: [0, -0.004, h - 0.026] });
+        if (word && s === 1) text(m, word, { h: th, c: ink, at: [0, 0, h - (head ? 0.05 : 0.036)] });
         const z0 = 0.024;
-        for (let i = 0; i < lines; i++) m.panel((w - 0.026) * (i % 2 ? 0.7 : 1), 0.004, { c: ink, at: [i % 2 ? -(w - 0.026) * 0.15 : 0, -0.006, z0 + i * 0.013], g: 0.6 });
+        for (let i = 0; i < lines; i++) m.panel((w - 0.026) * (i % 2 ? 0.7 : 1), 0.004, { c: ink, at: [i % 2 ? -(w - 0.026) * 0.15 : 0, -0.004, z0 + i * 0.013], g: 0.6 });
       });
     }
   });
@@ -256,7 +261,7 @@ export function aBoard(m, { at = [0, 0, 0], rz = 0, w = 0.07, h = 0.115, c = 'wo
 export function bollard(m, { at = [0, 0, 0], h = 0.115, r = 0.0085, c = 'metalLight', band = 'paintYellow' }) {
   m.group({ at }, () => {
     m.cyl(r, h, { c, sides: 8, bevel: 0.003 });
-    if (band) m.cyl(r + 0.0015, 0.012, { c: band, sides: 8, at: [0, 0, h * 0.72], capTop: false, capBottom: false });
+    if (band) m.cyl(r + 0.0045, 0.012, { c: band, sides: 8, at: [0, 0, h * 0.72], capTop: false, capBottom: false });
   });
 }
 
@@ -264,7 +269,7 @@ export function bollard(m, { at = [0, 0, 0], h = 0.115, r = 0.0085, c = 'metalLi
 export function planter(m, { at = [0, 0, 0], rz = 0, w = 0.16, d = 0.055, h = 0.05, body = { c: 'concrete', tint: '#bdb7aa' }, plants = [{}, {}], seed = 1 }) {
   m.group({ at, rz }, () => {
     m.box(w, d, h, { ...body, open: 'b' });
-    m.decal(w - 0.014, d - 0.014, { c: 'soil', tint: '#7a5f4a', at: [0, 0, h + 0.003] });
+    m.decal(w - 0.014, d - 0.014, { c: 'soil', tint: '#7a5f4a', at: [0, 0, h] });
     plants.forEach((p, i) => {
       const r = p.r || d * 0.62;
       leafMass(m, { at: [-w / 2 + (w * (i + 0.5)) / plants.length, 0, h + r * 0.7], r: [r * 1.15, r, r * 0.9], cards: p.cards || 7, cell: p.cell === undefined ? 0 : p.cell, size: r * 1.5, seed: seed + i * 3, detail: 0, light: p.light || '#eef3cf', dark: p.dark || '#7d9a66' });
@@ -275,7 +280,7 @@ export function planter(m, { at = [0, 0, 0], rz = 0, w = 0.16, d = 0.055, h = 0.
 /** A wall-mounted meter cabinet or vent grille on a wall frame. */
 export function wallBox(m, x, z, w, h, { c = 'metalWhite', out = 0.008, louvres = 0 } = {}) {
   m.box(w, out, h, { c, at: [x, -out / 2, z] });
-  for (let i = 0; i < louvres; i++) m.panel(w * 0.76, (h * 0.5) / louvres, { c: 'metalDark', at: [x, -out - 0.003, z + h * (0.12 + (0.8 * i) / louvres)], g: [0.9, 0.3] });
+  for (let i = 0; i < louvres; i++) m.panel(w * 0.76, (h * 0.5) / louvres, { c: 'metalDark', at: [x, -out - 0.004, z + h * (0.12 + (0.8 * i) / louvres)], g: [0.9, 0.3] });
 }
 
 /**

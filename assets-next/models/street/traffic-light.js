@@ -13,7 +13,8 @@ function trafficLight() {
   // The head is clamped in front of the pole, facing the road.
   const HY = -R - 0.007, HZ = 0.296;
   m.group({ at: [0, HY, HZ] }, () => signalHead(m));
-  for (const z of [HZ + 0.012, HZ + 0.118]) m.box(0.014, 0.022, 0.008, { c: 'metalBlack', at: [0, -0.006, z] });
+  // The clamps end inside the pole: their sides never lie under its side facets.
+  for (const z of [HZ + 0.012, HZ + 0.118]) m.box(0.014, 0.013, 0.008, { c: 'metalBlack', at: [0, -0.0105, z] });
   pushButton(m, R, 0.132);
   return m;
 }
@@ -35,11 +36,13 @@ function trafficLightHanging() {
   // The head hangs from the end of the arm on a drop bracket.
   const H = 0.138;
   m.box(0.01, 0.012, 0.022, { c: 'metalBlack', at: [AX, -0.006, AZ - 0.022] });
-  m.group({ at: [AX, 0.009, AZ - 0.016 - H] }, () => signalHead(m, { board: 'signYellow' }));
+  // The backplate's back keeps 0.004 behind the arm's rear facet, which crosses its top edge.
+  m.group({ at: [AX, 0.007, AZ - 0.016 - H] }, () => signalHead(m, { board: 'signYellow' }));
 
   // Street-name blade on the mast, lettered on both faces.
   m.box(0.12, 0.004, 0.03, { c: 'signGreen', at: [0.074, 0, 0.43] });
-  m.box(0.016, 0.02, 0.012, { c: 'metalBlack', at: [0.004, 0, 0.439] });
+  // The blade's bracket: from inside the mast, clear of its front and back facets, into the end of the blade.
+  m.box(0.011, 0.014, 0.012, { c: 'metalBlack', at: [0.0105, 0, 0.439] });
   for (const rz of [0, 180]) {
     m.group({ at: [0.076, 0, 0.4385], rz }, () => {
       m.group({ at: [0, -0.002, 0] }, () => text(m, 'MILL LN', { h: 0.0125, c: 'paintWhite' }));

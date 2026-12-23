@@ -8,9 +8,10 @@
  "notes": "A blue four-door saloon, 3.9 m long: three-box body with a chrome grille, flush glazing, alloy wheels, mirrors, handles and plates. Replaces public/assets/models/cars/sedan.glb.",
  "source": "models/vehicles/cars.js",
  "stats": {
-  "tris": 1128,
+  "tris": 1168,
   "culled": 38,
-  "source": 1150,
+  "source": 1190,
+  "overlaps": 0,
   "materials": [
    "tt-palette"
   ]
@@ -33,7 +34,7 @@
   "wire": "renders/car-sedan/wire.png"
  },
  "exported": {
-  "triangles": 1128,
+  "triangles": 1168,
   "degenerate": 0
  }
 }

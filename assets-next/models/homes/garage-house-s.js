@@ -45,44 +45,49 @@ function suburbanC() {
   // Gabled bay with the bedroom over the garage, and the garage itself with the balcony on its roof.
   const BW = 0.46, BX = 0.38, BD = 0.3, BY = -0.03, BR = 0.23;
   block(m, {
-    w: BW, d: BD, h: H, at: [BX, BY, P], mat: brick, skip: 'n',
+    w: BW, d: BD, h: P + H, at: [BX, BY, 0], mat: brick, skip: 'n',
     sides: {
       s: [
-        { t: 'french', x: 0, z: 0.362, w: 0.2, h: 0.265, cell: 0, head: HEAD },
-        { fn: () => m.group({ at: [0, 0, H] }, () => gable(m, BW, BR, brick)) },
+        { t: 'french', x: 0, z: P + 0.362, w: 0.2, h: 0.265, cell: 0, head: HEAD },
+        { fn: () => m.group({ at: [0, 0, P + H] }, () => gable(m, BW, BR, brick)) },
       ],
-      e: [{ x: 0, z: UP + 0.02, w: 0.1, h: 0.14, cell: 1, head: HEAD }],
     },
   });
   m.group({ at: [BX, BY - BD / 2, P + H] }, () => {
     m.box(0.05, 0.004, 0.07, { c: 'trimWhite', at: [0, -0.002, 0.07] });
-    for (let i = 0; i < 4; i++) m.panel(0.04, 0.008, { c: 'trimDark', at: [0, -0.005, 0.078 + i * 0.015], g: 0.4 });
+    for (let i = 0; i < 4; i++) m.panel(0.04, 0.008, { c: 'trimDark', at: [0, -0.008, 0.078 + i * 0.015], g: 0.4 });
   });
   roof(m, { type: 'gable', w: BW, d: 0.42, rise: BR, c: 'slate', tint: SLATE, at: [BX, BY - BD / 2 + 0.21, P + H], over: 0.045, overEnd: 0.04, gutter: null });
 
   const GD = 0.3, GY = BY - BD / 2 - GD / 2, GH = 0.405, DECK = 0.395;
   block(m, {
-    w: BW, d: GD, h: GH, at: [BX, GY, GROUND], mat: brick, skip: 'n',
+    w: BW, d: GD, h: GROUND + GH, at: [BX, GY, 0], mat: brick, skip: 'n',
     sides: {
       s: [
-        { t: 'garage', x: 0, z: 0, w: 0.3, h: 0.27, c: 'planks', tint: GREEN, uv: { rot: 90, scale: 0.4 }, sections: 1, lights: 4, handle: null, head: HEAD },
+        { t: 'garage', x: 0, z: GROUND - 0.006, w: 0.3, h: 0.276, c: 'planks', tint: GREEN, uv: { rot: 90, scale: 0.4 }, sections: 1, lights: 4, handle: null, head: HEAD },
         {
-          fn: () => {
-            m.panel(0.005, 0.255, { c: 'trimDark', at: [0, 0.0165, 0], g: 0.2 });
+          fn: () => m.group({ at: [0, 0, GROUND] }, () => {
+            // The leaf is at 0.02 and its lights at 0.016: the meeting strip clears the leaf, the straps clear the lights.
+            m.panel(0.005, 0.255, { c: 'trimDark', at: [0, 0.016, 0], g: 0.2 });
             for (const s of [-1, 1]) {
-              for (const z of [0.05, 0.16]) m.panel(0.07, 0.008, { c: 'metalBlack', at: [s * 0.1, 0.0165, z] });
+              for (const z of [0.05, 0.16]) m.panel(0.07, 0.008, { c: 'metalBlack', at: [s * 0.1, 0.012, z] });
             }
             m.box(0.016, 0.006, 0.022, { c: 'metalBlack', at: [0, 0.015, 0.11] });
             lantern(m, -0.195, 0.2);
-          },
+          }),
         },
       ],
-      e: [{ x: 0, z: 0.14, w: 0.12, h: 0.12, cell: 1, bars: [1, 0], head: HEAD }],
+      e: [{ x: 0, z: GROUND + 0.14, w: 0.12, h: 0.12, cell: 1, bars: [1, 0], head: HEAD }],
     },
   });
   m.group({ at: [BX, GY, 0] }, () => {
     m.box(BW - 0.04, GD - 0.02, 0.01, { c: 'paving', tint: '#bdb8ac', at: [0, 0.01, DECK - 0.01], uv: { scale: 0.4 } });
     const cope = { c: 'concrete', tint: '#d6d0c2' }, top = GROUND + GH;
+    // The parapet's inner faces, at the edge of the paving.
+    const xi = BW / 2 - 0.02, yi = -GD / 2 + 0.02, yb = GD / 2, inner = { ...brick, g: 0.7 };
+    m.quad([-xi, yi, DECK], [-xi, yb, DECK], [-xi, yb, top], [-xi, yi, top], inner);
+    m.quad([xi, yb, DECK], [xi, yi, DECK], [xi, yi, top], [xi, yb, top], inner);
+    m.quad([xi, yi, DECK], [-xi, yi, DECK], [-xi, yi, top], [xi, yi, top], inner);
     m.box(BW + 0.02, 0.05, 0.012, { ...cope, at: [0, -GD / 2 + 0.02, top] });
     for (const s of [-1, 1]) m.box(0.05, GD - 0.03, 0.012, { ...cope, at: [s * (BW / 2 - 0.02), 0.025, top] });
     // Iron railing on the parapet, and two planted boxes hung on it.
@@ -101,13 +106,13 @@ function suburbanC() {
   // Gabled hood over the front door on two brackets.
   const DX = MX - 0.1, FY = MY - D / 2;
   roof(m, { type: 'gable', w: 0.2, d: 0.13, rise: 0.065, c: 'slate', tint: SLATE, at: [DX, FY - 0.065, P + 0.305], over: 0.012, overEnd: 0, gutter: null, ridge: null, th: 0.008 });
-  for (const s of [-1, 1]) m.bar([DX + s * 0.09, FY - 0.004, P + 0.21], [DX + s * 0.09, FY - 0.115, P + 0.3], 0.01, { c: 'trimWhite' });
+  for (const s of [-1, 1]) m.bar([DX + s * 0.09, FY + 0.006, P + 0.202], [DX + s * 0.09, FY - 0.115, P + 0.3], 0.01, { c: 'trimWhite' });
   m.box(0.22, 0.1, 0.03, { c: 'concrete', tint: '#cfc9bc', at: [DX, FY - 0.05, 0], open: 'b' });
 
   // Front: brick path, a gravel drive with two paved wheel strips, a picket fence and a planted bed.
-  pad(m, DX - 0.06, -1, DX + 0.06, FY - 0.1, { c: 'brick', tint: '#d9c4b0', uv: { rot: 90, scale: 0.7 } }, 0.002);
-  pad(m, BX - 0.19, -1, BX + 0.19, GY - GD / 2 + 0.01, { c: 'gravel', tint: '#cbbf9f' }, -0.002);
-  for (const s of [-1, 1]) pad(m, BX + s * 0.085 - 0.04, -1, BX + s * 0.085 + 0.04, GY - GD / 2 + 0.005, { c: 'paving', tint: '#d2cab8', uv: { scale: 0.45 } }, 0.001);
+  pad(m, DX - 0.06, -1, DX + 0.06, FY - 0.1, { c: 'brick', tint: '#d9c4b0', uv: { rot: 90, scale: 0.7 } }, -0.004);
+  pad(m, BX - 0.19, -1, BX + 0.19, GY - GD / 2 + 0.03, { c: 'gravel', tint: '#cbbf9f' }, -0.002);
+  for (const s of [-1, 1]) pad(m, BX + s * 0.085 - 0.04, -1, BX + s * 0.085 + 0.04, GY - GD / 2 + 0.03, { c: 'paving', tint: '#d2cab8', uv: { scale: 0.45 } }, 0.002);
   picket(m, -0.95, DX - 0.09, -0.955);
   picket(m, DX + 0.09, BX - 0.21, -0.955);
   picket(m, BX + 0.21, 0.95, -0.955);
@@ -127,13 +132,13 @@ function suburbanC() {
   });
   m.group({ at: [0.02, 0.8, 0] }, () => {
     m.box(0.26, 0.22, 0.05, { c: 'planks', tint: '#b79872', uv: { scale: 0.4 }, open: 'b' });
-    m.decal(0.23, 0.19, { c: 'sand', tint: '#e6d6a8', at: [0, 0, 0.0535], uv: { scale: 0.4 } });
+    m.decal(0.23, 0.19, { c: 'sand', tint: '#e6d6a8', at: [0, 0, 0.054], uv: { scale: 0.4 } });
     m.box(0.022, 0.022, 0.024, { c: 'playBlue', at: [0.05, 0.03, 0.05], rz: 20 });
     m.box(0.04, 0.008, 0.004, { c: 'playYellow', at: [-0.04, -0.03, 0.056], rz: 40 });
   });
   m.group({ at: [0.72, 0.78, GROUND - 0.01], rz: -90 }, () => {
     m.box(0.12, 0.15, 0.085, { c: 'planks', tint: '#a5805a', uv: { scale: 0.35 }, open: 'b' });
-    m.panel(0.045, 0.06, { c: 'trimDark', at: [0, -0.0765, 0.006], g: 0.15 });
+    m.panel(0.045, 0.06, { c: 'trimDark', at: [0, -0.079, 0.006], g: 0.15 });
     roof(m, { type: 'gable', w: 0.12, d: 0.15, rise: 0.045, c: 'shingle', tint: '#6b6259', at: [0, 0, 0.085], over: 0.015, overEnd: 0.015, gutter: null, ridge: null, th: 0.006, trim: 'woodDark' });
     m.tri([-0.06, -0.075, 0.085], [0.06, -0.075, 0.085], [0, -0.075, 0.13], { c: 'planks', tint: '#a5805a', uv: { scale: 0.35 } });
     m.tri([0.06, 0.075, 0.085], [-0.06, 0.075, 0.085], [0, 0.075, 0.13], { c: 'planks', tint: '#a5805a', uv: { scale: 0.35 } });
@@ -146,10 +151,10 @@ function picket(m, x0, x1, y) {
   const len = x1 - x0, n = Math.max(2, Math.round(len / 0.04));
   for (const z of [0.05, 0.1]) m.box(len, 0.005, 0.01, { c: 'trimWhite', at: [(x0 + x1) / 2, y + 0.005, z] });
   for (const x of [x0, x1]) m.box(0.016, 0.016, 0.14, { c: 'trimWhite', at: [x, y + 0.006, 0], open: 'b' });
+  // A pale is a flat three-sided prism: two cards back to back would show each other's backs past their edges.
   for (let i = 1; i < n; i++) {
     const x = x0 + (i / n) * len;
-    m.panel(0.017, 0.105, { c: 'trimWhite', at: [x, y, 0.02] });
-    m.panel(0.017, 0.105, { c: 'trimWhite', at: [x, y + 0.003, 0.02], rz: 180, g: 0.8 });
+    m.extrude([[-0.0085, 0], [0.0085, 0], [0, 0.004]], 0.105, { c: 'trimWhite', at: [x, y, 0.02], capBottom: false });
   }
 }
 

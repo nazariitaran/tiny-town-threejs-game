@@ -27,7 +27,7 @@ function suburbanA() {
             oculus(m, 0, H + 0.13, 0.03);
             // Tiled porch on two posts, with a lantern by the door.
             slab(m, [[-0.44, -0.17, 0.285], [-0.16, -0.17, 0.285], [-0.16, 0, 0.345], [-0.44, 0, 0.345]], { c: 'rooftile', tint: TILE });
-            for (const x of [-0.425, -0.175]) post(m, x, -0.155, -0.01, 0.275);
+            for (const x of [-0.425, -0.175]) post(m, x, -0.155, -0.013, 0.28);
             m.box(0.3, 0.19, 0.036, { c: 'concrete', tint: '#cfc9bc', at: [-0.3, -0.095, -P], open: 'b' });
             lantern(m, -0.2, 0.19);
           },
@@ -52,18 +52,19 @@ function suburbanA() {
   // Garage wing, set back, under its own low gable.
   const GW = 0.46, GD = 0.66, GH = 0.325, GX = -0.28, GY = 0.17, GR = 0.2;
   m.box(GW, GD - 0.02, P, { c: 'concrete', tint: '#b3ab9c', at: [GX - 0.01, GY + 0.02, 0], open: 'b' });
+  const G0 = GROUND;
   block(m, {
-    w: GW, d: GD, h: GH, at: [GX, GY, GROUND], mat: walls, skip: 'e',
+    w: GW, d: GD, h: G0 + GH, at: [GX, GY, 0], mat: walls, skip: 'e',
     sides: {
-      s: [{ t: 'garage', x: 0, z: 0, w: 0.3, h: 0.27, lights: 4 }, { fn: () => lantern(m, 0.19, 0.2) }],
-      n: [{ t: 'door', x: 0.08, z: 0.015, w: 0.105, h: 0.255, c: 'doorWhite', light: null }, { fn: () => dpipe(m, -0.2, 0, GH - 0.045) }],
-      w: [{ x: 0.05, z: 0.13, w: 0.14, h: 0.12, cell: 1, bars: [1, 0] }, { fn: () => m.group({ at: [0, 0, GH] }, () => gable(m, GD, GR, walls)) }],
+      s: [{ t: 'garage', x: 0, z: G0, w: 0.3, h: 0.27, lights: 4 }, { fn: () => lantern(m, 0.19, G0 + 0.2) }],
+      n: [{ t: 'door', x: 0.08, z: P, w: 0.105, h: 0.255, c: 'doorWhite', light: null }, { fn: () => dpipe(m, -0.2, 0, G0 + GH - 0.036) }],
+      w: [{ x: 0.05, z: G0 + 0.13, w: 0.14, h: 0.12, cell: 1, bars: [1, 0] }, { fn: () => m.group({ at: [0, 0, G0 + GH] }, () => gable(m, GD, GR, walls)) }],
     },
   });
   roof(m, { type: 'gable', w: GD, d: GW, rise: GR, c: 'rooftile', tint: TILE, at: [GX, GY, GROUND + GH], rz: 90, over: 0.05, overEnd: 0.04 });
 
   // Front: concrete drive with a hoop, a paved path, a planted bed, a clipped hedge and a young tree.
-  pad(m, GX - 0.18, -1, GX + 0.18, GY - GD / 2 + 0.01, { c: 'concrete', tint: '#c9c3b6', uv: { scale: 0.6 } });
+  pad(m, GX - 0.18, -1, GX + 0.18, GY - GD / 2 + 0.03, { c: 'concrete', tint: '#c9c3b6', uv: { scale: 0.6 } });
   pad(m, 0.04, -1, 0.16, -0.46, { c: 'paving', tint: '#d6ccba', uv: { scale: 0.5 } }, 0.002);
   pad(m, 0.3, -0.41, 0.84, -0.3, { c: 'soil', tint: '#8a6a50' }, -0.004);
   for (const [x, r, cell, seed] of [[0.37, 0.05, 3, 1], [0.5, 0.058, 0, 2], [0.63, 0.05, 3, 5], [0.76, 0.055, 1, 4]]) shrub(m, x, -0.355, r, { cell, seed });
@@ -78,7 +79,7 @@ function suburbanA() {
     m.box(0.05, 0.05, 0.025, { c: 'metalBlack', open: 'b' });
     m.bar([0, 0, 0.35], [0.05, 0, 0.36], 0.008, { c: 'metalDark' });
     m.box(0.006, 0.15, 0.1, { c: 'trimWhite', at: [0.052, 0, 0.33] });
-    m.box(0.002, 0.05, 0.036, { c: 'metalRed', at: [0.056, 0, 0.345] });
+    m.box(0.004, 0.05, 0.036, { c: 'metalRed', at: [0.057, 0, 0.345] });
     const ring = [];
     for (let i = 0; i <= 7; i++) ring.push([0.085 + Math.cos((i / 7) * Math.PI * 2 + Math.PI) * 0.027, Math.sin((i / 7) * Math.PI * 2 + Math.PI) * 0.027, 0.35]);
     m.pipe(ring, 0.003, { c: 'playOrange', sides: 3 });
@@ -99,7 +100,7 @@ function suburbanA() {
   for (const dy of [-0.03, 0.03]) m.rod([-0.88, 0.76 + dy, 0.204], [-0.2, 0.76 + dy, 0.204], 0.002, { c: 'greyLight', sides: 3 });
   const wash = [[-0.74, 0.09, 0.09, '#e9e6dd', -1], [-0.6, 0.07, 0.1, '#7d9cc0', -1], [-0.48, 0.1, 0.07, '#c96f6f', 1], [-0.33, 0.08, 0.11, '#e3d9b0', 1]];
   for (const [x, w, h, tint, s] of wash) {
-    for (const f of [0, 180]) m.panel(w, h, { c: 'fabric', tint, at: [x, 0.76 + s * 0.03, 0.202 - h], rz: f, g: 1 });
+    for (const f of [0, 180]) m.panel(w, h, { c: 'fabric', tint, at: [x, 0.76 + s * 0.03, 0.2 - h], rz: f, g: 1 });
   }
   bin(m, GX - GW / 2 - 0.075, 0.08, 'metalGreen', 90);
   bin(m, GX - GW / 2 - 0.075, 0.19, 'metalDark', 90);

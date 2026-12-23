@@ -35,9 +35,10 @@
  ],
  "source": "models/civic/cinema.js",
  "stats": {
-  "tris": 5298,
-  "culled": 2408,
-  "source": 4924,
+  "tris": 5329,
+  "culled": 2506,
+  "source": 4978,
+  "overlaps": 134,
   "materials": [
    "asphalt",
    "brick",
@@ -56,7 +57,7 @@
  "size": [
   2.864,
   2.057,
-  1.887
+  1.89
  ],
  "renders": {
   "hero": "renders/cinema/hero.png",
@@ -69,7 +70,7 @@
   "wire": "renders/cinema/wire.png"
  },
  "exported": {
-  "triangles": 5298,
+  "triangles": 5329,
   "degenerate": 0
  }
 }

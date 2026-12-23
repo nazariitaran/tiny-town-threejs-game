@@ -28,7 +28,7 @@ function villa() {
       s: [
         ...front,
         { t: 'door', x: 0, z: 0, w: 0.15, h: 0.29, c: 'doorNavy', light: 3, panels: [2, 3], frame: 'trimWhite' },
-        { t: 'french', x: 0, z: F2 + 0.004, w: 0.14, h: 0.27, cell: 0, lite: true },
+        { t: 'french', x: 0, z: F2 + 0.006, w: 0.14, h: 0.27, cell: 0, lite: true },
       ],
       e: side(false),
       w: side(true),
@@ -45,8 +45,8 @@ function villa() {
 
   // Portico: four columns on a stepped base carry an entablature and a pediment with an oculus.
   const PW = 0.58, PD = 0.28, PY = FY - PD, COL = P + H - 0.07;
-  m.box(PW + 0.06, PD + 0.004, P, { ...STONE, at: [0, FY - PD / 2 - 0.018, 0], open: 'b' });
-  for (let i = 1; i <= 2; i++) m.box(PW + 0.06 + i * 0.05, 0.05, P - i * 0.013, { ...STONE, at: [0, PY - 0.02 - i * 0.025, 0], open: 'b' });
+  m.box(PW + 0.06, PD + 0.007, P, { ...STONE, at: [0, FY - PD / 2 - 0.0165, 0], open: 'b' });
+  for (let i = 1; i <= 2; i++) m.box(PW + 0.06 + i * 0.05, 0.06, P - i * 0.013, { ...STONE, at: [0, PY - 0.015 - i * 0.025, 0], open: 'b' });
   for (const x of [-0.255, -0.09, 0.09, 0.255]) {
     m.group({ at: [x, PY + 0.035, P] }, () => {
       m.box(0.058, 0.058, 0.014, { c: 'trimWhite' });
@@ -83,7 +83,7 @@ function villa() {
     m.rod([s * 0.62, -0.62, 0.02], [s * 0.62, -0.62, 0.15], 0.006, { c: 'bark', sides: 4 });
     shrub(m, s * 0.62, -0.62, 0.07, { cell: 3, seed: 7 + s, cards: 10, z: 0.13, dark: '#6f8f62' });
     for (const [dx, dy, k] of [[0.08, 0.03, 1], [-0.07, -0.05, 2]]) shrub(m, s * 0.62 + dx, -0.62 + dy, 0.034, { cell: k % 2 ? 3 : 1, seed: k + s + 4, cards: 5 });
-    pad(m, s * 0.36, FY - 0.1, s * 0.84, FY - 0.015, { c: 'soil', tint: '#7d5f48' }, -0.004);
+    pad(m, s * 0.36, FY - 0.1, s * 0.84, FY - 0.011, { c: 'soil', tint: '#7d5f48' }, -0.004);
     for (const [x, r, cell, k] of [[0.44, 0.04, 1, 1], [0.6, 0.05, 3, 2], [0.76, 0.04, 1, 3]]) shrub(m, s * x, FY - 0.06, r, { cell, seed: k * 3 + s, cards: 6 });
   }
 

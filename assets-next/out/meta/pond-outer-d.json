@@ -13,6 +13,7 @@
   "tris": 70,
   "culled": 0,
   "source": 70,
+  "overlaps": 0,
   "materials": [
    "sand",
    "stone",

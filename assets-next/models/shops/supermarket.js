@@ -19,9 +19,10 @@ function trolley(m, { at, full }) {
     } else {
       m.sweep([[-0.04, 0.058], [-0.008, 0.062], [-0.014, 0.112], [-0.048, 0.112]], 0.06, { c: 'metalLight' });
     }
-    m.box(0.012, 0.056, 0.016, { c: 'rubber', at: [-0.04, 0, 0] });
-    for (const s of [-1, 1]) m.bar([-0.04, s * 0.026, 0.016], [-0.046, s * 0.026, 0.112], 0.004, { c: 'metalMid' });
-    m.rod([-0.054, -0.031, 0.118], [-0.054, 0.031, 0.118], 0.004, { c: 'doorOrange', sides: 4 });
+    m.box(0.012, 0.07, 0.016, { c: 'rubber', at: [-0.044, 0, 0] });
+    // The frame stands outside the baskets and behind this one's, clear of every basket face in the nested row.
+    for (const s of [-1, 1]) m.bar([-0.048, s * 0.033, 0.016], [-0.054, s * 0.033, 0.112], 0.004, { c: 'metalMid' });
+    m.rod([-0.054, -0.035, 0.118], [-0.054, 0.035, 0.118], 0.004, { c: 'doorOrange', sides: 4 });
   });
 }
 
@@ -46,13 +47,13 @@ function totem(m, { at }) {
     m.box(0.13, 0.026, 0.56, { ...DARK, at: [0, 0, 0.02] });
     for (const s of [-1, 1]) {
       m.group({ rz: s > 0 ? 0 : 180 }, () => {
-        m.panel(0.11, 0.13, { ...ORANGE, at: [0, -0.016, 0.43] });
-        text(m, 'TINY', { h: 0.03, c: 'white', at: [0, -0.016, 0.505] });
-        text(m, 'MART', { h: 0.03, c: 'white', at: [0, -0.016, 0.455] });
-        m.panel(0.11, 0.05, { c: 'white', at: [0, -0.016, 0.36] });
-        text(m, 'OPEN 7-23', { h: 0.014, c: 'trimDark', at: [0, -0.016, 0.378] });
-        m.panel(0.11, 0.035, { c: 'signBlue', at: [0, -0.016, 0.31] });
-        text(m, 'P', { h: 0.022, c: 'white', at: [-0.03, -0.016, 0.317] });
+        m.panel(0.11, 0.13, { ...ORANGE, at: [0, -0.017, 0.43] });
+        text(m, 'TINY', { h: 0.03, c: 'white', at: [0, -0.017, 0.505] });
+        text(m, 'MART', { h: 0.03, c: 'white', at: [0, -0.017, 0.455] });
+        m.panel(0.11, 0.05, { c: 'white', at: [0, -0.017, 0.36] });
+        text(m, 'OPEN 7-23', { h: 0.014, c: 'trimDark', at: [0, -0.017, 0.378] });
+        m.panel(0.11, 0.035, { c: 'signBlue', at: [0, -0.017, 0.31] });
+        text(m, 'P', { h: 0.022, c: 'white', at: [-0.03, -0.017, 0.317] });
       });
     }
   });
@@ -74,7 +75,7 @@ function supermarket() {
   const joints = (w, step, ops = []) => {
     for (let x = -w / 2 + step; x < w / 2 - 0.02; x += step) {
       if (ops.some((p) => Math.abs(x - p.x) < p.w / 2 + 0.02 && p.z < BRICK + 0.2 && p.z + p.h > BRICK)) continue;
-      m.panel(0.004, 0.2, { c: 'greyMid', at: [x, -0.003, BRICK] });
+      m.panel(0.004, 0.2, { c: 'greyMid', at: [x, -0.004, BRICK] });
     }
   };
 
@@ -82,8 +83,9 @@ function supermarket() {
   m.box(2.44, 0.55, 0.032, { c: 'paving', tint: '#cfc8ba', at: [0, -0.695, 0], open: 'b' });
   m.box(0.34, 1.39, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [1.05, 0.275, 0], open: 'b' });
   m.box(1.38, 0.29, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [0.19, 0.825, 0], open: 'b' });
-  for (let i = 0; i < 4; i++) m.decal(0.012, 0.22, { c: 'paintYellow', at: [1.06, 0.66 + i * 0.075, 0.03], rz: 55 });
-  m.decal(0.012, 1.2, { c: 'paintWhite', at: [0.9, 0.2, 0.03] });
+  // Markings lie in the asphalt's plane: finish cuts the asphalt out under them.
+  for (let i = 0; i < 4; i++) m.decal(0.012, 0.22, { c: 'paintYellow', at: [1.06, 0.66 + i * 0.075, 0.027], rz: 55 });
+  m.decal(0.012, 1.2, { c: 'paintWhite', at: [0.9, 0.2, 0.027] });
 
   m.group({ at: [CX, CY, 0] }, () => {
     parapetRoof(m, { w: W, d: D, h: PAR, t: 0.03, at: [0, 0, H], coping: { c: 'metalWhite' }, inner: PANEL });
@@ -94,17 +96,17 @@ function supermarket() {
       parapetRoof(m, { w: PW, d: PD, h: 0.05, t: 0.026, at: [0, 0, PH - 0.05], coping: { c: 'metalDark' }, inner: DARK });
       for (const sd of ['e', 'w', 'n']) m.side(sd, PW, PD, () => wall(m, sd === 'n' ? PW : PD, PH, [], DARK));
       m.side('s', PW, PD, () => {
-        wall(m, PW, PH, [hole(0, 0.034, 0.64, 0.33)], { ...DARK, depth: 0.04 });
-        glazing(m, 0, 0.034, 0.64, 0.33, { depth: 0.04, panes: 4, transom: 0.055, frame: ALU, glass: GLASS_SHOP, fw: 0.009, bw: 0.007 });
+        wall(m, PW, PH, [hole(0, 0.036, 0.64, 0.328)], { ...DARK, depth: 0.04 });
+        glazing(m, 0, 0.036, 0.64, 0.328, { depth: 0.04, panes: 4, transom: 0.055, frame: ALU, glass: GLASS_SHOP, fw: 0.009, bw: 0.007 });
         // Sliding doors: heavier stiles, the sensor housing over them, safety dots across the glass.
-        for (const x of [-0.156, -0.004, 0.004, 0.156]) m.box(0.008, 0.008, 0.262, { c: 'metalMid', at: [x, 0.03, 0.043] });
+        for (const x of [-0.156, -0.004, 0.004, 0.156]) m.box(0.008, 0.014, 0.26, { c: 'metalMid', at: [x, 0.03, 0.045] });
         m.box(0.33, 0.014, 0.018, { c: 'metalMid', at: [0, 0.026, 0.292] });
         for (const x of [-0.24, -0.08, 0.08, 0.24]) m.panel(0.11, 0.006, { c: 'white', at: [x, 0.0305, 0.16] });
         m.box(0.72, 0.014, 0.21, { ...ORANGE, at: [0, -0.007, 0.405] });
-        text(m, 'TINY MART', { h: 0.086, depth: 0.012, c: 'white', at: [0, -0.02, 0.467] });
+        text(m, 'TINY MART', { h: 0.086, depth: 0.012, c: 'white', at: [0, -0.014, 0.467] });
         // The canopy on two posts.
         m.box(0.92, 0.27, 0.02, { c: 'metal', tint: '#d5d8da', at: [0, -0.135, 0.372] });
-        m.box(0.926, 0.006, 0.032, { ...ORANGE, at: [0, -0.273, 0.366] });
+        m.box(0.928, 0.006, 0.032, { ...ORANGE, at: [0, -0.273, 0.366] });
         for (const s of [-1, 1]) {
           m.cyl(0.007, 0.342, { c: 'metalLight', sides: 8, at: [s * 0.43, -0.245, 0.03] });
           m.rod([s * 0.385, 0, 0.52], [s * 0.385, -0.22, 0.392], 0.003, { c: 'metalLight', sides: 4 });
@@ -121,29 +123,29 @@ function supermarket() {
       // Offers in the windows, a cash machine and a notice board.
       [[0.235, 'signRed'], [0.615, 'awnGreen'], [0.805, 'signRed']].forEach(([x, c]) => {
         m.panel(0.085, 0.11, { c: 'white', at: [x, 0.0145, BRICK + 0.03] });
-        m.panel(0.085, 0.03, { c, at: [x, 0.0115, BRICK + 0.11] });
-        m.panel(0.05, 0.03, { c: 'signYellow', at: [x - 0.008, 0.0115, BRICK + 0.045] });
+        m.panel(0.085, 0.03, { c, at: [x, 0.0105, BRICK + 0.11] });
+        m.panel(0.05, 0.03, { c: 'signYellow', at: [x - 0.008, 0.0105, BRICK + 0.045] });
       });
       m.box(0.07, 0.012, 0.1, { c: 'signBlue', at: [0.085, -0.006, 0.08] });
-      m.panel(0.04, 0.03, { c: 'glassDark', at: [0.085, -0.015, 0.135] });
-      m.panel(0.04, 0.02, { c: 'metalLight', at: [0.085, -0.015, 0.1] });
+      m.panel(0.04, 0.03, { c: 'glassDark', at: [0.085, -0.016, 0.135] });
+      m.panel(0.04, 0.02, { c: 'metalLight', at: [0.085, -0.016, 0.1] });
       m.box(0.13, 0.008, 0.11, { c: 'metalLight', at: [-0.88, -0.004, 0.1] });
-      m.panel(0.115, 0.095, { c: 'woodLight', at: [-0.88, -0.011, 0.1075] });
-      [[-0.91, 0.16, 'white'], [-0.86, 0.15, 'signYellow'], [-0.9, 0.115, 'awnPink'], [-0.855, 0.112, 'white']].forEach(([x, z, c]) => m.panel(0.03, 0.036, { c, at: [x, -0.014, z] }));
+      m.panel(0.115, 0.095, { c: 'woodLight', at: [-0.88, -0.008, 0.1075] });
+      [[-0.91, 0.16, 'white'], [-0.86, 0.15, 'signYellow'], [-0.9, 0.115, 'awnPink'], [-0.855, 0.112, 'white']].forEach(([x, z, c]) => m.panel(0.03, 0.036, { c, at: [x, -0.012, z] }));
     });
 
     m.side('e', W, D, () => {
       layeredWall(m, D, layers, [hole(0.36, 0.03, 0.115, 0.265)]);
       joints(D, 0.22);
       door(m, 0.36, 0.03, 0.115, 0.265, { c: 'garageGrey', frame: 'metalMid', light: null, panels: [1, 1], handle: 'metalDark', step: null });
-      m.panel(0.05, 0.02, { c: 'signGreen', at: [0.36, -0.003, 0.31] });
+      m.panel(0.05, 0.02, { c: 'signGreen', at: [0.36, 0, 0.31] });
       // Two poster frames facing the lane.
       [[-0.3, 'awnGreen', 'FRESH'], [-0.02, 'roofTeal', 'OFFERS']].forEach(([x, c, word]) => {
         m.box(0.17, 0.01, 0.2, { c: 'metalLight', at: [x, -0.005, 0.07] });
-        m.panel(0.15, 0.18, { c: 'cream', at: [x, -0.013, 0.08] });
-        m.panel(0.15, 0.095, { c, at: [x, -0.016, 0.165] });
-        text(m, word, { h: 0.024, c: 'white', at: [x, -0.016, 0.2] });
-        for (let k = 0; k < 3; k++) m.panel(k === 2 ? 0.07 : 0.11, 0.006, { c: 'greyMid', at: [x - (k === 2 ? 0.02 : 0), -0.016, 0.1 + k * 0.018] });
+        m.panel(0.15, 0.18, { c: 'cream', at: [x, -0.01, 0.08] });
+        m.panel(0.15, 0.095, { c, at: [x, -0.014, 0.165] });
+        text(m, word, { h: 0.024, c: 'white', at: [x, -0.014, 0.2] });
+        for (let k = 0; k < 3; k++) m.panel(k === 2 ? 0.07 : 0.11, 0.006, { c: 'greyMid', at: [x - (k === 2 ? 0.02 : 0), -0.014, 0.1 + k * 0.018] });
       });
       downpipe(m, 0.5, 0.03, H, { c: 'metalMid' });
     });
@@ -152,7 +154,7 @@ function supermarket() {
       layeredWall(m, D, layers, [hole(-0.3, 0.03, 0.115, 0.265)]);
       joints(D, 0.22);
       door(m, -0.3, 0.03, 0.115, 0.265, { c: 'garageGrey', frame: 'metalMid', light: null, panels: [1, 1], handle: 'metalDark' });
-      m.panel(0.05, 0.02, { c: 'signGreen', at: [-0.3, -0.003, 0.31] });
+      m.panel(0.05, 0.02, { c: 'signGreen', at: [-0.3, 0, 0.31] });
       wallBox(m, 0.1, 0.24, 0.1, 0.07, { c: 'metalLight', louvres: 4 });
       wallBox(m, 0.3, 0.24, 0.1, 0.07, { c: 'metalLight', louvres: 4 });
       wallBox(m, 0.42, 0.03, 0.08, 0.1, { c: 'metalMid', out: 0.03 });
@@ -166,10 +168,12 @@ function supermarket() {
       joints(W, 0.245, ops);
       // The loading dock: a platform with bumpers and steps, a roller shutter under its hood, a canopy.
       m.box(0.86, 0.18, DH, { ...CONC, at: [DX + 0.17, -0.09, 0] });
-      m.panel(0.86, 0.016, { c: 'paintYellow', at: [DX + 0.17, -0.183, DH - 0.016] });
+      m.panel(0.86, 0.016, { c: 'paintYellow', at: [DX + 0.17, -0.18, DH - 0.016] });
       for (const x of [-0.13, 0.13]) m.box(0.03, 0.014, 0.06, { c: 'rubber', at: [DX + x, -0.187, 0.055] });
       for (let k = 0; k < 3; k++) m.box(0.036, 0.1, DH - (k + 1) * 0.0325, { ...CONC, at: [DX + 0.618 + k * 0.036, -0.05, 0] });
-      m.pipe([[DX + 0.6, -0.17, DH], [DX + 0.6, -0.17, DH + 0.11], [DX - 0.24, -0.17, DH + 0.11]], 0.004, { c: 'paintYellow', sides: 5 });
+      // The rail is two rods: a pipe bent square between a short and a long leg flattens its short leg.
+      m.rod([DX + 0.6, -0.17, DH], [DX + 0.6, -0.17, DH + 0.114], 0.004, { c: 'paintYellow', sides: 5 });
+      m.rod([DX + 0.604, -0.17, DH + 0.11], [DX - 0.24, -0.17, DH + 0.11], 0.004, { c: 'paintYellow', sides: 5 });
       m.pipe([[DX + 0.6, -0.105, DH + 0.11], [DX + 0.72, -0.105, 0.12], [DX + 0.72, -0.105, 0.03]], 0.004, { c: 'paintYellow', sides: 5 });
       m.rod([DX + 0.6, -0.105, DH], [DX + 0.6, -0.105, DH + 0.11], 0.004, { c: 'paintYellow', sides: 5 });
       m.panel(0.36, 0.3, { c: 'seam', tint: '#a3a9ae', uv: { rot: 90, scale: 0.35 }, at: [DX, 0.02, DH] });
@@ -177,7 +181,8 @@ function supermarket() {
       m.box(0.34, 0.006, 0.012, { c: 'metalDark', at: [DX, 0.015, DH] });
       m.box(0.4, 0.034, 0.04, { ...GALV, at: [DX, -0.017, DH + 0.3] });
       m.box(0.9, 0.24, 0.014, { c: 'seam', tint: '#c3c8cc', at: [DX + 0.17, -0.12, 0.49] });
-      for (const x of [-0.2, 0.17, 0.54]) m.rod([DX + x, 0, 0.518], [DX + x, -0.21, 0.5], 0.003, { c: 'metalMid', sides: 4 });
+      // Tie rods: they run clear above the canopy and drop into it, never lying in its sheet.
+      for (const x of [-0.2, 0.17, 0.54]) m.pipe([[DX + x, 0, 0.518], [DX + x, -0.2, 0.513], [DX + x, -0.2, 0.5]], 0.003, { c: 'metalMid', sides: 4 });
       door(m, -0.2, DH, 0.11, 0.26, { c: 'garageGrey', frame: 'metalMid', light: 'glassDark', panels: [1, 1], handle: 'metalDark', step: null });
       glazing(m, 0.42, 0.3, 0.44, 0.075, { panes: 4, frame: ALU, glass: GLASS, sill: CONC });
       // Pallets and a stack of cartons waiting on the dock, a camera on the corner.
@@ -200,7 +205,7 @@ function supermarket() {
     for (const x of [-0.82, -0.72, -0.62]) roofVent(m, { at: [x, 0.42, R] });
     m.box(0.09, 0.09, 0.03, { c: 'metalLight', at: [0.86, 0.42, R], bevel: 0.004 });
     for (const y of [-0.1, 0.12, 0.34]) rooflight(m, { at: [-0.25, y, R], w: 0.56, d: 0.11, h: 0.04 });
-    m.pipe([[0.42, -0.25, R + 0.012], [0.42, 0.2, R + 0.012]], 0.006, { c: 'metalMid', sides: 5 });
+    m.pipe([[0.42, -0.25, R + 0.005], [0.42, 0.2, R + 0.005]], 0.006, { c: 'metalMid', sides: 5 });
   });
 
   // The forecourt: trolleys, bollards across the entrance, planters, cycle stands, a litter bin and the totem.
@@ -210,7 +215,7 @@ function supermarket() {
   planter(m, { at: [0.0, -0.5, 0.032], w: 0.2, d: 0.07, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.045 }], seed: 8 });
   bikeStands(m, { at: [0.9, -0.6, 0.032] });
   m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [-0.08, -0.6, 0.032] });
-  m.cyl(0.027, 0.008, { c: 'metalBlack', sides: 10, at: [-0.08, -0.6, 0.117] });
+  m.cyl(0.029, 0.008, { c: 'metalBlack', sides: 10, at: [-0.08, -0.6, 0.117] });
   totem(m, { at: [-1.1, -0.86, 0.032] });
 
   // The yard: trade bins by the dock, a hedge screening the plant side.

@@ -1,7 +1,7 @@
 import { Mesh } from 'kit/mesh.js';
-import { roof, chimney, downpipe } from 'kit/real.js';
+import { chimney, downpipe } from 'kit/real.js';
 import { leafMass, limb } from 'kit/flora.js';
-import { face, gable, crossGable, lowWall, pier, shrub, pot, smallTree, bench, lantern, cypress, fountain, pergola, bin } from 'models/homes/_a.js';
+import { face, gable, gableRoof, crossGable, lowWall, pier, shrub, pot, smallTree, bench, lantern, cypress, fountain, pergola, bin } from 'models/homes/_a.js';
 
 const SAND = '#dcc8a0';
 const CLAY = '#a25c44';
@@ -15,7 +15,7 @@ function bungalowL() {
   const walls = { c: 'plaster', tint: SAND, gz: [0, P + H + R1] };
   const tiles = { c: 'rooftile', tint: CLAY };
   const base = { c: 'stone', tint: '#d9d0c0' };
-  const vent = (z) => m.panel(0.04, 0.035, { c: 'trimBrown', at: [0, -0.003, z] });
+  const vent = (z) => m.panel(0.04, 0.035, { c: 'trimBrown', at: [0, -0.005, z] });
 
   // Long wing across the back of the lot.
   m.group({ at: [0, LY, 0] }, () => {
@@ -48,7 +48,7 @@ function bungalowL() {
           });
         });
       }
-      roof(m, { type: 'gable', w: LD, d: LW, rise: R1, ...tiles, at: [0, 0, H], rz: 90, over: 0.05, overEnd: 0.04 });
+      gableRoof(m, { w: LD, d: LW, rise: R1, ...tiles, at: [0, 0, H], rz: 90, over: 0.05, overEnd: 0.04 });
       chimney(m, { w: 0.08, d: 0.1, h: R1 + 0.1, c: 'plaster', tint: SAND, at: [-0.5, 0.02, H], pots: 1 });
     });
   });
@@ -74,23 +74,24 @@ function bungalowL() {
 
   // Courtyard in the angle behind a low rendered wall: warm flags, a vine-covered pergola with a bench,
   // a small fountain, a lemon tree in a pot.
-  const WY = -0.6, CW = SX - SW / 2 + 0.86;
-  m.box(CW, LY - LD / 2 - WY, 0.012, { c: 'paving', tint: '#dccbab', at: [-0.86 + CW / 2, (LY - LD / 2 + WY) / 2, 0.018] });
+  // The west wall runs into the front of the long wing, just inside its corner.
+  const WY = -0.6, WX = -0.83, CW = SX - SW / 2 - WX;
+  m.box(CW, LY - LD / 2 - WY, 0.012, { c: 'paving', tint: '#dccbab', at: [WX + CW / 2, (LY - LD / 2 + WY) / 2, 0.018] });
   const low = { c: 'plaster', tint: SAND, h: 0.1, th: 0.04, cap: { c: 'rooftile', tint: CLAY, uv: { scale: 0.6 } } };
-  lowWall(m, [-0.88, WY], [-0.13, WY], low);
-  lowWall(m, [-0.88, WY], [-0.88, LY - LD / 2], low);
-  for (const [x, y] of [[-0.88, WY], [-0.13, WY]]) pier(m, [x, y], { c: 'plaster', tint: SAND, w: 0.055, h: 0.13, cap: low.cap });
+  lowWall(m, [WX, WY], [-0.13, WY], low);
+  lowWall(m, [WX, WY], [WX, LY - LD / 2 + 0.004], low);
+  for (const [x, y] of [[WX, WY], [-0.13, WY]]) pier(m, [x, y], { c: 'plaster', tint: SAND, w: 0.06, h: 0.13, cap: low.cap });
   pergola(m, { x0: -0.82, x1: -0.3, y0: -0.2, y1: LY - LD / 2, rafters: 6 });
   limb(m, [[-0.78, -0.18, 0.02], [-0.79, -0.19, 0.16], [-0.76, -0.17, 0.32]], 0.007, 0.004, { sides: 4 });
   leafMass(m, { at: [-0.58, -0.04, 0.34], r: [0.26, 0.19, 0.03], cards: 18, cell: 0, size: 0.11, seed: 8, inner: false, light: '#eef3d2', dark: '#86a070' });
-  bench(m, { at: [-0.56, LY - LD / 2 - 0.05, 0.03] });
+  bench(m, { at: [-0.56, LY - LD / 2 - 0.067, 0.03] });
   fountain(m, [-0.5, -0.4, 0.03]);
   pot(m, [0.1, -0.42, 0.03], { r: 0.032, h: 0.046, plant: 0.05, cell: 0, tall: 1.3, seed: 12 });
-  bin(m, { at: [0.905, 0.24, 0.02], rz: 90, c: 'carBlack', tint: '#9a9da3' });
+  bin(m, { at: [0.924, 0.24, 0.02], rz: 90, c: 'carBlack', tint: '#9a9da3' });
 
   // Street side: flags to the courtyard gate, a gravel garden with lavender, an olive tree and cypresses.
-  m.box(0.14, 1 + WY + 0.02, 0.012, { c: 'paving', tint: '#dccbab', at: [-0.03, (-1 + WY + 0.02) / 2, 0.016] });
-  m.box(0.76, 0.32, 0.012, { c: 'gravel', tint: '#d6cbb4', at: [-0.5, -0.78, 0.014] });
+  m.box(0.14, 1 + WY, 0.012, { c: 'paving', tint: '#dccbab', at: [-0.03, (-1 + WY) / 2, 0.016] });
+  m.box(0.735, 0.32, 0.012, { c: 'gravel', tint: '#d6cbb4', at: [-0.4875, -0.78, 0.014] });
   const lavender = { cell: 3, light: '#ddd0f2', dark: '#9ea6b4', cards: 6 };
   for (const [x, y, r, seed] of [[-0.28, -0.68, 0.045, 1], [-0.44, -0.69, 0.05, 2], [-0.3, -0.88, 0.045, 3]]) shrub(m, x, y, r, { ...lavender, seed });
   smallTree(m, [-0.7, -0.8], { h: 0.4, r: 0.13, seed: 9, cell: 1, light: '#e6ead6', dark: '#8a9a84' });

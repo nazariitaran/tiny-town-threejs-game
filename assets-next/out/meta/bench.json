@@ -13,9 +13,10 @@
  "notes": "A park bench facing the front, seat at 44 cm: black cast-iron ends with curved legs and scrolled arms, teak seat and back slats, a brass plaque, and a newspaper and a coffee left on the seat.",
  "source": "models/garden/furniture.js",
  "stats": {
-  "tris": 385,
-  "culled": 57,
+  "tris": 397,
+  "culled": 45,
   "source": 440,
+  "overlaps": 0,
   "materials": [
    "planks",
    "tt-palette"
@@ -39,7 +40,7 @@
   "wire": "renders/bench/wire.png"
  },
  "exported": {
-  "triangles": 385,
+  "triangles": 397,
   "degenerate": 0
  }
 }

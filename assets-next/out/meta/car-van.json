@@ -8,9 +8,10 @@
  "notes": "A white panel van, 2.1 m tall: a short sloping bonnet under a big raked screen, a load bay with a teal and orange livery stripe and TINY POST lettering, twin glazed rear doors, grey bumpers, steel wheels. Replaces public/assets/models/cars/van.glb.",
  "source": "models/vehicles/cars.js",
  "stats": {
-  "tris": 1160,
+  "tris": 1224,
   "culled": 40,
-  "source": 1184,
+  "source": 1244,
+  "overlaps": 0,
   "materials": [
    "tt-palette"
   ]
@@ -33,7 +34,7 @@
   "wire": "renders/car-van/wire.png"
  },
  "exported": {
-  "triangles": 1160,
+  "triangles": 1224,
   "degenerate": 0
  }
 }

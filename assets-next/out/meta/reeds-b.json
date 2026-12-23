@@ -16,6 +16,7 @@
   "tris": 352,
   "culled": 0,
   "source": 322,
+  "overlaps": 0,
   "materials": [
    "tt-palette"
   ]

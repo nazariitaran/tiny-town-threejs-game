@@ -8,9 +8,10 @@
  "notes": "A yellow taxi on the saloon body: an unlit white roof sign and the doors lettered TAXI, steel wheels with trims, a black grille. Replaces public/assets/models/cars/taxi.glb.",
  "source": "models/vehicles/cars.js",
  "stats": {
-  "tris": 1266,
+  "tris": 1306,
   "culled": 40,
-  "source": 1290,
+  "source": 1330,
+  "overlaps": 0,
   "materials": [
    "tt-palette"
   ]
@@ -33,7 +34,7 @@
   "wire": "renders/car-taxi/wire.png"
  },
  "exported": {
-  "triangles": 1266,
+  "triangles": 1306,
   "degenerate": 0
  }
 }

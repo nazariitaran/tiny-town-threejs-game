@@ -214,8 +214,8 @@ Every primitive takes `{ c, tint, uv, at, rz, ry, rx, s, g, gz }`.
 | `m.sweep([[x, z], ...], len, o)` | a cross-section drawn from the front, swept along y (add `rz: 90` to run along x): kerbs, beams, copings, car bodies |
 | `m.bar(a, b, w, o)` / `m.rod(a, b, r, o)` | a box beam / round rod between two 3D points |
 | `m.pipe([p0, p1, ...], r, o)` | a soft round tube along a polyline (rails, arms, hoses) |
-| `m.frame(w, h, bar, depth, o)` | a picture frame in the x-z plane facing −y, bottom on z = 0 |
-| `m.panel(w, h, o)` / `m.decal(w, d, o)` | a flat rectangle standing (facing −y) / lying (facing up) |
+| `m.frame(w, h, bar, depth, o)` | a picture frame in the x-z plane facing −y, bottom on z = 0; `outer: false` when it sits in an opening |
+| `m.panel(w, h, o)` / `m.decal(w, d, o)` | a flat rectangle standing (facing −y) / lying (facing up); 0.004 or more off what is behind it |
 | `m.poly(pts, o)`, `m.quad(a, b, c, d, o)`, `m.tri(a, b, c, o)` | raw faces, counter-clockwise seen from outside |
 | `m.group({ at, rz, ... }, () => { ... })` | a transform scope; `s: [-1, 1, 1]` mirrors |
 | `m.side('s' \| 'n' \| 'e' \| 'w', w, d, () => { ... })` | a wall frame on a w × d block: x along the wall, z up, −y out of the wall, +y into it |
@@ -250,10 +250,11 @@ the stepped `gableRoof`, the toy `win` / `door` and `pixelText` are not.
 
 ### Finishing (automatic)
 
-`kit/tt` calls `finish()` for you. It bakes ambient occlusion (and your tints) into vertex colours,
-**removes every face no game camera can see** (the camera never goes below 9° above the horizon), and
-uploads one mesh with one slot per material. So overlap parts freely and close shapes properly; do not
-hand-optimise hidden faces. `ground: false` on a model tells it the model **is** ground or floats.
+`kit/tt` calls `finish()` for you. It cuts a face out of an earlier one lying in the same plane (see
+Clearances and the audit), bakes ambient occlusion (and your tints) into vertex colours, **removes every
+face no game camera can see** (the camera never goes below 9° above the horizon), and uploads one mesh
+with one slot per material. So overlap parts freely and close shapes properly; do not hand-optimise hidden
+faces. `ground: false` on a model tells it the model **is** ground or floats.
 
 ### Pieces that tile
 
@@ -270,8 +271,12 @@ the live viewer even when a render looks fine: surfaces too close to tell apart,
 the inside of a model seen through a gap.
 
 - **Coplanar faces must go.** Two overlapping faces in one plane flicker, whichever way they face. Cut the
-  lower one out, shrink it, or move the upper one: a step sits 0.004 above the plinth it lands on, a sill
-  0.004 above the floor of its opening.
+  lower one out, shrink it, or move the upper one. The finish step does the first for you in one case only:
+  where two faces lie in exactly one plane **and face the same way**, the one built later stays whole and
+  its outline is cut out of the earlier one (a sill out of the floor of its opening, a step out of the plinth
+  it lands on). So build the base first and what lies in it afterwards (`wall` before `win` and `door`).
+  It does nothing for faces that are back to back (a panel against the back of a box, both in view) or a
+  hair apart: those are yours to fix.
 - **Parallel faces that overlap in view stay 0.004 or more apart**: decals, signs, panels on a door, glazing
   bars over glass, a cap over a shaft. 0.003 is not enough.
 - **Parts that should join share an edge or run 0.002 or more into each other.** Never leave a slit, and
@@ -282,7 +287,7 @@ the inside of a model seen through a gap.
 
 The kit's parts keep these clearances between themselves (`win` over `wall`, `door` and its step, `roof`
 and its gutters, `chimney`, `text`). The finish step keeps any face of which a strip shows, however thin,
-so a ledge 0.01 wide under a wall survives.
+so a ledge 0.01 wide under a wall survives. Each cut-out adds a few triangles to the count `kit/tt` prints.
 
 `kit/audit.mjs` checks the published GLBs from the game camera's angles (elevations 12°, 20°, 35° and 60°,
 eight directions, and straight down):
@@ -302,7 +307,8 @@ node kit/audit.mjs --json scratch/audit.json > scratch/audit.txt
 
 Each line gives the material(s), the area, a position in the GLB's axes (x east, y up, z = −north, so
 your y is its −z) and the view that shows it best as `azimuth/elevation` (0 = from the front, 90 = from the
-right). "(title pose only)" shows at 12° alone and matters least. Publish, run the audit on your models and
+right). A `flicker` line adds up every pair of faces in those two materials and prints the smallest gap
+among them, so one line can be several places. "(title pose only)" shows at 12° alone and matters least. Publish, run the audit on your models and
 fix what it lists; if a line is not a defect, say which and why in your report rather than bending the
 model.
 

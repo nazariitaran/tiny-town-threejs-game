@@ -13,6 +13,7 @@
   "tris": 104,
   "culled": 0,
   "source": 104,
+  "overlaps": 0,
   "materials": [
    "leafcard",
    "leaves"

@@ -13,9 +13,10 @@
  "notes": "A tall red-brick town house on a stone base: two storeys of sash windows under stone lintels, a slate roof between parapet gables with ridge stacks, a white dormer, steps with iron handrails up to a black door under a stone hood; a walled front yard with a gate, a bed and a bike, a scullery, a shed and the washing line in the brick-walled yard behind.",
  "source": "models/homes/townhouse.js",
  "stats": {
-  "tris": 2534,
-  "culled": 939,
-  "source": 2767,
+  "tris": 2698,
+  "culled": 895,
+  "source": 2753,
+  "overlaps": 58,
   "materials": [
    "brick",
    "concrete",
@@ -34,9 +35,9 @@
  "fits": true,
  "ground": true,
  "size": [
-  1.424,
+  1.428,
   1.342,
-  1.962
+  1.964
  ],
  "renders": {
   "hero": "renders/townhouse/hero.png",
@@ -49,7 +50,7 @@
   "wire": "renders/townhouse/wire.png"
  },
  "exported": {
-  "triangles": 2534,
+  "triangles": 2698,
   "degenerate": 0
  }
 }

@@ -7,7 +7,7 @@ const BARK = '#ddd6cc';
 function oak() {
   const m = new Mesh();
   // A short, stout bole with a flared foot.
-  m.lathe([[0.135, 0], [0.09, 0.05], [0.071, 0.15], [0.063, 0.34], [0.061, 0.48], [0.046, 0.66]], { c: 'bark', tint: BARK, sides: 8, smooth: 'all', capTop: false });
+  m.lathe([[0.135, 0], [0.09, 0.05], [0.071, 0.15], [0.063, 0.34], [0.061, 0.48], [0.046, 0.66]], { c: 'bark', tint: BARK, sides: 8, smooth: 'all' });
   roots(m, { n: 5, r0: 0.045, r1: 0.175, z: 0.12, thick: 0.035, seed: 3, sides: 4, tint: BARK });
 
   const crown = { centre: [0, 0, 0.98], z: [0.64, 1.62] };
