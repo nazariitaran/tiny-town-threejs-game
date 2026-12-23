@@ -15,12 +15,12 @@ import { CELL_SIZE, cellToWorld, GROUND_Y, ROAD_TILE_SIZE, roadBlockCentreWorld 
 import type { DebugTools } from '../debug/DebugTools';
 import type { GameBus } from '../game/events';
 import { cellKey, edgeKey, footprintCells, NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from '../town/grid';
-import type { Cell, GroundKind, PlacedEdge, PlacedObject, TownChange, TownStateReader } from '../town/types';
+import type { Cell, GroundKind, PlacedEdge, PlacedObject, Rotation, TownChange, TownStateReader } from '../town/types';
 import { InstancePool, type PoolSlot } from './InstancePool';
 import { createLitMaterial, type LitMaterial } from './materials';
 import type { GroundSurface } from './lookMaterials';
 import type { ModelLibrary } from './ModelLibrary';
-import { bendPaved, closedArmSide, featureCornerIndex, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
+import { bendPaved, closedArmSide, featureCornerIndex, featureCornerPaved, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
 import { isPond, POND_QUARTERS, pondQuarter, type PondQuarter } from '../town/pondTiles';
 import { edgeOrigin, objectOrigin, styleMatrix } from './objectPose';
@@ -28,7 +28,7 @@ import { easeOutBack, easeOutBackPeak, easeShrink, hash01, hopArc, hopHeight, mo
 
 const QUARTER = Math.PI / 2;
 /** Quarter turns that carry the paved-corner piece (made for the north-west block) onto corner 0..3. */
-const CORNER_QUARTER_TURNS: readonly number[] = [0, 3, 2, 1];
+const CORNER_QUARTER_TURNS: readonly Rotation[] = [0, 3, 2, 1];
 /** Quarter turns from the north arm to each side (NEIGHBOURS order). */
 const ARM_QUARTER_TURNS: readonly number[] = [0, 3, 2, 1];
 /** Scratch for the move tween (no per-frame allocations). */
@@ -514,11 +514,13 @@ export class TownRenderer {
 
   private describeGround(kind: Exclude<GroundKind, 'field'>, cell: Cell, corner = -1, closedArm = -1): { sig: string; rotation: number; pieces: PieceSpec[] } {
     if (corner >= 0) {
+      const rotation = CORNER_QUARTER_TURNS[corner];
+      const paved = kind === 'pavement' || (this.library.look.roadExtras !== undefined && featureCornerPaved(this.town, cell, rotation));
       const piece: PieceSpec =
-        kind === 'road'
+        !paved
           ? { source: this.modelSource('roundabout-corner-grass', false), local: new THREE.Matrix4(), tint: this.blockTint(cell) }
           : { source: this.modelSource('roundabout-corner', false), local: new THREE.Matrix4() };
-      return { sig: `${kind}:corner:${corner}`, rotation: CORNER_QUARTER_TURNS[corner], pieces: [piece] };
+      return { sig: `${kind}:corner:${corner}:${paved ? 'paved' : 'grass'}`, rotation, pieces: [piece] };
     }
     if (closedArm >= 0) {
       return { sig: `road:arm-end:${closedArm}`, rotation: ARM_QUARTER_TURNS[closedArm], pieces: [{ source: this.roadExtraSource('armEnd')!, local: new THREE.Matrix4() }] };

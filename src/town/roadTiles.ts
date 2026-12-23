@@ -210,8 +210,8 @@ export function roadJointFor(mask: number, plainMask: number): { piece: RoadPiec
   return best;
 }
 
-/** Cells beside a bend's outer sides, from its block's anchor, per rotation (at 0 it joins E and S: north and west). */
-const BEND_OUTSIDE: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = (() => {
+/** Cells beside a corner block's two outer sides, a pair each, from its anchor, per rotation (at 0: north and west). */
+const CORNER_OUTSIDE: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = (() => {
   const north = [[0, -1], [1, -1]] as const;
   const east = [[ROAD_BLOCK, 0], [ROAD_BLOCK, 1]] as const;
   const south = [[0, ROAD_BLOCK], [1, ROAD_BLOCK]] as const;
@@ -221,12 +221,24 @@ const BEND_OUTSIDE: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = ((
 
 /** Is there pavement along the outside of the bend on the block containing `cell`, drawn at `rotation`? */
 export function bendPaved(state: TownStateReader, cell: Cell, rotation: Rotation): boolean {
+  return pavedOutside(state, cell, rotation, 0) || pavedOutside(state, cell, rotation, 1);
+}
+
+/** Does pavement run up to both outer sides of the roundabout corner block containing `cell`, drawn at `rotation`? */
+export function featureCornerPaved(state: TownStateReader, cell: Cell, rotation: Rotation): boolean {
+  return pavedOutside(state, cell, rotation, 0) && pavedOutside(state, cell, rotation, 1);
+}
+
+/** Is either cell beside one outer side (0 or 1) of a corner block pavement? */
+function pavedOutside(state: TownStateReader, cell: Cell, rotation: Rotation, side: 0 | 1): boolean {
   const anchor = roadBlockAnchor(cell, scratchAnchor);
-  return BEND_OUTSIDE[rotation].some(([x, z]) => {
+  for (let i = side * 2; i < side * 2 + 2; i += 1) {
+    const [x, z] = CORNER_OUTSIDE[rotation][i];
     scratchNeighbour.x = anchor.x + x;
     scratchNeighbour.z = anchor.z + z;
-    return state.getGround(scratchNeighbour) === 'pavement';
-  });
+    if (state.getGround(scratchNeighbour) === 'pavement') return true;
+  }
+  return false;
 }
 
 /** What a road block draws: its piece, the model (zebra and car-park joint variants included) and its turn. */

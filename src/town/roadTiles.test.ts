@@ -4,7 +4,7 @@ import { rotatedFootprint } from './grid';
 import { TownState } from './TownState';
 import type { Rotation, TownChange } from './types';
 import { ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, ZEBRA_PIECE_MODELS } from '../catalog/models';
-import { bendPaved, closedArmSide, E, featureArmSide, isFeatureArm, featureCornerIndex, isFeatureCentre, isFeatureCorner, N, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
+import { bendPaved, closedArmSide, E, featureArmSide, isFeatureArm, featureCornerIndex, featureCornerPaved, isFeatureCentre, isFeatureCorner, N, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
 
 describe('road auto-tiling', () => {
   it('rotates masks counter-clockwise (E→N, S→E)', () => {
@@ -149,6 +149,36 @@ describe('pavement outside a bend', () => {
   it('ignores pavement inside the bend and off its outer corner', () => {
     const town = ringTown([[6, 6], [7, 6], [6, 7], [7, 7], [3, 3], [10, 3], [10, 10], [3, 10]]);
     for (const { at } of BENDS) expect(isPaved(town, at)).toBe(false);
+  });
+});
+
+describe('pavement round a roundabout corner', () => {
+  // A roundabout at (6, 6): each corner block's anchor, its rotation and a cell beside each of its outer sides.
+  const CORNERS: Array<{ at: [number, number]; rotation: Rotation; sides: [[number, number], [number, number]] }> = [
+    { at: [6, 6], rotation: 0, sides: [[7, 5], [5, 6]] },
+    { at: [10, 6], rotation: 3, sides: [[10, 5], [12, 7]] },
+    { at: [10, 10], rotation: 2, sides: [[12, 10], [11, 12]] },
+    { at: [6, 10], rotation: 1, sides: [[5, 11], [6, 12]] },
+  ];
+  const paved = (cells: Array<[number, number]>): TownState => {
+    const town = new TownState(20, 20);
+    const changes: TownChange[] = [];
+    for (let z = 6; z < 12; z += 1) for (let x = 6; x < 12; x += 1) changes.push({ layer: 'ground', cell: { x, z }, before: 'field', after: 'road' });
+    for (const [x, z] of cells) changes.push({ layer: 'ground', cell: { x, z }, before: 'field', after: 'pavement' });
+    changes.push({ layer: 'object', op: 'add', object: { id: 1, kind: 'roundabout', anchor: { x: 6, z: 6 }, rotation: 0, variant: 0 } });
+    town.applyChanges(changes);
+    return town;
+  };
+
+  it('carries on round a corner that pavement reaches from both sides, and only that corner', () => {
+    for (const { sides } of CORNERS) {
+      const town = paved(sides);
+      for (const other of CORNERS) expect(featureCornerPaved(town, { x: other.at[0], z: other.at[1] }, other.rotation), `${other.at}`).toBe(other.sides === sides);
+    }
+  });
+
+  it('leaves the corner alone when pavement reaches it from one side', () => {
+    for (const { at, rotation, sides } of CORNERS) for (const side of sides) expect(featureCornerPaved(paved([side]), { x: at[0], z: at[1] }, rotation)).toBe(false);
   });
 });
 
