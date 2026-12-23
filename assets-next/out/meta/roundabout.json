@@ -7,18 +7,17 @@
  ],
  "footprint": null,
  "order": 40,
- "notes": "Three by three tiles: a two-lane asphalt ring with a dashed lane marking and clockwise arrows, an over-run apron of red setts round the island kerb, concrete kerbs with a course of flags behind them, kerbed splitters and give-way lines on the four arms, gully grates, a manhole and a relaid strip.",
+ "notes": "Three by three tiles: a two-lane asphalt ring with a dashed lane marking and clockwise arrows, an over-run apron of red setts round the island kerb, concrete kerbs, kerbed splitters and give-way lines on the four arms, a manhole and a relaid strip.",
  "source": "models/roads/roundabout.js",
  "stats": {
-  "tris": 1188,
+  "tris": 1060,
   "culled": 0,
-  "source": 1188,
+  "source": 1060,
   "overlaps": 0,
   "materials": [
    "asphalt",
    "cobble",
    "concrete",
-   "paving",
    "tt-palette"
   ]
  },
@@ -40,7 +39,7 @@
   "wire": "renders/roundabout/wire.png"
  },
  "exported": {
-  "triangles": 1188,
+  "triangles": 1060,
   "degenerate": 0
  }
 }

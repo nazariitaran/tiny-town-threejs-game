@@ -10,15 +10,13 @@
  "notes": "The end without its centre line on the side S, where it joins a car park.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 153,
+  "tris": 113,
   "culled": 0,
-  "source": 153,
+  "source": 113,
   "overlaps": 0,
   "materials": [
    "asphalt",
-   "concrete",
-   "paving",
-   "tt-palette"
+   "concrete"
   ]
  },
  "fits": null,
@@ -39,7 +37,7 @@
   "wire": "renders/road-joint-end-s/wire.png"
  },
  "exported": {
-  "triangles": 153,
+  "triangles": 113,
   "degenerate": 0
  }
 }

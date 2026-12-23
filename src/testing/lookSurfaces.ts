@@ -36,7 +36,7 @@ export function townLotSurface(mesh: THREE.Mesh, i: number): string {
   if (swatch) return swatch[0] === TOWN_PAINT[0] && swatch[1] === TOWN_PAINT[1] ? 'paint' : `swatch ${swatch.join()}`;
   const { name } = mesh.material as THREE.Material;
   if (name === 'cobble') return 'bay';
-  if (name === 'concrete' || name === 'paving' || name === 'soil') return 'walk_top';
+  if (name === 'concrete' || name === 'paving' || name === 'tarmac' || name === 'soil') return 'walk_top';
   if (name !== 'asphalt') return name;
   const color = mesh.geometry.getAttribute('color');
   return TOWN_BAY.every((c, k) => Math.round(color.getComponent(i, k) * 255) === c) ? 'bay' : 'asphalt';

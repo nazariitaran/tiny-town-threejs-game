@@ -120,6 +120,16 @@ export const MATERIALS = {
   "orm": false,
   "emissive": false
  },
+ "tarmac": {
+  "scale": 0.5,
+  "rough": 0.93,
+  "metal": 0,
+  "fit": null,
+  "cutout": false,
+  "normal": true,
+  "orm": false,
+  "emissive": false
+ },
  "cobble": {
   "scale": 0.3,
   "rough": 0.82,

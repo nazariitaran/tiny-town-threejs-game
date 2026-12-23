@@ -4,7 +4,7 @@ import { rotatedFootprint } from './grid';
 import { TownState } from './TownState';
 import type { Rotation, TownChange } from './types';
 import { ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, ZEBRA_PIECE_MODELS } from '../catalog/models';
-import { E, featureArmSide, isFeatureArm, featureCornerIndex, isFeatureCentre, isFeatureCorner, N, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
+import { bendPaved, E, featureArmSide, isFeatureArm, featureCornerIndex, isFeatureCentre, isFeatureCorner, N, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
 
 describe('road auto-tiling', () => {
   it('rotates masks counter-clockwise (E→N, S→E)', () => {
@@ -110,6 +110,45 @@ describe('road auto-tiling next to a roundabout (road feature)', () => {
     for (const [x, z] of [[4, 4], [5, 5], [8, 4], [9, 5], [4, 8], [5, 9], [8, 8], [9, 9]]) expect(isFeatureCorner(feature, { x, z }), `${x},${z}`).toBe(true);
     for (const [x, z] of [[6, 4], [4, 6], [6, 6], [7, 9], [9, 7]]) expect(isFeatureCorner(feature, { x, z }), `${x},${z}`).toBe(false);
     expect([[4, 4], [9, 4], [9, 9], [4, 9], [6, 6]].map(([x, z]) => featureCornerIndex(feature, { x, z }))).toEqual([0, 1, 2, 3, -1]);
+  });
+});
+
+describe('pavement outside a bend', () => {
+  // The four bends of a ring of road blocks round the block at (6, 6), each with its outside cells.
+  const RING = [[4, 4], [6, 4], [8, 4], [4, 6], [8, 6], [4, 8], [6, 8], [8, 8]];
+  const BENDS: Array<{ at: [number, number]; outside: Array<[number, number]> }> = [
+    { at: [4, 4], outside: [[4, 3], [5, 3], [3, 4], [3, 5]] },
+    { at: [8, 4], outside: [[8, 3], [9, 3], [10, 4], [10, 5]] },
+    { at: [8, 8], outside: [[10, 8], [10, 9], [8, 10], [9, 10]] },
+    { at: [4, 8], outside: [[3, 8], [3, 9], [4, 10], [5, 10]] },
+  ];
+  const ringTown = (paved: Array<[number, number]>): TownState => {
+    const town = new TownState(16, 16);
+    const ground = (x: number, z: number, after: 'road' | 'pavement'): TownChange => ({ layer: 'ground', cell: { x, z }, before: 'field', after });
+    town.applyChanges([
+      ...RING.flatMap(([x, z]) => [[x, z], [x + 1, z], [x, z + 1], [x + 1, z + 1]].map(([cx, cz]) => ground(cx, cz, 'road'))),
+      ...paved.map(([x, z]) => ground(x, z, 'pavement')),
+    ]);
+    return town;
+  };
+  const isPaved = (town: TownState, [x, z]: [number, number]): boolean => {
+    const look = roadLook(town, { x, z });
+    expect(look.piece).toBe('corner');
+    return bendPaved(town, { x, z }, look.rotation);
+  };
+
+  it('counts any cell along the two outer sides of its own bend, and no other', () => {
+    for (const { outside } of BENDS) {
+      for (const cell of outside) {
+        const town = ringTown([cell]);
+        for (const other of BENDS) expect(isPaved(town, other.at), `${cell} at ${other.at}`).toBe(other.outside === outside);
+      }
+    }
+  });
+
+  it('ignores pavement inside the bend and off its outer corner', () => {
+    const town = ringTown([[6, 6], [7, 6], [6, 7], [7, 7], [3, 3], [10, 3], [10, 10], [3, 10]]);
+    for (const { at } of BENDS) expect(isPaved(town, at)).toBe(false);
   });
 });
 

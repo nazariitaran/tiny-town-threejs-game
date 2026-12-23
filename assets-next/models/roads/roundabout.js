@@ -2,18 +2,18 @@
 // the island's planting and the corner blocks' wedges.
 import { rng } from 'kit/mesh.js';
 import { leafMass, limb } from 'kit/flora.js';
-import { Surface, HI, KERB_IN as K, KERB_BACK as KB, LINE as L, arc, steps, ngon, patch, finish } from 'models/roads/_lib.js';
+import { Surface, HI, KERB_IN as K, KERB_W, LINE as L, arc, steps, ngon, finish } from 'models/roads/_lib.js';
 
 // Radii the game drives on: cars circle at 0.93, between the lane marking and the gutter.
 const ISLAND_IN = 0.25, ISLAND_KERB = 0.33, ISLAND_OUT = 0.45;
 const MARK = [0.745, 0.765];
-// The ring's kerb line; its gutter starts 0.1 inside it (r 1.05) and its footway ends 0.1 outside (r 1.25).
-const RING_KERB = 1.15;
+// The ring's kerb line; its gutter starts 0.1 inside it and the kerbstone's back is at r 1.25.
+const RING_KERB = 1.25 - KERB_W;
 const HALF = 1.5;
 
-// An arm's kerb turns into the ring's on a fillet of radius 0.15 (kerb line) about F; the gutter line, the
-// kerbstone's back and the footway's outer line run parallel to it.
-const FILLET = 0.15;
+// An arm's kerb turns into the ring's on a fillet about F, of radius 0.05 at the kerbstone's back; the kerb and
+// gutter lines run parallel to it.
+const FILLET = 0.05 + KERB_W;
 const FX = K + FILLET;
 const FY = Math.sqrt((RING_KERB + FILLET) ** 2 - FX ** 2);
 const F_ANGLE = (Math.atan2(FY, FX) * 180) / Math.PI;
@@ -27,8 +27,8 @@ const turn = (p, k) => {
 /**
  * One line of the kerb between two arms, for the north-east quarter: from the north arm's east side at the
  * tile edge, round the fillet, along the ring, round the second fillet and out along the east arm's north
- * side. d = −0.1 the gutter line, 0 the kerb line, 0.0375 the kerbstone's back, 0.1 the footway's outer line.
- * 15 points, numbered alike on every line; point 7 is on the quarter's diagonal.
+ * side. d = −0.1 the gutter line, 0 the kerb line, KERB_W the kerbstone's back.
+ * 15 points, numbered alike on every line.
  */
 function kerbLine(d) {
   const r = FILLET - d;
@@ -39,18 +39,15 @@ function kerbLine(d) {
   pts.push([(HALF + FY) / 2, K + d], [HALF, K + d]);
   return pts.map((p, i) => [p[0], p[1], i]);
 }
-const RING_FROM = 5, RING_TO = 9, DIAGONAL = 7;
+const RING_FROM = 5, RING_TO = 9;
 
 function roundabout() {
   const S = new Surface();
   const line = (d, k) => kerbLine(d).map((p) => turn(p, k));
-  const lines = [0, 1, 2, 3].map((k) => ({ gut: line(-0.1, k), kin: line(0, k), back: line(KB - K, k), out: line(0.1, k) }));
-  lines.forEach(({ gut, kin, back, out }, k) => {
+  const lines = [0, 1, 2, 3].map((k) => ({ gut: line(-0.1, k), kin: line(0, k), back: line(KERB_W, k) }));
+  lines.forEach(({ gut, kin, back }) => {
     S.band(gut, kin, 'gutter');
     S.band(kin, back, 'kerb', HI);
-    // The footway's flags are laid along each arm and meet on a mitre on the quarter's diagonal.
-    const along = k % 2 ? ['flags', 'flagsY'] : ['flagsY', 'flags'];
-    S.band(back, out, 'flags', (i) => ({ ...HI, sw: along[i < DIAGONAL ? 0 : 1] }));
   });
   // Each arm's asphalt, from the ring's edge (a chord across the mouth) out to the tile edge.
   for (let k = 0; k < 4; k++) {
@@ -83,10 +80,9 @@ function roundabout() {
       for (const [a0, a1] of [[-2.6, -6.4], [-8.2, -12], [-13.8, -17.4]]) {
         S.paint([...arc([0, 0], 1.055, [a0, a1]), ...arc([0, 0], 1.09, [a1, a0])], 'paintWhite');
       }
-      S.pin(HALF, KB).pin(HALF, -KB);
     });
   }
-  // Arrows on the driving lane, clockwise (traffic keeps left), a manhole on the inner lane and two gully grates.
+  // Arrows on the driving lane, clockwise (traffic keeps left), and a manhole on the inner lane.
   for (let k = 0; k < 4; k++) {
     S.frame({ turn: k }, () => {
       const c = [0.9 * Math.SQRT1_2, 0.9 * Math.SQRT1_2], t = [Math.SQRT1_2, -Math.SQRT1_2], n = [Math.SQRT1_2, Math.SQRT1_2];
@@ -98,15 +94,11 @@ function roundabout() {
   S.paint(ngon(-0.42, 0.43, 0.044, 8, 22.5), 'manhole', { g: 0.45 });
   // A strip of the inner lane relaid in fresh asphalt.
   S.paint([...arc([0, 0], 0.5, [196, 222]), ...arc([0, 0], 0.68, [222, 196])], 'patch');
-  for (const { gut, kin } of [lines[0], lines[2]]) {
-    S.paint(patch(gut[6], gut[7], kin[6], kin[7], 0.34, 0.66, 0.3, 0.94), 'metalDark', { g: 0.25 });
-    S.paint(patch(gut[6], gut[7], kin[6], kin[7], 0.4, 0.6, 0.39, 0.85), 'manhole', { g: 0 });
-  }
   return S.toMesh({ open: (x, y) => Math.max(Math.abs(x), Math.abs(y)) > HALF - 1e-5 });
 }
 
-/** The corner block's wedge in the roundabout's frame, north-east quarter: the footway's outer line and the block corner. */
-const wedgeOutline = () => [...kerbLine(0.1).map(([x, y]) => [x, y]), [HALF, HALF]];
+/** The corner block's wedge in the roundabout's frame, north-east quarter: the kerbstone's back and the block corner. */
+const wedgeOutline = () => [...kerbLine(KERB_W).map(([x, y]) => [x, y]), [HALF, HALF]];
 // The north-west block, about its own centre.
 const toBlock = ([x, y]) => [-y + 1, x - 1];
 
@@ -118,8 +110,8 @@ function cornerWedge(sw) {
   return S;
 }
 
-// Walled all round: its curved side meets the roundabout's footway on corners that are not round numbers.
-const cornerPavement = () => cornerWedge('paving').toMesh();
+// Walled all round: its curved side meets the roundabout's kerb on corners that are not round numbers.
+const cornerPavement = () => cornerWedge('footway').toMesh();
 const cornerGrass = () => cornerWedge('grassField').toMesh({ walls: false });
 
 function islandGrass() {
@@ -148,8 +140,8 @@ const piece = (id, order, title, notes, build) => ({ id, title, category: 'roads
 export const builders = { roundabout, cornerPavement, cornerGrass, islandGrass };
 
 export const models = [
-  piece('roundabout', 40, 'Roundabout', 'Three by three tiles: a two-lane asphalt ring with a dashed lane marking and clockwise arrows, an over-run apron of red setts round the island kerb, concrete kerbs with a course of flags behind them, kerbed splitters and give-way lines on the four arms, gully grates, a manhole and a relaid strip.', roundabout),
+  piece('roundabout', 40, 'Roundabout', 'Three by three tiles: a two-lane asphalt ring with a dashed lane marking and clockwise arrows, an over-run apron of red setts round the island kerb, concrete kerbs, kerbed splitters and give-way lines on the four arms, a manhole and a relaid strip.', roundabout),
   piece('roundabout-island-grass', 41, 'Roundabout: island planting', 'The disc that fills the island: grass at ground level, a round bed of soil with a small flowering tree and a ring of low shrubs.', islandGrass),
-  piece('roundabout-corner', 42, 'Roundabout: corner pavement', 'The pavement wedge of the north-west corner block in paving slabs, cut to the roundabout\'s footway.', cornerPavement),
+  piece('roundabout-corner', 42, 'Roundabout: corner pavement', 'The pavement wedge of the north-west corner block in footway tarmac, cut to the roundabout\'s kerb.', cornerPavement),
   piece('roundabout-corner-grass', 43, 'Roundabout: corner grass', 'The same wedge as flat grass at ground level, no walls.', cornerGrass),
 ];

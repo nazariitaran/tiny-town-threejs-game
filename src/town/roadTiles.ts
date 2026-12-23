@@ -203,6 +203,25 @@ export function roadJointFor(mask: number, plainMask: number): { piece: RoadPiec
   return best;
 }
 
+/** Cells beside a bend's outer sides, from its block's anchor, per rotation (at 0 it joins E and S: north and west). */
+const BEND_OUTSIDE: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = (() => {
+  const north = [[0, -1], [1, -1]] as const;
+  const east = [[ROAD_BLOCK, 0], [ROAD_BLOCK, 1]] as const;
+  const south = [[0, ROAD_BLOCK], [1, ROAD_BLOCK]] as const;
+  const west = [[-1, 0], [-1, 1]] as const;
+  return [[...north, ...west], [...west, ...south], [...south, ...east], [...east, ...north]];
+})();
+
+/** Is there pavement along the outside of the bend on the block containing `cell`, drawn at `rotation`? */
+export function bendPaved(state: TownStateReader, cell: Cell, rotation: Rotation): boolean {
+  const anchor = roadBlockAnchor(cell, scratchAnchor);
+  return BEND_OUTSIDE[rotation].some(([x, z]) => {
+    scratchNeighbour.x = anchor.x + x;
+    scratchNeighbour.z = anchor.z + z;
+    return state.getGround(scratchNeighbour) === 'pavement';
+  });
+}
+
 /** What a road block draws: its piece, the model (zebra and car-park joint variants included) and its turn. */
 export interface RoadLook {
   piece: RoadPiece;

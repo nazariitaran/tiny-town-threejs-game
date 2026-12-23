@@ -10,10 +10,11 @@ export const Z_KERB = 0.02;
 export const HI = { z: Z_KERB };
 
 // The cross-section every road piece shares at a tile edge, as distances from the road's middle line.
-export const KERB_IN = 0.4;
-/** Back of the kerbstone: a course of paving flags fills the rest of the tile's edge strip. */
-export const KERB_BACK = 0.4375;
-export const GUTTER_IN = 0.3;
+/** The kerb's face; the kerbstone fills the rest of the tile, so what lies beside the road starts at its back. */
+export const KERB_IN = 0.4375;
+/** The kerbstone's width. */
+export const KERB_W = 0.5 - KERB_IN;
+export const GUTTER_IN = 0.3375;
 export const LINE = 0.015;
 /** Lane centre the cars drive on (LANE_OFFSET in the game). */
 export const LANE = 0.18;
@@ -21,11 +22,9 @@ export const LANE = 0.18;
 export const DASH = [0.125, 0.375];
 
 const ROAD = '#6a6e78';
-// Textures repeat every 0.5 (asphalt, paving), 1 (concrete) or, scaled here, 0.25 (flags, setts, gravel) and
+// Textures repeat every 0.5 (asphalt, tarmac, paving), 1 (concrete) or, scaled here, 0.25 (setts, gravel) and
 // 0.125 (tactile blisters): all divide a tile and none is slid, so surfaces run on from piece to piece.
-// flagsY is flags turned a quarter about the origin, which keeps that true: a kerb's course of flags is laid
-// along the kerb whichever way it runs (Surface.flags). Stone (0.42) is kept to the path hub, which never
-// butts against a copy of itself.
+// Stone (0.42) is kept to the path hub, which never butts against a copy of itself.
 export const FINISH = {
   asphalt: { c: 'asphalt', tint: ROAD },
   gutter: { c: 'asphalt', tint: '#5f636c' },
@@ -33,9 +32,8 @@ export const FINISH = {
   bay: { c: 'asphalt', tint: '#62656d' },
   kerb: { c: 'concrete', tint: '#d2cdc2' },
   kerbFace: { c: 'concrete', tint: '#aaa598' },
+  footway: { c: 'tarmac', tint: '#9b9a98' },
   paving: { c: 'paving', tint: '#cfc8ba' },
-  flags: { c: 'paving', tint: '#c6bfb0', uv: { scale: 0.5 } },
-  flagsY: { c: 'paving', tint: '#c6bfb0', uv: { scale: 0.5, rot: 90 } },
   tactile: { c: 'paving', tint: '#c9a860', uv: { scale: 0.25 } },
   setts: { c: 'cobble', tint: '#a9755f', uv: { scale: 5 / 6 } },
   settsGrey: { c: 'cobble', tint: '#8f8d89', uv: { scale: 5 / 6 } },
@@ -46,7 +44,7 @@ export const FINISH = {
   slabB: { c: 'concrete', tint: '#a8a295' },
   bed: { c: 'soil', tint: '#8a6a50' },
 };
-const WALL = { kerb: 'kerbFace', paving: 'kerbFace', flags: 'kerbFace', flagsY: 'kerbFace', tactile: 'kerbFace', grassField: 'soil', setts: 'setts', settsGrey: 'settsGrey' };
+const WALL = { kerb: 'kerbFace', footway: 'kerbFace', paving: 'kerbFace', tactile: 'kerbFace', grassField: 'soil', setts: 'setts', settsGrey: 'settsGrey' };
 /** Options for a kit primitive in a finish: m.box(w, d, h, { ...finish('kerb'), at }). */
 export const finish = (name) => FINISH[name] || { c: name };
 
@@ -211,12 +209,6 @@ export class Surface {
     if (Math.abs(a) < 2e-9) return;
     if (a < 0) q = q.slice().reverse();
     this.pieces.push({ p: q, sw, z: o.z === undefined ? Z_ROAD : o.z, g: o.g === undefined ? 1 : o.g, wall: o.wall });
-  }
-
-  /** The flags finish whose courses run along the current frame's 'x' or 'y' axis. */
-  flags(axis) {
-    const t = this.frames[this.frames.length - 1];
-    return Math.abs(axis === 'y' ? t[3] : t[2]) > 0.5 ? 'flagsY' : 'flags';
   }
 
   /** A corner every edge through this point must have: the corners a neighbouring tile has on a shared edge. */
@@ -543,7 +535,7 @@ export class Surface {
         });
       }
     }
-    // End walls, one per run of raised pieces: a kerbstone and the flags behind it share one.
+    // End walls, one per run of raised pieces: a kerbstone and what lies behind it share one.
     const startsAt = new Map(ends.map((e) => [key(e.a), e]));
     const runsOn = (e, f) => f && f !== e && f.wall === e.wall && Math.abs(f.z - e.z) < 1e-9 && Math.abs(cross(e.a, e.b, f.b)) < 1e-9;
     const continued = new Set(ends.filter((e) => runsOn(e, startsAt.get(key(e.b)))).map((e) => startsAt.get(key(e.b))));
@@ -570,19 +562,6 @@ export class Surface {
 export function openSides(sides, hx = 0.5, hy = hx) {
   return (x, y) =>
     (sides.includes('n') && y > hy - 1e-5) || (sides.includes('s') && y < -hy + 1e-5) || (sides.includes('e') && x > hx - 1e-5) || (sides.includes('w') && x < -hx + 1e-5);
-}
-
-/**
- * A four-sided patch inside the quad between two runs' steps: a0-a1 along the inner run, b0-b1 along the
- * outer one; u runs along the step (0-1), v from the inner run (0) to the outer (1). Its sides stay on the
- * quad's own straight sides, so a patch that reaches v = 1 touches the outer run exactly.
- */
-export function patch(a0, a1, b0, b1, u0, u1, v0, v1) {
-  const at = (u, v) => {
-    const a = [a0[0] + (a1[0] - a0[0]) * u, a0[1] + (a1[1] - a0[1]) * u], b = [b0[0] + (b1[0] - b0[0]) * u, b0[1] + (b1[1] - b0[1]) * u];
-    return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v];
-  };
-  return [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
 }
 
 /** A regular polygon outline, for covers and stones. */

@@ -10,9 +10,9 @@
  "notes": "The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road and laid in blister paving.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 154,
+  "tris": 146,
   "culled": 0,
-  "source": 154,
+  "source": 146,
   "overlaps": 0,
   "materials": [
    "asphalt",
@@ -39,7 +39,7 @@
   "wire": "renders/road-cross-zebra/wire.png"
  },
  "exported": {
-  "triangles": 154,
+  "triangles": 146,
   "degenerate": 0
  }
 }

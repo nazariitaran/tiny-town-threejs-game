@@ -172,6 +172,13 @@
    "metalness": 0
   },
   {
+   "name": "tarmac",
+   "map": "tarmac_albedo.webp",
+   "normalMap": "tarmac_normal.webp",
+   "roughness": 0.93,
+   "metalness": 0
+  },
+  {
    "name": "cobble",
    "map": "cobble_albedo.webp",
    "normalMap": "cobble_normal.webp",

@@ -1,7 +1,7 @@
 import { MODEL_STYLES, type ModelStyle } from '../render/modelStyles';
 import { CLASSIC_SPLASH, TOWN_SPLASH, type SplashTable } from '../weather/splashSurface';
-import { MODELS, type ModelId, type ModelSpec } from './models';
-import { TOWN_MODELS, TOWN_RING } from './models.town';
+import { MODELS, type BendFill, type ModelId, type ModelSpec } from './models';
+import { TOWN_BEND_FILL, TOWN_MODELS, TOWN_RING } from './models.town';
 import { TOOL_ICONS } from './tools';
 
 /** A complete set of art for the town, fixed at boot: only the chosen look's files are downloaded. */
@@ -16,6 +16,7 @@ export interface GroundColours {
   field: string;
   lawn: string;
   path: string;
+  pavement: string;
   water: string;
   /** Round the plot: two greens in patches, a dry one, and the far hills. */
   meadow: { a: string; b: string; dry: string; far: string };
@@ -38,6 +39,8 @@ export interface LookDef {
   cars: { urls: readonly [string, string, string, string]; scale: number };
   /** Simpler models the background ring draws in place of the catalog's own. */
   ringModels?: Readonly<Partial<Record<ModelId, ModelSpec>>>;
+  /** The corner outside a bend's kerb, for bends whose models leave it open; without it they fill it themselves. */
+  bendFill?: Readonly<Record<BendFill, ModelSpec>>;
   /** Approximate heights of the background ring's models at ring scale 1, world units. */
   ringHeights: Readonly<Record<'oak' | 'pine' | 'decor-rocks', number>>;
   /** The look's material table, when its GLBs carry material names only. */
@@ -73,6 +76,7 @@ const TOWN: LookDef = {
   id: 'town',
   models: TOWN_MODELS,
   ringModels: TOWN_RING,
+  bendFill: TOWN_BEND_FILL,
   styles: {
     // The model has its full height already: this undoes ObjectDef.height.
     pine: { scale: [1, 0.5, 1] },
@@ -84,6 +88,7 @@ const TOWN: LookDef = {
     field: '#84a95c',
     lawn: '#6a9348',
     path: '#c2b08e',
+    pavement: '#848381',
     water: '#3d7f96',
     meadow: { a: '#6a934c', b: '#7ea058', dry: '#a7ae6c', far: '#93ad7c' },
   },

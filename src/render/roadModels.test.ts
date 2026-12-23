@@ -130,3 +130,34 @@ describe.each(ROAD_LOOKS)('road models of the $id look connect every mask', (loo
     expect(openMask(look, ROAD_PIECE_MODELS[piece], rotation), `${piece} r${rotation}`).toBe(mask);
   });
 });
+
+describe('the corner outside a bend whose models leave it open', () => {
+  /** Area of what faces up, seen from above. */
+  const areaFromAbove = (root: THREE.Object3D): number => {
+    let area = 0;
+    const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const index = mesh.geometry.index!;
+      const position = mesh.geometry.getAttribute('position');
+      for (let i = 0; i < index.count; i += 3) {
+        [a, b, c].forEach((v, k) => v.fromBufferAttribute(position, index.getX(i + k)).applyMatrix4(mesh.matrixWorld));
+        area += Math.max(0, ((b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z)) / 2);
+      }
+    });
+    return area;
+  };
+
+  const BENDS: ModelId[] = ['road-corner', ...Object.values(ROAD_JOINT_MODELS.corner!)];
+  const cases = ROAD_LOOKS.filter((look) => look.bendFill).flatMap((look) => Object.entries(look.bendFill!).map(([kind, spec]) => ({ look, kind, spec, name: look.id })));
+
+  it.each(cases)('$name: the $kind fill completes every bend to a whole block, at ground level', async ({ look, spec }) => {
+    const load = await createGlbLoader();
+    const fill = await loadNormalised(load, spec);
+    const box = new THREE.Box3().setFromObject(fill);
+    expect(box.min.y).toBeCloseTo(0.02, 4);
+    expect(box.max.y).toBeCloseTo(0.02, 4);
+    for (const id of BENDS) expect(areaFromAbove(await loadNormalised(load, look.models[id])) + areaFromAbove(fill), id).toBeCloseTo(1, 3);
+  });
+});

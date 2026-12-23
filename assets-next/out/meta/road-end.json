@@ -7,17 +7,16 @@
  ],
  "footprint": null,
  "order": 14,
- "notes": "Cul-de-sac open to the south with a round end to turn in, a trench reinstated in fresh asphalt and a gully grate.",
+ "notes": "Cul-de-sac open to the south with a round end to turn in and a trench reinstated in fresh asphalt.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 159,
+  "tris": 119,
   "culled": 0,
-  "source": 159,
+  "source": 119,
   "overlaps": 0,
   "materials": [
    "asphalt",
    "concrete",
-   "paving",
    "tt-palette"
   ]
  },
@@ -39,7 +38,7 @@
   "wire": "renders/road-end/wire.png"
  },
  "exported": {
-  "triangles": 159,
+  "triangles": 119,
   "degenerate": 0
  }
 }

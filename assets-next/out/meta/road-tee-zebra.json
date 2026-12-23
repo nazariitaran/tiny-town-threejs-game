@@ -10,9 +10,9 @@
  "notes": "The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road and laid in blister paving.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 118,
+  "tris": 112,
   "culled": 0,
-  "source": 118,
+  "source": 112,
   "overlaps": 0,
   "materials": [
    "asphalt",
@@ -39,7 +39,7 @@
   "wire": "renders/road-tee-zebra/wire.png"
  },
  "exported": {
-  "triangles": 118,
+  "triangles": 112,
   "degenerate": 0
  }
 }

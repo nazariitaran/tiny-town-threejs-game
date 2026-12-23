@@ -10,15 +10,13 @@
  "notes": "The straight without its centre line on the sides N, S, where it joins a car park.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 54,
+  "tris": 34,
   "culled": 0,
-  "source": 54,
+  "source": 34,
   "overlaps": 0,
   "materials": [
    "asphalt",
-   "concrete",
-   "paving",
-   "tt-palette"
+   "concrete"
   ]
  },
  "fits": null,
@@ -39,7 +37,7 @@
   "wire": "renders/road-joint-straight-ns/wire.png"
  },
  "exported": {
-  "triangles": 54,
+  "triangles": 34,
   "degenerate": 0
  }
 }

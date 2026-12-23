@@ -10,9 +10,9 @@
  "notes": "The zebra-straight without its centre line on the sides N, S, where it joins a car park.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 122,
+  "tris": 110,
   "culled": 0,
-  "source": 122,
+  "source": 110,
   "overlaps": 0,
   "materials": [
    "asphalt",
@@ -39,7 +39,7 @@
   "wire": "renders/road-joint-zebra-straight-ns/wire.png"
  },
  "exported": {
-  "triangles": 122,
+  "triangles": 110,
   "degenerate": 0
  }
 }

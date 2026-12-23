@@ -107,7 +107,13 @@ export const TOWN_SPLASH: SplashTable = {
     'tiered-fountain': [{ id: SPLASH_TIERED_FOUNTAIN, circle: [0, 0, 0.433] }],
     // The pitch and the track round it.
     stadium: [{ id: SPLASH_PITCH, rect: [-2.1, -1.53, 2.1, 1.27] }],
-    roundabout: SURFACE_SHAPES.roundabout!,
+    roundabout: [
+      { id: SPLASH_GROUND, rect: [-1.5, -1.5, 1.5, 1.5] },
+      { id: SPLASH_ROAD, circle: [0, 0, 1.19] },
+      { id: SPLASH_ROAD, rect: [-0.43, -1.5, 0.43, 1.5] },
+      { id: SPLASH_ROAD, rect: [-1.5, -0.43, 1.5, 0.43] },
+      { id: SPLASH_GROUND, circle: [0, 0, 0.34] },
+    ],
   },
 };
 

@@ -10,15 +10,13 @@
  "notes": "The corner without its centre line on the sides E, S, where it joins a car park.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 124,
+  "tris": 108,
   "culled": 0,
-  "source": 124,
+  "source": 108,
   "overlaps": 0,
   "materials": [
    "asphalt",
-   "concrete",
-   "paving",
-   "tt-palette"
+   "concrete"
   ]
  },
  "fits": null,
@@ -39,7 +37,7 @@
   "wire": "renders/road-joint-corner-es/wire.png"
  },
  "exported": {
-  "triangles": 124,
+  "triangles": 108,
   "degenerate": 0
  }
 }

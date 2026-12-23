@@ -32,7 +32,7 @@ model, it is right. If it looks like a toy or an icon, it is wrong.
 - **Real construction.** Windows and doors sit **in** openings cut into the wall, with reveals, frames,
   sills and glazing bars. Roofs have eaves, fascias, gutters, downpipes, ridges, flashing, vents. Shops
   have fascia signs in a real typeface. Ground floors have plinths, steps, thresholds, meters, vents,
-  lights. Roads have kerbs, gutters, drains, wear. This construction detail replaces v1's toy detail.
+  lights. Roads have kerbs, gutters, wear. This construction detail replaces v1's toy detail.
 - **Curves are round, organic things are organic.** 10-16 sides on anything round that is seen close;
   soft-shaded. Trees and shrubs are bark and leaf sprays (cut-out cards), never balls.
 - **Still a town people like.** Tidy, sunlit, lived in: a bike, bins, a washing line, a parasol. Keep the
@@ -174,6 +174,7 @@ colours them** (it multiplies, so a tint can only darken: pick the colour you wa
 | `stone` | coursed rubble masonry (warm grey in the texture) | none, `#d9d0c0` |
 | `concrete` | cast concrete, also kerbs, sills, lintels, copings | `#d9d4c8`, `#bdb7aa` |
 | `asphalt` | road surface | `#6a6e78` road, `#565962` fresh, `#7c7f86` worn |
+| `tarmac` | footways: finer and plainer than the road's | `#9b9a98` |
 | `paving` | paving slabs | `#d9d0bf`, `#c2bdb2` |
 | `cobble`, `gravel`, `soil`, `sand` | setts, loose stone, earth and mulch, sand | as needed |
 | `metal` | brushed / galvanised metal sheet | `#c9ced6`, `#6f7680` |
@@ -265,7 +266,7 @@ faces. `ground: false` on a model tells it the model **is** ground or floats.
 Road tiles, pavement, shore banks, grass fillers and anything that butts against a copy of itself: set
 `ao: false`, end the piece flush on its boundary, **cut markings into the surface as adjacent faces**
 (never laid over it), and keep the texture seamless across copies: a textured face's repeat size
-(`scale` in `out/tex/materials.json` × your `uv.scale`) must divide the piece's size, so `asphalt` and
+(`scale` in `out/tex/materials.json` × your `uv.scale`) must divide the piece's size, so `asphalt`, `tarmac` and
 `paving` (0.5) are right for 1 × 1 and 0.5 × 0.5 tiles as they are.
 
 ## Clearances and the audit

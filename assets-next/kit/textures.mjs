@@ -192,6 +192,15 @@ const MATERIALS = {
       return { c: mix3([0.62, 0.6, 0.57], [val, val * 0.985, val * 0.955], joint), h: joint * (0.75 + 0.1 * b.id + 0.06 * grain) };
     },
   },
+  // Rolled footway tarmac: finer than the road's, no chippings standing out.
+  tarmac: {
+    scale: 0.5, rough: 0.93, bump: 0.9,
+    fn(u, v) {
+      const w = worley(u, v, 110, 110, 321), stone = 1 - smooth(0.15, 0.45, w.f1), blot = fbm(u, v, 4, 4, 4, 322);
+      const k = 0.86 + 0.03 * blot + 0.13 * stone * (w.id - 0.4);
+      return { c: [k, k * 0.995, k * 0.985], h: 0.4 + 0.4 * stone * w.id };
+    },
+  },
   cobble: {
     scale: 0.3, rough: 0.82, bump: 3.0,
     fn(u, v) {

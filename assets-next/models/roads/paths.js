@@ -2,11 +2,11 @@
 import { Mesh, hash } from 'kit/mesh.js';
 import { Surface, HI, Z_KERB, finish } from 'models/roads/_lib.js';
 
-// One repeat of the slab texture: its courses and joints carry on from tile to tile in both directions.
+// One repeat of the tarmac: its grain carries on from tile to tile in both directions.
 // Its sides take the same material, so the tile is one draw.
 function pavementTile() {
   const S = new Surface();
-  S.rect(-0.25, -0.25, 0.25, 0.25, 'paving', { ...HI, wall: 'paving' });
+  S.rect(-0.25, -0.25, 0.25, 0.25, 'footway', { ...HI, wall: 'footway' });
   return S.toMesh();
 }
 
@@ -65,7 +65,7 @@ function stonesHub() {
 const piece = (id, order, title, notes, build, extra = {}) => ({ id, title, category: 'roads', replaces: [id], footprint: null, order, notes, ground: false, ao: false, build, ...extra });
 
 export const models = [
-  piece('pavement-tile', 30, 'Pavement tile', 'One 0.5 cell of pavement in paving slabs (1 m flags in courses), one repeat of the texture, so the slabs carry on from tile to tile in both directions.', pavementTile),
+  piece('pavement-tile', 30, 'Pavement tile', 'One 0.5 cell of pavement in fine rolled tarmac, one repeat of the texture, so the surface carries on from tile to tile without a joint.', pavementTile),
   piece('walkway-hub', 90, 'Garden path: hub', 'Where path runs meet: a threshold of crazy paving in stone, 0.25 square and 0.012 thick, level with the runs\' edgings.', walkwayHub, { ground: true }),
   piece('walkway-arm', 91, 'Garden path: run', 'A run of gravel path, 0.25 wide and 0.5 long, between two raised concrete edgings.', walkwayArm, { ground: true }),
   piece('walkway-stones-hub', 92, 'Stepping stones: hub', 'One large riven stepping stone with two small ones beside it, for where stone paths meet.', stonesHub, { ground: true }),

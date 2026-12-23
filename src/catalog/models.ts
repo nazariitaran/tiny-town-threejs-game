@@ -256,6 +256,9 @@ export const ROAD_JOINT_MODELS: Readonly<Partial<Record<RoadPiece, Readonly<Reco
 /** Drawn with the roundabout, whose model leaves its centre open. */
 export const ROUNDABOUT_ISLAND_MODEL: ModelId = 'roundabout-island-grass';
 
+/** What lies in the corner outside a bend's kerb, where a look's bend leaves it open (LookDef.bendFill). */
+export type BendFill = 'grass' | 'paved';
+
 /** Drawn with every round dead end (and twice, squashed, for a lone road block). */
 export const ROAD_END_VERGE_MODEL: ModelId = 'road-end-verge';
 

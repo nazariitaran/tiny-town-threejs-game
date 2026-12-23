@@ -56,7 +56,7 @@ import { clampCellNearPlot, isNearEdge, KeyedThrottle, lineCells, lineEdges, loc
 const LAWN_TOP = GROUND_Y;
 const ONE_TILE: readonly [number, number] = [1, 1];
 const BLOCK_TILE: readonly [number, number] = [ROAD_BLOCK, ROAD_BLOCK];
-/** Pavement tile top colour, for block ghosts. */
+/** Pavement tile top colour, for block ghosts in a look without its own ground colours. */
 const PAVEMENT_FILL = '#c7c2b8';
 
 /** What diagnostics `hover` publishes. */
@@ -1041,7 +1041,7 @@ export class ToolController {
   private groundFill(kind: Exclude<GroundKind, 'field'>): string | undefined {
     if (kind === 'road') return undefined;
     const visual = GROUND_MODELS[kind];
-    return visual.type === 'flat' ? this.flatColour(kind, visual.color) : PAVEMENT_FILL;
+    return visual.type === 'flat' ? this.flatColour(kind, visual.color) : (this.library.look.ground?.pavement ?? PAVEMENT_FILL);
   }
 
   private nearestEdge(point: GridPoint): Edge {

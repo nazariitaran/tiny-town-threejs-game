@@ -10,14 +10,13 @@
  "notes": "The tee without its centre line on the sides E, S, W, where it joins a car park.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 118,
+  "tris": 112,
   "culled": 0,
-  "source": 118,
+  "source": 112,
   "overlaps": 0,
   "materials": [
    "asphalt",
    "concrete",
-   "paving",
    "tt-palette"
   ]
  },
@@ -39,7 +38,7 @@
   "wire": "renders/road-joint-tee-esw/wire.png"
  },
  "exported": {
-  "triangles": 118,
+  "triangles": 112,
   "degenerate": 0
  }
 }

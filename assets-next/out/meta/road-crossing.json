@@ -10,9 +10,9 @@
  "notes": "The straight with a zebra crossing: four bars, a stop line on each approach lane, a solid centre line up to it and buff blister paving across both footways.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 126,
+  "tris": 114,
   "culled": 0,
-  "source": 126,
+  "source": 114,
   "overlaps": 0,
   "materials": [
    "asphalt",
@@ -39,7 +39,7 @@
   "wire": "renders/road-crossing/wire.png"
  },
  "exported": {
-  "triangles": 126,
+  "triangles": 114,
   "degenerate": 0
  }
 }

@@ -13,9 +13,9 @@
  "notes": "Four nose-in asphalt bays open to the street across a course of setts, with wheel stops inside a concrete kerb; slab paving behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.",
  "source": "models/roads/parking.js",
  "stats": {
-  "tris": 733,
+  "tris": 725,
   "culled": 8,
-  "source": 741,
+  "source": 733,
   "overlaps": 0,
   "materials": [
    "asphalt",
@@ -46,7 +46,7 @@
   "wire": "renders/parking-small/wire.png"
  },
  "exported": {
-  "triangles": 733,
+  "triangles": 725,
   "degenerate": 0
  }
 }

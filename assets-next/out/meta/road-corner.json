@@ -7,17 +7,16 @@
  ],
  "footprint": null,
  "order": 11,
- "notes": "East-south bend on a true quarter circle about the inside corner: curved kerbs, gutters and centre line, a gully grate, and flags cut to the curve filling the outside corner.",
+ "notes": "East-south bend on a true quarter circle about the inside corner: curved kerbs, gutters and centre line. The outside corner is left open for one of the two fills.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 140,
+  "tris": 124,
   "culled": 0,
-  "source": 140,
+  "source": 124,
   "overlaps": 0,
   "materials": [
    "asphalt",
    "concrete",
-   "paving",
    "tt-palette"
   ]
  },
@@ -39,7 +38,7 @@
   "wire": "renders/road-corner/wire.png"
  },
  "exported": {
-  "triangles": 140,
+  "triangles": 124,
   "degenerate": 0
  }
 }

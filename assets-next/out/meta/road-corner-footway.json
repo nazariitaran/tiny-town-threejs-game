@@ -1,0 +1,40 @@
+{
+ "id": "road-corner-footway",
+ "title": "Road: corner fill, pavement",
+ "category": "roads",
+ "replaces": [],
+ "footprint": null,
+ "order": 11.2,
+ "notes": "The same corner in footway tarmac, for a bend with pavement along its outside.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 10,
+  "culled": 0,
+  "source": 10,
+  "overlaps": 0,
+  "materials": [
+   "tarmac"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-corner-footway/hero.png",
+  "front": "renders/road-corner-footway/front.png",
+  "right": "renders/road-corner-footway/right.png",
+  "back": "renders/road-corner-footway/back.png",
+  "left": "renders/road-corner-footway/left.png",
+  "top": "renders/road-corner-footway/top.png",
+  "low": "renders/road-corner-footway/low.png",
+  "wire": "renders/road-corner-footway/wire.png"
+ },
+ "exported": {
+  "triangles": 10,
+  "degenerate": 0
+ }
+}

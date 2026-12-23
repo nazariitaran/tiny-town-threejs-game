@@ -21,6 +21,7 @@ const streets = () =>
     [B.straight, 1, -1, 1], [B.corner, 2, -1, 2], [B.straight, 2, 0], [B.crossRoads, 2, 1],
     [B.corner, 2, 2, 3], [B.end, 1, 2, 1], [B.single, 3.3, -1],
     [B.endVerge, 0, 2, 0],
+    [() => B.cornerFill('footway'), 2, -1, 2], [() => B.cornerFill('grassField'), 2, 2, 3],
     [B.straight, 3, 1, 1], [() => B.crossRoads({ zebraOn: true }), 4, 1], [() => B.tee({ zebraOn: true }), 4, 2], [B.straight, 4, 0],
   ]);
 
@@ -60,7 +61,7 @@ const lots = () =>
     [() => B.tee({ joint: 's' }), 2.5, -1.5, 2], [() => B.tee({ joint: 's' }), 3.5, -1.5, 2],
   ]);
 
-// Close up: do asphalt, kerb and flags run on across joints, between pieces turned differently too?
+// Close up: do asphalt and kerb run on across joints, between pieces turned differently too?
 const seam = () => layout([[B.straight, 0, 0], [B.straight, 0, 1], [B.tee, 0, 2], [B.straight, 1, 2, 1], [B.corner, -1, 2, 0], [B.straight, -1, 1]]);
 
 const VIEWS = [['top', 0, 89], ['hero', 38, 30], ['low', -32, 14], ['back-left', 215, 28]];

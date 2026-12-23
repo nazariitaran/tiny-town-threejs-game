@@ -7,17 +7,16 @@
  ],
  "footprint": null,
  "order": 10,
- "notes": "North-south road in asphalt: a darker strip along each concrete kerbstone, a course of paving flags behind it, a dashed centre line (two dashes a tile, half a gap at each edge) and a gully grate in the east gutter.",
+ "notes": "North-south road in asphalt: a darker strip along each concrete kerbstone and a dashed centre line (two dashes a tile, half a gap at each edge). The kerb ends at the tile's edge.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 66,
+  "tris": 46,
   "culled": 0,
-  "source": 66,
+  "source": 46,
   "overlaps": 0,
   "materials": [
    "asphalt",
    "concrete",
-   "paving",
    "tt-palette"
   ]
  },
@@ -39,7 +38,7 @@
   "wire": "renders/road-straight/wire.png"
  },
  "exported": {
-  "triangles": 66,
+  "triangles": 46,
   "degenerate": 0
  }
 }

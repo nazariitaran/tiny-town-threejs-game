@@ -7,7 +7,7 @@
  ],
  "footprint": null,
  "order": 42,
- "notes": "The pavement wedge of the north-west corner block in paving slabs, cut to the roundabout's footway.",
+ "notes": "The pavement wedge of the north-west corner block in footway tarmac, cut to the roundabout's kerb.",
  "source": "models/roads/roundabout.js",
  "stats": {
   "tris": 46,
@@ -15,7 +15,7 @@
   "source": 46,
   "overlaps": 0,
   "materials": [
-   "paving"
+   "tarmac"
   ]
  },
  "fits": null,

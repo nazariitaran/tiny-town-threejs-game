@@ -1,18 +1,20 @@
 // Car parks of 2 × 1, 2 × 2 and 2 × 3 road blocks, entrance on −y. Stalls are 0.35 × 0.6, laid out as the
 // game parks cars (life/parkingLayout.ts): kerbs 0.1 wide, a 0.5 apron, a 0.6 aisle, 0.3 planter islands.
-import { Surface, HI, KERB_IN, KERB_BACK, arc, steps } from 'models/roads/_lib.js';
+import { Surface, HI, KERB_IN, KERB_W, GUTTER_IN, arc, steps } from 'models/roads/_lib.js';
 import { pSign, payStation, wheelStop, hedge, shrub, planter, bin, trolleyBay } from 'models/roads/_furniture.js';
 
 const KERB = 0.1, STALL_W = 0.35, STALL_D = 0.6, APRON = 0.5, ISLAND = 0.3;
 const LINE_W = 0.018;
-/** A kerbstone's width, as on the road tiles. */
-const STONE = KERB_BACK - KERB_IN;
+/** The width of the kerbstones round the bays; those at the gates are the street's (KERB_W). */
+const STONE = 0.0375;
+/** How far the nub between the two gates runs in before it rounds off. */
+const NUB = 0.0375;
 /** The flush course of setts between the driving surface and the bays. */
 const SETTS = 0.035;
 
 /** The corners the two road tiles in front have along the lot's front edge (centre line, bay, gutter and kerb lines), so the edges match. */
 function frontPins(S, y) {
-  for (const centre of [-0.5, 0.5]) for (const d of [0.015, 0.2, 0.3, KERB_IN, KERB_BACK, 0.5]) S.pin(centre - d, y).pin(centre + d, y);
+  for (const centre of [-0.5, 0.5]) for (const d of [0.015, 0.2, GUTTER_IN, KERB_IN, 0.5]) S.pin(centre - d, y).pin(centre + d, y);
 }
 
 /** A painted arrow pointing along +y, its tip at (x, y). */
@@ -66,12 +68,13 @@ function aisleLot(depth, groups) {
   const inner = 1 - KERB, aisle = inner - STALL_D;
   S.rect(-1, y0, 1, y1, 'asphalt');
   // The street's gutters run on along the kerbs and round the nub between the two gates.
-  S.paint([[0, y0], ...arc([0, y0], 0.2, steps(0, 180, 4))], 'gutter');
-  S.paint([[0, y0], ...arc([0, y0], KERB, steps(0, 180, 4))], 'kerb', HI);
+  const gutter = 0.5 - GUTTER_IN, nub = y0 + NUB;
+  S.paint([[-gutter, y0], [gutter, y0], ...arc([0, nub], gutter, steps(0, 180, 4))], 'gutter');
+  S.paint([[-KERB_W, y0], [KERB_W, y0], ...arc([0, nub], KERB_W, steps(0, 180, 4))], 'kerb', HI);
   const islands = [];
   for (const s of [-1, 1]) {
     S.frame({ mirror: s < 0 }, () => {
-      S.paintRect(inner - 0.1, y0, inner, y0 + APRON, 'gutter');
+      S.paintRect(1 - gutter, y0, 1 - KERB_W, y0 + APRON, 'gutter');
       let y = y0 + APRON;
       groups.forEach((n, gi) => {
         S.paintRect(aisle + SETTS, y, inner, y + n * STALL_W, 'bay');
@@ -90,10 +93,11 @@ function aisleLot(depth, groups) {
           y += ISLAND;
         }
       });
-      // The rim: a kerbstone, a course of flags beside the gate, then a planting strip for the hedge.
-      S.paintRect(inner, y0, inner + STONE, y1 - KERB + STONE, 'kerb', HI);
-      S.paintRect(inner + STONE, y0, 1, y0 + APRON, S.flags('y'), HI);
-      S.paintRect(inner + STONE, y0 + APRON, 1, y1, 'bed', HI);
+      // The rim: the street's kerb beside the gate, returning to a kerbstone along the bays with a planting strip behind.
+      S.paintRect(1 - KERB_W, y0, 1, y0 + APRON, 'kerb', HI);
+      S.paintRect(inner, y0 + APRON, 1, y0 + APRON + STONE, 'kerb', HI);
+      S.paintRect(inner, y0 + APRON + STONE, inner + STONE, y1 - KERB + STONE, 'kerb', HI);
+      S.paintRect(inner + STONE, y0 + APRON + STONE, 1, y1, 'bed', HI);
       S.paintRect(0, y1 - KERB, inner, y1 - KERB + STONE, 'kerb', HI);
       S.paintRect(0, y1 - KERB + STONE, inner + STONE, y1, 'bed', HI);
     });
@@ -105,7 +109,7 @@ function aisleLot(depth, groups) {
   return { S, y0, y1, inner, aisle, islands };
 }
 
-const lotMesh = (S, y0, inner) => S.toMesh({ open: (x, y) => y < y0 + 1e-5 && Math.abs(x) > KERB && Math.abs(x) < inner });
+const lotMesh = (S, y0, inner) => S.toMesh({ open: (x, y) => y < y0 + 1e-5 && Math.abs(x) > KERB_W && Math.abs(x) < 1 - KERB_W });
 
 /**
  * How far from the middle the back strip stays flat: a car backing out of a last stall swings its tail over the
@@ -118,7 +122,7 @@ function hedges(m, y0, y1, inner, openTo, every) {
   const x = inner + STONE + (KERB - STONE) / 2, w = 0.026;
   const yb = y1 - (KERB - STONE) / 2;
   const within = [-0.996, y0, 0.996, y1 - 0.004], behind = [-0.996, y1 - 0.078, 0.996, y1 - 0.004];
-  [-1, 1].forEach((s, i) => hedge(m, s * x - w, y0 + APRON + 0.03, s * x + w, yb + w, { seed: 3 + i, every, within }));
+  [-1, 1].forEach((s, i) => hedge(m, s * x - w, y0 + APRON + 0.05, s * x + w, yb + w, { seed: 3 + i, every, within }));
   hedge(m, -x + w, yb - w, -TAIL_SWING, yb + w, { seed: 5, every, within: behind });
   hedge(m, openTo, yb - w, x - w, yb + w, { seed: 6, every, within: behind });
 }
@@ -126,7 +130,7 @@ function hedges(m, y0, y1, inner, openTo, every) {
 function parkingMedium() {
   const { S, y0, y1, inner } = aisleLot(2, [4]);
   // A paved opening in the back strip; the pay station stands at its end, clear of the cars.
-  S.paintRect(-TAIL_SWING, y1 - KERB + STONE, TAIL_SWING + 0.1, y1, 'flags', HI);
+  S.paintRect(-TAIL_SWING, y1 - KERB + STONE, TAIL_SWING + 0.1, y1, 'footway', HI);
   const m = lotMesh(S, y0, inner);
   pSign(m, 0, y0 + 0.045);
   hedges(m, y0, y1, inner, TAIL_SWING + 0.1, 0.1);
@@ -140,7 +144,7 @@ function parkingLarge() {
   const iy = islands[0];
   // West island: a bed inside its kerb, joined to the side strip's.
   S.paint([[-inner - STONE, iy + STONE], [-aisle - 0.15, iy + STONE], ...arc([-aisle - 0.15, iy + ISLAND / 2], ISLAND / 2 - STONE, steps(270, 90, 3)).slice(1, -1).map(([x, y]) => [-2 * aisle - 0.3 - x, y]), [-aisle - 0.15, iy + ISLAND - STONE], [-inner - STONE, iy + ISLAND - STONE]], 'bed', HI);
-  S.paintRect(-TAIL_SWING, y1 - KERB + STONE, TAIL_SWING, y1, 'flags', HI);
+  S.paintRect(-TAIL_SWING, y1 - KERB + STONE, TAIL_SWING, y1, 'footway', HI);
   const m = lotMesh(S, y0, inner);
   pSign(m, 0, y0 + 0.045);
   hedges(m, y0, y1, inner, TAIL_SWING, 0.15);

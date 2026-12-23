@@ -7,7 +7,7 @@
  ],
  "footprint": null,
  "order": 30,
- "notes": "One 0.5 cell of pavement in paving slabs (1 m flags in courses), one repeat of the texture, so the slabs carry on from tile to tile in both directions.",
+ "notes": "One 0.5 cell of pavement in fine rolled tarmac, one repeat of the texture, so the surface carries on from tile to tile without a joint.",
  "source": "models/roads/paths.js",
  "stats": {
   "tris": 10,
@@ -15,7 +15,7 @@
   "source": 10,
   "overlaps": 0,
   "materials": [
-   "paving"
+   "tarmac"
   ]
  },
  "fits": null,

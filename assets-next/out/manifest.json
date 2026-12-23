@@ -4044,17 +4044,16 @@
    ],
    "footprint": null,
    "order": 10,
-   "notes": "North-south road in asphalt: a darker strip along each concrete kerbstone, a course of paving flags behind it, a dashed centre line (two dashes a tile, half a gap at each edge) and a gully grate in the east gutter.",
+   "notes": "North-south road in asphalt: a darker strip along each concrete kerbstone and a dashed centre line (two dashes a tile, half a gap at each edge). The kerb ends at the tile's edge.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 66,
+    "tris": 46,
     "culled": 0,
-    "source": 66,
+    "source": 46,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4076,17 +4075,16 @@
     "wire": "renders/road-straight/wire.png"
    },
    "exported": {
-    "triangles": 66,
+    "triangles": 46,
     "degenerate": 0
    },
    "glb": "out/road-straight.glb",
-   "triangles": 66,
-   "vertices": 96,
-   "bytes": 8968,
+   "triangles": 46,
+   "vertices": 72,
+   "bytes": 6852,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -4127,17 +4125,16 @@
    ],
    "footprint": null,
    "order": 11,
-   "notes": "East-south bend on a true quarter circle about the inside corner: curved kerbs, gutters and centre line, a gully grate, and flags cut to the curve filling the outside corner.",
+   "notes": "East-south bend on a true quarter circle about the inside corner: curved kerbs, gutters and centre line. The outside corner is left open for one of the two fills.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 140,
+    "tris": 124,
     "culled": 0,
-    "source": 140,
+    "source": 124,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4159,17 +4156,16 @@
     "wire": "renders/road-corner/wire.png"
    },
    "exported": {
-    "triangles": 140,
+    "triangles": 124,
     "degenerate": 0
    },
    "glb": "out/road-corner.glb",
-   "triangles": 140,
-   "vertices": 184,
-   "bytes": 12620,
+   "triangles": 124,
+   "vertices": 176,
+   "bytes": 11108,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -4202,6 +4198,122 @@
    ]
   },
   {
+   "id": "road-corner-grass",
+   "title": "Road: corner fill, grass",
+   "category": "roads",
+   "replaces": [],
+   "footprint": null,
+   "order": 11.1,
+   "notes": "The outside corner a bend leaves open, as flat grass at ground level, no walls.",
+   "source": "models/roads/tiles.js",
+   "stats": {
+    "tris": 10,
+    "culled": 0,
+    "source": 10,
+    "overlaps": 0,
+    "materials": [
+     "tt-palette"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    1,
+    0,
+    1
+   ],
+   "renders": {
+    "hero": "renders/road-corner-grass/hero.png",
+    "front": "renders/road-corner-grass/front.png",
+    "right": "renders/road-corner-grass/right.png",
+    "back": "renders/road-corner-grass/back.png",
+    "left": "renders/road-corner-grass/left.png",
+    "top": "renders/road-corner-grass/top.png",
+    "low": "renders/road-corner-grass/low.png",
+    "wire": "renders/road-corner-grass/wire.png"
+   },
+   "exported": {
+    "triangles": 10,
+    "degenerate": 0
+   },
+   "glb": "out/road-corner-grass.glb",
+   "triangles": 10,
+   "vertices": 12,
+   "bytes": 2160,
+   "materials": [
+    "tt-palette"
+   ],
+   "min": [
+    -0.5,
+    0.02,
+    -0.5
+   ],
+   "max": [
+    0.5,
+    0.02,
+    0.5
+   ],
+   "current": []
+  },
+  {
+   "id": "road-corner-footway",
+   "title": "Road: corner fill, pavement",
+   "category": "roads",
+   "replaces": [],
+   "footprint": null,
+   "order": 11.2,
+   "notes": "The same corner in footway tarmac, for a bend with pavement along its outside.",
+   "source": "models/roads/tiles.js",
+   "stats": {
+    "tris": 10,
+    "culled": 0,
+    "source": 10,
+    "overlaps": 0,
+    "materials": [
+     "tarmac"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    1,
+    0,
+    1
+   ],
+   "renders": {
+    "hero": "renders/road-corner-footway/hero.png",
+    "front": "renders/road-corner-footway/front.png",
+    "right": "renders/road-corner-footway/right.png",
+    "back": "renders/road-corner-footway/back.png",
+    "left": "renders/road-corner-footway/left.png",
+    "top": "renders/road-corner-footway/top.png",
+    "low": "renders/road-corner-footway/low.png",
+    "wire": "renders/road-corner-footway/wire.png"
+   },
+   "exported": {
+    "triangles": 10,
+    "degenerate": 0
+   },
+   "glb": "out/road-corner-footway.glb",
+   "triangles": 10,
+   "vertices": 12,
+   "bytes": 2060,
+   "materials": [
+    "tarmac"
+   ],
+   "min": [
+    -0.5,
+    0.02,
+    -0.5
+   ],
+   "max": [
+    0.5,
+    0.02,
+    0.5
+   ],
+   "current": []
+  },
+  {
    "id": "road-tee",
    "title": "Road: tee",
    "category": "roads",
@@ -4213,14 +4325,13 @@
    "notes": "East-south-west junction: the through road keeps its centre line, the side road gives way (broken line and triangle), concrete quadrants at the kerb corners, a manhole cover.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 124,
+    "tris": 118,
     "culled": 0,
-    "source": 124,
+    "source": 118,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4242,17 +4353,16 @@
     "wire": "renders/road-tee/wire.png"
    },
    "exported": {
-    "triangles": 124,
+    "triangles": 118,
     "degenerate": 0
    },
    "glb": "out/road-tee.glb",
-   "triangles": 124,
-   "vertices": 162,
-   "bytes": 11664,
+   "triangles": 118,
+   "vertices": 154,
+   "bytes": 10224,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -4296,9 +4406,9 @@
    "notes": "Four-way junction: a stop line on the approach lane of every arm, concrete quadrants at the kerb corners, a manhole cover in the middle.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 146,
+    "tris": 138,
     "culled": 0,
-    "source": 146,
+    "source": 138,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -4324,13 +4434,13 @@
     "wire": "renders/road-cross/wire.png"
    },
    "exported": {
-    "triangles": 146,
+    "triangles": 138,
     "degenerate": 0
    },
    "glb": "out/road-cross.glb",
-   "triangles": 146,
-   "vertices": 196,
-   "bytes": 11900,
+   "triangles": 138,
+   "vertices": 188,
+   "bytes": 11564,
    "materials": [
     "asphalt",
     "concrete",
@@ -4374,17 +4484,16 @@
    ],
    "footprint": null,
    "order": 14,
-   "notes": "Cul-de-sac open to the south with a round end to turn in, a trench reinstated in fresh asphalt and a gully grate.",
+   "notes": "Cul-de-sac open to the south with a round end to turn in and a trench reinstated in fresh asphalt.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 159,
+    "tris": 119,
     "culled": 0,
-    "source": 159,
+    "source": 119,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4406,17 +4515,16 @@
     "wire": "renders/road-end/wire.png"
    },
    "exported": {
-    "triangles": 159,
+    "triangles": 119,
     "degenerate": 0
    },
    "glb": "out/road-end.glb",
-   "triangles": 159,
-   "vertices": 223,
-   "bytes": 14124,
+   "triangles": 119,
+   "vertices": 177,
+   "bytes": 11076,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -4534,17 +4642,17 @@
    ],
    "footprint": null,
    "order": 16,
-   "notes": "A lone road block closed on all sides: a rounded square of asphalt inside a kerb and flags, with a manhole cover.",
+   "notes": "A lone road block closed on all sides: a rounded square of asphalt inside a kerb, with a manhole cover and grass in the four corners.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 154,
+    "tris": 178,
     "culled": 0,
-    "source": 154,
+    "source": 178,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
+     "soil",
      "tt-palette"
     ]
    },
@@ -4566,17 +4674,17 @@
     "wire": "renders/road-single/wire.png"
    },
    "exported": {
-    "triangles": 154,
+    "triangles": 178,
     "degenerate": 0
    },
    "glb": "out/road-single.glb",
-   "triangles": 154,
-   "vertices": 204,
-   "bytes": 13452,
+   "triangles": 178,
+   "vertices": 260,
+   "bytes": 15468,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
+    "soil",
     "tt-palette"
    ],
    "min": [
@@ -4620,9 +4728,9 @@
    "notes": "The straight with a zebra crossing: four bars, a stop line on each approach lane, a solid centre line up to it and buff blister paving across both footways.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 126,
+    "tris": 114,
     "culled": 0,
-    "source": 126,
+    "source": 114,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -4649,13 +4757,13 @@
     "wire": "renders/road-crossing/wire.png"
    },
    "exported": {
-    "triangles": 126,
+    "triangles": 114,
     "degenerate": 0
    },
    "glb": "out/road-crossing.glb",
-   "triangles": 126,
-   "vertices": 180,
-   "bytes": 12360,
+   "triangles": 114,
+   "vertices": 156,
+   "bytes": 11396,
    "materials": [
     "asphalt",
     "concrete",
@@ -4703,9 +4811,9 @@
    "notes": "The tee with a zebra crossing on each of its three arms; the two kerb corners are dropped to the road and laid in blister paving.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 118,
+    "tris": 112,
     "culled": 0,
-    "source": 118,
+    "source": 112,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -4732,13 +4840,13 @@
     "wire": "renders/road-tee-zebra/wire.png"
    },
    "exported": {
-    "triangles": 118,
+    "triangles": 112,
     "degenerate": 0
    },
    "glb": "out/road-tee-zebra.glb",
-   "triangles": 118,
-   "vertices": 158,
-   "bytes": 11536,
+   "triangles": 112,
+   "vertices": 146,
+   "bytes": 11056,
    "materials": [
     "asphalt",
     "concrete",
@@ -4786,9 +4894,9 @@
    "notes": "The crossroads with a zebra crossing on each of its four arms; the four kerb corners are dropped to the road and laid in blister paving.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 154,
+    "tris": 146,
     "culled": 0,
-    "source": 154,
+    "source": 146,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -4815,13 +4923,13 @@
     "wire": "renders/road-cross-zebra/wire.png"
    },
    "exported": {
-    "triangles": 154,
+    "triangles": 146,
     "degenerate": 0
    },
    "glb": "out/road-cross-zebra.glb",
-   "triangles": 154,
-   "vertices": 204,
-   "bytes": 13416,
+   "triangles": 146,
+   "vertices": 188,
+   "bytes": 12792,
    "materials": [
     "asphalt",
     "concrete",
@@ -4866,7 +4974,7 @@
    ],
    "footprint": null,
    "order": 30,
-   "notes": "One 0.5 cell of pavement in paving slabs (1 m flags in courses), one repeat of the texture, so the slabs carry on from tile to tile in both directions.",
+   "notes": "One 0.5 cell of pavement in fine rolled tarmac, one repeat of the texture, so the surface carries on from tile to tile without a joint.",
    "source": "models/roads/paths.js",
    "stats": {
     "tris": 10,
@@ -4874,7 +4982,7 @@
     "source": 10,
     "overlaps": 0,
     "materials": [
-     "paving"
+     "tarmac"
     ]
    },
    "fits": null,
@@ -4903,7 +5011,7 @@
    "vertices": 20,
    "bytes": 2320,
    "materials": [
-    "paving"
+    "tarmac"
    ],
    "min": [
     -0.25,
@@ -4943,18 +5051,17 @@
    ],
    "footprint": null,
    "order": 40,
-   "notes": "Three by three tiles: a two-lane asphalt ring with a dashed lane marking and clockwise arrows, an over-run apron of red setts round the island kerb, concrete kerbs with a course of flags behind them, kerbed splitters and give-way lines on the four arms, gully grates, a manhole and a relaid strip.",
+   "notes": "Three by three tiles: a two-lane asphalt ring with a dashed lane marking and clockwise arrows, an over-run apron of red setts round the island kerb, concrete kerbs, kerbed splitters and give-way lines on the four arms, a manhole and a relaid strip.",
    "source": "models/roads/roundabout.js",
    "stats": {
-    "tris": 1188,
+    "tris": 1060,
     "culled": 0,
-    "source": 1188,
+    "source": 1060,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "cobble",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -4976,18 +5083,17 @@
     "wire": "renders/roundabout/wire.png"
    },
    "exported": {
-    "triangles": 1188,
+    "triangles": 1060,
     "degenerate": 0
    },
    "glb": "out/roundabout.glb",
-   "triangles": 1188,
-   "vertices": 1580,
-   "bytes": 70304,
+   "triangles": 1060,
+   "vertices": 1436,
+   "bytes": 63228,
    "materials": [
     "asphalt",
     "cobble",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -5113,7 +5219,7 @@
    ],
    "footprint": null,
    "order": 42,
-   "notes": "The pavement wedge of the north-west corner block in paving slabs, cut to the roundabout's footway.",
+   "notes": "The pavement wedge of the north-west corner block in footway tarmac, cut to the roundabout's kerb.",
    "source": "models/roads/roundabout.js",
    "stats": {
     "tris": 46,
@@ -5121,7 +5227,7 @@
     "source": 46,
     "overlaps": 0,
     "materials": [
-     "paving"
+     "tarmac"
     ]
    },
    "fits": null,
@@ -5150,7 +5256,7 @@
    "vertices": 76,
    "bytes": 4564,
    "materials": [
-    "paving"
+    "tarmac"
    ],
    "min": [
     -0.5,
@@ -5273,9 +5379,9 @@
    "notes": "Four nose-in asphalt bays open to the street across a course of setts, with wheel stops inside a concrete kerb; slab paving behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 733,
+    "tris": 725,
     "culled": 8,
-    "source": 741,
+    "source": 733,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -5306,13 +5412,13 @@
     "wire": "renders/parking-small/wire.png"
    },
    "exported": {
-    "triangles": 733,
+    "triangles": 725,
     "degenerate": 0
    },
    "glb": "out/parking-small.glb",
-   "triangles": 733,
-   "vertices": 1165,
-   "bytes": 56176,
+   "triangles": 725,
+   "vertices": 1157,
+   "bytes": 55840,
    "materials": [
     "asphalt",
     "cobble",
@@ -5367,9 +5473,9 @@
    "notes": "Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 513,
+    "tris": 517,
     "culled": 10,
-    "source": 523,
+    "source": 527,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -5377,8 +5483,8 @@
      "concrete",
      "leafcard",
      "leaves",
-     "paving",
      "soil",
+     "tarmac",
      "tt-palette"
     ]
    },
@@ -5400,21 +5506,21 @@
     "wire": "renders/parking-medium/wire.png"
    },
    "exported": {
-    "triangles": 513,
+    "triangles": 517,
     "degenerate": 0
    },
    "glb": "out/parking-medium.glb",
-   "triangles": 513,
-   "vertices": 815,
-   "bytes": 42132,
+   "triangles": 517,
+   "vertices": 823,
+   "bytes": 42476,
    "materials": [
     "asphalt",
     "cobble",
     "concrete",
     "leafcard",
     "leaves",
-    "paving",
     "soil",
+    "tarmac",
     "tt-palette"
    ],
    "min": [
@@ -5461,9 +5567,9 @@
    "notes": "Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; setts along the aisle, keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 808,
+    "tris": 816,
     "culled": 43,
-    "source": 851,
+    "source": 859,
     "overlaps": 8,
     "materials": [
      "asphalt",
@@ -5471,8 +5577,8 @@
      "concrete",
      "leafcard",
      "leaves",
-     "paving",
      "soil",
+     "tarmac",
      "tt-palette"
     ]
    },
@@ -5494,21 +5600,21 @@
     "wire": "renders/parking-large/wire.png"
    },
    "exported": {
-    "triangles": 808,
+    "triangles": 816,
     "degenerate": 0
    },
    "glb": "out/parking-large.glb",
-   "triangles": 808,
-   "vertices": 1267,
-   "bytes": 60204,
+   "triangles": 816,
+   "vertices": 1283,
+   "bytes": 60856,
    "materials": [
     "asphalt",
     "cobble",
     "concrete",
     "leafcard",
     "leaves",
-    "paving",
     "soil",
+    "tarmac",
     "tt-palette"
    ],
    "min": [
@@ -5552,14 +5658,13 @@
    "notes": "The straight without its centre line on the side N, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 60,
+    "tris": 40,
     "culled": 0,
-    "source": 60,
+    "source": 40,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -5581,17 +5686,16 @@
     "wire": "renders/road-joint-straight-n/wire.png"
    },
    "exported": {
-    "triangles": 60,
+    "triangles": 40,
     "degenerate": 0
    },
    "glb": "out/road-joint-straight-n.glb",
-   "triangles": 60,
-   "vertices": 90,
-   "bytes": 8744,
+   "triangles": 40,
+   "vertices": 66,
+   "bytes": 6616,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -5635,15 +5739,13 @@
    "notes": "The straight without its centre line on the sides N, S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 54,
+    "tris": 34,
     "culled": 0,
-    "source": 54,
+    "source": 34,
     "overlaps": 0,
     "materials": [
      "asphalt",
-     "concrete",
-     "paving",
-     "tt-palette"
+     "concrete"
     ]
    },
    "fits": null,
@@ -5664,18 +5766,16 @@
     "wire": "renders/road-joint-straight-ns/wire.png"
    },
    "exported": {
-    "triangles": 54,
+    "triangles": 34,
     "degenerate": 0
    },
    "glb": "out/road-joint-straight-ns.glb",
-   "triangles": 54,
-   "vertices": 84,
-   "bytes": 8504,
+   "triangles": 34,
+   "vertices": 60,
+   "bytes": 5124,
    "materials": [
     "asphalt",
-    "concrete",
-    "paving",
-    "tt-palette"
+    "concrete"
    ],
    "min": [
     -0.5,
@@ -5718,14 +5818,13 @@
    "notes": "The corner without its centre line on the side E, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 134,
+    "tris": 118,
     "culled": 0,
-    "source": 134,
+    "source": 118,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -5747,17 +5846,16 @@
     "wire": "renders/road-joint-corner-e/wire.png"
    },
    "exported": {
-    "triangles": 134,
+    "triangles": 118,
     "degenerate": 0
    },
    "glb": "out/road-joint-corner-e.glb",
-   "triangles": 134,
-   "vertices": 182,
-   "bytes": 12528,
+   "triangles": 118,
+   "vertices": 174,
+   "bytes": 11008,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -5801,14 +5899,13 @@
    "notes": "The corner without its centre line on the side S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 134,
+    "tris": 118,
     "culled": 0,
-    "source": 134,
+    "source": 118,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -5830,17 +5927,16 @@
     "wire": "renders/road-joint-corner-s/wire.png"
    },
    "exported": {
-    "triangles": 134,
+    "triangles": 118,
     "degenerate": 0
    },
    "glb": "out/road-joint-corner-s.glb",
-   "triangles": 134,
-   "vertices": 182,
-   "bytes": 12528,
+   "triangles": 118,
+   "vertices": 174,
+   "bytes": 11008,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -5884,15 +5980,13 @@
    "notes": "The corner without its centre line on the sides E, S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 124,
+    "tris": 108,
     "culled": 0,
-    "source": 124,
+    "source": 108,
     "overlaps": 0,
     "materials": [
      "asphalt",
-     "concrete",
-     "paving",
-     "tt-palette"
+     "concrete"
     ]
    },
    "fits": null,
@@ -5913,18 +6007,16 @@
     "wire": "renders/road-joint-corner-es/wire.png"
    },
    "exported": {
-    "triangles": 124,
+    "triangles": 108,
     "degenerate": 0
    },
    "glb": "out/road-joint-corner-es.glb",
-   "triangles": 124,
-   "vertices": 172,
-   "bytes": 12112,
+   "triangles": 108,
+   "vertices": 164,
+   "bytes": 9324,
    "materials": [
     "asphalt",
-    "concrete",
-    "paving",
-    "tt-palette"
+    "concrete"
    ],
    "min": [
     -0.5,
@@ -5967,14 +6059,13 @@
    "notes": "The tee without its centre line on the side E, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 122,
+    "tris": 116,
     "culled": 0,
-    "source": 122,
+    "source": 116,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -5996,17 +6087,16 @@
     "wire": "renders/road-joint-tee-e/wire.png"
    },
    "exported": {
-    "triangles": 122,
+    "triangles": 116,
     "degenerate": 0
    },
    "glb": "out/road-joint-tee-e.glb",
-   "triangles": 122,
-   "vertices": 164,
-   "bytes": 11756,
+   "triangles": 116,
+   "vertices": 156,
+   "bytes": 10316,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -6050,14 +6140,13 @@
    "notes": "The tee without its centre line on the side S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 130,
+    "tris": 124,
     "culled": 0,
-    "source": 130,
+    "source": 124,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -6079,17 +6168,16 @@
     "wire": "renders/road-joint-tee-s/wire.png"
    },
    "exported": {
-    "triangles": 130,
+    "triangles": 124,
     "degenerate": 0
    },
    "glb": "out/road-joint-tee-s.glb",
-   "triangles": 130,
-   "vertices": 174,
-   "bytes": 12164,
+   "triangles": 124,
+   "vertices": 166,
+   "bytes": 10724,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -6133,14 +6221,13 @@
    "notes": "The tee without its centre line on the sides E, S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 124,
+    "tris": 118,
     "culled": 0,
-    "source": 124,
+    "source": 118,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -6162,17 +6249,16 @@
     "wire": "renders/road-joint-tee-es/wire.png"
    },
    "exported": {
-    "triangles": 124,
+    "triangles": 118,
     "degenerate": 0
    },
    "glb": "out/road-joint-tee-es.glb",
-   "triangles": 124,
-   "vertices": 168,
-   "bytes": 11928,
+   "triangles": 118,
+   "vertices": 160,
+   "bytes": 10488,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -6216,14 +6302,13 @@
    "notes": "The tee without its centre line on the side W, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 122,
+    "tris": 116,
     "culled": 0,
-    "source": 122,
+    "source": 116,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -6245,17 +6330,16 @@
     "wire": "renders/road-joint-tee-w/wire.png"
    },
    "exported": {
-    "triangles": 122,
+    "triangles": 116,
     "degenerate": 0
    },
    "glb": "out/road-joint-tee-w.glb",
-   "triangles": 122,
-   "vertices": 164,
-   "bytes": 11752,
+   "triangles": 116,
+   "vertices": 156,
+   "bytes": 10316,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -6299,14 +6383,13 @@
    "notes": "The tee without its centre line on the sides E, W, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 120,
+    "tris": 114,
     "culled": 0,
-    "source": 120,
+    "source": 114,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -6328,17 +6411,16 @@
     "wire": "renders/road-joint-tee-ew/wire.png"
    },
    "exported": {
-    "triangles": 120,
+    "triangles": 114,
     "degenerate": 0
    },
    "glb": "out/road-joint-tee-ew.glb",
-   "triangles": 120,
-   "vertices": 166,
-   "bytes": 11828,
+   "triangles": 114,
+   "vertices": 158,
+   "bytes": 10392,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -6382,14 +6464,13 @@
    "notes": "The tee without its centre line on the sides S, W, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 124,
+    "tris": 118,
     "culled": 0,
-    "source": 124,
+    "source": 118,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -6411,17 +6492,16 @@
     "wire": "renders/road-joint-tee-sw/wire.png"
    },
    "exported": {
-    "triangles": 124,
+    "triangles": 118,
     "degenerate": 0
    },
    "glb": "out/road-joint-tee-sw.glb",
-   "triangles": 124,
-   "vertices": 168,
-   "bytes": 11924,
+   "triangles": 118,
+   "vertices": 160,
+   "bytes": 10488,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -6465,14 +6545,13 @@
    "notes": "The tee without its centre line on the sides E, S, W, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 118,
+    "tris": 112,
     "culled": 0,
-    "source": 118,
+    "source": 112,
     "overlaps": 0,
     "materials": [
      "asphalt",
      "concrete",
-     "paving",
      "tt-palette"
     ]
    },
@@ -6494,17 +6573,16 @@
     "wire": "renders/road-joint-tee-esw/wire.png"
    },
    "exported": {
-    "triangles": 118,
+    "triangles": 112,
     "degenerate": 0
    },
    "glb": "out/road-joint-tee-esw.glb",
-   "triangles": 118,
-   "vertices": 162,
-   "bytes": 11688,
+   "triangles": 112,
+   "vertices": 154,
+   "bytes": 10252,
    "materials": [
     "asphalt",
     "concrete",
-    "paving",
     "tt-palette"
    ],
    "min": [
@@ -6548,9 +6626,9 @@
    "notes": "The cross without its centre line on the side N, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 152,
+    "tris": 144,
     "culled": 0,
-    "source": 152,
+    "source": 144,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -6576,13 +6654,13 @@
     "wire": "renders/road-joint-cross-n/wire.png"
    },
    "exported": {
-    "triangles": 152,
+    "triangles": 144,
     "degenerate": 0
    },
    "glb": "out/road-joint-cross-n.glb",
-   "triangles": 152,
-   "vertices": 208,
-   "bytes": 12404,
+   "triangles": 144,
+   "vertices": 200,
+   "bytes": 12068,
    "materials": [
     "asphalt",
     "concrete",
@@ -6629,9 +6707,9 @@
    "notes": "The cross without its centre line on the sides N, E, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 154,
+    "tris": 146,
     "culled": 0,
-    "source": 154,
+    "source": 146,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -6657,13 +6735,13 @@
     "wire": "renders/road-joint-cross-ne/wire.png"
    },
    "exported": {
-    "triangles": 154,
+    "triangles": 146,
     "degenerate": 0
    },
    "glb": "out/road-joint-cross-ne.glb",
-   "triangles": 154,
-   "vertices": 212,
-   "bytes": 12580,
+   "triangles": 146,
+   "vertices": 204,
+   "bytes": 12240,
    "materials": [
     "asphalt",
     "concrete",
@@ -6710,9 +6788,9 @@
    "notes": "The cross without its centre line on the sides N, S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 158,
+    "tris": 150,
     "culled": 0,
-    "source": 158,
+    "source": 150,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -6738,13 +6816,13 @@
     "wire": "renders/road-joint-cross-ns/wire.png"
    },
    "exported": {
-    "triangles": 158,
+    "triangles": 150,
     "degenerate": 0
    },
    "glb": "out/road-joint-cross-ns.glb",
-   "triangles": 158,
-   "vertices": 220,
-   "bytes": 12892,
+   "triangles": 150,
+   "vertices": 212,
+   "bytes": 12556,
    "materials": [
     "asphalt",
     "concrete",
@@ -6791,9 +6869,9 @@
    "notes": "The cross without its centre line on the sides N, E, S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 156,
+    "tris": 148,
     "culled": 0,
-    "source": 156,
+    "source": 148,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -6819,13 +6897,13 @@
     "wire": "renders/road-joint-cross-nes/wire.png"
    },
    "exported": {
-    "triangles": 156,
+    "triangles": 148,
     "degenerate": 0
    },
    "glb": "out/road-joint-cross-nes.glb",
-   "triangles": 156,
-   "vertices": 216,
-   "bytes": 12752,
+   "triangles": 148,
+   "vertices": 208,
+   "bytes": 12416,
    "materials": [
     "asphalt",
     "concrete",
@@ -6872,9 +6950,9 @@
    "notes": "The cross without its centre line on the sides N, E, S, W, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 154,
+    "tris": 146,
     "culled": 0,
-    "source": 154,
+    "source": 146,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -6900,13 +6978,13 @@
     "wire": "renders/road-joint-cross-nesw/wire.png"
    },
    "exported": {
-    "triangles": 154,
+    "triangles": 146,
     "degenerate": 0
    },
    "glb": "out/road-joint-cross-nesw.glb",
-   "triangles": 154,
-   "vertices": 212,
-   "bytes": 12612,
+   "triangles": 146,
+   "vertices": 204,
+   "bytes": 12276,
    "materials": [
     "asphalt",
     "concrete",
@@ -6953,15 +7031,13 @@
    "notes": "The end without its centre line on the side S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 153,
+    "tris": 113,
     "culled": 0,
-    "source": 153,
+    "source": 113,
     "overlaps": 0,
     "materials": [
      "asphalt",
-     "concrete",
-     "paving",
-     "tt-palette"
+     "concrete"
     ]
    },
    "fits": null,
@@ -6982,18 +7058,16 @@
     "wire": "renders/road-joint-end-s/wire.png"
    },
    "exported": {
-    "triangles": 153,
+    "triangles": 113,
     "degenerate": 0
    },
    "glb": "out/road-joint-end-s.glb",
-   "triangles": 153,
-   "vertices": 217,
-   "bytes": 13912,
+   "triangles": 113,
+   "vertices": 171,
+   "bytes": 9600,
    "materials": [
     "asphalt",
-    "concrete",
-    "paving",
-    "tt-palette"
+    "concrete"
    ],
    "min": [
     -0.5,
@@ -7036,9 +7110,9 @@
    "notes": "The zebra-straight without its centre line on the side N, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 124,
+    "tris": 112,
     "culled": 0,
-    "source": 124,
+    "source": 112,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -7065,13 +7139,13 @@
     "wire": "renders/road-joint-zebra-straight-n/wire.png"
    },
    "exported": {
-    "triangles": 124,
+    "triangles": 112,
     "degenerate": 0
    },
    "glb": "out/road-joint-zebra-straight-n.glb",
-   "triangles": 124,
-   "vertices": 176,
-   "bytes": 12248,
+   "triangles": 112,
+   "vertices": 152,
+   "bytes": 11280,
    "materials": [
     "asphalt",
     "concrete",
@@ -7119,9 +7193,9 @@
    "notes": "The zebra-straight without its centre line on the sides N, S, where it joins a car park.",
    "source": "models/roads/tiles.js",
    "stats": {
-    "tris": 122,
+    "tris": 110,
     "culled": 0,
-    "source": 122,
+    "source": 110,
     "overlaps": 0,
     "materials": [
      "asphalt",
@@ -7148,13 +7222,13 @@
     "wire": "renders/road-joint-zebra-straight-ns/wire.png"
    },
    "exported": {
-    "triangles": 122,
+    "triangles": 110,
     "degenerate": 0
    },
    "glb": "out/road-joint-zebra-straight-ns.glb",
-   "triangles": 122,
-   "vertices": 172,
-   "bytes": 12108,
+   "triangles": 110,
+   "vertices": 148,
+   "bytes": 11140,
    "materials": [
     "asphalt",
     "concrete",

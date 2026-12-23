@@ -10,9 +10,9 @@
  "notes": "The cross without its centre line on the sides N, E, S, W, where it joins a car park.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 154,
+  "tris": 146,
   "culled": 0,
-  "source": 154,
+  "source": 146,
   "overlaps": 0,
   "materials": [
    "asphalt",
@@ -38,7 +38,7 @@
   "wire": "renders/road-joint-cross-nesw/wire.png"
  },
  "exported": {
-  "triangles": 154,
+  "triangles": 146,
   "degenerate": 0
  }
 }

@@ -9,7 +9,7 @@
  *  - Object ids are reused after reset / load, so a remove always frees its visual before the next add.
  */
 import * as THREE from 'three';
-import { EDGE_MODELS, GROUND_MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_END_VERGE_MODEL, ROAD_PIECE_MODELS, ROUNDABOUT_ISLAND_MODEL, type ModelId } from '../catalog/models';
+import { EDGE_MODELS, GROUND_MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_END_VERGE_MODEL, ROAD_PIECE_MODELS, ROUNDABOUT_ISLAND_MODEL, type BendFill, type ModelId } from '../catalog/models';
 import { objectDef, placedFootprint } from '../catalog/objects';
 import { CELL_SIZE, cellToWorld, GROUND_Y, ROAD_TILE_SIZE, roadBlockCentreWorld } from '../game/config';
 import type { DebugTools } from '../debug/DebugTools';
@@ -20,7 +20,7 @@ import { InstancePool, type PoolSlot } from './InstancePool';
 import { createLitMaterial, type LitMaterial } from './materials';
 import type { GroundSurface } from './lookMaterials';
 import type { ModelLibrary } from './ModelLibrary';
-import { featureCornerIndex, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
+import { bendPaved, featureCornerIndex, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
 import { isPond, POND_QUARTERS, pondQuarter, type PondQuarter } from '../town/pondTiles';
 import { edgeOrigin, objectOrigin, styleMatrix } from './objectPose';
@@ -101,6 +101,8 @@ export function pondShoreModel(town: TownStateReader, cell: Cell, q: number, qua
   return lawn ? POND_LAWN_SHORE_MODELS[model] ?? model : model;
 }
 
+const triangleCount = (geometry: THREE.BufferGeometry): number => (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+
 const EDGE_MODEL_IDS: ReadonlySet<string> = new Set(Object.values(EDGE_MODELS));
 
 /** Something that can be instanced: a model's merged parts or a procedural tile. */
@@ -179,6 +181,7 @@ export class TownRenderer {
   private readonly animating = new Set<Visual>();
   private readonly pools = new Map<string, InstancePool>();
   private readonly modelSources = new Map<ModelId, PieceSource>();
+  private readonly bendFillSources = new Map<BendFill, PieceSource>();
   private readonly lawnSources = new Map<string, PieceSource>();
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
@@ -529,6 +532,12 @@ export class TownRenderer {
           pieces: [{ source: end, local: north }, { source: end, local: south }, { source: verge, local: north, tint }, { source: verge, local: south, tint }],
         };
       }
+      if (look.piece === 'corner') {
+        const kind: BendFill = bendPaved(this.town, cell, look.rotation) ? 'paved' : 'grass';
+        const fill = this.bendFillSource(kind);
+        const bend: PieceSpec = { source: this.modelSource(look.model, false), local: new THREE.Matrix4() };
+        if (fill) return { sig: `road:${look.model}:${look.rotation}:${kind}`, rotation: look.rotation, pieces: [bend, { source: fill, local: new THREE.Matrix4() }] };
+      }
       return {
         sig: `road:${look.model}:${look.rotation}`,
         rotation: look.rotation,
@@ -825,11 +834,23 @@ export class TownRenderer {
         key: id,
         parts,
         castShadow,
-        triangles: template.parts.map((p) => (p.geometry.index ? p.geometry.index.count : p.geometry.getAttribute('position').count) / 3),
+        triangles: template.parts.map((p) => triangleCount(p.geometry)),
         // Textured ground has one colour everywhere, so its fillers need no tint.
         tinted: FIELD_FILLER_MODELS.has(id) && !this.library.look.ground,
       };
       this.modelSources.set(id, source);
+    }
+    return source;
+  }
+
+  /** What fills the corner outside a bend's kerb, or null where the look's bends fill it themselves. */
+  private bendFillSource(kind: BendFill): PieceSource | null {
+    let source = this.bendFillSources.get(kind);
+    if (!source) {
+      const template = this.library.bendFill(kind);
+      if (!template) return null;
+      source = { key: `bend-fill:${kind}`, parts: template.parts, castShadow: false, triangles: template.parts.map((p) => triangleCount(p.geometry)) };
+      this.bendFillSources.set(kind, source);
     }
     return source;
   }

@@ -10,9 +10,9 @@
  "notes": "Four-way junction: a stop line on the approach lane of every arm, concrete quadrants at the kerb corners, a manhole cover in the middle.",
  "source": "models/roads/tiles.js",
  "stats": {
-  "tris": 146,
+  "tris": 138,
   "culled": 0,
-  "source": 146,
+  "source": 138,
   "overlaps": 0,
   "materials": [
    "asphalt",
@@ -38,7 +38,7 @@
   "wire": "renders/road-cross/wire.png"
  },
  "exported": {
-  "triangles": 146,
+  "triangles": 138,
   "degenerate": 0
  }
 }

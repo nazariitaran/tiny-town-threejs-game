@@ -7,6 +7,8 @@ import { getPref, setPref } from './prefs.js';
 import { THREE, GAME, MAX_POLAR, attachCanvas, createRig, disposeInstanced, fitDistance, getRenderer, groundUv, instanced, loadCurrent, loadNew, orbitPosition, resourceStats, texturedGrass } from './stage.js';
 
 const WATER_LIFT = 0.009;
+/** Grass for what a rebuilt piece leaves open of its block. */
+const ROAD_FILL = { 'road-corner': 'road-corner-grass', 'road-end': 'road-end-verge' };
 
 function flatQuads(points, size, y) {
   const half = size / 2;
@@ -29,7 +31,7 @@ function flatQuads(points, size, y) {
  * The town's ground: grass cells (none under roads, water and slabs), then grass out to the horizon.
  * setTextured switches the grass between the game's flat green and the kit's grass texture.
  */
-export function buildGround(layout) {
+function buildGround(layout) {
   const group = new THREE.Group();
   const grass = new THREE.MeshStandardMaterial({ color: GAME.grass, roughness: 1, metalness: 0 });
   const lawns = [];
@@ -68,7 +70,7 @@ export function buildGround(layout) {
   return group;
 }
 
-export function disposeTree(group) {
+function disposeTree(group) {
   const shared = texturedGrass();
   group.traverse((object) => {
     if (!object.isMesh || object.isInstancedMesh) return;
@@ -155,6 +157,8 @@ export function mountTown(root, ctx) {
       const spec = data.byId.has(tile.piece) ? byId(tile.piece) : null;
       if (spec) add(spec, matrixAt(tile.x, 0, tile.z, (tile.turns * Math.PI) / 2));
       else placeholder.push([tile.x, tile.z]);
+      const fill = isNew && data.byId.get(ROAD_FILL[tile.piece]);
+      if (spec && fill) add(fill, matrixAt(tile.x, 0, tile.z, (tile.turns * Math.PI) / 2));
     }
     for (const s of layout.shore) {
       const published = layout.shoreModels[s.piece].filter((id) => data.byId.has(id));
