@@ -57,6 +57,11 @@ const WALKWAY_WIDTH = 0.5 * CELL_SIZE;
 const WALKWAY_HEIGHT = GROUND_Y + 0.0015;
 /** Warm-stone multipliers applied to a light periwinkle texel's luminance. */
 const WARM_STONE: readonly [number, number, number] = [1.17, 1.15, 1.1];
+/** Where the cell's clump stands, from the cell's centre. */
+export function meadowScatterOffset(cell: Cell): { x: number; z: number } {
+  return { x: (hash01(cell.x, cell.z, 2) - 0.5) * 0.36 * CELL_SIZE, z: (hash01(cell.x, cell.z, 3) - 0.5) * 0.36 * CELL_SIZE };
+}
+
 /** Which clump a meadow cell grows (hashed per cell, stable across reloads). */
 export function meadowScatterModel(cell: Cell): ModelId {
   const pick = hash01(cell.x, cell.z, 1);
@@ -595,8 +600,7 @@ export class TownRenderer {
 
   private meadowScatter(cell: Cell): PieceSpec[] {
     const model = meadowScatterModel(cell);
-    const x = (hash01(cell.x, cell.z, 2) - 0.5) * 0.36 * CELL_SIZE;
-    const z = (hash01(cell.x, cell.z, 3) - 0.5) * 0.36 * CELL_SIZE;
+    const { x, z } = meadowScatterOffset(cell);
     const yaw = hash01(cell.x, cell.z, 4) * Math.PI * 2;
     const scale = 0.8 + hash01(cell.x, cell.z, 5) * 0.4;
     const local = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(scale, scale, scale));

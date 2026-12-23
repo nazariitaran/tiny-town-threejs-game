@@ -9,10 +9,10 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CELL_SIZE, GROUND_Y, PLOT_CONTENT_HEIGHT, ROAD_TILE_SIZE } from '../game/config';
 import { ALTITUDE } from '../life/FlockSim';
-import { LOOKS, type LookDef } from './looks';
+import { lookIcon, LOOKS, type LookDef } from './looks';
 import { EDGE_MODELS, GROUND_MODELS, MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, type ModelId } from './models';
 import { footprintOf, heightScale, OBJECT_KINDS, OBJECTS, pickableVariants } from './objects';
-import { RETIRED_TOOLS, TOOL_CATEGORIES, TOOLS, toolsInCategory, variantIcon, type ToolLayer } from './tools';
+import { RETIRED_TOOLS, TOOL_CATEGORIES, TOOL_ICONS, TOOLS, toolsInCategory, variantIcon, type ToolLayer } from './tools';
 import type { GroundKind } from '../town/types';
 import { createGlbLoader, loadNormalised, PUBLIC_DIR, publicPath } from '../testing/gltfNode';
 
@@ -75,6 +75,17 @@ describe('catalog', () => {
     });
     const files = fs.readdirSync(path.join(PUBLIC_DIR, 'assets/icons')).filter((f) => !f.startsWith('.')).sort();
     expect(files).toEqual([...placing.map((tool) => `tool-${tool.id}.png`), ...variantIcons].sort());
+  });
+
+  it('a look with icons of its own has one for every classic icon', () => {
+    const list = (folder: string) => fs.readdirSync(publicPath(folder)).filter((f) => !f.startsWith('.')).sort();
+    for (const look of ART_LOOKS) {
+      if (look.icons) expect(list(look.icons), look.id).toEqual(list(TOOL_ICONS));
+    }
+    const { town, classic } = LOOKS;
+    expect(lookIcon(town, variantIcon('birch', 1))).toBe('/assets/looks/town/icons/tool-birch-v1.png');
+    expect(lookIcon(classic, variantIcon('birch', 1))).toBe(variantIcon('birch', 1));
+    expect(lookIcon(town, '/assets/ui/move.svg')).toBe('/assets/ui/move.svg');
   });
 
   it('variant picker: model 0 is the tool icon, the others tool-<id>-v<n>.png', () => {

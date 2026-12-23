@@ -4,6 +4,7 @@
  */
 // Styles are imported from src/styles.css, not here, so this module has no CSS side effects.
 import { objectDef, pickableVariants } from '../catalog/objects';
+import { isLookId, LOOK_CHOICES, lookIcon, type LookDef, type LookId } from '../catalog/looks';
 import { TOOL_CATEGORIES, toolDef, toolsInCategory, variantIcon, type ToolCategory, type ToolDef, type ToolId } from '../catalog/tools';
 import { assetUrl, DEFAULT_TOWN_SIZE, isTownSize, TOWN_SIZES } from '../game/config';
 import type { GameBus, GameEvents, GamePhase } from '../game/events';
@@ -155,14 +156,17 @@ export class UiRoot {
   private menuTab: MenuTab = 'town';
   private menuReturnFocus: HTMLElement | null = null;
   private graphics: { preset: GraphicsPreset; reloadRequired: boolean } = { preset: DEFAULT_GRAPHICS, reloadRequired: false };
+  private look: { id: LookId; reloadRequired: boolean };
 
-  /** `suggestTownName(avoid)` returns a random suggestion, never `avoid` when there is another choice. */
+  /** `suggestTownName(avoid)` returns a random suggestion, never `avoid` when there is another choice. `drawnLook`: the one the page booted in. */
   constructor(
     host: HTMLElement,
     private readonly bus: GameBus,
     private readonly hasSave: () => boolean,
     private readonly suggestTownName: (avoid?: string) => string,
+    private readonly drawnLook: LookDef,
   ) {
+    this.look = { id: drawnLook.id, reloadRequired: false };
     this.root = host;
     this.root.innerHTML = this.template();
 
@@ -253,6 +257,10 @@ export class UiRoot {
       }),
       bus.on('graphics:changed', ({ preset, reloadRequired }) => {
         this.graphics = { preset, reloadRequired };
+        this.renderGraphics();
+      }),
+      bus.on('look:changed', ({ look, reloadRequired }) => {
+        this.look = { id: look, reloadRequired };
         this.renderGraphics();
       }),
     );
@@ -397,6 +405,12 @@ export class UiRoot {
               </div>
             </div>
             <div class="ui-menu-page" role="tabpanel" id="${id.menuTabPanel('graphics')}" aria-labelledby="${id.menuTab('graphics')}" hidden>
+              <div class="ui-field ui-seg-field">
+                <span class="ui-seg-label" id="ui-look-label">${GLYPHS.look}<span>Style</span></span>
+                <div class="ui-seg" id="${id.lookGroup}" role="radiogroup" aria-labelledby="ui-look-label">
+                  ${LOOK_CHOICES.map(({ id: look, label }) => `<label class="ui-seg-opt"><input type="radio" name="look" id="${id.lookOption(look)}" value="${look}" /><span>${label}</span></label>`).join('')}
+                </div>
+              </div>
               <div class="ui-field ui-seg-field">
                 <span class="ui-seg-label" id="ui-graphics-label">${GLYPHS.graphics}<span>Quality</span></span>
                 <div class="ui-seg" id="${id.graphicsGroup}" role="radiogroup" aria-labelledby="ui-graphics-label" aria-describedby="ui-graphics-desc">
@@ -687,6 +701,10 @@ export class UiRoot {
       this.bus.emit('intent:set-graphics', { preset: target.value });
       // The radios show the last fact: Game answers the intent with graphics:changed (synchronously),
       // so this keeps the new choice; without an answer the old one comes back.
+      this.renderGraphics();
+    } else if (target.name === 'look' && event.type === 'change' && target.checked && isLookId(target.value)) {
+      this.sfx('ui-click');
+      this.bus.emit('intent:set-look', { look: target.value });
       this.renderGraphics();
     }
   };
@@ -1134,7 +1152,7 @@ export class UiRoot {
         .map(
           // Digits 1–9 reach the first nine tools; later ones have no badge and no shortcut.
           (tool, i) => `<button type="button" class="ui-card" id="${UI_TEST_IDS.tool(tool.id)}" data-tool="${tool.id}" aria-pressed="false" aria-label="${tool.label}" title="${i < 9 ? `${tool.label} (${i + 1})` : tool.label}">
-          <img src="${assetUrl(tool.icon)}" alt="" width="64" height="64" draggable="false" onerror="this.style.visibility='hidden'" /><span class="ui-card-label">${tool.label}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${variantBadge(modelCount(tool))}</button>`,
+          <img src="${this.iconUrl(tool.icon)}" alt="" width="64" height="64" draggable="false" onerror="this.style.visibility='hidden'" /><span class="ui-card-label">${tool.label}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${variantBadge(modelCount(tool))}</button>`,
         )
         .join('');
       tray.scrollLeft = 0;
@@ -1145,7 +1163,7 @@ export class UiRoot {
       if (pressed && !same) card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       // The selected card shows the model it builds (every other card: the tool's own icon).
       const tool = toolDef(card.dataset.tool as ToolId);
-      const src = assetUrl(pressed && this.variant ? variantIcon(tool.id, this.variant.choice) : tool.icon);
+      const src = this.iconUrl(pressed && this.variant ? variantIcon(tool.id, this.variant.choice) : tool.icon);
       const img = card.querySelector('img');
       if (img && img.getAttribute('src') !== src) img.setAttribute('src', src);
     }
@@ -1183,7 +1201,7 @@ export class UiRoot {
       strip.innerHTML = Array.from(
         { length: variant.count },
         (_, n) =>
-          `<button type="button" class="ui-chip" id="${UI_TEST_IDS.variant(n)}" data-variant="${n}" aria-pressed="false" aria-label="${label}, style ${n + 1} of ${variant.count}" title="Style ${n + 1} (V)"><img src="${assetUrl(variantIcon(tool, n))}" alt="" width="64" height="64" draggable="false" /></button>`,
+          `<button type="button" class="ui-chip" id="${UI_TEST_IDS.variant(n)}" data-variant="${n}" aria-pressed="false" aria-label="${label}, style ${n + 1} of ${variant.count}" title="Style ${n + 1} (V)"><img src="${this.iconUrl(variantIcon(tool, n))}" alt="" width="64" height="64" draggable="false" /></button>`,
       ).join('');
       strip.hidden = false;
       strip.classList.remove('is-entering');
@@ -1316,11 +1334,16 @@ export class UiRoot {
     }
   }
 
+  private iconUrl(path: string): string {
+    return assetUrl(lookIcon(this.drawnLook, path));
+  }
+
   private renderGraphics(): void {
-    const { preset, reloadRequired } = this.graphics;
+    const { preset } = this.graphics;
+    for (const { id } of LOOK_CHOICES) this.el<HTMLInputElement>(UI_TEST_IDS.lookOption(id)).checked = id === this.look.id;
     for (const p of GRAPHICS_PRESETS) this.el<HTMLInputElement>(UI_TEST_IDS.graphicsOption(p)).checked = p === preset;
     this.el('ui-graphics-desc').textContent = GRAPHICS_UI[preset].description;
-    this.root.querySelector<HTMLElement>('.ui-graphics-reload')!.hidden = !reloadRequired;
+    this.root.querySelector<HTMLElement>('.ui-graphics-reload')!.hidden = !(this.graphics.reloadRequired || this.look.reloadRequired);
   }
 
   private showHint(text: string): void {

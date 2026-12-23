@@ -4,15 +4,16 @@
  */
 import * as THREE from 'three';
 import { footprintOf, OBJECTS, objectDef, pickableVariants, placedFootprint } from '../catalog/objects';
-import { DEFAULT_LOOK, LOOKS, type LookId } from '../catalog/looks';
+import { DEFAULT_LOOK, lookIcon, LOOKS, type LookId } from '../catalog/looks';
 import { TOOLS, variantIcon } from '../catalog/tools';
 import { CELL_SIZE, cellToWorld, footprintCentreWorld, PLOT_DEPTH, PLOT_WIDTH, ROAD_TILE_SIZE, roadBlockCentreWorld } from '../game/config';
 import type { GameBus } from '../game/events';
 import { cellKey, footprintCells, ROAD_BLOCK } from '../town/grid';
 import type { Cell, Edge, EdgeKind, GroundKind, ObjectKind, PlacedEdge, PlacedObject, TownStateReader, TownStats } from '../town/types';
 import { LIGHTING } from '../world/Environment';
+import { createSkyEnvironment } from '../world/skyEnvironment';
 import { ModelLibrary } from './ModelLibrary';
-import { meadowScatterModel, TownRenderer } from './TownRenderer';
+import { meadowScatterModel, meadowScatterOffset, TownRenderer } from './TownRenderer';
 
 interface IconScene {
   ground?: Array<[number, number, GroundKind]>;
@@ -22,6 +23,8 @@ interface IconScene {
   edge?: EdgeKind;
   /** Clip to the framed cell / road block, so roads and walkways run out of frame instead of capping. */
   clipToCentre?: boolean;
+  /** What a close-up is centred on, from the centre cell's middle. */
+  focus?: { x: number; z: number };
   /** Frame the centre road block (2 × 2 cells) instead of the centre cell. */
   roadBlock?: boolean;
   /** Frame with a shared box instead of the scene's own bounds (keeps fence heights comparable). */
@@ -53,6 +56,9 @@ const HEDGE_FRAME = new THREE.Box3(
   new THREE.Vector3(0.5 * CELL_SIZE, 0.52 * CELL_SIZE, 0.18 * CELL_SIZE),
 );
 
+/** Plants that are lost in a whole cell at true scale: such a look shows this share of the cell round them. */
+const CLOSE_UPS: Readonly<Record<string, number>> = { meadow: 0.24, 'lily-pads': 0.5, reeds: 0.5, cattails: 0.5 };
+
 function sceneForTool(toolId: string, variant = 0): IconScene | null {
   switch (toolId) {
     case 'road':
@@ -70,7 +76,8 @@ function sceneForTool(toolId: string, variant = 0): IconScene | null {
       // The clump is hashed per cell: use the first cell from the centre that grows flowers.
       let x = C;
       while (meadowScatterModel({ x, z: C }) !== 'meadow-flowers') x += 1;
-      return { ground: [[x, C, 'meadow']] };
+      const clump = meadowScatterOffset({ x, z: C });
+      return { ground: [[x, C, 'meadow']], focus: { x: (x - C) * CELL_SIZE + clump.x, z: clump.z } };
     }
     case 'hedge':
       return { edge: toolId, frame: HEDGE_FRAME };
@@ -140,8 +147,9 @@ const ABOVE_GROUND = new THREE.Box3(new THREE.Vector3(-100, 0, -100), new THREE.
 const NO_BUS = { on: () => () => {} } as unknown as GameBus;
 
 /** Every tool icon plus one per extra model of a multi-model tool, as { icon path: PNG data URL }. */
-export async function renderToolIcons(size = 128, supersample = 2, look: LookId = DEFAULT_LOOK): Promise<Record<string, string>> {
-  const library = new ModelLibrary('standard', LOOKS[look]);
+export async function renderToolIcons(size = 128, look: LookId = DEFAULT_LOOK, supersample = 2): Promise<Record<string, string>> {
+  const def = LOOKS[look];
+  const library = new ModelLibrary('standard', def);
   await library.loadAll();
   const px = size * supersample;
   const canvas = document.createElement('canvas');
@@ -155,6 +163,8 @@ export async function renderToolIcons(size = 128, supersample = 2, look: LookId 
   renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0x000000, 0);
   library.upload(renderer);
+  const sunPosition = new THREE.Vector3(4, 8, 6);
+  const sky = def.lighting ? createSkyEnvironment(renderer, sunPosition.clone().normalize()) : null;
 
   const out = document.createElement('canvas');
   out.width = size;
@@ -163,19 +173,24 @@ export async function renderToolIcons(size = 128, supersample = 2, look: LookId 
   context.imageSmoothingQuality = 'high';
 
   const result: Record<string, string> = {};
-  const jobs: Array<{ path: string; spec: IconScene }> = [];
+  const jobs: Array<{ path: string; spec: IconScene; zoom: number }> = [];
   for (const tool of TOOLS) {
     const spec = sceneForTool(tool.id);
     if (!spec) continue;
-    jobs.push({ path: tool.icon, spec });
+    const zoom = (def.materials && CLOSE_UPS[tool.id]) || 1;
+    jobs.push({ path: tool.icon, spec, zoom });
     const models = spec.object ? pickableVariants(objectDef(spec.object)) : 1;
-    for (let n = 1; n < models; n++) jobs.push({ path: variantIcon(tool.id, n), spec: sceneForTool(tool.id, n)! });
+    for (let n = 1; n < models; n++) jobs.push({ path: variantIcon(tool.id, n), spec: sceneForTool(tool.id, n)!, zoom });
   }
-  for (const { path, spec } of jobs) {
+  for (const { path, spec, zoom } of jobs) {
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(LIGHTING.hemiSky, LIGHTING.hemiGround, LIGHTING.hemiIntensity + 0.35));
+    scene.add(new THREE.HemisphereLight(LIGHTING.hemiSky, LIGHTING.hemiGround, (LIGHTING.hemiIntensity + 0.35) * (def.lighting?.hemi[1] ?? 1)));
+    if (sky && def.lighting) {
+      scene.environment = sky;
+      scene.environmentIntensity = def.lighting.env[1];
+    }
     const sun = new THREE.DirectionalLight(LIGHTING.sunColor, LIGHTING.sunIntensity * 0.9);
-    sun.position.set(4, 8, 6);
+    sun.position.copy(sunPosition);
     scene.add(sun);
     const town = new FakeTown(spec);
     const townRenderer = new TownRenderer(scene, library, town, NO_BUS);
@@ -188,13 +203,16 @@ export async function renderToolIcons(size = 128, supersample = 2, look: LookId 
       : cellToWorld(anchor);
     townRenderer.root.position.set(-world.x, 0, -world.z);
     if (spec.edge) townRenderer.root.position.z += CELL_SIZE / 2; // the fence sits on the cell's north edge
+    if (zoom !== 1 && spec.focus) townRenderer.root.position.sub(new THREE.Vector3(spec.focus.x, 0, spec.focus.z));
     scene.updateMatrixWorld(true);
 
-    const half = (spec.roadBlock ? ROAD_TILE_SIZE : CELL_SIZE) / 2;
+    // Just inside the edge, where tiles that meet have end walls.
+    const half = ((spec.roadBlock ? ROAD_TILE_SIZE : CELL_SIZE) / 2 - 0.002) * zoom;
     const clip = new THREE.Box3(new THREE.Vector3(-half, -1, -half), new THREE.Vector3(half, 3, half));
     // Nothing below the ground shows in game (e.g. the bush's buried trunk), so clip it here too.
     const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    renderer.clippingPlanes = spec.clipToCentre
+    const clipped = spec.clipToCentre || zoom !== 1;
+    renderer.clippingPlanes = clipped
       ? [
           ground,
           new THREE.Plane(new THREE.Vector3(1, 0, 0), half),
@@ -204,16 +222,17 @@ export async function renderToolIcons(size = 128, supersample = 2, look: LookId 
         ]
       : [ground];
     let bounds = spec.frame ?? instancedBounds(townRenderer.root);
-    if (spec.clipToCentre) bounds = bounds.clone().intersect(clip);
+    if (clipped) bounds = bounds.clone().intersect(clip);
     else bounds = bounds.clone().intersect(ABOVE_GROUND);
 
     const camera = framedCamera(bounds);
     renderer.render(scene, camera);
     context.clearRect(0, 0, size, size);
     context.drawImage(canvas, 0, 0, size, size);
-    result[path] = out.toDataURL('image/png');
+    result[lookIcon(def, path)] = out.toDataURL('image/png');
     townRenderer.dispose();
   }
+  sky?.dispose();
   renderer.dispose();
   library.dispose();
   return result;

@@ -4,6 +4,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { LOOK_CHOICES, type LookId } from '../src/catalog/looks';
 import { SETTINGS_STORAGE_KEY } from '../src/game/config';
 import { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_UI, type GraphicsPreset } from '../src/game/graphics';
 import {
@@ -167,10 +168,13 @@ test('Medium → High applies live with no reload notice; the keyboard moves bet
   expect(await savedGraphics(page)).toBe('high');
 
   if (info.project.name !== 'mobile-chrome') {
-    // Keyboard: Shift+Tab back to the Graphics tab, Tab into the panel lands on the checked radio
+    // Keyboard: Shift+Tab back past Style to the Graphics tab; Tab, Tab lands on the checked radio
     // (High); the arrows move the choice like any radio group.
     await page.keyboard.press('Shift+Tab');
+    await expect(byId(page, ids.lookOption('classic'))).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
     await expect(byId(page, ids.menuTab('graphics'))).toBeFocused();
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(byId(page, ids.graphicsOption('high'))).toBeFocused();
     await page.keyboard.press('ArrowLeft');
@@ -190,5 +194,49 @@ test('Medium → High applies live with no reload notice; the keyboard moves bet
     await expectLive(page, 'medium', 'medium');
     await expectTab(page, 'medium', false);
   }
+  errors.expectNone();
+});
+
+test('Style: New → Reload now → the same town in the new look, with its own icons → Classic → back', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const errors = trackErrors(page);
+  // The override goes when the player picks another look, so the pick is what the reload shows.
+  await gotoTitle(page, '?look=classic');
+  await startBuilding(page);
+  await selectTool(page, 'cottage');
+  await clickFootprint(page, 'cottage', { x: 22, z: 20 });
+  await expectDiagnostics(page, { objects: 1, town: { homes: 1 } }, 'a cottage');
+
+  const pick = async (look: LookId, booted: LookId): Promise<void> => {
+    const reloadRequired = look !== booted;
+    const option = byId(page, ids.lookGroup).locator('.ui-seg-opt', { has: page.locator(`#${ids.lookOption(look)}`) });
+    await press(info, option);
+    await expect.poll(async () => (await diagnostics(page)).look).toEqual({ id: look, booted, reloadRequired });
+    for (const { id } of LOOK_CHOICES) await expect(byId(page, ids.lookOption(id))).toBeChecked({ checked: id === look });
+    await expect(notice(page)).toBeVisible({ visible: reloadRequired });
+  };
+  const expectLook = async (look: LookId, icons: string): Promise<void> => {
+    await clickStart(page);
+    await expectDiagnostics(page, { objects: 1, town: { homes: 1 } }, 'the town persisted');
+    expect((await diagnostics(page)).look).toEqual({ id: look, booted: look, reloadRequired: false });
+    const sources = await byId(page, ids.tray).locator('img').evaluateAll((images) => images.map((image) => new URL((image as HTMLImageElement).src).pathname));
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources.filter((source) => !source.startsWith(icons))).toEqual([]);
+    await openMenuTab(page, 'graphics');
+    await expect(notice(page)).toBeHidden();
+  };
+
+  await openMenuTab(page, 'graphics');
+  await expect(byId(page, ids.lookGroup)).toHaveAccessibleName('Style');
+  await pick('town', 'classic');
+  await pick('classic', 'classic');
+  await pick('town', 'classic');
+  await reloadNow(page, info);
+  expect(new URL(page.url()).searchParams.has('look')).toBe(false);
+  await expectLook('town', '/assets/looks/town/icons/');
+
+  await pick('classic', 'town');
+  await reloadNow(page, info);
+  await expectLook('classic', '/assets/icons/');
   errors.expectNone();
 });

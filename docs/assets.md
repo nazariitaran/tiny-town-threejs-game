@@ -191,7 +191,8 @@ Grass and wildflower ground share one lawn colour, walkways their own; both are 
 ### Icons
 - `public/assets/icons/tool-<id>.png`: one 128 × 128 icon per placing tool, plus `tool-<id>-v<n>.png` for every extra model n ≥ 1 of a multi-model tool (`variantIcon` in `catalog/tools.ts`).
 - Rendered from the in-game models and materials by `node scripts/render-icons.mjs [--size 128] [--only <tool ids>]`, which drives `src/render/IconStudio.ts` in Chromium and needs a dev server on `PORT`. It writes only the icons the catalog references; a run nudges unchanged icons by a few pixels, so `--only` writes just the listed tools' icons (and their variant icons). The Pond icon is a one-cell pond; a pond item's icon stands on open water (its cell cut out of a 3 × 3 pond).
-- `catalog.test.ts` checks that the folder holds exactly the tool and variant icons.
+- The town look has its own set in `public/assets/looks/town/icons/`, under the same names and lit by that look's sky: `node scripts/render-icons.mjs --look town`. Render it again after repacking a changed model. Plants too small to read in a whole cell are framed closer (`CLOSE_UPS`).
+- `catalog.test.ts` checks that the folder holds exactly the tool and variant icons, and that the town look has the same ones.
 - Move and Bulldoze use UI svgs (`/assets/ui/move.svg`, `/assets/ui/bulldoze.svg`).
 - An icon carries its model's licence; the six CC-BY models' icons carry their attribution.
 

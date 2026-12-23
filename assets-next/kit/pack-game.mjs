@@ -292,7 +292,8 @@ function writeGlb(file, id, source) {
 }
 
 await MeshoptEncoder.ready;
-fs.rmSync(dest, { recursive: true, force: true });
+// The tool icons beside them come from scripts/render-icons.mjs.
+for (const folder of ['models', 'tex']) fs.rmSync(path.join(dest, folder), { recursive: true, force: true });
 fs.mkdirSync(path.join(dest, 'models'), { recursive: true });
 fs.mkdirSync(path.join(dest, 'tex'), { recursive: true });
 

@@ -5,7 +5,7 @@ const label = (id: string): string => LOAD_STAGES.find((stage) => stage.id === i
 
 function track(): { progress: LoadProgress; reports: LoadProgressReport[] } {
   const reports: LoadProgressReport[] = [];
-  const progress = new LoadProgress({ models: 3, townsfolk: 2, scene: 1 }, (report) => reports.push(report));
+  const progress = new LoadProgress({ models: 3, materials: 0, townsfolk: 2, scene: 1 }, (report) => reports.push(report));
   return { progress, reports };
 }
 
@@ -34,6 +34,17 @@ describe('LoadProgress', () => {
     const order = reports.map((r) => LOAD_STAGES.findIndex((stage) => stage.label === r.label));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(reports.at(-1)).toEqual({ loaded: 6, total: 6, label: label('scene') });
+  });
+
+  it('shows the materials stage only for a look that has materials to load', () => {
+    const labels = (materials: number): string[] => {
+      const reports: LoadProgressReport[] = [];
+      const progress = new LoadProgress({ models: 1, materials, townsfolk: 1, scene: 1 }, (report) => reports.push(report));
+      progress.advance('models');
+      return reports.map((r) => r.label);
+    };
+    expect(labels(1)).toEqual([label('materials')]);
+    expect(labels(0)).toEqual([label('townsfolk')]);
   });
 
   it('clamps a stage at its count', () => {

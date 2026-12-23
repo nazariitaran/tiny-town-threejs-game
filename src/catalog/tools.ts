@@ -37,7 +37,10 @@ export interface ToolDef {
   hint: string;
 }
 
-const icon = (id: ToolId): string => `/assets/icons/tool-${id}.png`;
+/** Folder of the classic look's tool icons; another look may bring its own (`lookIcon`). */
+export const TOOL_ICONS = '/assets/icons';
+
+const icon = (id: ToolId): string => `${TOOL_ICONS}/tool-${id}.png`;
 
 type ToolRow = Omit<ToolDef, 'icon'>;
 const BUILD = 'Click to build · R to rotate';
@@ -118,7 +121,7 @@ export const TOOL_CATEGORIES: ReadonlyArray<{ id: ToolCategory; label: string }>
 ];
 
 /** Model 0 uses the tool's own icon; the others are tool-<id>-v<n>.png. */
-export const variantIcon = (id: ToolId, variant: number): string => (variant === 0 ? icon(id) : `/assets/icons/tool-${id}-v${variant}.png`);
+export const variantIcon = (id: ToolId, variant: number): string => (variant === 0 ? icon(id) : `${TOOL_ICONS}/tool-${id}-v${variant}.png`);
 
 const byId = new Map<ToolId, ToolDef>(TOOLS.map((tool) => [tool.id, tool]));
 

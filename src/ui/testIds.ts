@@ -1,5 +1,6 @@
 /** Stable DOM ids for tests and bots. Side-effect free so Playwright specs can import it in Node. */
 import type { ToolCategory, ToolId } from '../catalog/tools';
+import type { LookId } from '../catalog/looks';
 import type { GraphicsPreset } from '../game/graphics';
 import type { TownSize } from '../town/types';
 import type { TimeMode } from '../world/dayCycle';
@@ -80,6 +81,8 @@ export const UI_TEST_IDS = {
   /** role=tab with aria-selected; its panel is role=tabpanel, hidden unless selected. */
   menuTab: (tab: MenuTab) => `tab-menu-${tab}`,
   menuTabPanel: (tab: MenuTab) => `panel-menu-${tab}`,
+  lookGroup: 'ui-look',
+  lookOption: (look: LookId) => `radio-look-${look}`,
   graphicsGroup: 'ui-graphics',
   graphicsOption: (preset: GraphicsPreset) => `radio-graphics-${preset}`,
   graphicsReload: 'btn-graphics-reload',

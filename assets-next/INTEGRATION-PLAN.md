@@ -1,6 +1,6 @@
 # Putting the rebuilt look in the game: plan
 
-Status: approved, with the recommended answer to every open question. Steps 1 to 7 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 7, which were measured in the game.
+Status: approved, with the recommended answer to every open question. Steps 1 to 8 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 7, which were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -60,7 +60,7 @@ Each step leaves the game working. The default stays `classic` until the last on
    - First load from the dev server 0.56 → 0.47 s. By eye, only grass seen close is slightly softer.
 
    As planned: quantisation and meshopt in the packer; normal and ORM maps at 256². Check: preview download ≤ 8 MB (estimate about 5 MB).
-8. **UI and icons.** A "Style" choice above Quality in Menu → Graphics, reusing the reload block; a `materials` load stage; `render-icons.mjs --look town` into its own icon folder.
+8. **UI and icons.** Done. "Style: New / Classic" sits above Quality and shares its reload notice; the default stays Classic. The new look has 59 icons of its own (`public/assets/looks/town/icons/`), lit by its sky, with small pond plants and wildflowers framed closer. The loading screen has a line for textures, shown only in the new look. As planned: a "Style" choice above Quality in Menu → Graphics, reusing the reload block; a `materials` load stage; `render-icons.mjs --look town` into its own icon folder.
 9. **Model fixes** found in the game, in parallel from step 3.
 10. **Tests, baselines, docs.** The existing e2e suite pinned to `look=classic`, plus a new-look project with its own baselines. Docs: `architecture.md`, `assets.md`, `release.md` budgets per look, `CHANGELOG.md`, `CREDITS.md`, a `mobile-backlog.md` entry.
 11. **Flip `DEFAULT_LOOK`.** One small commit.

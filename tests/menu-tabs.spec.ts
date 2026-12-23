@@ -14,7 +14,7 @@ const LABELS: Record<MenuTab, string> = { town: 'Town', graphics: 'Graphics', so
 /** The controls each tab must carry. */
 const CONTENT: Record<MenuTab, string[]> = {
   town: [ids.timeModeGroup, ids.renameTown, ids.newTown, ids.townFileMenu],
-  graphics: [ids.graphicsGroup, ids.graphicsReload, ids.grid, ids.fps],
+  graphics: [ids.lookGroup, ids.graphicsGroup, ids.graphicsReload, ids.grid, ids.fps],
   sound: [ids.volume, ids.music, ids.musicVolume],
   help: [ids.help, ids.credits],
 };

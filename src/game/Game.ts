@@ -216,7 +216,7 @@ export class Game {
     this.clock = new DayClock(this.saves.getSettings().timeMode);
     this.installClockDebug();
     this.audio = new AudioManager(this.bus, fxRand, this.saves);
-    this.ui = new UiRoot(uiHost, this.bus, () => this.saves.has(), (avoid) => pickTownName(this.townNames, this.nameRng, avoid));
+    this.ui = new UiRoot(uiHost, this.bus, () => this.saves.has(), (avoid) => pickTownName(this.townNames, this.nameRng, avoid), this.library.look);
     this.bus.on('intent:set-graphics', ({ preset }) => this.setGraphics(preset));
     this.bus.on('intent:set-look', ({ look }) => this.setLook(look));
     this.bus.on('intent:reload-graphics', () => this.reloadForGraphics());
@@ -328,12 +328,14 @@ export class Game {
   };
 
   private async load(): Promise<void> {
-    const progress = new LoadProgress({ models: Object.keys(this.library.look.models).length, townsfolk: 2, scene: 1 }, (report) =>
+    const { look, named } = this.library;
+    const progress = new LoadProgress({ models: Object.keys(look.models).length, materials: named ? 1 : 0, townsfolk: 2, scene: 1 }, (report) =>
       this.bus.emit('load:progress', report),
     );
     try {
       await Promise.all([
         this.library.loadAll(() => progress.advance('models')),
+        named?.load().then(() => progress.advance('materials')),
         this.life.load().then(() => progress.advance('townsfolk')),
         this.loadTownNames().then(() => progress.advance('townsfolk')),
       ]);

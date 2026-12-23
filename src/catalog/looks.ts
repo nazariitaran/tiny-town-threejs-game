@@ -2,6 +2,7 @@ import { MODEL_STYLES, type ModelStyle } from '../render/modelStyles';
 import { CLASSIC_SPLASH, TOWN_SPLASH, type SplashTable } from '../weather/splashSurface';
 import { MODELS, type ModelId, type ModelSpec } from './models';
 import { TOWN_MODELS, TOWN_RING } from './models.town';
+import { TOOL_ICONS } from './tools';
 
 /** A complete set of art for the town, fixed at boot: only the chosen look's files are downloaded. */
 export type LookId = 'classic' | 'town';
@@ -48,6 +49,8 @@ export interface LookDef {
   cameraNear?: { share: number; min: number; max: number };
   /** Where rain rings lie on the models. */
   splash: SplashTable;
+  /** Folder of the look's own tool icons, named as in TOOL_ICONS. */
+  icons?: string;
 }
 
 const CLASSIC: LookDef = {
@@ -87,12 +90,24 @@ const TOWN: LookDef = {
   lighting: { env: [0.035, 0.7], hemi: [1, 0.31], shadowRadius: 4.5 },
   cameraNear: { share: 1 / 30, min: 0.2, max: 2 },
   splash: TOWN_SPLASH,
+  icons: '/assets/looks/town/icons',
 };
 
 export const LOOKS: Readonly<Record<LookId, LookDef>> = {
   classic: CLASSIC,
   town: TOWN,
 };
+
+/** The player's choice of look, in menu order. */
+export const LOOK_CHOICES: ReadonlyArray<{ id: LookId; label: string }> = [
+  { id: 'town', label: 'New' },
+  { id: 'classic', label: 'Classic' },
+];
+
+/** A tool's icon (ToolDef.icon, variantIcon) as this look draws it. */
+export function lookIcon(look: LookDef, path: string): string {
+  return look.icons ? path.replace(TOOL_ICONS, look.icons) : path;
+}
 
 export function isLookId(value: unknown): value is LookId {
   return (LOOK_IDS as readonly unknown[]).includes(value);

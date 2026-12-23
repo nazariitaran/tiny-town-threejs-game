@@ -163,8 +163,8 @@ test('the look: saved for the next load, overridden by the URL, fixed until a re
 });
 
 for (const [look, own, other] of [
-  ['classic', '/assets/models/', '/assets/looks/town/'],
-  ['town', '/assets/looks/town/', '/assets/models/'],
+  ['classic', ['/assets/models/', '/assets/icons/'], ['/assets/looks/town/']],
+  ['town', ['/assets/looks/town/models/', '/assets/looks/town/icons/'], ['/assets/models/', '/assets/icons/']],
 ] as const) {
   test(`the ${look} look draws a whole town and downloads only its own art`, async ({ page }) => {
     test.setTimeout(60_000);
@@ -176,8 +176,8 @@ for (const [look, own, other] of [
     const { render } = await diagnostics(page);
     expect(render.objects).toBeGreaterThan(0);
     expect(render.trianglesEstimate).toBeGreaterThan(0);
-    expect(urls.some((url) => url.startsWith(own))).toBe(true);
-    expect(urls.filter((url) => url.startsWith(other))).toEqual([]);
+    for (const folder of own) expect(urls.some((url) => url.startsWith(folder)), folder).toBe(true);
+    expect(urls.filter((url) => other.some((folder) => url.startsWith(folder)))).toEqual([]);
     errors.expectNone();
   });
 }
