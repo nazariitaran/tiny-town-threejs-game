@@ -1,12 +1,15 @@
 /**
  * Materials of a look whose GLBs carry material names only. The look's table (look.json) says which
- * textures and settings each name stands for; every model that names a material shares the one instance.
+ * textures and settings each name stands for. Everything opaque shares one material (`merged`), told
+ * apart by a surface per vertex; cut-outs and the ground have their own.
  */
 import * as THREE from 'three';
 import type { GroundColours } from '../catalog/looks';
 import { assetUrl } from '../game/config';
 import { applyGroundMapping } from './groundMaterial';
 import { createLitMaterial, type LitMaterial, type MaterialMode } from './materials';
+import { applySurfaceLayers, PALETTE_SURFACE, type Surface, type SurfaceArrays } from './surfaceLayers';
+import { TextureLayers } from './textureLayers';
 
 /** One row of the table; file names are relative to its `tex/` folder. */
 export interface NamedMaterialSpec {
@@ -23,6 +26,8 @@ export interface NamedMaterialSpec {
 export interface LookFile {
   palette: NamedMaterialSpec;
   materials: readonly NamedMaterialSpec[];
+  /** Where a model's lights are, in model space, by model and kind. */
+  anchors?: Readonly<Record<string, Readonly<Record<string, ReadonlyArray<readonly [x: number, y: number, z: number]>>>>>;
 }
 
 export type GroundSurface = 'field' | 'lawn' | 'path' | 'water' | 'meadow';
@@ -63,10 +68,29 @@ export function createNamedMaterial(spec: NamedMaterialSpec, texture: (file: str
   return createLitMaterial(params, mode);
 }
 
+/** `row`'s place in arrays filled in table order; 0 stands for "none" in every slot. */
+export function layOutSurfaces(rows: readonly NamedMaterialSpec[], mode: MaterialMode): { surfaces: Map<string, Surface>; colour: string[]; normal: string[]; orm: string[] } {
+  const surfaces = new Map<string, Surface>();
+  const colour: string[] = [];
+  const normal: string[] = [];
+  const orm: string[] = [];
+  for (const { name, map, normalMap, ormMap, roughness = 1, metalness = 0 } of rows) {
+    if (!ormMap && metalness !== 0) throw new Error(`${name}: metalness needs a roughness/metalness map`);
+    const standard = mode === 'standard';
+    surfaces.set(name, [colour.push(map), standard && normalMap ? normal.push(normalMap) : 0, standard && ormMap ? orm.push(ormMap) : 0, Math.round(roughness * 255)]);
+  }
+  return { surfaces, colour, normal, orm };
+}
+
 export class LookMaterials {
   private readonly loader = new THREE.TextureLoader();
+  private readonly images = new THREE.ImageLoader();
   private readonly materials = new Map<string, LitMaterial>();
   private readonly textures: THREE.Texture[] = [];
+  private readonly layers: TextureLayers[] = [];
+  private surfaces: ReadonlyMap<string, Surface> = new Map();
+  private anchors: NonNullable<LookFile['anchors']> = {};
+  private shared: LitMaterial | null = null;
   private loading: Promise<void> | null = null;
 
   /** `url`, `colours`: LookDef.materials and LookDef.ground. */
@@ -82,10 +106,31 @@ export class LookMaterials {
     return this.loading;
   }
 
+  /** Puts the tiling textures on `renderer`'s GPU: after `load`, and again when its context is restored. */
+  upload(renderer: THREE.WebGLRenderer): void {
+    for (const layers of this.layers) layers.upload(renderer);
+  }
+
+  /** The one material of every opaque part; its geometry carries surfaces. */
+  get merged(): LitMaterial {
+    if (!this.shared) throw new Error('The look\'s materials are not loaded');
+    return this.shared;
+  }
+
+  /** What a name stands for in `merged`, or null when it has a material of its own (`get`). */
+  surface(name: string): Surface | null {
+    return this.surfaces.get(name) ?? null;
+  }
+
   get(name: string): LitMaterial {
     const material = this.materials.get(name);
     if (!material) throw new Error(`Material not in the look: ${name}`);
     return material;
+  }
+
+  /** Light positions of a model, in model space; empty when the look lists none. */
+  lights(model: string, kind: string): ReadonlyArray<readonly [x: number, y: number, z: number]> {
+    return this.anchors[model]?.[kind] ?? [];
   }
 
   /** The world-mapped material of a ground surface, or null in a look with flat ground. Shared: never dispose it. */
@@ -94,55 +139,93 @@ export class LookMaterials {
   }
 
   get size(): number {
-    return this.materials.size;
+    return this.materials.size + (this.shared ? 1 : 0);
   }
 
   get textureCount(): number {
-    return this.textures.length;
+    return this.textures.length + this.layers.length;
   }
 
   dispose(): void {
     for (const material of this.materials.values()) material.dispose();
+    this.shared?.dispose();
     for (const texture of this.textures) texture.dispose();
+    for (const layers of this.layers) layers.dispose();
     this.materials.clear();
+    this.shared = null;
     this.textures.length = 0;
+    this.layers.length = 0;
   }
 
   private async loadTable(): Promise<void> {
     const response = await fetch(assetUrl(this.url));
     if (!response.ok) throw new Error(`${this.url}: HTTP ${response.status}`);
     const table = (await response.json()) as LookFile;
-    const folder = this.url.slice(0, this.url.lastIndexOf('/'));
-    const images: Array<Promise<unknown>> = [];
-    const texture = (file: string, colour: boolean, wrap: THREE.Wrapping): THREE.Texture => {
+    this.anchors = table.anchors ?? {};
+    const folder = assetUrl(`${this.url.slice(0, this.url.lastIndexOf('/'))}/tex`);
+    const own: Array<Promise<unknown>> = [];
+    const texture = (file: string, colour: boolean): THREE.Texture => {
       let done!: () => void;
       let failed!: (error: unknown) => void;
-      images.push(new Promise<void>((resolve, reject) => ((done = resolve), (failed = reject))));
-      const loaded = this.loader.load(assetUrl(`${folder}/tex/${file}`), done, undefined, () => failed(new Error(`Could not load ${file}`)));
+      own.push(new Promise<void>((resolve, reject) => ((done = resolve), (failed = reject))));
+      const loaded = this.loader.load(`${folder}/${file}`, done, undefined, () => failed(new Error(`Could not load ${file}`)));
       loaded.name = file;
       loaded.flipY = false;
       loaded.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-      loaded.wrapS = loaded.wrapT = wrap;
       loaded.anisotropy = ANISOTROPY;
       this.textures.push(loaded);
       return loaded;
     };
-    // The palette is an atlas of swatches; everything else tiles.
-    const add = (spec: NamedMaterialSpec, wrap: THREE.Wrapping): void => {
-      this.materials.set(spec.name, createNamedMaterial(spec, (file, colour) => texture(file, colour, wrap), this.mode));
+    const tiled = table.materials.filter((spec) => spec.alphaTest === undefined);
+    for (const spec of [table.palette, ...table.materials.filter((spec) => spec.alphaTest !== undefined)]) {
+      this.materials.set(spec.name, createNamedMaterial(spec, texture, this.mode));
+    }
+
+    const plan = layOutSurfaces(tiled, this.mode);
+    const layered = async (name: string, files: readonly string[], colour: boolean): Promise<TextureLayers | null> => {
+      if (files.length === 0) return null;
+      const images = await Promise.all(files.map((file) => this.images.loadAsync(`${folder}/${file}`).catch(() => Promise.reject(new Error(`Could not load ${file}`)))));
+      return new TextureLayers(name, images, colour, ANISOTROPY);
     };
-    add(table.palette, THREE.ClampToEdgeWrapping);
-    for (const spec of table.materials) add(spec, THREE.RepeatWrapping);
-    if (this.colours) this.addGround(this.colours);
-    await Promise.all(images);
+    const [colour, normal, orm] = await Promise.all([layered('surface-colour', plan.colour, true), layered('surface-normal', plan.normal, false), layered('surface-orm', plan.orm, false), ...own]);
+    if (!colour) throw new Error(`${this.url}: no tiling materials`);
+    for (const layers of [colour, normal, orm]) if (layers) this.layers.push(layers);
+    const arrays: SurfaceArrays = { colour: colour.texture, normal: normal?.texture ?? null, orm: orm?.texture ?? null };
+    this.shared = this.createMerged(this.get(table.palette.name), arrays);
+    this.surfaces = new Map([...plan.surfaces, [table.palette.name, PALETTE_SURFACE]]);
+    if (this.colours) this.addGround(this.colours, this.shared, tiled, arrays);
+  }
+
+  private createMerged(palette: LitMaterial, arrays: SurfaceArrays): LitMaterial {
+    const material = palette.clone() as LitMaterial;
+    material.name = 'surfaces';
+    if (arrays.normal) {
+      // Any normal map switches on three's tangent frame; the relief itself comes from the array.
+      const flat = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
+      flat.needsUpdate = true;
+      this.textures.push(flat);
+      material.normalMap = flat;
+      material.normalScale.set(1, -1);
+    }
+    // The roughness lookup already reads metalness.
+    if ('metalnessMap' in material) material.metalnessMap = null;
+    applySurfaceLayers(material, arrays);
+    return material;
   }
 
   /** Models name `ground-field` and `ground-lawn` for the flat grass they bring. */
-  private addGround(colours: GroundColours): void {
+  private addGround(colours: GroundColours, base: LitMaterial, tiled: readonly NamedMaterialSpec[], arrays: SurfaceArrays): void {
     for (const surface of Object.keys(GROUND) as GroundSurface[]) {
       const { from, repeat } = GROUND[surface];
-      const material = this.get(from).clone();
+      const place = this.surfaces.get(from);
+      if (!place) throw new Error(`Ground texture not in the look: ${from}`);
+      const material = base.clone() as LitMaterial;
       material.name = `ground-${surface}`;
+      if ('roughnessMap' in material) {
+        material.roughnessMap = null;
+        material.roughness = tiled.find((spec) => spec.name === from)?.roughness ?? 1;
+        material.metalness = 0;
+      }
       // The meadow is one mesh whose vertices carry its colours.
       material.vertexColors = surface === 'meadow';
       if (surface !== 'meadow') material.color.set(colours[surface]);
@@ -152,7 +235,7 @@ export class LookMaterials {
         material.polygonOffset = true;
         material.polygonOffsetFactor = material.polygonOffsetUnits = -2;
       }
-      applyGroundMapping(material, repeat);
+      applyGroundMapping(material, repeat, { arrays, colour: place[0] - 1, normal: place[1] - 1 });
       this.materials.set(material.name, material);
     }
   }

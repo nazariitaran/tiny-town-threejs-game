@@ -294,6 +294,8 @@ export class Game {
     this.loop.start();
   }
 
+  private readonly restoreTextures = (): void => this.library.upload(this.renderer);
+
   dispose(): void {
     this.loop.stop();
     this.frameBudget.detach();
@@ -315,6 +317,7 @@ export class Game {
     this.library.dispose();
     this.debug.dispose();
     this.bus.clear();
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.restoreTextures);
     this.renderer.dispose();
     delete window.__THREE_GAME_DIAGNOSTICS__;
     window.__THREE_GAME_TEST_HOOKS__ = undefined;
@@ -336,6 +339,8 @@ export class Game {
       ]);
       // The scene setup below blocks the main thread: let "Setting the scene…" reach the screen first.
       await nextPaint();
+      this.library.upload(this.renderer);
+      this.renderer.domElement.addEventListener('webglcontextrestored', this.restoreTextures);
       this.townRenderer.rebuildAll();
       this.environment.populate(this.library);
       this.nightLights.populate();

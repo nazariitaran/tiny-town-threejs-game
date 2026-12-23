@@ -17,6 +17,7 @@ import { CELL_SIZE, GROUND_Y } from '../game/config';
 import { createLitMaterial, type LitMaterial } from '../render/materials';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { objectPose, styleScale } from '../render/objectPose';
+import { copySurfaceLayers } from '../render/surfaceLayers';
 import type { Rotation } from '../town/types';
 import { shortestAngle } from './strokeMath';
 
@@ -120,6 +121,8 @@ export class GhostPreview {
   private readonly pool = new Map<ModelId, THREE.Group[]>();
   private readonly active: THREE.Group[] = [];
   private readonly ghostMaterials = new Map<THREE.Material, LitMaterial>();
+  /** Depth-only materials of merged models: still, and swaying in the wind. */
+  private readonly depthMaterials = new Map<boolean, THREE.MeshBasicMaterial>();
   private readonly baseColors = new Map<LitMaterial, THREE.Color>();
   private readonly tint = new THREE.Color();
   private modelState: GhostState | null = null;
@@ -270,6 +273,8 @@ export class GhostPreview {
     this.glow.material.dispose();
     for (const material of this.ghostMaterials.values()) material.dispose();
     this.ghostMaterials.clear();
+    for (const material of this.depthMaterials.values()) material.dispose();
+    this.depthMaterials.clear();
     this.pool.clear();
   }
 
@@ -322,20 +327,41 @@ export class GhostPreview {
     while (list.length <= index) {
       const group = this.library.createObject(id);
       group.name = `ghost:${id}`;
-      group.traverse((object) => {
+      for (const object of [...group.children]) {
         const mesh = object as THREE.Mesh;
-        if (!mesh.isMesh) return;
+        if (!mesh.isMesh) continue;
+        if (mesh.geometry.getAttribute('surface')) group.add(this.depthMesh(mesh));
         mesh.castShadow = false;
         mesh.receiveShadow = false;
         // Ghosts write no depth, so leaf cards go last or the foliage they cover would hide them.
         mesh.renderOrder = isCutOut(mesh.material as THREE.Material) ? 12 : 11;
         mesh.material = this.ghostMaterial(mesh.material as THREE.Material);
-      });
+      }
       group.visible = false;
       this.modelHolder.add(group);
       list.push(group);
     }
     return list[index];
+  }
+
+  /**
+   * A merged model is one mesh, so nothing sorts its walls against its roof: its depth goes in first and
+   * only the nearest surfaces are coloured. Drawn with the transparent things, or it would cut the town behind it.
+   */
+  private depthMesh(source: THREE.Mesh): THREE.Mesh {
+    const sways = Boolean((source.material as THREE.Material).userData.windSway);
+    let material = this.depthMaterials.get(sways);
+    if (!material) {
+      material = new THREE.MeshBasicMaterial({ transparent: true, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      material.name = 'ghost:depth';
+      if (sways) applyWindSway(material);
+      this.depthMaterials.set(sways, material);
+    }
+    const mesh = new THREE.Mesh(source.geometry, material);
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix.copy(source.matrix);
+    mesh.renderOrder = 10.5;
+    return mesh;
   }
 
   private ghostMaterial(source: THREE.Material): LitMaterial {
@@ -372,6 +398,7 @@ export class GhostPreview {
         );
     };
     ghost.customProgramCacheKey = () => 'tiny-town-ghost-rim';
+    copySurfaceLayers(source, ghost);
     // Foliage sways like the town's copy, so a remove ghost stays on its tree. Chains after the rim patch.
     if (source.userData.windSway) applyWindSway(ghost);
     this.baseColors.set(ghost, ghost.color.clone());

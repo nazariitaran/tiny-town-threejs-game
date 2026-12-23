@@ -5,7 +5,8 @@
  *    per material, so part matrices are identity.
  *  - `sway` models get private wind-sway clones; `glow` models share one glow clone per
  *    (source material, glow kind), so houses with windows still share pools and draw calls.
- *  - A look with a material table (LookDef.materials) names its materials; the rest bring their own.
+ *  - A look with a material table (LookDef.materials) names its materials, and a model's opaque parts
+ *    merge into one whatever they are made of (surfaceLayers.ts); the rest bring their own.
  *  - Under 'lambert' every shared GLTF material is converted before any clone or patch.
  */
 import * as THREE from 'three';
@@ -18,6 +19,7 @@ import { applyWindSway } from '../fx/windSway';
 import { LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
 import { GlowRegistry } from './nightGlow';
+import { copySurfaceLayers, setSurface } from './surfaceLayers';
 
 export interface ModelPart {
   geometry: THREE.BufferGeometry;
@@ -80,6 +82,11 @@ export class ModelLibrary {
     const [results] = await Promise.all([models, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
     // Normalise in catalog order (not network order) so the shared-material choice is deterministic.
     for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, gltf, url));
+  }
+
+  /** Hands the look's array textures to `renderer`: after loadAll, and again when its context is restored. */
+  upload(renderer: THREE.WebGLRenderer): void {
+    this.named?.upload(renderer);
   }
 
   has(id: ModelId): boolean {
@@ -157,12 +164,16 @@ export class ModelLibrary {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       if (materials.length > 1) console.warn(`[models] ${id}: multi-material mesh, using first material`);
       const slot = spec.posters ? spec.posters.slots.indexOf(materials[0].name) : -1;
+      const surface = slot >= 0 ? null : (this.named?.surface(materials[0].name) ?? null);
       const material =
         slot >= 0
           ? this.posterMaterial(spec.posters!.url, materials[0])
+          : surface
+          ? this.named!.merged
           : (this.named?.get(materials[0].name) ?? this.shareMaterial(materials[0], gltf, fileUrl));
       sourceGeometries.add(mesh.geometry);
       const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+      if (surface) setSurface(geometry, surface);
       if (slot >= 0) remapToAtlasCell(geometry, slot);
       const list = byMaterial.get(material) ?? [];
       list.push(geometry);
@@ -178,6 +189,7 @@ export class ModelLibrary {
         // Foliage gets a private clone so the wind-sway shader patch never leaks onto shared materials.
         material = shared.clone();
         material.name = `${shared.name}:sway:${id}`;
+        copySurfaceLayers(shared, material);
         applyWindSway(material);
         this.swayMaterials.add(material);
       }

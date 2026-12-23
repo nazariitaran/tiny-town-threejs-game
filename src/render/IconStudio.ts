@@ -154,6 +154,7 @@ export async function renderToolIcons(size = 128, supersample = 2, look: LookId 
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0x000000, 0);
+  library.upload(renderer);
 
   const out = document.createElement('canvas');
   out.width = size;

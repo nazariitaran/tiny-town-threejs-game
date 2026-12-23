@@ -1,6 +1,6 @@
 # Putting the rebuilt look in the game: plan
 
-Status: approved, with the recommended answer to every open question. Steps 1 to 4 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 and 4, which were measured in the game.
+Status: approved, with the recommended answer to every open question. Steps 1 to 5 are done. Numbers come from the manifest, the sources, the model sheet or arithmetic, except those in steps 3 to 5, which were measured in the game.
 
 ## Decided
 - The rebuilt look becomes the default; today's look stays available as an opt-in.
@@ -40,7 +40,13 @@ Each step leaves the game working. The default stays `classic` until the last on
    - Every state held the screen's 120 fps. First load from the dev server 1.3 s against 0.4 s (one run each).
    - Low downloads none of the normal and ORM maps (2.2 of the pack's 8.9 MiB).
 4. **Ground, lighting, depth (new look only).** Done. World-mapped materials for field, lawns, paths, water and the surrounding meadow (`src/render/groundMaterial.ts`); the model sheet's sky lighting, blended over the existing day keyframes; the near plane runs from 0.2 to 2. No shot flagged for flicker in 108 (distances 6 to 60). The plot's kerb and soil sides are still flat colour. As planned: one grass material with world-space UVs for terrain, lawns and grass fillers; lighting per look in `Environment`; camera near plane follows distance (0.2–2). Check: z-fight sweep, dawn/day/dusk/night shots, classic baselines unchanged.
-5. **Option (b).** A spike first, then the packer merge and `src/render/townMaterial.ts` (Standard, Lambert, depth and ghost variants). Check: pixel diff against step 3, sample town ≤ 150 draw calls, frame time, GPU memory. The riskiest step.
+5. **Option (b).** Done; the spike held, so option (d) is not needed. Three things differ from the plan: models are merged when they load (`ModelLibrary`), not in the packer, so the GLBs and the tests that read them are unchanged; leaf cards keep a plain material, so no custom shadow material is needed; images go straight to the GPU instead of through a canvas, which would lose the colour under transparent leaf texels. Measured on the M2 Max, 1280 × 720, Medium, before → after:
+   - draw calls: sample town 353 → 120, asset gallery 362 → 119; textures 67 → 13; triangles the same;
+   - pictures by day: at most 0.17 % of pixels differ visibly, almost all single pixels in foliage (at night the lamp glows also moved into the lamp heads); load time the same (0.56 s from the dev server);
+   - frame time uncapped: no real change (6.3 → 6.6 ms sample town, 14.8 → 14.2 ms stress town). With the processor slowed 6×, script time per frame 1.6 → 0.6 ms and 1.0 → 0.4 ms;
+   - GPU texture memory is unchanged, about 86 MB by arithmetic, until step 7.
+
+   Light anchors (step 6) came along, because merging broke the search for lamp cells. As planned: a spike first, then the packer merge and `src/render/townMaterial.ts` (Standard, Lambert, depth and ghost variants). Check: pixel diff against step 3, sample town ≤ 150 draw calls, frame time, GPU memory. The riskiest step.
 6. **Night and convention features** (table below). Check: glow tests for the new look; `daynight`, `stadium-match`, `weather`, `pond`, `parking-cars` specs with `?look=town`.
 7. **Download.** Quantisation and meshopt in the packer; normal and ORM maps at 256². Check: preview download ≤ 8 MB (estimate about 5 MB).
 8. **UI and icons.** A "Style" choice above Quality in Menu → Graphics, reusing the reload block; a `materials` load stage; `render-icons.mjs --look town` into its own icon folder.
