@@ -62,6 +62,8 @@ const HALF = ROAD_TILE_SIZE / 2;
 export const RING_RADIUS = 0.93;
 /** Distance along an arm (from the island centre) where the lane starts to bend onto or off the ring. */
 const ARM_JOIN = 1.15;
+/** The same for a car turning round in the arm: nearer the ring, so its wheels stay off the kerb across the arm's end. */
+const TURN_JOIN = 1.1;
 /** Angle round the ring, past the arm's lane line, where a car joining from an arm is on the ring (mirrored for leaving). */
 const MERGE_ANGLE = (22 * Math.PI) / 180;
 const ENTRY_ANGLE = Math.asin(LANE_OFFSET / RING_RADIUS) + MERGE_ANGLE;
@@ -165,21 +167,21 @@ function hermite(out: number[], p0: readonly number[], t0: readonly number[], p1
   }
 }
 
-/** Appends the bend from the entry lane (at ARM_JOIN along arm d) onto the ring; the lane point is not repeated. */
-function mergeCurve(out: number[], d: Dir): void {
+/** Appends the bend from the entry lane (at `join` along arm d) onto the ring; the lane point is not repeated. */
+function mergeCurve(out: number[], d: Dir, join = ARM_JOIN): void {
   const lane: number[] = [];
-  armPoint(lane, d, ARM_JOIN, LANE_OFFSET);
+  armPoint(lane, d, join, LANE_OFFSET);
   const ring: number[] = [];
   ringPoint(ring, d, ENTRY_ANGLE);
   hermite(out, lane, [-DIR_X[d], -DIR_Z[d]], ring, ringTangent(d, ENTRY_ANGLE));
 }
 
-/** Appends the bend from the ring (starting at its diverge point, not repeated) to the exit lane at ARM_JOIN along arm d. */
-function divergeCurve(out: number[], d: Dir): void {
+/** Appends the bend from the ring (starting at its diverge point, not repeated) to the exit lane at `join` along arm d. */
+function divergeCurve(out: number[], d: Dir, join = ARM_JOIN): void {
   const ring: number[] = [];
   ringPoint(ring, d, -ENTRY_ANGLE);
   const lane: number[] = [];
-  armPoint(lane, d, ARM_JOIN, -LANE_OFFSET);
+  armPoint(lane, d, join, -LANE_OFFSET);
   hermite(out, ring, ringTangent(d, -ENTRY_ANGLE), lane, [DIR_X[d], DIR_Z[d]]);
 }
 
@@ -197,17 +199,17 @@ function buildArmPath(d: Dir, manoeuvre: ArmManoeuvre): LanePath {
     mergeCurve(pts, d);
   } else {
     ringPoint(pts, d, -ENTRY_ANGLE);
-    divergeCurve(pts, d);
+    divergeCurve(pts, d, manoeuvre === 'turn' ? TURN_JOIN : ARM_JOIN);
     if (manoeuvre === 'out') {
       armPoint(pts, d, edge, -LANE_OFFSET);
     } else {
       // Half circle round the arm's axis, from the exit lane over the far side to the entry lane.
       for (let i = 1; i < ARC_STEPS; i += 1) {
         const t = (i / ARC_STEPS) * Math.PI;
-        armPoint(pts, d, ARM_JOIN + Math.sin(t) * LANE_OFFSET, -Math.cos(t) * LANE_OFFSET);
+        armPoint(pts, d, TURN_JOIN + Math.sin(t) * LANE_OFFSET, -Math.cos(t) * LANE_OFFSET);
       }
-      armPoint(pts, d, ARM_JOIN, LANE_OFFSET);
-      mergeCurve(pts, d);
+      armPoint(pts, d, TURN_JOIN, LANE_OFFSET);
+      mergeCurve(pts, d, TURN_JOIN);
     }
   }
   for (let i = 0; i < pts.length; i += 2) {

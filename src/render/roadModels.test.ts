@@ -131,7 +131,7 @@ describe.each(ROAD_LOOKS)('road models of the $id look connect every mask', (loo
   });
 });
 
-describe('the corner outside a bend whose models leave it open', () => {
+describe('the pieces that finish off a road tile', () => {
   /** Area of what faces up, seen from above. */
   const areaFromAbove = (root: THREE.Object3D): number => {
     let area = 0;
@@ -150,9 +150,9 @@ describe('the corner outside a bend whose models leave it open', () => {
   };
 
   const BENDS: ModelId[] = ['road-corner', ...Object.values(ROAD_JOINT_MODELS.corner!)];
-  const cases = ROAD_LOOKS.filter((look) => look.bendFill).flatMap((look) => Object.entries(look.bendFill!).map(([kind, spec]) => ({ look, kind, spec, name: look.id })));
+  const cases = ROAD_LOOKS.filter((look) => look.roadExtras).flatMap((look) => (['bendGrass', 'bendPaved'] as const).map((kind) => ({ look, kind, spec: look.roadExtras![kind], name: look.id })));
 
-  it.each(cases)('$name: the $kind fill completes every bend to a whole block, at ground level', async ({ look, spec }) => {
+  it.each(cases)('$name: $kind completes every bend to a whole block, at ground level', async ({ look, spec }) => {
     const load = await createGlbLoader();
     const fill = await loadNormalised(load, spec);
     const box = new THREE.Box3().setFromObject(fill);

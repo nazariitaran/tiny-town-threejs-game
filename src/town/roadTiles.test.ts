@@ -4,7 +4,7 @@ import { rotatedFootprint } from './grid';
 import { TownState } from './TownState';
 import type { Rotation, TownChange } from './types';
 import { ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, ZEBRA_PIECE_MODELS } from '../catalog/models';
-import { bendPaved, E, featureArmSide, isFeatureArm, featureCornerIndex, isFeatureCentre, isFeatureCorner, N, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
+import { bendPaved, closedArmSide, E, featureArmSide, isFeatureArm, featureCornerIndex, isFeatureCentre, isFeatureCorner, N, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
 
 describe('road auto-tiling', () => {
   it('rotates masks counter-clockwise (E→N, S→E)', () => {
@@ -149,6 +149,47 @@ describe('pavement outside a bend', () => {
   it('ignores pavement inside the bend and off its outer corner', () => {
     const town = ringTown([[6, 6], [7, 6], [6, 7], [7, 7], [3, 3], [10, 3], [10, 10], [3, 10]]);
     for (const { at } of BENDS) expect(isPaved(town, at)).toBe(false);
+  });
+});
+
+describe('roundabout arms no road joins', () => {
+  const CENTRES: Array<[number, number]> = [[8, 6], [10, 8], [8, 10], [6, 8]]; // the arm blocks: north, east, south, west
+  const build = (roads: Array<[number, number]>, objects: Array<{ kind: 'roundabout' | 'parking'; x: number; z: number; rotation?: Rotation }>): TownState => {
+    const town = new TownState(24, 24);
+    const changes: TownChange[] = [];
+    const road = (x: number, z: number): void => void changes.push({ layer: 'ground', cell: { x, z }, before: 'field', after: 'road' });
+    for (const [x, z] of roads) for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) road(x + dx, z + dz);
+    objects.forEach(({ kind, x, z, rotation = 0 }, i) => {
+      const [w, d] = rotatedFootprint(OBJECTS[kind].footprint, rotation);
+      for (let cz = z; cz < z + d; cz += 1) for (let cx = x; cx < x + w; cx += 1) road(cx, cz);
+      changes.push({ layer: 'object', op: 'add', object: { id: i + 1, kind, anchor: { x, z }, rotation, variant: 0 } });
+    });
+    town.applyChanges(changes);
+    return town;
+  };
+  const sides = (town: TownState): number[] => CENTRES.map(([x, z]) => closedArmSide(town, { x, z }));
+
+  it('closes every arm of a roundabout on its own, and only its arms', () => {
+    const town = build([], [{ kind: 'roundabout', x: 6, z: 6 }]);
+    expect(sides(town)).toEqual([0, 1, 2, 3]);
+    for (const [x, z] of [[8, 8], [6, 6], [10, 10], [2, 2]]) expect(closedArmSide(town, { x, z })).toBe(-1);
+  });
+
+  it('opens an arm that a road runs up to, not one with a road beside it', () => {
+    expect(sides(build([[8, 4]], [{ kind: 'roundabout', x: 6, z: 6 }]))).toEqual([-1, 1, 2, 3]);
+    expect(sides(build([[12, 8], [4, 8]], [{ kind: 'roundabout', x: 6, z: 6 }]))).toEqual([0, -1, 2, -1]);
+    expect(sides(build([[6, 4], [10, 4]], [{ kind: 'roundabout', x: 6, z: 6 }]))).toEqual([0, 1, 2, 3]);
+  });
+
+  it('joins the arm of a second roundabout only when the arms line up', () => {
+    expect(sides(build([], [{ kind: 'roundabout', x: 6, z: 6 }, { kind: 'roundabout', x: 12, z: 6 }]))).toEqual([0, -1, 2, 3]);
+    expect(sides(build([], [{ kind: 'roundabout', x: 6, z: 6 }, { kind: 'roundabout', x: 12, z: 8 }]))).toEqual([0, 1, 2, 3]);
+  });
+
+  it('closes the arms at the edge of the plot', () => {
+    const town = build([], [{ kind: 'roundabout', x: 0, z: 0 }]);
+    expect(closedArmSide(town, { x: 2, z: 0 })).toBe(0);
+    expect(closedArmSide(town, { x: 0, z: 2 })).toBe(3);
   });
 });
 

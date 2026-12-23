@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
-import type { BendFill, GlowKind, ModelId, ModelSpec } from '../catalog/models';
+import type { GlowKind, ModelId, ModelSpec, RoadExtra } from '../catalog/models';
 import { assetUrl } from '../game/config';
 import { applyWindSway } from '../fx/windSway';
 import { LookMaterials } from './lookMaterials';
@@ -47,7 +47,7 @@ const POSTER_COLUMNS = 2;
 export class ModelLibrary {
   private readonly templates = new Map<ModelId, ModelTemplate>();
   private readonly ringTemplates = new Map<ModelId, ModelTemplate>();
-  private readonly bendFills = new Map<BendFill, ModelTemplate>();
+  private readonly roadExtras = new Map<RoadExtra, ModelTemplate>();
   private readonly loader = createModelLoader();
   private readonly textureLoader = new THREE.TextureLoader();
   /** Shared materials keyed by texture source + parameters. */
@@ -88,17 +88,17 @@ export class ModelLibrary {
         return { id, spec, url, gltf: await this.loader.loadAsync(url) };
       }),
     );
-    const fills = Promise.all(
-      (Object.entries(this.look.bendFill ?? {}) as Array<[BendFill, ModelSpec]>).map(async ([kind, spec]) => {
+    const extras = Promise.all(
+      (Object.entries(this.look.roadExtras ?? {}) as Array<[RoadExtra, ModelSpec]>).map(async ([kind, spec]) => {
         const url = assetUrl(spec.url);
         return { kind, spec, url, gltf: await this.loader.loadAsync(url) };
       }),
     );
-    const [results, ringResults, fillResults] = await Promise.all([models, ring, fills, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
+    const [results, ringResults, extraResults] = await Promise.all([models, ring, extras, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
     // Normalise in catalog order (not network order) so the shared-material choice is deterministic.
     for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, this.look.models[id], gltf, url));
     for (const { id, spec, gltf, url } of ringResults) this.ringTemplates.set(id, this.normalise(id, spec, gltf, url));
-    for (const { kind, spec, gltf, url } of fillResults) this.bendFills.set(kind, this.normalise('road-corner', spec, gltf, url));
+    for (const { kind, spec, gltf, url } of extraResults) this.roadExtras.set(kind, this.normalise(kind === 'armEnd' ? 'roundabout' : 'road-corner', spec, gltf, url));
   }
 
   /** Hands the look's array textures to `renderer`: after loadAll, and again when its context is restored. */
@@ -121,9 +121,9 @@ export class ModelLibrary {
     return this.ringTemplates.get(id) ?? this.get(id);
   }
 
-  /** What lies outside a bend's kerb, or undefined where the look's bends fill their corner themselves. */
-  bendFill(kind: BendFill): ModelTemplate | undefined {
-    return this.bendFills.get(kind);
+  /** A piece that finishes off a road tile, or undefined in a look that adds none. */
+  roadExtra(kind: RoadExtra): ModelTemplate | undefined {
+    return this.roadExtras.get(kind);
   }
 
   /** Distinct materials in use (shared + sway clones + glow clones), for diagnostics. */
@@ -151,7 +151,7 @@ export class ModelLibrary {
   }
 
   dispose(): void {
-    for (const template of [...this.templates.values(), ...this.ringTemplates.values(), ...this.bendFills.values()]) for (const part of template.parts) part.geometry.dispose();
+    for (const template of [...this.templates.values(), ...this.ringTemplates.values(), ...this.roadExtras.values()]) for (const part of template.parts) part.geometry.dispose();
     for (const material of this.materials.values()) material.dispose();
     for (const material of this.swayMaterials) material.dispose();
     for (const material of this.glowMaterials.values()) material.dispose();
@@ -160,7 +160,7 @@ export class ModelLibrary {
     this.named?.dispose();
     this.templates.clear();
     this.ringTemplates.clear();
-    this.bendFills.clear();
+    this.roadExtras.clear();
     this.materials.clear();
     this.swayMaterials.clear();
     this.glowMaterials.clear();

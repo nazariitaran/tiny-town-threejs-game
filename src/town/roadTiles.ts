@@ -144,6 +144,13 @@ export function featureArmSide(feature: PlacedObject, cell: Cell): number {
   return bx === blocksW - 1 ? 1 : bx === 0 ? 3 : -1;
 }
 
+/** The side of the roundabout arm on the block containing `cell` (as featureArmSide) if no road joins it, else −1. */
+export function closedArmSide(state: TownStateReader, cell: Cell): number {
+  const feature = roadFeatureAt(state, cell);
+  const side = feature ? featureArmSide(feature, cell) : -1;
+  return side >= 0 && (roadMask(state, cell) & (1 << side)) === 0 ? side : -1;
+}
+
 /** Connection mask of the road block containing `cell` (N=1, E=2, S=4, W=8 neighbouring blocks). */
 export function roadMask(state: TownStateReader, cell: Cell): number {
   const anchor = roadBlockAnchor(cell, scratchAnchor);

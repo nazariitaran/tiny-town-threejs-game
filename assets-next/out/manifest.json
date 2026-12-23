@@ -5126,6 +5126,66 @@
    ]
   },
   {
+   "id": "roundabout-arm-end",
+   "title": "Roundabout: arm end",
+   "category": "roads",
+   "replaces": [],
+   "footprint": null,
+   "order": 40.5,
+   "notes": "Kerb and gutter across the end of an arm no road joins, with rounded inner corners.",
+   "source": "models/roads/roundabout.js",
+   "stats": {
+    "tris": 60,
+    "culled": 0,
+    "source": 60,
+    "overlaps": 0,
+    "materials": [
+     "asphalt",
+     "concrete"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    0.875,
+    0.02,
+    0.222
+   ],
+   "renders": {
+    "hero": "renders/roundabout-arm-end/hero.png",
+    "front": "renders/roundabout-arm-end/front.png",
+    "right": "renders/roundabout-arm-end/right.png",
+    "back": "renders/roundabout-arm-end/back.png",
+    "left": "renders/roundabout-arm-end/left.png",
+    "top": "renders/roundabout-arm-end/top.png",
+    "low": "renders/roundabout-arm-end/low.png",
+    "wire": "renders/roundabout-arm-end/wire.png"
+   },
+   "exported": {
+    "triangles": 60,
+    "degenerate": 0
+   },
+   "glb": "out/roundabout-arm-end.glb",
+   "triangles": 60,
+   "vertices": 102,
+   "bytes": 6812,
+   "materials": [
+    "asphalt",
+    "concrete"
+   ],
+   "min": [
+    -0.4375,
+    0,
+    -0.5
+   ],
+   "max": [
+    0.4375,
+    0.02,
+    -0.2775
+   ],
+   "current": []
+  },
+  {
    "id": "roundabout-island-grass",
    "title": "Roundabout: island planting",
    "category": "roads",

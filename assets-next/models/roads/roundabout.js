@@ -114,6 +114,19 @@ function cornerWedge(sw) {
 const cornerPavement = () => cornerWedge('footway').toMesh();
 const cornerGrass = () => cornerWedge('grassField').toMesh({ walls: false });
 
+/**
+ * The end of an arm no road joins, in the north arm block's frame: a kerb from side to side with rounded inner
+ * corners. Its gutter lies between the asphalt and the kerbs' top, over the arm's markings.
+ */
+function armEnd() {
+  const S = new Surface();
+  const r = 0.16, end = 0.5 - KERB_W;
+  const inner = (d) => [...arc([K - r, end - r], r - d, steps(0, 90, 3)), ...arc([r - K, end - r], r - d, steps(90, 180, 3))];
+  S.band(inner(0.1), inner(0), 'gutter', { z: 0.014 });
+  S.poly([...inner(0).reverse(), [K, 0.5], [-K, 0.5]].reverse(), 'kerb', HI);
+  return S.toMesh({ open: (x) => Math.abs(x) > K - 1e-5 });
+}
+
 function islandGrass() {
   const S = new Surface();
   S.fan([0, 0], arc([0, 0], ISLAND_IN, steps(90 - F_ANGLE, 450 - F_ANGLE, 24)), 'grassField', HI);
@@ -137,10 +150,11 @@ function islandGrass() {
 
 const piece = (id, order, title, notes, build) => ({ id, title, category: 'roads', replaces: [id], footprint: null, order, notes, ground: false, ao: false, build });
 
-export const builders = { roundabout, cornerPavement, cornerGrass, islandGrass };
+export const builders = { roundabout, armEnd, cornerPavement, cornerGrass, islandGrass };
 
 export const models = [
   piece('roundabout', 40, 'Roundabout', 'Three by three tiles: a two-lane asphalt ring with a dashed lane marking and clockwise arrows, an over-run apron of red setts round the island kerb, concrete kerbs, kerbed splitters and give-way lines on the four arms, a manhole and a relaid strip.', roundabout),
+  { ...piece('roundabout-arm-end', 40.5, 'Roundabout: arm end', 'Kerb and gutter across the end of an arm no road joins, with rounded inner corners.', armEnd), replaces: [] },
   piece('roundabout-island-grass', 41, 'Roundabout: island planting', 'The disc that fills the island: grass at ground level, a round bed of soil with a small flowering tree and a ring of low shrubs.', islandGrass),
   piece('roundabout-corner', 42, 'Roundabout: corner pavement', 'The pavement wedge of the north-west corner block in footway tarmac, cut to the roundabout\'s kerb.', cornerPavement),
   piece('roundabout-corner-grass', 43, 'Roundabout: corner grass', 'The same wedge as flat grass at ground level, no walls.', cornerGrass),

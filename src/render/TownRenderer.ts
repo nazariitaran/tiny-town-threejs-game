@@ -9,7 +9,7 @@
  *  - Object ids are reused after reset / load, so a remove always frees its visual before the next add.
  */
 import * as THREE from 'three';
-import { EDGE_MODELS, GROUND_MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_END_VERGE_MODEL, ROAD_PIECE_MODELS, ROUNDABOUT_ISLAND_MODEL, type BendFill, type ModelId } from '../catalog/models';
+import { EDGE_MODELS, GROUND_MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_END_VERGE_MODEL, ROAD_PIECE_MODELS, ROUNDABOUT_ISLAND_MODEL, type ModelId, type RoadExtra } from '../catalog/models';
 import { objectDef, placedFootprint } from '../catalog/objects';
 import { CELL_SIZE, cellToWorld, GROUND_Y, ROAD_TILE_SIZE, roadBlockCentreWorld } from '../game/config';
 import type { DebugTools } from '../debug/DebugTools';
@@ -20,7 +20,7 @@ import { InstancePool, type PoolSlot } from './InstancePool';
 import { createLitMaterial, type LitMaterial } from './materials';
 import type { GroundSurface } from './lookMaterials';
 import type { ModelLibrary } from './ModelLibrary';
-import { bendPaved, featureCornerIndex, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
+import { bendPaved, closedArmSide, featureCornerIndex, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
 import { isPond, POND_QUARTERS, pondQuarter, type PondQuarter } from '../town/pondTiles';
 import { edgeOrigin, objectOrigin, styleMatrix } from './objectPose';
@@ -29,6 +29,8 @@ import { easeOutBack, easeOutBackPeak, easeShrink, hash01, hopArc, hopHeight, mo
 const QUARTER = Math.PI / 2;
 /** Quarter turns that carry the paved-corner piece (made for the north-west block) onto corner 0..3. */
 const CORNER_QUARTER_TURNS: readonly number[] = [0, 3, 2, 1];
+/** Quarter turns from the north arm to each side (NEIGHBOURS order). */
+const ARM_QUARTER_TURNS: readonly number[] = [0, 3, 2, 1];
 /** Scratch for the move tween (no per-frame allocations). */
 const MOVE_POSITION = new THREE.Vector3();
 const MOVE_QUATERNION = new THREE.Quaternion();
@@ -181,7 +183,7 @@ export class TownRenderer {
   private readonly animating = new Set<Visual>();
   private readonly pools = new Map<string, InstancePool>();
   private readonly modelSources = new Map<ModelId, PieceSource>();
-  private readonly bendFillSources = new Map<BendFill, PieceSource>();
+  private readonly roadExtraSources = new Map<RoadExtra, PieceSource>();
   private readonly lawnSources = new Map<string, PieceSource>();
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
@@ -449,9 +451,12 @@ export class TownRenderer {
     const corner = kind === 'pavement' || kind === 'road' ? this.featureCorner(cell) : -1;
     const cornerFiller = corner >= 0 && (cell.x % ROAD_BLOCK !== 0 || cell.z % ROAD_BLOCK !== 0);
     // A road block draws one tile, owned by its anchor (min corner) cell; the other cells draw nothing,
-    // and nor does a block under a road feature (the roundabout or car park model draws the road there).
-    const roadFiller = kind === 'road' && corner < 0 && (cell.x % ROAD_BLOCK !== 0 || cell.z % ROAD_BLOCK !== 0 || underRoadFeature(this.town, cell));
-    const spec = kind === 'field' || roadFiller || cornerFiller || this.underSlab(cell) ? null : this.describeGround(kind, cell, corner);
+    // and nor does a block under a road feature (the roundabout or car park model draws the road there),
+    // except for the kerb that closes a roundabout arm no road joins.
+    const roadAnchor = cell.x % ROAD_BLOCK === 0 && cell.z % ROAD_BLOCK === 0;
+    const closedArm = kind === 'road' && roadAnchor && this.library.look.roadExtras ? closedArmSide(this.town, cell) : -1;
+    const roadFiller = kind === 'road' && corner < 0 && closedArm < 0 && (!roadAnchor || underRoadFeature(this.town, cell));
+    const spec = kind === 'field' || roadFiller || cornerFiller || this.underSlab(cell) ? null : this.describeGround(kind, cell, corner, closedArm);
     if (current && spec && current.sig === spec.sig) return;
     const kindChanged = !current || !spec || current.sig.split(':')[0] !== spec.sig.split(':')[0];
 
@@ -507,13 +512,16 @@ export class TownRenderer {
     return feature ? featureCornerIndex(feature, cell) : -1;
   }
 
-  private describeGround(kind: Exclude<GroundKind, 'field'>, cell: Cell, corner = -1): { sig: string; rotation: number; pieces: PieceSpec[] } {
+  private describeGround(kind: Exclude<GroundKind, 'field'>, cell: Cell, corner = -1, closedArm = -1): { sig: string; rotation: number; pieces: PieceSpec[] } {
     if (corner >= 0) {
       const piece: PieceSpec =
         kind === 'road'
           ? { source: this.modelSource('roundabout-corner-grass', false), local: new THREE.Matrix4(), tint: this.blockTint(cell) }
           : { source: this.modelSource('roundabout-corner', false), local: new THREE.Matrix4() };
       return { sig: `${kind}:corner:${corner}`, rotation: CORNER_QUARTER_TURNS[corner], pieces: [piece] };
+    }
+    if (closedArm >= 0) {
+      return { sig: `road:arm-end:${closedArm}`, rotation: ARM_QUARTER_TURNS[closedArm], pieces: [{ source: this.roadExtraSource('armEnd')!, local: new THREE.Matrix4() }] };
     }
     if (kind === 'road') {
       // The auto-tiled piece, or its zebra / car-park joint variant (roadLook).
@@ -533,10 +541,10 @@ export class TownRenderer {
         };
       }
       if (look.piece === 'corner') {
-        const kind: BendFill = bendPaved(this.town, cell, look.rotation) ? 'paved' : 'grass';
-        const fill = this.bendFillSource(kind);
+        const extra: RoadExtra = bendPaved(this.town, cell, look.rotation) ? 'bendPaved' : 'bendGrass';
+        const fill = this.roadExtraSource(extra);
         const bend: PieceSpec = { source: this.modelSource(look.model, false), local: new THREE.Matrix4() };
-        if (fill) return { sig: `road:${look.model}:${look.rotation}:${kind}`, rotation: look.rotation, pieces: [bend, { source: fill, local: new THREE.Matrix4() }] };
+        if (fill) return { sig: `road:${look.model}:${look.rotation}:${extra}`, rotation: look.rotation, pieces: [bend, { source: fill, local: new THREE.Matrix4() }] };
       }
       return {
         sig: `road:${look.model}:${look.rotation}`,
@@ -843,14 +851,14 @@ export class TownRenderer {
     return source;
   }
 
-  /** What fills the corner outside a bend's kerb, or null where the look's bends fill it themselves. */
-  private bendFillSource(kind: BendFill): PieceSource | null {
-    let source = this.bendFillSources.get(kind);
+  /** A piece that finishes off a road tile, or null in a look that adds none. */
+  private roadExtraSource(kind: RoadExtra): PieceSource | null {
+    let source = this.roadExtraSources.get(kind);
     if (!source) {
-      const template = this.library.bendFill(kind);
+      const template = this.library.roadExtra(kind);
       if (!template) return null;
-      source = { key: `bend-fill:${kind}`, parts: template.parts, castShadow: false, triangles: template.parts.map((p) => triangleCount(p.geometry)) };
-      this.bendFillSources.set(kind, source);
+      source = { key: `road-extra:${kind}`, parts: template.parts, castShadow: false, triangles: template.parts.map((p) => triangleCount(p.geometry)) };
+      this.roadExtraSources.set(kind, source);
     }
     return source;
   }
