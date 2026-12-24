@@ -112,6 +112,7 @@ function cornerWedge(sw) {
 
 // Walled all round: its curved side meets the roundabout's kerb on corners that are not round numbers.
 const cornerPavement = () => cornerWedge('footway').toMesh();
+const cornerSlabs = () => cornerWedge('paving').toMesh();
 const cornerGrass = () => cornerWedge('grassField').toMesh({ walls: false });
 
 /**
@@ -157,5 +158,6 @@ export const models = [
   { ...piece('roundabout-arm-end', 40.5, 'Roundabout: arm end', 'Kerb and gutter across the end of an arm no road joins, with rounded inner corners.', armEnd), replaces: [] },
   piece('roundabout-island-grass', 41, 'Roundabout: island planting', 'The disc that fills the island: grass at ground level, a round bed of soil with a small flowering tree and a ring of low shrubs.', islandGrass),
   piece('roundabout-corner', 42, 'Roundabout: corner pavement', 'The pavement wedge of the north-west corner block in footway tarmac, cut to the roundabout\'s kerb.', cornerPavement),
+  piece('roundabout-corner-slabs', 42.5, 'Roundabout: corner pavement, slabs', 'The same wedge in stone slabs.', cornerSlabs),
   piece('roundabout-corner-grass', 43, 'Roundabout: corner grass', 'The same wedge as flat grass at ground level, no walls.', cornerGrass),
 ];

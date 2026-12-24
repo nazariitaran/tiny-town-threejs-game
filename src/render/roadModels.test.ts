@@ -150,7 +150,7 @@ describe('the pieces that finish off a road tile', () => {
   };
 
   const BENDS: ModelId[] = ['road-corner', ...Object.values(ROAD_JOINT_MODELS.corner!)];
-  const cases = ROAD_LOOKS.filter((look) => look.roadExtras).flatMap((look) => (['bendGrass', 'bendPaved'] as const).map((kind) => ({ look, kind, spec: look.roadExtras![kind], name: look.id })));
+  const cases = ROAD_LOOKS.filter((look) => look.roadExtras).flatMap((look) => (['bendGrass', 'bendPaved', 'bendSlabs'] as const).map((kind) => ({ look, kind, spec: look.roadExtras![kind], name: look.id })));
 
   it.each(cases)('$name: $kind completes every bend to a whole block, at ground level', async ({ look, spec }) => {
     const load = await createGlbLoader();

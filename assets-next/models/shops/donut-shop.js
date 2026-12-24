@@ -1,6 +1,6 @@
 import { Mesh } from 'kit/mesh.js';
 import { win, door, downpipe, text } from 'kit/real.js';
-import { layeredWall, glazing, glassDoor, parapetRoof, canvasAwning, wheelieBin, condenser, roofVent, bistroTable, chair, parasol, aBoard, planter, wallBox, torus, torusPoint, GLASS, GLASS_SHOP } from 'models/shops/_lib.js';
+import { layeredWall, glazing, glassDoor, parapetRoof, canvasAwning, wheelieBin, condenser, roofVent, bistroTable, chair, parasol, aBoard, planter, wallBox, torus, torusPoint, GLASS, GLASS_SHOP, GROUND } from 'models/shops/_lib.js';
 
 const TAU = Math.PI * 2;
 const WHITE = '#efe8da', PINK = '#dc9aa9', TILE = '#e2b3bb';
@@ -63,8 +63,7 @@ function donutShop() {
     }
   };
 
-  // A paved forecourt to the street and a concrete pad at the back door.
-  m.box(1.36, 0.64, 0.03, { c: 'paving', tint: '#d3ccbd', at: [0, -0.4, 0], open: 'b' });
+  // A concrete pad at the back door.
   m.box(0.6, 0.2, 0.028, { c: 'concrete', tint: '#bdb7aa', at: [CX + 0.08, CY + hd + 0.1, 0], open: 'b' });
 
   m.group({ at: [CX, CY, 0] }, () => {
@@ -82,7 +81,7 @@ function donutShop() {
       ['shopGlossPink', 'icingChoc', 'shopGlossDough', 'cream'].forEach((c, i) => m.cyl(0.0085, 0.006, { c, sides: 7, at: [-0.25 + i * 0.02, -0.024, DADO + 0.004] }));
       m.box(0.022, 0.018, 0.026, { c: 'chrome', at: [-0.02, -0.022, DADO] });
       glassDoor(m, 0.28, FLOOR, 0.12, 0.262, { c: { c: 'trimWhite' }, glass: GLASS_SHOP, handle: 'chrome', kick: 0.03, mid: true, side: -1 });
-      m.box(0.17, 0.05, 0.012, { ...STONE, at: [0.28, -0.025, FLOOR - 0.012] });
+      m.box(0.17, 0.05, FLOOR, { ...STONE, at: [0.28, -0.025, 0], open: 'b' });
       canvasAwning(m, -0.13, 0.352, 0.5, { out: 0.16, drop: 0.055, stripes: 10, tints: [PINK, '#f3ecdd'] });
       text(m, 'DONUTS', { h: 0.052, depth: 0.012, c: 'trimWhite', at: [-0.13, 0, H + PAR - BAND + 0.019] });
       // The menu on the wall, a lamp over the door.
@@ -144,26 +143,26 @@ function donutShop() {
     breadTrays(m, { at: [-0.075, hd + 0.05, 0.028], n: 2, rz: 6 });
   });
 
-  // The forecourt: a table for two under a parasol, the day's board, planters and a litter bin.
+  // Out front: a table for two under a parasol, the day's board, planters and a litter bin.
   const TX = -0.5, TY = -0.5;
-  bistroTable(m, { at: [TX, TY, 0.03], top: 'trimWhite' });
-  chair(m, { at: [TX - 0.08, TY + 0.01, 0.03], rz: 90, c: 'shopGlossPink' });
-  chair(m, { at: [TX + 0.08, TY - 0.01, 0.03], rz: -90, c: 'shopGlossPink' });
-  parasol(m, { at: [TX, TY + 0.075, 0.03], r: 0.15, h: 0.29, tints: [PINK, '#f3ecdd'] });
-  m.cyl(0.006, 0.012, { c: 'cream', sides: 6, at: [TX + 0.012, TY - 0.008, 0.122] });
-  bistroTable(m, { at: [-0.2, -0.6, 0.03], top: 'trimWhite' });
-  chair(m, { at: [-0.2, -0.52, 0.03], rz: 0, c: 'shopGlossPink' });
-  chair(m, { at: [-0.12, -0.61, 0.03], rz: -90, c: 'shopGlossPink' });
+  bistroTable(m, { at: [TX, TY, GROUND], top: 'trimWhite' });
+  chair(m, { at: [TX - 0.08, TY + 0.01, GROUND], rz: 90, c: 'shopGlossPink' });
+  chair(m, { at: [TX + 0.08, TY - 0.01, GROUND], rz: -90, c: 'shopGlossPink' });
+  parasol(m, { at: [TX, TY + 0.075, GROUND], r: 0.15, h: 0.29, tints: [PINK, '#f3ecdd'] });
+  m.cyl(0.006, 0.012, { c: 'cream', sides: 6, at: [TX + 0.012, TY - 0.008, GROUND + 0.092] });
+  bistroTable(m, { at: [-0.2, -0.6, GROUND], top: 'trimWhite' });
+  chair(m, { at: [-0.2, -0.52, GROUND], rz: 0, c: 'shopGlossPink' });
+  chair(m, { at: [-0.12, -0.61, GROUND], rz: -90, c: 'shopGlossPink' });
   // A bench against the wall by the door.
-  m.group({ at: [CX + 0.14, CY - 0.29 - 0.035, 0.03] }, () => {
+  m.group({ at: [CX + 0.14, CY - 0.29 - 0.035, GROUND] }, () => {
     m.box(0.15, 0.04, 0.006, { c: 'planks', tint: '#d9c7a6', at: [0, 0, 0.05], uv: { scale: 0.3 } });
     for (const sx of [-1, 1]) m.box(0.008, 0.032, 0.05, { c: 'metalWhite', at: [sx * 0.047, 0, 0] });
   });
-  aBoard(m, { at: [0.28, -0.52, 0.03], rz: -18, word: 'FRESH', th: 0.013, face: 'trimDark', ink: 'chalk', c: 'woodLight', lines: 3 });
-  planter(m, { at: [-0.56, -0.13, 0.03], rz: 90, w: 0.18, d: 0.06, body: { c: 'planks', tint: '#d9c7a6' }, plants: [{ cell: 3 }, { cell: 0 }, { cell: 3 }], seed: 2 });
-  planter(m, { at: [0.45, -0.13, 0.03], rz: 90, w: 0.18, d: 0.06, body: { c: 'planks', tint: '#d9c7a6' }, plants: [{ cell: 0 }, { cell: 3 }, { cell: 0 }], seed: 6 });
-  m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [0.4, -0.3, 0.03] });
-  m.cyl(0.029, 0.008, { c: 'metalBlack', sides: 10, at: [0.4, -0.3, 0.115] });
+  aBoard(m, { at: [0.28, -0.52, GROUND], rz: -18, word: 'FRESH', th: 0.013, face: 'trimDark', ink: 'chalk', c: 'woodLight', lines: 3 });
+  planter(m, { at: [-0.56, -0.13, GROUND], rz: 90, w: 0.18, d: 0.06, body: { c: 'planks', tint: '#d9c7a6' }, plants: [{ cell: 3 }, { cell: 0 }, { cell: 3 }], seed: 2 });
+  planter(m, { at: [0.45, -0.13, GROUND], rz: 90, w: 0.18, d: 0.06, body: { c: 'planks', tint: '#d9c7a6' }, plants: [{ cell: 0 }, { cell: 3 }, { cell: 0 }], seed: 6 });
+  m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [0.4, -0.3, GROUND] });
+  m.cyl(0.029, 0.008, { c: 'metalBlack', sides: 10, at: [0.4, -0.3, GROUND + 0.085] });
   return m;
 }
 

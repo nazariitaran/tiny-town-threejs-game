@@ -18,8 +18,8 @@
  */
 import { ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, ZEBRA_PIECE_MODELS, type ModelId } from '../catalog/models';
 import { objectDef, placedFootprint } from '../catalog/objects';
-import { NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from './grid';
-import type { Cell, PlacedObject, Rotation, TownStateReader } from './types';
+import { isPavement, NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from './grid';
+import type { Cell, PavementKind, PlacedObject, Rotation, TownStateReader } from './types';
 
 export type RoadPiece = 'straight' | 'corner' | 'tee' | 'cross' | 'end' | 'single';
 
@@ -219,26 +219,35 @@ const CORNER_OUTSIDE: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = 
   return [[...north, ...west], [...west, ...south], [...south, ...east], [...east, ...north]];
 })();
 
-/** Is there pavement along the outside of the bend on the block containing `cell`, drawn at `rotation`? */
-export function bendPaved(state: TownStateReader, cell: Cell, rotation: Rotation): boolean {
-  return pavedOutside(state, cell, rotation, 0) || pavedOutside(state, cell, rotation, 1);
+/** The pavement along the outside of the bend on the block containing `cell`, drawn at `rotation`; null without any. */
+export function bendPavement(state: TownStateReader, cell: Cell, rotation: Rotation): PavementKind | null {
+  return pavedOutside(state, cell, rotation, 0) + pavedOutside(state, cell, rotation, 1) > 0 ? styleOutside(state, cell, rotation) : null;
 }
 
-/** Does pavement run up to both outer sides of the roundabout corner block containing `cell`, drawn at `rotation`? */
-export function featureCornerPaved(state: TownStateReader, cell: Cell, rotation: Rotation): boolean {
-  return pavedOutside(state, cell, rotation, 0) && pavedOutside(state, cell, rotation, 1);
+/** The pavement that runs up to both outer sides of the roundabout corner block containing `cell`, drawn at `rotation`; null unless it does. */
+export function featureCornerPavement(state: TownStateReader, cell: Cell, rotation: Rotation): PavementKind | null {
+  return pavedOutside(state, cell, rotation, 0) > 0 && pavedOutside(state, cell, rotation, 1) > 0 ? styleOutside(state, cell, rotation) : null;
 }
 
-/** Is either cell beside one outer side (0 or 1) of a corner block pavement? */
-function pavedOutside(state: TownStateReader, cell: Cell, rotation: Rotation, side: 0 | 1): boolean {
+/** The style most of the pavement along a corner block's outer sides has; tarmac when they are level. */
+function styleOutside(state: TownStateReader, cell: Cell, rotation: Rotation): PavementKind {
+  const paved = pavedOutside(state, cell, rotation, 0) + pavedOutside(state, cell, rotation, 1);
+  const slabs = pavedOutside(state, cell, rotation, 0, 'pavement-slabs') + pavedOutside(state, cell, rotation, 1, 'pavement-slabs');
+  return slabs * 2 > paved ? 'pavement-slabs' : 'pavement';
+}
+
+/** How many of the cells beside one outer side (0 or 1) of a corner block are pavement (of `style`). */
+function pavedOutside(state: TownStateReader, cell: Cell, rotation: Rotation, side: 0 | 1, style?: PavementKind): number {
   const anchor = roadBlockAnchor(cell, scratchAnchor);
+  let count = 0;
   for (let i = side * 2; i < side * 2 + 2; i += 1) {
     const [x, z] = CORNER_OUTSIDE[rotation][i];
     scratchNeighbour.x = anchor.x + x;
     scratchNeighbour.z = anchor.z + z;
-    if (state.getGround(scratchNeighbour) === 'pavement') return true;
+    const ground = state.getGround(scratchNeighbour);
+    if (style ? ground === style : isPavement(ground)) count += 1;
   }
-  return false;
+  return count;
 }
 
 /** What a road block draws: its piece, the model (zebra and car-park joint variants included) and its turn. */

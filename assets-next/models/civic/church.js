@@ -204,15 +204,12 @@ function porch(m) {
     m.rod([0, -D / 2 - 0.02, EH + R + 0.01], [0, D / 2 + 0.016, EH + R + 0.01], 0.011, { c: 'slate', tint: SLATE, g: 0.45, sides: 6 });
     m.box(0.02, 0.02, 0.03, { c: 'lampGlass', at: [0, -0.03, EH - 0.048] });
     m.box(0.026, 0.026, 0.005, { c: 'metalBlack', at: [0, -0.03, EH - 0.018] });
-    m.box(W - 0.04, D + 0.03, 0.012, { c: 'paving', tint: '#c9c0ad', at: [0, -0.012, 0.018], uv: { scale: 0.5 } });
+    m.box(W - 0.04, D + 0.03, 0.012, { ...ASHLAR, at: [0, -0.012, 0.018] });
   });
 }
 
 function churchyard(m) {
-  const PAVE = { c: 'paving', tint: '#c9c0ad', uv: { scale: 0.5 } };
-  const front = TY - TW / 2;
-  m.box(0.13, front + 0.97 - 0.14, 0.012, { ...PAVE, at: [X, (front - 0.14 - 0.97) / 2, 0.018] });
-  // A low rubble wall with a dressed coping along the front and the east side, gate piers at the path.
+  // A low rubble wall with a dressed coping along the front and the east side, gate piers before the porch.
   const run = (x0, y0, x1, y1) => {
     const len = Math.hypot(x1 - x0, y1 - y0), rz = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
     m.box(len, 0.034, 0.085, { ...STONE, at: [(x0 + x1) / 2, (y0 + y1) / 2, 0], rz, open: 'b' });
@@ -263,7 +260,7 @@ function churchyard(m) {
     leafMass(m, { at: [0, 0, 0.36], r: [0.2, 0.2, 0.2], cards: 34, cell: 1, size: 0.13, light, dark, seed: 11 });
     leafMass(m, { at: [0.02, -0.01, 0.6], r: [0.14, 0.14, 0.16], cards: 22, cell: 1, size: 0.12, light, dark, seed: 12, detail: 0 });
   });
-  // A bench facing the path.
+  // A bench facing the way to the porch.
   m.group({ at: [X + 0.2, -0.6, 0], rz: 90 }, () => {
     for (const x of [-0.07, 0.07]) m.box(0.008, 0.05, 0.05, { c: 'metalBlack', at: [x, 0, 0] });
     m.box(0.17, 0.05, 0.008, { c: 'planks', tint: OAK, at: [0, 0, 0.05] });
@@ -297,7 +294,7 @@ export const models = [
     replaces: ['church'],
     footprint: [3, 4],
     order: 10,
-    notes: 'A small parish church at true scale (the tower is 10 m to the parapet, 15 m to the cross): rubble walls with dressed-stone plinths, strings, reveals and gable copings under steep slate roofs; a west tower over the boarded door with diagonal buttresses, a clock on two faces, louvred belfry openings, battlements and a short lead spike; a nave with buttresses between two-light traceried windows cut into the wall (dark glass with coloured panels, so it stays dark at night), a lower chancel with a three-light east window, a lean-to vestry with a stove chimney, an open timber porch with a lantern. In the churchyard: a flagged path between gate piers, a low wall, a noticeboard, a bench, gravestones, a chest tomb and a yew.',
+    notes: 'A small parish church at true scale (the tower is 10 m to the parapet, 15 m to the cross): rubble walls with dressed-stone plinths, strings, reveals and gable copings under steep slate roofs; a west tower over the boarded door with diagonal buttresses, a clock on two faces, louvred belfry openings, battlements and a short lead spike; a nave with buttresses between two-light traceried windows cut into the wall (dark glass with coloured panels, so it stays dark at night), a lower chancel with a three-light east window, a lean-to vestry with a stove chimney, an open timber porch with a lantern. In the churchyard: a low wall with gate piers, a noticeboard, a bench, gravestones, a chest tomb and a yew.',
     ground: true,
     peekViews: [['hero', 38, 30], ['low', -32, 14], ['back-left', 215, 26], ['top', 0, 89]],
     build: church,

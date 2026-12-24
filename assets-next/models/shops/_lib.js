@@ -5,6 +5,9 @@ import { leafMass } from 'kit/flora.js';
 
 const TAU = Math.PI * 2;
 
+/** The town's ground level: what stands in front of a shop stands on whatever the player laid there. */
+export const GROUND = 0.02;
+
 export const GLASS = { c: 'glassDark' };
 export const GLASS_SHOP = { c: 'glassShop', tint: '#93a7b4' };
 export const GALV = { c: 'metal', tint: '#b9c0c6' };

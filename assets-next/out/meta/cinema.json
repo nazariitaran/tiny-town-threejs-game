@@ -35,10 +35,10 @@
  ],
  "source": "models/civic/cinema.js",
  "stats": {
-  "tris": 5329,
-  "culled": 2506,
-  "source": 4978,
-  "overlaps": 134,
+  "tris": 5297,
+  "culled": 2478,
+  "source": 4974,
+  "overlaps": 132,
   "materials": [
    "asphalt",
    "brick",
@@ -46,7 +46,6 @@
    "leafcard",
    "leaves",
    "metal",
-   "paving",
    "plaster",
    "soil",
    "tt-palette"
@@ -70,7 +69,7 @@
   "wire": "renders/cinema/wire.png"
  },
  "exported": {
-  "triangles": 5329,
+  "triangles": 5297,
   "degenerate": 0
  }
 }

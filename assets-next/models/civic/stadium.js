@@ -24,7 +24,8 @@ const BRICK = { c: 'brick', tint: '#d6ccc4', uv: { scale: 0.7 } };
 const CLAD = { c: 'seam', tint: '#d0d4d6' }, CLAD_RED = { c: 'seam', tint: '#a5483f' }, ROOF = { c: 'seam', tint: '#a9b1b7' };
 const RED = { c: 'seatRed', tint: '#dcc4c4' }, WHITE = { c: 'seatWhite', tint: '#e4e4e4' };
 const STEEL = { c: 'metalWhite', tint: '#d9dcdf' };
-const PAVE = { c: 'paving', tint: '#cfc8b8' };
+// The pavement tile's footway tarmac.
+const PAVE = { c: 'tarmac', tint: '#9b9a98' };
 const GRASS_A = { c: 'grass', tint: '#b9cf9e', g: 1 }, GRASS_B = { c: 'grass', tint: '#a3bd8a', g: 1 }, PAINT = { c: 'paintWhite', g: 0.5 };
 const TRACK = { c: 'asphalt', tint: '#c07860', g: 1 };
 
@@ -475,7 +476,7 @@ function mast(m, x, y) {
 
 function stadium() {
   const m = new Mesh();
-  // The slab fills the lot; its top is the ground level: a kerb round the edge, paving up to the bowl.
+  // The slab fills the lot; its top is the ground level: a kerb round the edge, tarmac up to the bowl.
   const HX = 3.5, HY = 2.75, K = 0.06, X = HX - K, Y = HY - K;
   m.box(2 * HX, 2 * HY, 0.02, { ...CONC, open: 'tb' });
   const top = (x0, x1, y0, y1) => m.poly([[x0, y0, 0.02], [x1, y0, 0.02], [x1, y1, 0.02], [x0, y1, 0.02]], CONC_L);
@@ -544,7 +545,7 @@ export const models = [
     footprint: [14, 11],
     order: 30,
     notes:
-      'A football ground on a paved slab that fills its lot (top at 0.02, a concrete kerb round the edge): an eight-sided bowl of two tiers in stepped concrete, rows of red seats with a white band, aisles, vomitory doorways onto the mid walkway and a rail on the upper tier, round a pitch in two tints of mown grass with every marking cut into the surface (centre circle and spot, penalty and six-yard boxes, penalty spots and arcs, corner arcs), goals with nets, corner flags, dugouts, the players\' tunnel, advertising boards and a terracotta perimeter track with a lane line. The main stand at the back has glazed boxes between the tiers, a clad rear wall with a press-room window strip, and a deep standing-seam roof hung from nine steel cantilever trusses, with a camera gantry under it. Outside: a brick base with concrete columns, seam cladding, a window band and a red rim; exit gates under canopies on three sides, stair cores on the corners, and on the street side (-y) the brick club building with eight turnstiles, glazed doors under a canopy, office windows, STADIUM lettered on a red fascia and three flags; a snack kiosk, the club statue, benches and trees in planters. A scoreboard stands on the west rim (digits in screenAmber, used nowhere else). Four tubular floodlight masts, one per corner, each with ONE bank of fifteen lamps in the floodlight swatch (used nowhere else) tilted at the pitch.',
+      'A football ground on a tarmac slab that fills its lot (top at 0.02, a concrete kerb round the edge): an eight-sided bowl of two tiers in stepped concrete, rows of red seats with a white band, aisles, vomitory doorways onto the mid walkway and a rail on the upper tier, round a pitch in two tints of mown grass with every marking cut into the surface (centre circle and spot, penalty and six-yard boxes, penalty spots and arcs, corner arcs), goals with nets, corner flags, dugouts, the players\' tunnel, advertising boards and a terracotta perimeter track with a lane line. The main stand at the back has glazed boxes between the tiers, a clad rear wall with a press-room window strip, and a deep standing-seam roof hung from nine steel cantilever trusses, with a camera gantry under it. Outside: a brick base with concrete columns, seam cladding, a window band and a red rim; exit gates under canopies on three sides, stair cores on the corners, and on the street side (-y) the brick club building with eight turnstiles, glazed doors under a canopy, office windows, STADIUM lettered on a red fascia and three flags; a snack kiosk, the club statue, benches and trees in planters. A scoreboard stands on the west rim (digits in screenAmber, used nowhere else). Four tubular floodlight masts, one per corner, each with ONE bank of fifteen lamps in the floodlight swatch (used nowhere else) tilted at the pitch.',
     ground: false,
     peekViews: [['hero', 38, 30], ['front', 0, 14], ['back-left', 215, 28], ['top', 0, 89]],
     build: stadium,

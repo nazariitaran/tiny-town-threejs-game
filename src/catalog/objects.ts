@@ -61,8 +61,8 @@ export interface ObjectDef {
 export const pickableVariants = (def: ObjectDef): number => (def.variantWeights ? 1 : def.variants);
 
 const OPEN_GROUND: readonly GroundKind[] = ['field', 'grass', 'meadow'];
-const PAVED_OK: readonly GroundKind[] = [...OPEN_GROUND, 'pavement'];
-const PROP_GROUND: readonly GroundKind[] = [...OPEN_GROUND, 'pavement', 'walkway'];
+const PAVED_OK: readonly GroundKind[] = [...OPEN_GROUND, 'pavement', 'pavement-slabs'];
+const PROP_GROUND: readonly GroundKind[] = [...PAVED_OK, 'walkway'];
 const ANY_GROUND: readonly GroundKind[] = [...PROP_GROUND, 'road'];
 const POND: readonly GroundKind[] = ['pond'];
 

@@ -55,6 +55,7 @@ export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
   'parking-large': M('parking-large'),
   'parking-medium': M('parking-medium'),
   'parking-small': M('parking-small'),
+  'pavement-slabs-tile': M('pavement-slabs-tile'),
   'pavement-tile': M('pavement-tile'),
   pine: M('pine', 0.9, { sway: true }),
   planter: M('planter'),
@@ -118,6 +119,7 @@ export const TOWN_MODELS: Readonly<Record<ModelId, ModelSpec>> = {
   roundabout: M('roundabout'),
   'roundabout-corner': M('roundabout-corner'),
   'roundabout-corner-grass': M('roundabout-corner-grass'),
+  'roundabout-corner-slabs': M('roundabout-corner-slabs'),
   'roundabout-island-grass': M('roundabout-island-grass'),
   slide: M('slide'),
   stadium: M('stadium', 1, { glow: 'floodlight' }),
@@ -149,6 +151,7 @@ export const TOWN_ROAD_EXTRAS: Readonly<Record<RoadExtra, ModelSpec>> = {
   'armEnd': M('roundabout-arm-end'),
   'bendGrass': M('road-corner-grass'),
   'bendPaved': M('road-corner-footway'),
+  'bendSlabs': M('road-corner-slabs'),
 };
 
 export const TOWN_HEN: ModelSpec = M('duck-hen');

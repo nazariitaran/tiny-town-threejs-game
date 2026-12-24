@@ -59,7 +59,8 @@ model, it is right. If it looks like a toy or an icon, it is wrong.
 | Mature tree | 1.3-1.8 |
 
 Footprints are fixed by the game (your brief lists them). True scale makes most buildings lower than
-today's and v1's: that is intended. Use the freed space on the lot for real garden, yard and paving.
+today's and v1's: that is intended. Use the freed space on the lot for real garden and yard.
+Don't pave the front: the player lays tarmac or slabs there, so stand its props straight on the ground.
 
 ## Hard rules (the game depends on them)
 

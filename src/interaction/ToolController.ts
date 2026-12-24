@@ -11,9 +11,9 @@
  */
 import * as THREE from 'three';
 import { EDGE_MODELS, GROUND_MODELS, ZEBRA_PIECE_MODELS } from '../catalog/models';
-import { footprintOf, objectDef, pickableVariants, placedFootprint, type ObjectDef } from '../catalog/objects';
+import { footprintOf, objectDef, placedFootprint } from '../catalog/objects';
 import { pickWeighted } from '../utils/random';
-import { actionForTool, RETIRED_TOOLS, toolDef, type DragMode, type ToolId } from '../catalog/tools';
+import { actionForTool, groundOfTool, pickableStyles, RETIRED_TOOLS, toolDef, type DragMode, type ToolId } from '../catalog/tools';
 import type { DebugTools } from '../debug/DebugTools';
 import {
   CELL_SIZE,
@@ -35,6 +35,7 @@ import {
   edgeInBounds,
   edgeKey,
   footprintCells,
+  isPavement,
   NEIGHBOURS,
   nextRotation,
   ROAD_BLOCK,
@@ -127,7 +128,7 @@ export class ToolController {
   private rightPress: { pointerId: number; clientX: number; clientY: number } | null = null;
   private rotation: Rotation = 0;
   /** Each multi-model object tool's chosen model this session (unset → model 0). */
-  private readonly variantChoices = new Map<ObjectKind, number>();
+  private readonly variantChoices = new Map<ToolId, number>();
   /** The model the active tool's ghost shows and its placements build (0 for one-model tools). */
   private chosenVariant = 0;
   private enabled = false;
@@ -230,10 +231,10 @@ export class ToolController {
     return carry ? { id: carry.id, kind: carry.kind, rotation: carry.rotation } : null;
   }
 
-  /** Diagnostics `variant`; null unless the active tool has several models. */
+  /** Diagnostics `variant`; null unless the active tool has several styles. */
   get variant(): VariantInfo | null {
-    const def = this.variantDef();
-    return def ? { choice: this.chosenVariant, count: def.variants } : null;
+    const count = this.styleCount();
+    return count > 1 ? { choice: this.chosenVariant, count } : null;
   }
 
   /** Diagnostics `hover`; null off-plot. */
@@ -265,7 +266,7 @@ export class ToolController {
     this.toolId = this.toolId === toolId ? null : toolId;
     this.justPlaced.clear();
     this.cameraController.setToolActive(this.toolId !== null);
-    this.chosenVariant = this.choiceFor(this.variantDef());
+    this.chosenVariant = (this.toolId && this.variantChoices.get(this.toolId)) || 0;
     this.rollWeightedVariant();
     this.hoverDirty = true;
     this.emitToolChanged();
@@ -277,11 +278,11 @@ export class ToolController {
     if (weights) this.chosenVariant = pickWeighted(this.rng, weights);
   }
 
-  /** Build model `choice` with the active tool from now on. */
+  /** Build style `choice` with the active tool from now on. */
   selectVariant(choice: number): void {
-    const def = this.variantDef();
-    if (!def || !Number.isInteger(choice) || choice < 0 || choice >= def.variants || choice === this.chosenVariant) return;
-    this.variantChoices.set(def.kind, choice);
+    const count = this.styleCount();
+    if (!this.toolId || count <= 1 || !Number.isInteger(choice) || choice < 0 || choice >= count || choice === this.chosenVariant) return;
+    this.variantChoices.set(this.toolId, choice);
     this.chosenVariant = choice;
     this.hoverDirty = true;
     this.emitToolChanged();
@@ -289,25 +290,17 @@ export class ToolController {
 
   /** V / Shift+V: style 1 → … → style n → style 1 (and back). */
   cycleVariant(direction: 1 | -1): void {
-    const def = this.variantDef();
-    if (def) this.selectVariant((this.chosenVariant + direction + def.variants) % def.variants);
+    const count = this.styleCount();
+    if (count > 1) this.selectVariant((this.chosenVariant + direction + count) % count);
   }
 
-  /** The active tool's object definition when it has more than one model, else null. */
-  private variantDef(): ObjectDef | null {
-    if (!this.toolId || toolDef(this.toolId).layer !== 'object') return null;
-    const def = objectDef(this.toolId as ObjectKind);
-    return pickableVariants(def) > 1 ? def : null;
-  }
-
-  private choiceFor(def: ObjectDef | null): number {
-    return def ? (this.variantChoices.get(def.kind) ?? 0) : 0;
+  /** Styles the player can pick between with the active tool. */
+  private styleCount(): number {
+    return this.toolId ? pickableStyles(this.toolId) : 1;
   }
 
   private emitToolChanged(): void {
-    const def = this.variantDef();
-    const variant = def ? { choice: this.chosenVariant, count: def.variants } : null;
-    this.bus.emit('tool:changed', { toolId: this.toolId, rotation: this.rotation, variant });
+    this.bus.emit('tool:changed', { toolId: this.toolId, rotation: this.rotation, variant: this.variant });
   }
 
   /** direction 1 = clockwise from above. Rotation values count CCW quarter turns, hence the minus. */
@@ -908,7 +901,7 @@ export class ToolController {
     const ghostState: GhostState = !valid ? 'invalid' : preview.ok ? 'valid' : 'neutral';
 
     if (def.layer === 'ground') {
-      const kind = toolId as Exclude<GroundKind, 'field'>;
+      const kind = groundOfTool(toolId, this.chosenVariant);
       // Road paints (and repaints of a road) change the whole 2 × 2 block: the ghost covers it.
       const block = kind === 'road' || state.getGround(cell) === 'road';
       const world = block ? roadBlockCentreWorld(cell) : cellToWorld(cell);
@@ -1010,7 +1003,7 @@ export class ToolController {
       let mask = 0;
       NEIGHBOURS.forEach((offset, i) => {
         const ground = state.getGround({ x: cell.x + offset.x, z: cell.z + offset.z });
-        if (ground === 'walkway' || ground === 'pavement') mask |= 1 << i;
+        if (ground === 'walkway' || isPavement(ground)) mask |= 1 << i;
       });
       const arms = mask === 0 ? 0b0101 : mask; // a lone walkway reads as a short north–south path
       // The hub piece (the walkway width, half a cell) at the centre, plus one more hub per connected
@@ -1041,7 +1034,9 @@ export class ToolController {
   private groundFill(kind: Exclude<GroundKind, 'field'>): string | undefined {
     if (kind === 'road') return undefined;
     const visual = GROUND_MODELS[kind];
-    return visual.type === 'flat' ? this.flatColour(kind, visual.color) : (this.library.look.ground?.pavement ?? PAVEMENT_FILL);
+    if (visual.type === 'flat') return this.flatColour(kind, visual.color);
+    const colours = this.library.look.ground;
+    return (kind === 'pavement-slabs' ? colours?.slabs : colours?.pavement) ?? PAVEMENT_FILL;
   }
 
   private nearestEdge(point: GridPoint): Edge {

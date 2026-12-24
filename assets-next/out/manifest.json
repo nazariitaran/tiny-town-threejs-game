@@ -3260,10 +3260,10 @@
    "notes": "A two-storey red-brick corner shop with a flat above under a slate hip roof: a green painted timber shop front on both street sides (pilasters, stallriser, recessed doorway, fascia lettering), a striped canvas awning over crates of produce, a hanging apple sign, papers and a headline board outside, the flat's red door and a wall post box on the side street, a painted advertisement on the blind wall, bins and a condenser in the yard behind.",
    "source": "models/shops/corner-shop.js",
    "stats": {
-    "tris": 4376,
-    "culled": 1326,
-    "source": 4554,
-    "overlaps": 69,
+    "tris": 4343,
+    "culled": 1315,
+    "source": 4536,
+    "overlaps": 67,
     "materials": [
      "brick",
      "brickDark",
@@ -3271,7 +3271,6 @@
      "fabric",
      "leafcard",
      "leaves",
-     "paving",
      "planks",
      "plaster",
      "pooltile",
@@ -3282,9 +3281,9 @@
    "fits": true,
    "ground": true,
    "size": [
-    1.44,
+    1.292,
     1.28,
-    1.44
+    1.318
    ],
    "renders": {
     "hero": "renders/corner-shop/hero.png",
@@ -3297,13 +3296,13 @@
     "wire": "renders/corner-shop/wire.png"
    },
    "exported": {
-    "triangles": 4376,
+    "triangles": 4343,
     "degenerate": 0
    },
    "glb": "out/corner-shop.glb",
-   "triangles": 4376,
-   "vertices": 7451,
-   "bytes": 309236,
+   "triangles": 4343,
+   "vertices": 7390,
+   "bytes": 305668,
    "materials": [
     "brick",
     "brickDark",
@@ -3311,7 +3310,6 @@
     "fabric",
     "leafcard",
     "leaves",
-    "paving",
     "planks",
     "plaster",
     "pooltile",
@@ -3319,14 +3317,14 @@
     "tt-palette"
    ],
    "min": [
-    -0.72,
+    -0.665,
     0,
     -0.72
    ],
    "max": [
-    0.72,
+    0.627,
     1.28,
-    0.72
+    0.5976
    ],
    "current": [
     {
@@ -3362,17 +3360,16 @@
    "notes": "A small flat-roofed bakery kiosk: white render over a pink tiled dado, a pink parapet band with DONUTS in raised letters, a glazed serving hatch with a steel counter under a striped canvas awning, a glazed door and a wall menu. Its landmark is a glossy fibreglass iced doughnut with sprinkles in a steel cradle on the roof. A table for two under a parasol, planters and a board out front; the oven flue, gas cylinders, bread trays and a bin behind.",
    "source": "models/shops/donut-shop.js",
    "stats": {
-    "tris": 3924,
-    "culled": 991,
-    "source": 4510,
-    "overlaps": 30,
+    "tris": 3920,
+    "culled": 987,
+    "source": 4498,
+    "overlaps": 29,
     "materials": [
      "asphalt",
      "concrete",
      "fabric",
      "leafcard",
      "leaves",
-     "paving",
      "planks",
      "plaster",
      "pooltile",
@@ -3383,9 +3380,9 @@
    "fits": true,
    "ground": true,
    "size": [
-    1.36,
+    1.155,
     0.767,
-    1.41
+    1.332
    ],
    "renders": {
     "hero": "renders/donut-shop/hero.png",
@@ -3398,20 +3395,19 @@
     "wire": "renders/donut-shop/wire.png"
    },
    "exported": {
-    "triangles": 3924,
+    "triangles": 3920,
     "degenerate": 0
    },
    "glb": "out/donut-shop.glb",
-   "triangles": 3924,
-   "vertices": 5800,
-   "bytes": 245936,
+   "triangles": 3920,
+   "vertices": 5727,
+   "bytes": 242124,
    "materials": [
     "asphalt",
     "concrete",
     "fabric",
     "leafcard",
     "leaves",
-    "paving",
     "planks",
     "plaster",
     "pooltile",
@@ -3419,14 +3415,14 @@
     "tt-palette"
    ],
    "min": [
-    -0.68,
+    -0.65,
     0,
     -0.69
    ],
    "max": [
-    0.68,
+    0.5047,
     0.7668,
-    0.72
+    0.642
    ],
    "current": [
     {
@@ -3462,9 +3458,9 @@
    "notes": "A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind.",
    "source": "models/shops/supermarket.js",
    "stats": {
-    "tris": 5011,
-    "culled": 1345,
-    "source": 5283,
+    "tris": 5023,
+    "culled": 1343,
+    "source": 5281,
     "overlaps": 77,
     "materials": [
      "asphalt",
@@ -3473,7 +3469,6 @@
      "leafcard",
      "leaves",
      "metal",
-     "paving",
      "planks",
      "seam",
      "soil",
@@ -3483,9 +3478,9 @@
    "fits": true,
    "ground": true,
    "size": [
-    2.44,
+    2.395,
     0.669,
-    1.94
+    1.878
    ],
    "renders": {
     "hero": "renders/supermarket/hero.png",
@@ -3498,13 +3493,13 @@
     "wire": "renders/supermarket/wire.png"
    },
    "exported": {
-    "triangles": 5011,
+    "triangles": 5023,
     "degenerate": 0
    },
    "glb": "out/supermarket.glb",
-   "triangles": 5011,
-   "vertices": 7315,
-   "bytes": 307024,
+   "triangles": 5023,
+   "vertices": 7190,
+   "bytes": 301424,
    "materials": [
     "asphalt",
     "brick",
@@ -3512,21 +3507,20 @@
     "leafcard",
     "leaves",
     "metal",
-    "paving",
     "planks",
     "seam",
     "soil",
     "tt-palette"
    ],
    "min": [
-    -1.22,
+    -1.175,
     0,
     -0.97
    ],
    "max": [
     1.22,
     0.669,
-    0.97
+    0.9079
    ],
    "current": [
     {
@@ -3559,13 +3553,13 @@
     4
    ],
    "order": 40,
-   "notes": "A 1950s roadside diner: a dining car with rounded glazed street corners, a band of windows between chrome trims over fluted steel, cream enamel with red speed stripes above and BURGERS in red channel letters on the roof; a glazed vestibule, a patio with tables under parasols, and a glossy fibreglass burger on a pole over an arrow board as its landmark. A rendered kitchen block behind with a take-away hatch on the drive-through lane, an extract riser, gas cylinders, bins and crates in the yard.",
+   "notes": "A 1950s roadside diner: a dining car with rounded glazed street corners, a band of windows between chrome trims over fluted steel, cream enamel with red speed stripes above and BURGERS in red channel letters on the roof; a glazed vestibule, tables under parasols between planters, and a glossy fibreglass burger on a pole over an arrow board as its landmark. A rendered kitchen block behind with a take-away hatch on the drive-through lane, an extract riser, gas cylinders, bins and crates in the yard.",
    "source": "models/shops/burger-restaurant.js",
    "stats": {
-    "tris": 5072,
-    "culled": 1054,
-    "source": 5331,
-    "overlaps": 39,
+    "tris": 5016,
+    "culled": 1033,
+    "source": 5321,
+    "overlaps": 38,
     "materials": [
      "asphalt",
      "concrete",
@@ -3573,7 +3567,6 @@
      "leafcard",
      "leaves",
      "metal",
-     "paving",
      "plaster",
      "seam",
      "soil",
@@ -3583,7 +3576,7 @@
    "fits": true,
    "ground": true,
    "size": [
-    1.94,
+    1.939,
     0.854,
     1.94
    ],
@@ -3598,13 +3591,13 @@
     "wire": "renders/burger-restaurant/wire.png"
    },
    "exported": {
-    "triangles": 5072,
+    "triangles": 5016,
     "degenerate": 0
    },
    "glb": "out/burger-restaurant.glb",
-   "triangles": 5072,
-   "vertices": 7577,
-   "bytes": 316852,
+   "triangles": 5016,
+   "vertices": 7389,
+   "bytes": 308580,
    "materials": [
     "asphalt",
     "concrete",
@@ -3612,14 +3605,13 @@
     "leafcard",
     "leaves",
     "metal",
-    "paving",
     "plaster",
     "seam",
     "soil",
     "tt-palette"
    ],
    "min": [
-    -0.97,
+    -0.9688,
     -0.0056,
     -0.97
    ],
@@ -3659,7 +3651,7 @@
     4
    ],
    "order": 10,
-   "notes": "A small parish church at true scale (the tower is 10 m to the parapet, 15 m to the cross): rubble walls with dressed-stone plinths, strings, reveals and gable copings under steep slate roofs; a west tower over the boarded door with diagonal buttresses, a clock on two faces, louvred belfry openings, battlements and a short lead spike; a nave with buttresses between two-light traceried windows cut into the wall (dark glass with coloured panels, so it stays dark at night), a lower chancel with a three-light east window, a lean-to vestry with a stove chimney, an open timber porch with a lantern. In the churchyard: a flagged path between gate piers, a low wall, a noticeboard, a bench, gravestones, a chest tomb and a yew.",
+   "notes": "A small parish church at true scale (the tower is 10 m to the parapet, 15 m to the cross): rubble walls with dressed-stone plinths, strings, reveals and gable copings under steep slate roofs; a west tower over the boarded door with diagonal buttresses, a clock on two faces, louvred belfry openings, battlements and a short lead spike; a nave with buttresses between two-light traceried windows cut into the wall (dark glass with coloured panels, so it stays dark at night), a lower chancel with a three-light east window, a lean-to vestry with a stove chimney, an open timber porch with a lantern. In the churchyard: a low wall with gate piers, a noticeboard, a bench, gravestones, a chest tomb and a yew.",
    "peekViews": [
     [
      "hero",
@@ -3684,16 +3676,15 @@
    ],
    "source": "models/civic/church.js",
    "stats": {
-    "tris": 4571,
-    "culled": 1278,
-    "source": 4594,
-    "overlaps": 86,
+    "tris": 4561,
+    "culled": 1270,
+    "source": 4582,
+    "overlaps": 84,
     "materials": [
      "bark",
      "concrete",
      "leafcard",
      "leaves",
-     "paving",
      "planks",
      "seam",
      "slate",
@@ -3706,7 +3697,7 @@
    "size": [
     1.444,
     1.863,
-    1.898
+    1.896
    ],
    "renders": {
     "hero": "renders/church/hero.png",
@@ -3719,19 +3710,18 @@
     "wire": "renders/church/wire.png"
    },
    "exported": {
-    "triangles": 4571,
+    "triangles": 4561,
     "degenerate": 0
    },
    "glb": "out/church.glb",
-   "triangles": 4571,
-   "vertices": 7277,
-   "bytes": 301852,
+   "triangles": 4561,
+   "vertices": 7256,
+   "bytes": 299852,
    "materials": [
     "bark",
     "concrete",
     "leafcard",
     "leaves",
-    "paving",
     "planks",
     "seam",
     "slate",
@@ -3746,7 +3736,7 @@
    "max": [
     0.7494,
     1.855,
-    0.97
+    0.968
    ],
    "current": [
     {
@@ -3804,10 +3794,10 @@
    ],
    "source": "models/civic/cinema.js",
    "stats": {
-    "tris": 5329,
-    "culled": 2506,
-    "source": 4978,
-    "overlaps": 134,
+    "tris": 5297,
+    "culled": 2478,
+    "source": 4974,
+    "overlaps": 132,
     "materials": [
      "asphalt",
      "brick",
@@ -3815,7 +3805,6 @@
      "leafcard",
      "leaves",
      "metal",
-     "paving",
      "plaster",
      "soil",
      "tt-palette"
@@ -3839,13 +3828,13 @@
     "wire": "renders/cinema/wire.png"
    },
    "exported": {
-    "triangles": 5329,
+    "triangles": 5297,
     "degenerate": 0
    },
    "glb": "out/cinema.glb",
-   "triangles": 5329,
-   "vertices": 7955,
-   "bytes": 330788,
+   "triangles": 5297,
+   "vertices": 7910,
+   "bytes": 327800,
    "materials": [
     "asphalt",
     "brick",
@@ -3853,7 +3842,6 @@
     "leafcard",
     "leaves",
     "metal",
-    "paving",
     "plaster",
     "soil",
     "tt-palette"
@@ -3899,7 +3887,7 @@
     11
    ],
    "order": 30,
-   "notes": "A football ground on a paved slab that fills its lot (top at 0.02, a concrete kerb round the edge): an eight-sided bowl of two tiers in stepped concrete, rows of red seats with a white band, aisles, vomitory doorways onto the mid walkway and a rail on the upper tier, round a pitch in two tints of mown grass with every marking cut into the surface (centre circle and spot, penalty and six-yard boxes, penalty spots and arcs, corner arcs), goals with nets, corner flags, dugouts, the players' tunnel, advertising boards and a terracotta perimeter track with a lane line. The main stand at the back has glazed boxes between the tiers, a clad rear wall with a press-room window strip, and a deep standing-seam roof hung from nine steel cantilever trusses, with a camera gantry under it. Outside: a brick base with concrete columns, seam cladding, a window band and a red rim; exit gates under canopies on three sides, stair cores on the corners, and on the street side (-y) the brick club building with eight turnstiles, glazed doors under a canopy, office windows, STADIUM lettered on a red fascia and three flags; a snack kiosk, the club statue, benches and trees in planters. A scoreboard stands on the west rim (digits in screenAmber, used nowhere else). Four tubular floodlight masts, one per corner, each with ONE bank of fifteen lamps in the floodlight swatch (used nowhere else) tilted at the pitch.",
+   "notes": "A football ground on a tarmac slab that fills its lot (top at 0.02, a concrete kerb round the edge): an eight-sided bowl of two tiers in stepped concrete, rows of red seats with a white band, aisles, vomitory doorways onto the mid walkway and a rail on the upper tier, round a pitch in two tints of mown grass with every marking cut into the surface (centre circle and spot, penalty and six-yard boxes, penalty spots and arcs, corner arcs), goals with nets, corner flags, dugouts, the players' tunnel, advertising boards and a terracotta perimeter track with a lane line. The main stand at the back has glazed boxes between the tiers, a clad rear wall with a press-room window strip, and a deep standing-seam roof hung from nine steel cantilever trusses, with a camera gantry under it. Outside: a brick base with concrete columns, seam cladding, a window band and a red rim; exit gates under canopies on three sides, stair cores on the corners, and on the street side (-y) the brick club building with eight turnstiles, glazed doors under a canopy, office windows, STADIUM lettered on a red fascia and three flags; a snack kiosk, the club statue, benches and trees in planters. A scoreboard stands on the west rim (digits in screenAmber, used nowhere else). Four tubular floodlight masts, one per corner, each with ONE bank of fifteen lamps in the floodlight swatch (used nowhere else) tilted at the pitch.",
    "peekViews": [
     [
      "hero",
@@ -3938,11 +3926,11 @@
      "leafcard",
      "leaves",
      "metal",
-     "paving",
      "planks",
      "seam",
      "siding",
      "soil",
+     "tarmac",
      "tt-palette"
     ]
    },
@@ -3981,11 +3969,11 @@
     "leafcard",
     "leaves",
     "metal",
-    "paving",
     "planks",
     "seam",
     "siding",
     "soil",
+    "tarmac",
     "tt-palette"
    ],
    "min": [
@@ -4282,6 +4270,64 @@
    "bytes": 2060,
    "materials": [
     "tarmac"
+   ],
+   "min": [
+    -0.5,
+    0.02,
+    -0.5
+   ],
+   "max": [
+    0.5,
+    0.02,
+    0.5
+   ],
+   "current": []
+  },
+  {
+   "id": "road-corner-slabs",
+   "title": "Road: corner fill, slabs",
+   "category": "roads",
+   "replaces": [],
+   "footprint": null,
+   "order": 11.3,
+   "notes": "The same corner in stone slabs, for a bend with slab pavement along its outside.",
+   "source": "models/roads/tiles.js",
+   "stats": {
+    "tris": 10,
+    "culled": 0,
+    "source": 10,
+    "overlaps": 0,
+    "materials": [
+     "paving"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    1,
+    0,
+    1
+   ],
+   "renders": {
+    "hero": "renders/road-corner-slabs/hero.png",
+    "front": "renders/road-corner-slabs/front.png",
+    "right": "renders/road-corner-slabs/right.png",
+    "back": "renders/road-corner-slabs/back.png",
+    "left": "renders/road-corner-slabs/left.png",
+    "top": "renders/road-corner-slabs/top.png",
+    "low": "renders/road-corner-slabs/low.png",
+    "wire": "renders/road-corner-slabs/wire.png"
+   },
+   "exported": {
+    "triangles": 10,
+    "degenerate": 0
+   },
+   "glb": "out/road-corner-slabs.glb",
+   "triangles": 10,
+   "vertices": 12,
+   "bytes": 2056,
+   "materials": [
+    "paving"
    ],
    "min": [
     -0.5,
@@ -5019,6 +5065,71 @@
    ]
   },
   {
+   "id": "pavement-slabs-tile",
+   "title": "Pavement tile: slabs",
+   "category": "roads",
+   "replaces": [
+    "pavement-slabs-tile"
+   ],
+   "footprint": null,
+   "order": 31,
+   "notes": "One 0.5 cell of pavement in stone slabs, one repeat of their bond, at the same level as the tarmac: the joints are in the texture alone.",
+   "source": "models/roads/paths.js",
+   "stats": {
+    "tris": 10,
+    "culled": 0,
+    "source": 10,
+    "overlaps": 0,
+    "materials": [
+     "paving"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    0.5,
+    0.02,
+    0.5
+   ],
+   "renders": {
+    "hero": "renders/pavement-slabs-tile/hero.png",
+    "front": "renders/pavement-slabs-tile/front.png",
+    "right": "renders/pavement-slabs-tile/right.png",
+    "back": "renders/pavement-slabs-tile/back.png",
+    "left": "renders/pavement-slabs-tile/left.png",
+    "top": "renders/pavement-slabs-tile/top.png",
+    "low": "renders/pavement-slabs-tile/low.png",
+    "wire": "renders/pavement-slabs-tile/wire.png"
+   },
+   "exported": {
+    "triangles": 10,
+    "degenerate": 0
+   },
+   "glb": "out/pavement-slabs-tile.glb",
+   "triangles": 10,
+   "vertices": 20,
+   "bytes": 2332,
+   "materials": [
+    "paving"
+   ],
+   "min": [
+    -0.25,
+    0,
+    -0.25
+   ],
+   "max": [
+    0.25,
+    0.02,
+    0.25
+   ],
+   "current": [
+    {
+     "id": "pavement-slabs-tile",
+     "missing": true
+    }
+   ]
+  },
+  {
    "id": "roundabout",
    "title": "Roundabout",
    "category": "roads",
@@ -5320,6 +5431,71 @@
      "bytes": 1928,
      "meshes": 1,
      "materials": 1
+    }
+   ]
+  },
+  {
+   "id": "roundabout-corner-slabs",
+   "title": "Roundabout: corner pavement, slabs",
+   "category": "roads",
+   "replaces": [
+    "roundabout-corner-slabs"
+   ],
+   "footprint": null,
+   "order": 42.5,
+   "notes": "The same wedge in stone slabs.",
+   "source": "models/roads/roundabout.js",
+   "stats": {
+    "tris": 46,
+    "culled": 0,
+    "source": 46,
+    "overlaps": 0,
+    "materials": [
+     "paving"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    1,
+    0.02,
+    1
+   ],
+   "renders": {
+    "hero": "renders/roundabout-corner-slabs/hero.png",
+    "front": "renders/roundabout-corner-slabs/front.png",
+    "right": "renders/roundabout-corner-slabs/right.png",
+    "back": "renders/roundabout-corner-slabs/back.png",
+    "left": "renders/roundabout-corner-slabs/left.png",
+    "top": "renders/roundabout-corner-slabs/top.png",
+    "low": "renders/roundabout-corner-slabs/low.png",
+    "wire": "renders/roundabout-corner-slabs/wire.png"
+   },
+   "exported": {
+    "triangles": 46,
+    "degenerate": 0
+   },
+   "glb": "out/roundabout-corner-slabs.glb",
+   "triangles": 46,
+   "vertices": 76,
+   "bytes": 4576,
+   "materials": [
+    "paving"
+   ],
+   "min": [
+    -0.5,
+    0,
+    -0.5
+   ],
+   "max": [
+    0.5,
+    0.02,
+    0.5
+   ],
+   "current": [
+    {
+     "id": "roundabout-corner-slabs",
+     "missing": true
     }
    ]
   },

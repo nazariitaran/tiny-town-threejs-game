@@ -289,22 +289,23 @@ function cinema() {
   m.box(2 * BAY - 0.02, FB - CY - 0.006, 0.01, { ...FELT, at: [0, (CY + FB) / 2 + 0.007, CEN - PAR - 0.005] });
   auditorium(m);
 
-  // Forecourt: paving to the lot edge, two terrazzo steps, the carpet, planters and rope stanchions.
-  m.box(1.9, CY + 0.97, 0.012, { c: 'paving', tint: '#cfc8b8', at: [0, (CY - 0.97) / 2, 0.018], uv: { scale: 0.5 } });
+  // Out front: two terrazzo steps, the carpet, planters and rope stanchions.
   m.box(1.0, 0.22, 0.02, { ...TERRAZZO, at: [0, CY - 0.04, 0.02] });
   m.box(0.86, 0.2, 0.02, { ...TERRAZZO, at: [0, CY + 0.01, 0.04] });
   const carpet = { c: 'carpetRed', tint: '#c9a3a3' };
   const cw = 0.2, C = (y0, y1, z) => m.quad([-cw, y0, z], [cw, y0, z], [cw, y1, z], [-cw, y1, z], carpet);
   const R = (y, z0, z1) => m.quad([-cw, y, z0], [cw, y, z0], [cw, y, z1], [-cw, y, z1], carpet);
-  C(-0.97, CY - 0.15 - 0.004, 0.034);
-  R(CY - 0.15 - 0.004, 0.034, 0.044);
+  // On the ground it is a thin mat with edges of its own.
+  const foot = CY - 0.15 - 0.004, MAT = 0.027;
+  m.box(2 * cw, foot + 0.97, MAT, { ...carpet, at: [0, (foot - 0.97) / 2, 0], open: 'b' });
+  R(foot, MAT, 0.044);
   C(CY - 0.15 - 0.004, CY - 0.09 - 0.004, 0.044);
   R(CY - 0.09 - 0.004, 0.044, 0.064);
   C(CY - 0.09 - 0.004, CY + 0.08, 0.064);
   for (const s of [-1, 1]) {
     const ys = [-0.93, -0.8];
-    for (const y of ys) m.lathe([[0.014, 0.03], [0.004, 0.04], [0.004, 0.118], [0.008, 0.126]], { c: 'brass', sides: 6, at: [s * 0.26, y, 0] });
-    m.pipe([[s * 0.26, ys[0], 0.116], [s * 0.26, ys[0] * 0.7 + ys[1] * 0.3, 0.1], [s * 0.26, ys[0] * 0.3 + ys[1] * 0.7, 0.1], [s * 0.26, ys[1], 0.116]], 0.004, { ...carpet, sides: 4 });
+    for (const y of ys) m.lathe([[0.014, 0.02], [0.004, 0.03], [0.004, 0.108], [0.008, 0.116]], { c: 'brass', sides: 6, at: [s * 0.26, y, 0] });
+    m.pipe([[s * 0.26, ys[0], 0.106], [s * 0.26, ys[0] * 0.7 + ys[1] * 0.3, 0.09], [s * 0.26, ys[0] * 0.3 + ys[1] * 0.7, 0.09], [s * 0.26, ys[1], 0.106]], 0.004, { ...carpet, sides: 4 });
     m.group({ at: [s * 1.1, FY - 0.07, 0] }, () => {
       m.box(0.34, 0.09, 0.075, { ...TERRAZZO, open: 'b', bevel: 0.006 });
       m.box(0.31, 0.06, 0.008, { c: 'soil', tint: '#7a5e48', at: [0, 0, 0.072] });

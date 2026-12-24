@@ -3,9 +3,9 @@
  * Icons are drawn by the real ModelLibrary + TownRenderer on a tiny fake town, so they match what the player places.
  */
 import * as THREE from 'three';
-import { footprintOf, OBJECTS, objectDef, pickableVariants, placedFootprint } from '../catalog/objects';
+import { footprintOf, OBJECTS, objectDef, placedFootprint } from '../catalog/objects';
 import { DEFAULT_LOOK, lookIcon, LOOKS, type LookId } from '../catalog/looks';
-import { TOOLS, variantIcon } from '../catalog/tools';
+import { groundOfTool, pickableStyles, TOOLS, variantIcon } from '../catalog/tools';
 import { CELL_SIZE, cellToWorld, footprintCentreWorld, PLOT_DEPTH, PLOT_WIDTH, ROAD_TILE_SIZE, roadBlockCentreWorld } from '../game/config';
 import type { GameBus } from '../game/events';
 import { cellKey, footprintCells, ROAD_BLOCK } from '../town/grid';
@@ -18,7 +18,7 @@ import { meadowScatterModel, meadowScatterOffset, TownRenderer } from './TownRen
 interface IconScene {
   ground?: Array<[number, number, GroundKind]>;
   object?: ObjectKind;
-  /** Model index, for the variant picker's chip icons; default 0. */
+  /** Model index, for the style picker's chip icons; default 0. */
   variant?: number;
   edge?: EdgeKind;
   /** Clip to the framed cell / road block, so roads and walkways run out of frame instead of capping. */
@@ -69,6 +69,7 @@ function sceneForTool(toolId: string, variant = 0): IconScene | null {
     case 'walkway':
       return { ground: line(toolId), clipToCentre: true };
     case 'pavement':
+      return { ground: [[C, C, groundOfTool(toolId, variant)]] };
     case 'grass':
     case 'pond':
       return { ground: [[C, C, toolId]] };
@@ -179,8 +180,7 @@ export async function renderToolIcons(size = 128, look: LookId = DEFAULT_LOOK, s
     if (!spec) continue;
     const zoom = (def.materials && CLOSE_UPS[tool.id]) || 1;
     jobs.push({ path: tool.icon, spec, zoom });
-    const models = spec.object ? pickableVariants(objectDef(spec.object)) : 1;
-    for (let n = 1; n < models; n++) jobs.push({ path: variantIcon(tool.id, n), spec: sceneForTool(tool.id, n)!, zoom });
+    for (let n = 1; n < pickableStyles(tool.id); n++) jobs.push({ path: variantIcon(tool.id, n), spec: sceneForTool(tool.id, n)!, zoom });
   }
   for (const { path, spec, zoom } of jobs) {
     const scene = new THREE.Scene();

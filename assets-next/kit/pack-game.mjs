@@ -44,7 +44,7 @@ const EXTRA = {
 /** The background ring's own, simpler trees, by the catalog model they stand in for. */
 const RING = { oak: 'oak-far', pine: 'pine-far' };
 /** Pieces that finish off a road tile by what lies beside it: see LookDef.roadExtras. */
-const ROAD_EXTRAS = { bendGrass: 'road-corner-grass', bendPaved: 'road-corner-footway', armEnd: 'roundabout-arm-end' };
+const ROAD_EXTRAS = { bendGrass: 'road-corner-grass', bendPaved: 'road-corner-footway', bendSlabs: 'road-corner-slabs', armEnd: 'roundabout-arm-end' };
 /** The female of the ducks, which the game picks itself: see LookDef.hen. */
 const HEN = 'duck-hen';
 /** The cinema's poster panels, left to right: each is a swatch nothing else on the model uses. */

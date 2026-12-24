@@ -12,7 +12,7 @@ import { ALTITUDE } from '../life/FlockSim';
 import { lookIcon, LOOKS, type LookDef } from './looks';
 import { EDGE_MODELS, GROUND_MODELS, MODELS, POND_LAWN_SHORE_MODELS, POND_ROOMY_OUTER_MODELS, POND_SHORE_MODELS, ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, type ModelId } from './models';
 import { footprintOf, heightScale, OBJECT_KINDS, OBJECTS, pickableVariants } from './objects';
-import { RETIRED_TOOLS, TOOL_CATEGORIES, TOOL_ICONS, TOOLS, toolsInCategory, variantIcon, type ToolLayer } from './tools';
+import { groundOfTool, pickableStyles, RETIRED_TOOLS, TOOL_CATEGORIES, TOOL_ICONS, TOOLS, toolsInCategory, variantIcon, type ToolId, type ToolLayer } from './tools';
 import type { GroundKind } from '../town/types';
 import { createGlbLoader, loadNormalised, PUBLIC_DIR, publicPath } from '../testing/gltfNode';
 
@@ -69,10 +69,7 @@ describe('catalog', () => {
   it('placing tools use their own tool-<id>.png icon (+ tool-<id>-v<n>.png per extra model), and the icons folder holds nothing else', () => {
     const placing = TOOLS.filter((tool) => tool.category !== 'mode');
     for (const tool of placing) expect(tool.icon, tool.id).toBe(`/assets/icons/tool-${tool.id}.png`);
-    const variantIcons = placing.flatMap((tool) => {
-      const def = tool.layer === 'object' ? OBJECTS[tool.id as keyof typeof OBJECTS] : null;
-      return def ? Array.from({ length: pickableVariants(def) - 1 }, (_, i) => `tool-${tool.id}-v${i + 1}.png`) : [];
-    });
+    const variantIcons = placing.flatMap((tool) => Array.from({ length: pickableStyles(tool.id) - 1 }, (_, i) => `tool-${tool.id}-v${i + 1}.png`));
     const files = fs.readdirSync(path.join(PUBLIC_DIR, 'assets/icons')).filter((f) => !f.startsWith('.')).sort();
     expect(files).toEqual([...placing.map((tool) => `tool-${tool.id}.png`), ...variantIcons].sort());
   });
@@ -88,11 +85,16 @@ describe('catalog', () => {
     expect(lookIcon(town, '/assets/ui/move.svg')).toBe('/assets/ui/move.svg');
   });
 
-  it('variant picker: model 0 is the tool icon, the others tool-<id>-v<n>.png', () => {
-    for (const tool of TOOLS.filter((t) => t.layer === 'object')) {
-      const def = OBJECTS[tool.id as keyof typeof OBJECTS];
+  it('the pavement tool lays tarmac first, then slabs; other ground tools lay one kind', () => {
+    const styles = (id: ToolId) => Array.from({ length: pickableStyles(id) }, (_, n) => groundOfTool(id, n));
+    expect(styles('pavement')).toEqual(['pavement', 'pavement-slabs']);
+    for (const tool of TOOLS.filter((t) => t.layer === 'ground' && t.id !== 'pavement')) expect(styles(tool.id)).toEqual([tool.id]);
+  });
+
+  it('style picker: style 0 is the tool icon, the others tool-<id>-v<n>.png', () => {
+    for (const tool of TOOLS.filter((t) => t.category !== 'mode')) {
       expect(variantIcon(tool.id, 0)).toBe(tool.icon);
-      for (let n = 1; n < pickableVariants(def); n++) expect(variantIcon(tool.id, n)).toBe(`/assets/icons/tool-${tool.id}-v${n}.png`);
+      for (let n = 1; n < pickableStyles(tool.id); n++) expect(variantIcon(tool.id, n)).toBe(`/assets/icons/tool-${tool.id}-v${n}.png`);
     }
   });
 
@@ -215,10 +217,13 @@ describe.each(ART_LOOKS)('models of the $id look', (look) => {
     for (const [piece, byLots] of Object.entries(ROAD_JOINT_MODELS)) {
       for (const id of Object.values(byLots)) expect(look.models[id].rotationOffset, id).toBe(look.models[ROAD_PIECE_MODELS[piece as keyof typeof ROAD_PIECE_MODELS]].rotationOffset);
     }
-    const pavement = drawn('pavement-tile');
-    expect(pavement.x).toBeCloseTo(CELL_SIZE, 2);
-    expect(pavement.z).toBeCloseTo(CELL_SIZE, 2);
-    expect(pavement.y).toBeCloseTo(0.02, 3);
+    for (const id of ['pavement-tile', 'pavement-slabs-tile'] as const) {
+      const pavement = drawn(id);
+      expect(pavement.x, id).toBeCloseTo(CELL_SIZE, 2);
+      expect(pavement.z, id).toBeCloseTo(CELL_SIZE, 2);
+      expect(drawnBox(look, id).max.y, id).toBeCloseTo(GROUND_Y, 4);
+    }
+    expect(drawnBox(look, 'roundabout-corner-slabs').max.y).toBeCloseTo(GROUND_Y, 4);
   });
 
   it('edge models are one cell long along X and thin along Z', () => {

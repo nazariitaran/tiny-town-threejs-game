@@ -1,7 +1,7 @@
 import { Mesh } from 'kit/mesh.js';
 import { wall, win, door, downpipe, text } from 'kit/real.js';
 import { leafMass } from 'kit/flora.js';
-import { glazing, glassDoor, parapetRoof, canvasAwning, wheelieBin, condenser, roofVent, bistroTable, chair, parasol, planter, wallBox, roundWalls, roundCap, GLASS, GLASS_SHOP, GALV } from 'models/shops/_lib.js';
+import { glazing, glassDoor, parapetRoof, canvasAwning, wheelieBin, condenser, roofVent, bistroTable, chair, parasol, planter, wallBox, roundWalls, roundCap, GLASS, GLASS_SHOP, GALV, GROUND } from 'models/shops/_lib.js';
 
 const TAU = Math.PI * 2;
 const CREAM = { c: 'metal', tint: '#eee3c6' };
@@ -65,8 +65,7 @@ function burgerBar() {
   const SILL = 0.118, HEAD = 0.275, TOP = 0.4, YARD = 0.026;
   const hole = (x, z, w, h) => ({ x, z, w, h });
 
-  // The patio and the path to the door, the drive-through lane and the kitchen yard.
-  m.box(1.33, 0.95, 0.03, { c: 'paving', tint: '#d3ccbd', at: [-0.305, -0.495, 0], open: 'b' });
+  // The drive-through lane and the kitchen yard.
   // The yard, the planted bed and the lane run 0.004 into the kerb; two strips of concrete, level with the car's
   // and the kitchen's bases, close the slit between those and the kerb.
   m.box(0.374, 1.94, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [0.783, 0, 0], open: 'b' });
@@ -200,26 +199,26 @@ function burgerBar() {
   m.cyl(0.03, 0.022, { c: 'metalBlue', sides: 12, at: [-0.7, 0.66, YARD + 0.078], capBottom: false });
   for (let k = 0; k < 3; k++) m.box(0.055, 0.04, 0.03, { c: k === 1 ? 'playYellow' : 'playRed', at: [-0.6, 0.74, YARD + k * 0.032], rz: k * 5 - 4 });
 
-  // The patio: three tables, two under parasols, planters along its edge and a litter bin.
+  // Out front: three tables, two under parasols, planters along the edge and a litter bin.
   const sets = [[-0.7, -0.4, 3, 20, true], [-0.52, -0.78, 3, 80, true], [0.13, -0.56, 2, 0, false]];
   sets.forEach(([x, y, n, a0, shade], k) => {
-    bistroTable(m, { at: [x, y, 0.03], top: 'metalWhite', leg: 'chrome', r: 0.046 });
+    bistroTable(m, { at: [x, y, GROUND], top: 'metalWhite', leg: 'chrome', r: 0.046 });
     for (let i = 0; i < n; i++) {
       const a = ((a0 + (i * 360) / n) * Math.PI) / 180;
-      chair(m, { at: [x + 0.085 * Math.cos(a), y + 0.085 * Math.sin(a), 0.03], rz: a0 + (i * 360) / n - 90, c: 'shopEnamelRed', leg: 'chrome' });
+      chair(m, { at: [x + 0.085 * Math.cos(a), y + 0.085 * Math.sin(a), GROUND], rz: a0 + (i * 360) / n - 90, c: 'shopEnamelRed', leg: 'chrome' });
     }
-    if (shade) parasol(m, { at: [x, y, 0.03], r: 0.17, h: 0.3, tints: ['#b8433a', '#efe6d2'], pole: 'metalLight', phase: k * 0.3, from: 0.088 });
-    m.cyl(0.006, 0.014, { c: 'shopEnamelRed', sides: 6, at: [x + 0.014, y - 0.01, 0.122] });
+    if (shade) parasol(m, { at: [x, y, GROUND], r: 0.17, h: 0.3, tints: ['#b8433a', '#efe6d2'], pole: 'metalLight', phase: k * 0.3, from: 0.088 });
+    m.cyl(0.006, 0.014, { c: 'shopEnamelRed', sides: 6, at: [x + 0.014, y - 0.01, GROUND + 0.092] });
   });
   const tub = { c: 'metal', tint: '#eee3c6' };
-  planter(m, { at: [-0.9, -0.3, 0.03], rz: 90, w: 0.22, d: 0.06, body: tub, plants: [{ cell: 0, r: 0.042 }, { cell: 3, r: 0.04 }], seed: 2 });
-  planter(m, { at: [-0.9, -0.7, 0.03], rz: 90, w: 0.22, d: 0.06, body: tub, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.042 }], seed: 5 });
-  planter(m, { at: [-0.37, -0.9, 0.03], w: 0.22, d: 0.06, body: tub, plants: [{ cell: 0, r: 0.042 }, { cell: 3, r: 0.04 }], seed: 8 });
-  planter(m, { at: [0.17, -0.9, 0.03], w: 0.22, d: 0.06, body: tub, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.042 }], seed: 11 });
-  m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [0.16, -0.12, 0.03] });
-  m.cyl(0.029, 0.008, { c: 'chrome', sides: 10, at: [0.16, -0.12, 0.115] });
+  planter(m, { at: [-0.9, -0.3, GROUND], rz: 90, w: 0.22, d: 0.06, body: tub, plants: [{ cell: 0, r: 0.042 }, { cell: 3, r: 0.04 }], seed: 2 });
+  planter(m, { at: [-0.9, -0.7, GROUND], rz: 90, w: 0.22, d: 0.06, body: tub, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.042 }], seed: 5 });
+  planter(m, { at: [-0.37, -0.9, GROUND], w: 0.22, d: 0.06, body: tub, plants: [{ cell: 0, r: 0.042 }, { cell: 3, r: 0.04 }], seed: 8 });
+  planter(m, { at: [0.17, -0.9, GROUND], w: 0.22, d: 0.06, body: tub, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.042 }], seed: 11 });
+  m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [0.16, -0.12, GROUND] });
+  m.cyl(0.029, 0.008, { c: 'chrome', sides: 10, at: [0.16, -0.12, GROUND + 0.085] });
 
-  // The sign in a planted bed between the patio and the lane.
+  // The sign in a planted bed beside the lane.
   m.box(0.208, 0.5, 0.034, { c: 'soil', tint: '#7a5f4a', at: [0.46, -0.7, 0], open: 'b' });
   poleSign(m, { at: [0.465, -0.72, 0.02] });
   for (const [y, r, cell, seed] of [[-0.88, 0.05, 0, 3], [-0.56, 0.045, 3, 7], [-0.49, 0.04, 0, 9]]) leafMass(m, { at: [0.465, y, 0.03 + r * 0.8], r: [r, r, r * 0.85], cards: 8, cell, size: 0.075, seed, detail: 0, dark: '#7d9a66' });
@@ -234,7 +233,7 @@ export const models = [
     replaces: ['burger-restaurant'],
     footprint: [4, 4],
     order: 40,
-    notes: 'A 1950s roadside diner: a dining car with rounded glazed street corners, a band of windows between chrome trims over fluted steel, cream enamel with red speed stripes above and BURGERS in red channel letters on the roof; a glazed vestibule, a patio with tables under parasols, and a glossy fibreglass burger on a pole over an arrow board as its landmark. A rendered kitchen block behind with a take-away hatch on the drive-through lane, an extract riser, gas cylinders, bins and crates in the yard.',
+    notes: 'A 1950s roadside diner: a dining car with rounded glazed street corners, a band of windows between chrome trims over fluted steel, cream enamel with red speed stripes above and BURGERS in red channel letters on the roof; a glazed vestibule, tables under parasols between planters, and a glossy fibreglass burger on a pole over an arrow board as its landmark. A rendered kitchen block behind with a take-away hatch on the drive-through lane, an extract riser, gas cylinders, bins and crates in the yard.',
     build: burgerBar,
   },
 ];

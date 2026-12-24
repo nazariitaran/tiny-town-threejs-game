@@ -3,9 +3,8 @@
  * Owns the active dock category and the digit shortcuts. Playwright selects by the ids in UI_TEST_IDS.
  */
 // Styles are imported from src/styles.css, not here, so this module has no CSS side effects.
-import { objectDef, pickableVariants } from '../catalog/objects';
 import { isLookId, LOOK_CHOICES, lookIcon, type LookDef, type LookId } from '../catalog/looks';
-import { TOOL_CATEGORIES, toolDef, toolsInCategory, variantIcon, type ToolCategory, type ToolDef, type ToolId } from '../catalog/tools';
+import { pickableStyles, TOOL_CATEGORIES, toolDef, toolsInCategory, variantIcon, type ToolCategory, type ToolId } from '../catalog/tools';
 import { assetUrl, DEFAULT_TOWN_SIZE, isTownSize, TOWN_SIZES } from '../game/config';
 import type { GameBus, GameEvents, GamePhase } from '../game/events';
 import { DEFAULT_GRAPHICS, GRAPHICS_PRESETS, GRAPHICS_UI, isGraphicsPreset, type GraphicsPreset } from '../game/graphics';
@@ -39,14 +38,10 @@ const CARRY_HINT_MOUSE_FIXED = 'Click where it goes · Esc to cancel';
 const CARRY_HINT_TOUCH = 'Tap where it goes · tap Rotate to turn it';
 const CARRY_HINT_TOUCH_FIXED = 'Tap where it goes';
 const CARRY_HINTS: ReadonlySet<string> = new Set([CARRY_HINT_MOUSE, CARRY_HINT_MOUSE_FIXED, CARRY_HINT_TOUCH, CARRY_HINT_TOUCH_FIXED]);
-/** Appended to a multi-model tool's mouse hint. */
+/** Appended to the mouse hint of a tool with styles to pick from. */
 const VARIANT_HINT = ' · V for style';
 /** Gap between tray cards (ui.css .ui-tray gap). */
 const TRAY_GAP_PX = 6;
-
-function modelCount(tool: ToolDef): number {
-  return tool.layer === 'object' ? pickableVariants(objectDef(tool.id as Parameters<typeof objectDef>[0])) : 1;
-}
 
 /** Opens in a new tab, so the game keeps running. */
 function link(href: string, text: string): string {
@@ -1158,7 +1153,7 @@ export class UiRoot {
         .map(
           // Digits 1–9 reach the first nine tools; later ones have no badge and no shortcut.
           (tool, i) => `<button type="button" class="ui-card" id="${UI_TEST_IDS.tool(tool.id)}" data-tool="${tool.id}" aria-pressed="false" aria-label="${tool.label}" title="${i < 9 ? `${tool.label} (${i + 1})` : tool.label}">
-          <img src="${this.iconUrl(tool.icon)}" alt="" width="64" height="64" draggable="false" onerror="this.style.visibility='hidden'" /><span class="ui-card-label">${tool.label}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${variantBadge(modelCount(tool))}</button>`,
+          <img src="${this.iconUrl(tool.icon)}" alt="" width="64" height="64" draggable="false" onerror="this.style.visibility='hidden'" /><span class="ui-card-label">${tool.label}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${variantBadge(pickableStyles(tool.id))}</button>`,
         )
         .join('');
       tray.scrollLeft = 0;

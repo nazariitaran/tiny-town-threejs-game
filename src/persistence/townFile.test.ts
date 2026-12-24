@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLOT_DEPTH, PLOT_WIDTH } from '../game/config';
 import { createGameBus } from '../game/events';
 import { buildSampleTown } from '../town/sampleTown';
+import { CURRENT_SAVE_VERSION } from '../town/serialize';
 import { TownEditor } from '../town/TownEditor';
 import { TownState } from '../town/TownState';
 import type { SavedTown } from '../town/types';
@@ -57,7 +58,7 @@ describe('town files', () => {
 
   it('tell newer and older versions apart', () => {
     const file = JSON.parse(encodeTownFile(sampleSave(), new Date()));
-    expect(message(decodeTownFile(JSON.stringify({ ...file, town: { ...file.town, version: 6 } })))).toBe(TOWN_FILE_ERRORS.newer);
+    expect(message(decodeTownFile(JSON.stringify({ ...file, town: { ...file.town, version: CURRENT_SAVE_VERSION + 1 } })))).toBe(TOWN_FILE_ERRORS.newer);
     expect(message(decodeTownFile(JSON.stringify({ ...file, format: 2 })))).toBe(TOWN_FILE_ERRORS.newer);
     expect(message(decodeTownFile(JSON.stringify({ ...file, town: { ...file.town, version: 3 } })))).toBe(TOWN_FILE_ERRORS.older);
   });
@@ -67,7 +68,7 @@ describe('town files', () => {
   });
 
   it('centre a town from a smaller plot, like the autosave does', () => {
-    const small: SavedTown = { version: 5, size: 'small', width: 48, depth: 48, ground: [['field', 48 * 48]], objects: [], edges: [], nextObjectId: 1, name: 'Little' };
+    const small: SavedTown = { version: 6, size: 'small', width: 48, depth: 48, ground: [['field', 48 * 48]], objects: [], edges: [], nextObjectId: 1, name: 'Little' };
     const decoded = ok(decodeTownFile(JSON.stringify(small)));
     expect([decoded.town.width, decoded.town.depth]).toEqual([PLOT_WIDTH, PLOT_DEPTH]);
     expect(decoded.town.name).toBe('Little');

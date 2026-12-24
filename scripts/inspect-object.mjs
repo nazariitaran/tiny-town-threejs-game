@@ -12,7 +12,7 @@
  * --style classic                             stage it in that look's art (src/catalog/looks.ts); default town
  *
  * One scene of your own (any of these flags with --kind replaces the staged scenes with a single `custom` one):
- *   --ground meadow            the tile under and round the object (field, grass, meadow, pavement, walkway)
+ *   --ground meadow            the tile under and round the object (field, grass, meadow, pavement, pavement-slabs, walkway)
  *   --around pavement          a different tile round it than under it
  *   --neighbour east:slide     something touching that side (east, west, north = behind, south = in front); repeat or
  *                              comma-separate; `kind@2` turns it two quarter turns; a car park or roundabout lands on the
@@ -60,7 +60,7 @@ const T_NIGHT = 0.82;
 const FLICKER_DELTA = 40;
 /** Shots with at least this many such pixels are flagged and get a heatmap. */
 const FLICKER_FLAG = 40;
-const TILE_KINDS = ['pavement', 'grass'];
+const TILE_KINDS = ['pavement', 'pavement-slabs', 'grass'];
 
 const SHOTS = [
   { name: 'hero', azimuth: 0.6, polar: 55 },

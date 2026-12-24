@@ -14,13 +14,13 @@ import { objectDef, placedFootprint } from '../catalog/objects';
 import { CELL_SIZE, cellToWorld, GROUND_Y, ROAD_TILE_SIZE, roadBlockCentreWorld } from '../game/config';
 import type { DebugTools } from '../debug/DebugTools';
 import type { GameBus } from '../game/events';
-import { cellKey, edgeKey, footprintCells, NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from '../town/grid';
+import { cellKey, edgeKey, footprintCells, isPavement, NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from '../town/grid';
 import type { Cell, GroundKind, PlacedEdge, PlacedObject, Rotation, TownChange, TownStateReader } from '../town/types';
 import { InstancePool, type PoolSlot } from './InstancePool';
 import { createLitMaterial, type LitMaterial } from './materials';
 import type { GroundSurface } from './lookMaterials';
 import type { ModelLibrary } from './ModelLibrary';
-import { bendPaved, closedArmSide, featureCornerIndex, featureCornerPaved, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
+import { bendPavement, closedArmSide, featureCornerIndex, featureCornerPavement, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
 import { isPond, POND_QUARTERS, pondQuarter, type PondQuarter } from '../town/pondTiles';
 import { edgeOrigin, objectOrigin, styleMatrix } from './objectPose';
@@ -105,6 +105,20 @@ export function pondShoreModel(town: TownStateReader, cell: Cell, q: number, qua
 
 const triangleCount = (geometry: THREE.BufferGeometry): number => (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
 
+/**
+ * Block piece UVs (origin at the block's centre, one repeat a cell) as the cell tiles have them: turned with the piece's
+ * quarter turns, and slid half a repeat, because a tile's origin is the middle of its cell.
+ */
+function layUvsAsTiles(geometry: THREE.BufferGeometry, rotation: number): void {
+  const uv = geometry.getAttribute('uv');
+  for (let i = 0; i < uv.count; i += 1) {
+    let u = uv.getX(i);
+    let v = uv.getY(i);
+    for (let turn = 0; turn < rotation; turn += 1) [u, v] = [v, -u];
+    uv.setXY(i, u + 0.5, v + 0.5);
+  }
+}
+
 const EDGE_MODEL_IDS: ReadonlySet<string> = new Set(Object.values(EDGE_MODELS));
 
 /** Something that can be instanced: a model's merged parts or a procedural tile. */
@@ -184,6 +198,7 @@ export class TownRenderer {
   private readonly pools = new Map<string, InstancePool>();
   private readonly modelSources = new Map<ModelId, PieceSource>();
   private readonly roadExtraSources = new Map<RoadExtra, PieceSource>();
+  private readonly levelSources = new Map<string, PieceSource>();
   private readonly lawnSources = new Map<string, PieceSource>();
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
@@ -448,7 +463,7 @@ export class TownRenderer {
     const kind = this.town.getGround(cell);
     // A roundabout corner is one wedge piece per 2 × 2 block, owned by the block's anchor cell: paving
     // on pavement, grass on road.
-    const corner = kind === 'pavement' || kind === 'road' ? this.featureCorner(cell) : -1;
+    const corner = isPavement(kind) || kind === 'road' ? this.featureCorner(cell) : -1;
     const cornerFiller = corner >= 0 && (cell.x % ROAD_BLOCK !== 0 || cell.z % ROAD_BLOCK !== 0);
     // A road block draws one tile, owned by its anchor (min corner) cell; the other cells draw nothing,
     // and nor does a block under a road feature (the roundabout or car park model draws the road there),
@@ -515,12 +530,14 @@ export class TownRenderer {
   private describeGround(kind: Exclude<GroundKind, 'field'>, cell: Cell, corner = -1, closedArm = -1): { sig: string; rotation: number; pieces: PieceSpec[] } {
     if (corner >= 0) {
       const rotation = CORNER_QUARTER_TURNS[corner];
-      const paved = kind === 'pavement' || (this.library.look.roadExtras !== undefined && featureCornerPaved(this.town, cell, rotation));
+      const paved = isPavement(kind) ? kind : this.library.look.roadExtras ? featureCornerPavement(this.town, cell, rotation) : null;
       const piece: PieceSpec =
-        !paved
-          ? { source: this.modelSource('roundabout-corner-grass', false), local: new THREE.Matrix4(), tint: this.blockTint(cell) }
-          : { source: this.modelSource('roundabout-corner', false), local: new THREE.Matrix4() };
-      return { sig: `${kind}:corner:${corner}:${paved ? 'paved' : 'grass'}`, rotation, pieces: [piece] };
+        paved === 'pavement-slabs'
+          ? { source: this.levelCourses(this.modelSource('roundabout-corner-slabs', false), rotation), local: new THREE.Matrix4() }
+          : paved
+          ? { source: this.modelSource('roundabout-corner', false), local: new THREE.Matrix4() }
+          : { source: this.modelSource('roundabout-corner-grass', false), local: new THREE.Matrix4(), tint: this.blockTint(cell) };
+      return { sig: `${kind}:corner:${corner}:${paved ?? 'grass'}`, rotation, pieces: [piece] };
     }
     if (closedArm >= 0) {
       return { sig: `road:arm-end:${closedArm}`, rotation: ARM_QUARTER_TURNS[closedArm], pieces: [{ source: this.roadExtraSource('armEnd')!, local: new THREE.Matrix4() }] };
@@ -543,8 +560,10 @@ export class TownRenderer {
         };
       }
       if (look.piece === 'corner') {
-        const extra: RoadExtra = bendPaved(this.town, cell, look.rotation) ? 'bendPaved' : 'bendGrass';
-        const fill = this.roadExtraSource(extra);
+        const paved = bendPavement(this.town, cell, look.rotation);
+        const extra: RoadExtra = paved === 'pavement-slabs' ? 'bendSlabs' : paved ? 'bendPaved' : 'bendGrass';
+        const piece = this.roadExtraSource(extra);
+        const fill = piece && extra === 'bendSlabs' ? this.levelCourses(piece, look.rotation) : piece;
         const bend: PieceSpec = { source: this.modelSource(look.model, false), local: new THREE.Matrix4() };
         if (fill) return { sig: `road:${look.model}:${look.rotation}:${extra}`, rotation: look.rotation, pieces: [bend, { source: fill, local: new THREE.Matrix4() }] };
       }
@@ -579,7 +598,7 @@ export class TownRenderer {
     let mask = 0;
     NEIGHBOURS.forEach((offset, i) => {
       const ground = this.town.getGround({ x: cell.x + offset.x, z: cell.z + offset.z });
-      if (ground === 'walkway' || ground === 'pavement') mask |= 1 << i;
+      if (ground === 'walkway' || isPavement(ground)) mask |= 1 << i;
     });
     // A lone walkway still reads as a short path (north–south) rather than a square pad.
     const arms = mask === 0 ? 0b0101 : mask;
@@ -863,6 +882,24 @@ export class TownRenderer {
       this.roadExtraSources.set(kind, source);
     }
     return source;
+  }
+
+  /** `source` for a block piece drawn at `rotation`, its texture laid as on the cell tiles, so slab courses run on into the tiles beside it. */
+  private levelCourses(source: PieceSource, rotation: number): PieceSource {
+    if (!this.library.look.materials) return source;
+    const key = `${source.key}:level:${rotation}`;
+    let level = this.levelSources.get(key);
+    if (!level) {
+      const parts = source.parts.map((part) => {
+        const geometry = part.geometry.clone();
+        layUvsAsTiles(geometry, rotation);
+        this.ownedGeometries.push(geometry);
+        return { ...part, geometry };
+      });
+      level = { ...source, key, parts };
+      this.levelSources.set(key, level);
+    }
+    return level;
   }
 
   /** Procedural lawn: a flat sheet at ground level, flush with the field round it. */

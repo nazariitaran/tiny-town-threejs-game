@@ -95,6 +95,16 @@ describe('row 1 — paint-ground: in bounds and kind differs', () => {
     expect(expectOk(plan(state, paint('pavement', 1, 1)))).toEqual([{ layer: 'ground', cell: { x: 1, z: 1 }, before: 'grass', after: 'pavement' }]);
   });
 
+  it('slabs go wherever tarmac pavement does, and each repaints the other', () => {
+    for (const def of Object.values(OBJECTS)) expect(def.allowedGround.includes('pavement-slabs'), def.kind).toBe(def.allowedGround.includes('pavement'));
+    const state = makeState();
+    ground(state, 'pavement', [1, 1]);
+    state.applyChanges(expectOk(plan(state, paint('pavement-slabs', 1, 1))));
+    expect(state.getGround({ x: 1, z: 1 })).toBe('pavement-slabs');
+    expectFail(plan(state, paint('pavement-slabs', 1, 1)), 'no-change', '');
+    expect(expectOk(plan(state, paint('pavement', 1, 1)))).toEqual([{ layer: 'ground', cell: { x: 1, z: 1 }, before: 'pavement-slabs', after: 'pavement' }]);
+  });
+
   it('valid: plot corners are in bounds', () => {
     const state = makeState();
     for (const [x, z] of [[0, 0], [W - 1, 0], [0, D - 1], [W - 1, D - 1]]) expectOk(plan(state, paint('grass', x, z)));
@@ -728,6 +738,16 @@ describe('road features — the roundabout (6×6 cells = 3×3 road blocks, block
     }
     expectFail(plan(state, paint('grass', 4, 4)), 'occupied', 'Move the Roundabout first'); // centre block
     expectFail(plan(makeStateWithRoundabout(), paint('grass', 2, 2)), 'no-change', ''); // a wedge already
+  });
+
+  it('corner blocks: take either style of pavement, and one repaints the other', () => {
+    const state = makeStateWithRoundabout();
+    for (const [before, after] of [['road', 'pavement-slabs'], ['pavement-slabs', 'pavement'], ['pavement', 'pavement-slabs'], ['pavement-slabs', 'road']] as const) {
+      const changes = expectOk(plan(state, paint(after, 2, 2)));
+      expect(changes).toHaveLength(4);
+      expect(changes.every((c) => c.layer === 'ground' && c.before === before && c.after === after)).toBe(true);
+      state.applyChanges(changes);
+    }
   });
 
   it('corner blocks: bulldozing the roundabout leaves their pavement and turns the rest of its road to field', () => {

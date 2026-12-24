@@ -58,10 +58,12 @@ export const MODELS = {
   'road-single': M('/assets/models/roads/road-square.glb', 1, 0),
   // One pavement tile per cell; TownRenderer doubles its height so the kerb stays 0.02.
   'pavement-tile': M('/assets/models/roads/tile-low.glb', 0.5, 0),
+  'pavement-slabs-tile': M('/assets/models/roads/pavement-slabs.glb', 1, 0, { nativeOrigin: true }),
   // 3 × 3 road tiles (6 × 6 cells); arms at the middle of each side. Symmetric.
   roundabout: M('/assets/models/roads/road-roundabout.glb', 1, 0),
   // The pavement that fills one grass wedge (the north-west corner block, origin at the block centre); turned per corner.
   'roundabout-corner': M('/assets/models/roads/roundabout-corner.glb', 1, 0),
+  'roundabout-corner-slabs': M('/assets/models/roads/roundabout-corner-slabs.glb', 1, 0, { nativeOrigin: true }),
   // The same wedge as grass, for a corner block left as road; a top face at ground level.
   'roundabout-corner-grass': M('/assets/models/roads/roundabout-corner-grass.glb', 1, 0, { nativeOrigin: true }),
   // The grass inside the roundabout's inner kerb (ROUNDABOUT_ISLAND_MODEL); a top face at ground level, origin at the roundabout's centre.
@@ -257,7 +259,7 @@ export const ROAD_JOINT_MODELS: Readonly<Partial<Record<RoadPiece, Readonly<Reco
 export const ROUNDABOUT_ISLAND_MODEL: ModelId = 'roundabout-island-grass';
 
 /** Pieces that finish off a road tile by what lies beside it (LookDef.roadExtras): a bend's outside corner, the end of an unused roundabout arm. */
-export type RoadExtra = 'bendGrass' | 'bendPaved' | 'armEnd';
+export type RoadExtra = 'bendGrass' | 'bendPaved' | 'bendSlabs' | 'armEnd';
 
 /** Drawn with every round dead end (and twice, squashed, for a lone road block). */
 export const ROAD_END_VERGE_MODEL: ModelId = 'road-end-verge';
@@ -301,6 +303,7 @@ export type GroundVisual =
 export const GROUND_MODELS: Readonly<Record<Exclude<GroundKind, 'field' | 'road'>, GroundVisual>> = {
   // Colours sampled from the Kenney kits; grass/meadow also get an instanced tuft/flower scatter.
   pavement: { type: 'model', model: 'pavement-tile' },
+  'pavement-slabs': { type: 'model', model: 'pavement-slabs-tile' },
   // Drawn as a 0.5-wide hub + arms by TownRenderer, laid on the field.
   walkway: { type: 'flat', color: '#c9b99a', height: GROUND_Y },
   grass: { type: 'flat', color: '#6cb562', height: GROUND_Y },

@@ -79,7 +79,7 @@ test.describe('town size', () => {
     const path = `${OUT}/e2e-${download.suggestedFilename()}`;
     await download.saveAs(path);
     const file = JSON.parse(readFileSync(path, 'utf8'));
-    expect(file.town).toMatchObject({ version: 5, size: 'large', name: 'Broadmeadow' });
+    expect(file.town).toMatchObject({ version: 6, size: 'large', name: 'Broadmeadow' });
     await page.keyboard.press('Escape');
     await expect.poll(() => phase(page)).toBe('building');
 

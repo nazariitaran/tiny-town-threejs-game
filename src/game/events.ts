@@ -67,8 +67,8 @@ export type GameEvents = {
   'load:error': { message: string };
 
   /**
-   * `variant`: the active object tool's chosen model and model count; null for one-model tools,
-   * other layers or no tool. Also emitted when only the choice changes.
+   * `variant`: the active tool's chosen style and style count; null for one-style tools
+   * or no tool. Also emitted when only the choice changes.
    */
   'tool:changed': { toolId: ToolId | null; rotation: Rotation; variant: { choice: number; count: number } | null };
   'hover:changed': { cell: Cell | null; edge: Edge | null; valid: boolean; reason: string | null };

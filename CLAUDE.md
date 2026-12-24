@@ -38,6 +38,7 @@ npm run gen:sfx        # regenerate src/audio/sfxTable.ts from scripts/data/audi
 npm run gen:licenses   # regenerate public/licenses.txt (runtime dependencies + licence texts; verify fails if stale)
 node scripts/render-icons.mjs [--look town] [--size 128] [--only pond,reeds]   # re-render the tool icons (tool-<id>.png, + tool-<id>-v<n>.png per extra model) from in-game models (needs a dev server on PORT)
 node scripts/compose-models.mjs              # rebuild public/assets/models/composed/*.glb (needs assets-src/, incl. assets-src/polypizza/)
+node scripts/build-pavement-slabs.mjs        # rebuild the classic slab pavement in public/assets/models/roads/ (pavement-slabs, roundabout-corner-slabs)
 node assets-next/kit/pack-game.mjs   # rebuild the town look (public/assets/looks/town/ + src/catalog/models.town.ts) from assets-next/out
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-parking.py   # rebuild public/assets/models/parking/*.glb
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-stadium.py   # rebuild public/assets/models/stadium/stadium.glb

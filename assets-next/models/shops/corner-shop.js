@@ -1,12 +1,11 @@
 import { Mesh } from 'kit/mesh.js';
 import { wall, win, door, roof, chimney, downpipe, text } from 'kit/real.js';
 import { leafMass } from 'kit/flora.js';
-import { glazing, glassDoor, canvasAwning, wheelieBin, produceCrate, carton, condenser, aBoard, wallBox, GLASS_SHOP } from 'models/shops/_lib.js';
+import { glazing, glassDoor, canvasAwning, wheelieBin, produceCrate, carton, condenser, aBoard, wallBox, GLASS_SHOP, GROUND } from 'models/shops/_lib.js';
 
 const GREEN = { c: 'doorGreen', tint: '#a3b8aa' };
 const GREEN_DK = { c: 'doorGreen', tint: '#869a8d' };
 const STONE = { c: 'concrete', tint: '#d9d4c8' };
-const PAVING = { c: 'paving', tint: '#cfc8ba' };
 const Z1 = 0.455, Z2 = 0.82, FLOOR = 0.047, HEAD = 0.35, PW = 0.04;
 
 // A painted timber shop front on a wall frame, from xL to xR in an opening cut up to z = 0.445:
@@ -96,8 +95,7 @@ function cornerShop() {
   const sash = (x, z, w, h, o = {}) => win(m, x, z, w, h, { glass: 'glassDark', bars: [1, 1], lintel: STONE, ...o });
   const hole = (x, z, w, h) => ({ x, z, w, h });
 
-  // Paving along the shop front and the side street, a concrete yard behind.
-  m.extrude([[-0.72, -0.72], [0.72, -0.72], [0.72, 0.56], [0.4, 0.56], [0.4, -0.32], [-0.72, -0.32]], 0.03, { ...PAVING, capBottom: false });
+  // A concrete yard behind.
   m.box(0.76, 0.2, 0.026, { c: 'concrete', tint: '#bdb7aa', at: [0.02, 0.62, 0], open: 'b' });
 
   m.group({ at: [CX, CY, 0] }, () => {
@@ -149,7 +147,7 @@ function cornerShop() {
       ups.forEach((p) => sash(p.x, p.z, p.w, p.h));
       // The doors' steps are blocks that stand in the ground, not slabs hanging at floor level.
       door(m, 0.2, FLOOR, 0.115, 0.265, { c: 'doorRed', light: 'glassDark', step: null });
-      m.box(0.165, 0.05, FLOOR - 0.028, { c: 'concrete', tint: '#cfc9bc', at: [0.2, -0.025, 0.028] });
+      m.box(0.165, 0.05, FLOOR, { c: 'concrete', tint: '#cfc9bc', at: [0.2, -0.025, 0], open: 'b' });
       m.box(0.022, 0.004, 0.008, { c: 'brass', at: [0.2, 0.017, FLOOR + 0.1] });
       m.box(0.16, 0.05, 0.008, { ...STONE, at: [0.2, -0.025, FLOOR + 0.285] });
       for (const s of [-1, 1]) m.bar([0.2 + s * 0.07, -0.002, FLOOR + 0.25], [0.2 + s * 0.07, -0.04, FLOOR + 0.283], 0.007, { c: 'trimWhite' });
@@ -158,12 +156,12 @@ function cornerShop() {
       m.panel(0.02, 0.004, { c: 'black', at: [0.055, -0.024, 0.172] });
       m.box(0.014, 0.014, 0.022, { c: 'metalBlack', at: [0.3, -0.007, 0.27] });
       m.panel(0.01, 0.014, { c: 'cream', at: [0.3, -0.014, 0.272] });
-      downpipe(m, 0.385, 0.03, Z2 - 0.012, { c: 'metalBlack' });
+      downpipe(m, 0.385, GROUND, Z2 - 0.012, { c: 'metalBlack' });
       // A bay tree in a pot by the flat's door and a bench on the side street.
-      m.cyl(0.02, 0.04, { c: 'terracottaPot', r2: 0.026, sides: 10, at: [0.1, -0.045, 0.03] });
-      m.cyl(0.004, 0.06, { c: 'trunkDark', sides: 4, at: [0.1, -0.045, 0.07] });
-      leafMass(m, { at: [0.1, -0.045, 0.155], r: 0.034, cards: 8, cell: 1, size: 0.06, seed: 7, detail: 0, dark: '#7d9a66' });
-      m.group({ at: [-0.02, -0.2, 0.03], rz: 180 }, () => {
+      m.cyl(0.02, 0.04, { c: 'terracottaPot', r2: 0.026, sides: 10, at: [0.1, -0.045, GROUND] });
+      m.cyl(0.004, 0.06, { c: 'trunkDark', sides: 4, at: [0.1, -0.045, 0.06] });
+      leafMass(m, { at: [0.1, -0.045, 0.145], r: 0.034, cards: 8, cell: 1, size: 0.06, seed: 7, detail: 0, dark: '#7d9a66' });
+      m.group({ at: [-0.02, -0.2, GROUND], rz: 180 }, () => {
         m.box(0.17, 0.045, 0.006, { c: 'planks', tint: '#8a6244', at: [0, 0, 0.05], uv: { scale: 0.3 } });
         m.box(0.17, 0.006, 0.035, { c: 'planks', tint: '#8a6244', at: [0, 0.024, 0.07], uv: { scale: 0.3 } });
         for (const s of [-1, 1]) {
@@ -215,17 +213,17 @@ function cornerShop() {
 
     // Out front: produce on a stepped stand under the awning, flower buckets, the papers and a headline board.
     const fy = -hd;
-    m.box(0.36, 0.062, 0.07, { c: 'planks', tint: '#7d6248', at: [-0.205, fy - 0.045, 0.03], open: 'b' });
-    m.box(0.36, 0.06, 0.036, { c: 'planks', tint: '#7d6248', at: [-0.205, fy - 0.106, 0.03], open: 'b' });
+    m.box(0.36, 0.062, 0.07, { c: 'planks', tint: '#7d6248', at: [-0.205, fy - 0.045, GROUND], open: 'b' });
+    m.box(0.36, 0.06, 0.036, { c: 'planks', tint: '#7d6248', at: [-0.205, fy - 0.106, GROUND], open: 'b' });
     const produce = [['flowerOrange'], ['tomato', 'lettuce'], ['flowerYellow'], ['lettuce', 'leafLime'], ['tomato'], ['flowerPurple', 'flowerRed'], ['leafLime', 'flowerYellow'], ['flowerOrange', 'woodLight']];
     produce.forEach((fruit, i) => {
       const row = i < 4 ? 0 : 1;
-      produceCrate(m, { at: [-0.34 + (i % 4) * 0.09, fy - 0.045 - row * 0.061, row ? 0.07 : 0.104], rx: 13, fruit, seed: i + 1 });
+      produceCrate(m, { at: [-0.34 + (i % 4) * 0.09, fy - 0.045 - row * 0.061, row ? 0.06 : 0.094], rx: 13, fruit, seed: i + 1 });
     });
-    bucket(m, [-0.44, fy - 0.035, 0.03], 2);
-    bucket(m, [-0.425, fy - 0.085, 0.03], 5);
-    newsRack(m, { at: [0.33, fy - 0.045, 0.03] });
-    aBoard(m, { at: [0.52, fy - 0.24, 0.03], rz: 28, word: 'NEWS', face: 'chalk', ink: 'trimDark', head: 'signRed', c: 'metalDark', lines: 2 });
+    bucket(m, [-0.44, fy - 0.035, GROUND], 2);
+    bucket(m, [-0.425, fy - 0.085, GROUND], 5);
+    newsRack(m, { at: [0.33, fy - 0.045, GROUND] });
+    aBoard(m, { at: [0.52, fy - 0.24, GROUND], rz: 28, word: 'NEWS', face: 'chalk', ink: 'trimDark', head: 'signRed', c: 'metalDark', lines: 2 });
   });
   return m;
 }

@@ -10,7 +10,7 @@
   4
  ],
  "order": 10,
- "notes": "A small parish church at true scale (the tower is 10 m to the parapet, 15 m to the cross): rubble walls with dressed-stone plinths, strings, reveals and gable copings under steep slate roofs; a west tower over the boarded door with diagonal buttresses, a clock on two faces, louvred belfry openings, battlements and a short lead spike; a nave with buttresses between two-light traceried windows cut into the wall (dark glass with coloured panels, so it stays dark at night), a lower chancel with a three-light east window, a lean-to vestry with a stove chimney, an open timber porch with a lantern. In the churchyard: a flagged path between gate piers, a low wall, a noticeboard, a bench, gravestones, a chest tomb and a yew.",
+ "notes": "A small parish church at true scale (the tower is 10 m to the parapet, 15 m to the cross): rubble walls with dressed-stone plinths, strings, reveals and gable copings under steep slate roofs; a west tower over the boarded door with diagonal buttresses, a clock on two faces, louvred belfry openings, battlements and a short lead spike; a nave with buttresses between two-light traceried windows cut into the wall (dark glass with coloured panels, so it stays dark at night), a lower chancel with a three-light east window, a lean-to vestry with a stove chimney, an open timber porch with a lantern. In the churchyard: a low wall with gate piers, a noticeboard, a bench, gravestones, a chest tomb and a yew.",
  "peekViews": [
   [
    "hero",
@@ -35,16 +35,15 @@
  ],
  "source": "models/civic/church.js",
  "stats": {
-  "tris": 4571,
-  "culled": 1278,
-  "source": 4594,
-  "overlaps": 86,
+  "tris": 4561,
+  "culled": 1270,
+  "source": 4582,
+  "overlaps": 84,
   "materials": [
    "bark",
    "concrete",
    "leafcard",
    "leaves",
-   "paving",
    "planks",
    "seam",
    "slate",
@@ -57,7 +56,7 @@
  "size": [
   1.444,
   1.863,
-  1.898
+  1.896
  ],
  "renders": {
   "hero": "renders/church/hero.png",
@@ -70,7 +69,7 @@
   "wire": "renders/church/wire.png"
  },
  "exported": {
-  "triangles": 4571,
+  "triangles": 4561,
   "degenerate": 0
  }
 }

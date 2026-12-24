@@ -17,6 +17,7 @@ export interface GroundColours {
   lawn: string;
   path: string;
   pavement: string;
+  slabs: string;
   water: string;
   /** Round the plot: two greens in patches, a dry one, and the far hills. */
   meadow: { a: string; b: string; dry: string; far: string };
@@ -95,6 +96,7 @@ const TOWN: LookDef = {
     lawn: '#6a9348',
     path: '#c2b08e',
     pavement: '#848381',
+    slabs: '#b7ad9c',
     water: '#3d7f96',
     meadow: { a: '#6a934c', b: '#7ea058', dry: '#a7ae6c', far: '#93ad7c' },
   },

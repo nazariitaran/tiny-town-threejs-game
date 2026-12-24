@@ -7,12 +7,12 @@
  */
 import { isTownSize, TOWN_PLOTS, townSizeFor } from '../game/config';
 import { OBJECTS, placedFootprint } from '../catalog/objects';
-import { cellKey, edgeCells, edgeInBounds, edgeKey, footprintCells, ROAD_BLOCK } from './grid';
+import { cellKey, edgeCells, edgeInBounds, edgeKey, footprintCells, isPavement, ROAD_BLOCK } from './grid';
 import { isFeatureCorner } from './roadTiles';
 import { sanitizeTownName } from './townName';
 import type { EdgeKind, GroundKind, ObjectKind, PlacedEdge, PlacedObject, Rotation, SavedTown, TownSize, TownStateReader } from './types';
 
-export const CURRENT_SAVE_VERSION = 5;
+export const CURRENT_SAVE_VERSION = 6;
 
 export type RawSave = Record<string, unknown>;
 
@@ -22,7 +22,7 @@ export interface SerializableTown extends TownStateReader {
   readonly nextObjectId: number;
 }
 
-const GROUND_KINDS: readonly GroundKind[] = ['field', 'grass', 'meadow', 'road', 'pavement', 'walkway', 'pond'];
+const GROUND_KINDS: readonly GroundKind[] = ['field', 'grass', 'meadow', 'road', 'pavement', 'pavement-slabs', 'walkway', 'pond'];
 const EDGE_KINDS: readonly EdgeKind[] = ['hedge', 'fence-low', 'fence-tall'];
 /** Guard against absurd dimensions in foreign data (the real plots are 64 × 64 and 84 × 84). */
 const MAX_SAVE_DIMENSION = 512;
@@ -34,6 +34,8 @@ const MAX_SAVE_DIMENSION = 512;
 export const SAVE_MIGRATIONS: Readonly<Record<number, (raw: RawSave) => RawSave>> = {
   // A version 4 save is always a small plot.
   4: (raw) => ({ ...raw, version: 5, size: 'small' }),
+  // Version 5 only lacks the ground kind 'pavement-slabs'.
+  5: (raw) => ({ ...raw, version: 6 }),
 };
 
 export function serializeTown(state: SerializableTown, camera?: CameraPose, name?: string): SavedTown {
@@ -53,7 +55,7 @@ export function serializeTown(state: SerializableTown, camera?: CameraPose, name
     .map((e): PlacedEdge => ({ kind: e.kind, edge: { x: e.edge.x, z: e.edge.z, side: e.edge.side } }))
     .sort(compareEdges);
   const save: SavedTown = {
-    version: 5,
+    version: 6,
     size: townSizeFor(state.width, state.depth),
     width: state.width,
     depth: state.depth,
@@ -194,7 +196,7 @@ function parseSaveUnsafe(input: unknown, options: ParseOptions): SavedTown | Err
     // A road feature stands on road, or pavement in its corner blocks; everything else on its allowed ground.
     const fits = cells.every((c) => {
       const ground = groundAt(c.x, c.z);
-      const groundOk = def.roadFeature ? ground === 'road' || (ground === 'pavement' && isFeatureCorner(object, c)) : def.allowedGround.includes(ground);
+      const groundOk = def.roadFeature ? ground === 'road' || (isPavement(ground) && isFeatureCorner(object, c)) : def.allowedGround.includes(ground);
       return c.x >= 0 && c.z >= 0 && c.x < plotW && c.z < plotD && !occupied.has(cellKey(c)) && groundOk;
     });
     if (!fits) continue;
@@ -225,7 +227,7 @@ function parseSaveUnsafe(input: unknown, options: ParseOptions): SavedTown | Err
   for (const o of objects) nextObjectId = Math.max(nextObjectId, o.id + 1);
 
   const save: SavedTown = {
-    version: 5,
+    version: 6,
     size: townSizeFor(plotW, plotD),
     width: plotW,
     depth: plotD,

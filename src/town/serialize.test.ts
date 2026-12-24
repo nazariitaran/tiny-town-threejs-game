@@ -18,7 +18,7 @@ function ok(result: SavedTown | Error): SavedTown {
 
 /** A minimal valid current save for a w×d plot with all-field ground. */
 function blank(w = PLOT_WIDTH, d = PLOT_DEPTH): SavedTown {
-  return { version: 5, size: 'small', width: w, depth: d, ground: [['field', w * d]], objects: [], edges: [], nextObjectId: 1 };
+  return { version: 6, size: 'small', width: w, depth: d, ground: [['field', w * d]], objects: [], edges: [], nextObjectId: 1 };
 }
 
 /** Ground with the 2 × 2 road block at (0, 0)..(1, 1) and field elsewhere. */
@@ -43,10 +43,10 @@ function groundWithRoad(x0: number, z0: number, w: number, d: number): Array<[st
 const roundabout = (id: number, x: number, z: number) => ({ id, kind: 'roundabout', anchor: { x, z }, rotation: 0, variant: 0 });
 
 describe('serializeTown', () => {
-  it('writes save version 5 with the town size', () => {
-    expect(CURRENT_SAVE_VERSION).toBe(5);
-    expect(serializeTown(new TownState(PLOT_WIDTH, PLOT_DEPTH))).toMatchObject({ version: 5, size: 'small' });
-    expect(serializeTown(new TownState(84, 84))).toMatchObject({ version: 5, size: 'large', width: 84, depth: 84 });
+  it('writes save version 6 with the town size', () => {
+    expect(CURRENT_SAVE_VERSION).toBe(6);
+    expect(serializeTown(new TownState(PLOT_WIDTH, PLOT_DEPTH))).toMatchObject({ version: 6, size: 'small' });
+    expect(serializeTown(new TownState(84, 84))).toMatchObject({ version: 6, size: 'large', width: 84, depth: 84 });
   });
 
   it('encodes an empty plot as one RLE run', () => {
@@ -189,7 +189,7 @@ describe('parseSave rejects corrupted / foreign data without throwing', () => {
       { id: 2, kind: 'church', anchor: { x: 6, z: 2 }, rotation: 2, variant: 0 },
     ];
     const save = ok(parseSave(JSON.stringify({ ...blank(), version: 4, size: undefined, objects, nextObjectId: 3 })));
-    expect(save.version).toBe(5);
+    expect(save.version).toBe(6);
     expect(save.objects).toEqual(objects);
   });
 
@@ -437,7 +437,7 @@ describe('parseSave and road features', () => {
     const editor = makeEditor();
     expect(editor.apply({ type: 'place-object', kind: 'roundabout', cell: { x: 10, z: 10 }, rotation: 0 }, 'roundabout').ok).toBe(true);
     const saved = serializeTown(editor.state, camera);
-    expect(saved.version).toBe(5);
+    expect(saved.version).toBe(6);
     expect(saved.objects.map((o) => o.kind)).toEqual(['roundabout']);
     const parsed = ok(parseSave(JSON.stringify(saved)));
     expect(parsed).toEqual(saved);
@@ -458,17 +458,17 @@ describe('parseSave and road features', () => {
     expect(decodeGround(save).filter((g) => g === 'road')).toHaveLength(48);
   });
 
-  it('keeps a roundabout whose corner blocks are pavement, and drops one with pavement on an arm or half a corner', () => {
+  it.each(['pavement', 'pavement-slabs'] as const)('keeps a roundabout whose corner blocks are %s, and drops one with it on an arm or half a corner', (after) => {
     const paved = (cells: Array<[number, number]>) => {
       const editor = makeEditor();
       expect(editor.apply({ type: 'place-object', kind: 'roundabout', cell: { x: 10, z: 10 }, rotation: 0 }, 'roundabout').ok).toBe(true);
-      editor.state.applyChanges(cells.map(([x, z]) => ({ layer: 'ground' as const, cell: { x, z }, before: 'road' as const, after: 'pavement' as const })));
+      editor.state.applyChanges(cells.map(([x, z]) => ({ layer: 'ground' as const, cell: { x, z }, before: 'road' as const, after })));
       return serializeTown(editor.state);
     };
     const corners = parseSave(JSON.parse(JSON.stringify(paved([[10, 10], [11, 10], [10, 11], [11, 11], [14, 14], [15, 14], [14, 15], [15, 15]]))));
     const kept = ok(corners);
     expect(kept.objects.map((o) => o.kind)).toEqual(['roundabout']);
-    expect(decodeGround(kept).filter((g) => g === 'pavement')).toHaveLength(8);
+    expect(decodeGround(kept).filter((g) => g === after)).toHaveLength(8);
     expect(ok(parseSave(JSON.parse(JSON.stringify(paved([[12, 10]]))))).objects).toEqual([]);
     expect(ok(parseSave(JSON.parse(JSON.stringify(paved([[10, 10], [11, 11]]))))).objects).toEqual([]);
   });
@@ -512,8 +512,25 @@ describe('parseSave and road features', () => {
 });
 
 describe('migration hook', () => {
-  it('has one built-in migration: version 4 towns become small towns', () => {
-    expect(Object.keys(SAVE_MIGRATIONS)).toEqual(['4']);
+  it('version 5 towns load as they were, their pavement still tarmac', () => {
+    const ground = [['pavement', 3], ['field', blank().width * blank().depth - 3]];
+    expect(ok(parseSave({ ...blank(), version: 5, ground }))).toEqual({ ...blank(), version: 6, ground });
+  });
+
+  it('slab pavement survives a save, beside tarmac and under a house', () => {
+    const editor = makeEditor();
+    for (let x = 4; x < 8; x += 1) for (let z = 4; z < 8; z += 1) editor.apply({ type: 'paint-ground', kind: 'pavement-slabs', cell: { x, z } }, 'pavement');
+    editor.apply({ type: 'paint-ground', kind: 'pavement', cell: { x: 8, z: 4 } }, 'pavement');
+    expect(editor.apply({ type: 'place-object', kind: 'cottage', cell: { x: 4, z: 4 }, rotation: 0 }, 'cottage').ok).toBe(true);
+    const saved = serializeTown(editor.state);
+    const loaded = ok(parseSave(JSON.stringify(saved)));
+    expect(loaded).toEqual(saved);
+    expect(decodeGround(loaded).filter((g) => g === 'pavement-slabs')).toHaveLength(16);
+    expect(loaded.objects.map((o) => o.kind)).toEqual(['cottage']);
+  });
+
+  it('version 4 towns become small towns', () => {
+    expect(Object.keys(SAVE_MIGRATIONS)).toEqual(['4', '5']);
     const v4 = { ...blank(), version: 4, size: undefined };
     expect(SAVE_MIGRATIONS[4]({ ...v4 })).toEqual({ ...v4, version: 5, size: 'small' });
   });
@@ -522,6 +539,7 @@ describe('migration hook', () => {
     // Pretend version 0 stored ground as a flat list of kinds.
     const legacy = { version: 0, width: 2, depth: 1, cells: ['road', 'grass'], things: [] };
     const migrations = {
+      5: (raw: Record<string, unknown>) => ({ ...raw, version: 6 }),
       4: (raw: Record<string, unknown>) => ({ ...raw, version: 5 }),
       3: (raw: Record<string, unknown>) => ({ ...raw, version: 4 }),
       2: (raw: Record<string, unknown>) => ({ ...raw, version: 3 }),
@@ -569,7 +587,7 @@ describe('parseSave and catalog changes without a version bump', () => {
       nextObjectId: 4,
     };
     const parsed = ok(parseSave(JSON.stringify(save)));
-    expect(parsed.version).toBe(5);
+    expect(parsed.version).toBe(6);
     expect(parsed.objects.map((o) => o.kind)).toEqual(['cottage', 'bench']);
     expect(parsed.edges).toHaveLength(1);
     const editor = makeEditor();

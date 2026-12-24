@@ -154,7 +154,7 @@ function corner({ joint = '' } = {}) {
   return tileMesh(S, 'es', joint);
 }
 
-/** What the bend leaves open outside its kerb: its block's north-west corner, as grass or footway. */
+/** What the bend leaves open outside its kerb: its block's north-west corner, as grass, footway or slabs. */
 function cornerFill(sw) {
   const S = new Surface();
   S.fan([-0.5, 0.5], arc([0.5, -0.5], 1, steps(90, 180, 8)), sw, HI);
@@ -231,6 +231,7 @@ export const models = [
   road('road-corner', 11, 'Road: corner', 'East-south bend on a true quarter circle about the inside corner: curved kerbs, gutters and centre line. The outside corner is left open for one of the two fills.', () => corner()),
   { ...road('road-corner-grass', 11.1, 'Road: corner fill, grass', 'The outside corner a bend leaves open, as flat grass at ground level, no walls.', () => cornerFill('grassField')), replaces: [] },
   { ...road('road-corner-footway', 11.2, 'Road: corner fill, pavement', 'The same corner in footway tarmac, for a bend with pavement along its outside.', () => cornerFill('footway')), replaces: [] },
+  { ...road('road-corner-slabs', 11.3, 'Road: corner fill, slabs', 'The same corner in stone slabs, for a bend with slab pavement along its outside.', () => cornerFill('paving')), replaces: [] },
   road('road-tee', 12, 'Road: tee', 'East-south-west junction: the through road keeps its centre line, the side road gives way (broken line and triangle), concrete quadrants at the kerb corners, a manhole cover.', () => tee()),
   road('road-cross', 13, 'Road: crossroads', 'Four-way junction: a stop line on the approach lane of every arm, concrete quadrants at the kerb corners, a manhole cover in the middle.', () => crossRoads()),
   road('road-end', 14, 'Road: dead end', 'Cul-de-sac open to the south with a round end to turn in and a trench reinstated in fresh asphalt.', () => end()),

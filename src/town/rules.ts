@@ -12,7 +12,7 @@
  *  - An object covers the footprint of its own style (catalog footprintOf).
  *  - A move is [remove, add] with the SAME id and variant, so undo, saves and the per-id look follow it.
  */
-import { cellKey, edgeCells, edgeInBounds, edgeKey, edgeOfCellSide, footprintCells, NEIGHBOURS, ROAD_BLOCK, roadBlockCells } from './grid';
+import { cellKey, edgeCells, edgeInBounds, edgeKey, edgeOfCellSide, footprintCells, isPavement, NEIGHBOURS, ROAD_BLOCK, roadBlockCells } from './grid';
 import { ZEBRA_PIECE_MODELS } from '../catalog/models';
 import { pickWeighted } from '../utils/random';
 import { footprintOf, objectDef, placedFootprint, type ObjectDef } from '../catalog/objects';
@@ -36,6 +36,7 @@ export const GROUND_LABELS: Readonly<Record<GroundKind, string>> = {
   meadow: 'meadow',
   road: 'road',
   pavement: 'pavement',
+  'pavement-slabs': 'pavement',
   walkway: 'walkway',
   pond: 'a pond',
 };
@@ -66,7 +67,7 @@ function orList(items: readonly string[]): string {
 
 /** Human description of the ground an object may stand on ("grass, meadow or open field"). */
 export function allowedGroundText(def: ObjectDef): string {
-  // Friendlier order: soft ground first, then paved, then the bare field.
+  // Friendlier order: soft ground first, then paved (one name for every style), then the bare field.
   const order: GroundKind[] = ['grass', 'meadow', 'pavement', 'walkway', 'field', 'road', 'pond'];
   return orList(order.filter((kind) => def.allowedGround.includes(kind)).map((kind) => GROUND_LABELS[kind]));
 }
@@ -98,7 +99,7 @@ function planPaintGround(state: TownStateReader, action: Extract<BuildAction, { 
   const before = state.getGround(cell);
   if (before === action.kind) return fail('no-change', RULE_MESSAGES.noChange);
   const feature = roadFeatureAt(state, cell);
-  if (feature && isFeatureCorner(feature, cell) && (before === 'road' || before === 'pavement')) return planPaintFeatureCorner(state, cell, action.kind, objectDef(feature.kind));
+  if (feature && isFeatureCorner(feature, cell) && (before === 'road' || isPavement(before))) return planPaintFeatureCorner(state, cell, action.kind, objectDef(feature.kind));
   if (action.kind === 'road') return planPaintRoadBlock(state, cell);
   if (before === 'road') {
     // Repainting a road cell turns its whole block. Only road features stand on road.
@@ -121,7 +122,7 @@ function planPaintGround(state: TownStateReader, action: Extract<BuildAction, { 
 
 /** A roundabout's corner block is road (its grass wedge shows) or pavement; grass or road paints the wedge back. */
 function planPaintFeatureCorner(state: TownStateReader, cell: Cell, kind: GroundKind, def: ObjectDef): PlanResult {
-  const after: GroundKind | null = kind === 'pavement' ? 'pavement' : kind === 'grass' || kind === 'road' ? 'road' : null;
+  const after: GroundKind | null = isPavement(kind) ? kind : kind === 'grass' || kind === 'road' ? 'road' : null;
   if (!after) return fail('occupied', `Move the ${def.label} first`);
   const changes = blockGroundChanges(state, cell, after);
   return changes.length > 0 ? { ok: true, changes } : fail('no-change', RULE_MESSAGES.noChange);

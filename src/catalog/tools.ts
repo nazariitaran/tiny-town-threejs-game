@@ -3,9 +3,10 @@
  * object tools, + model entries in models.ts).
  */
 import type { SfxEvent } from '../audio/sfx';
+import { objectDef, pickableVariants } from './objects';
 import type { BuildAction, Cell, Edge, EdgeKind, GroundKind, ObjectKind, Rotation } from '../town/types';
 
-export type ToolId = Exclude<GroundKind, 'field'> | ObjectKind | EdgeKind | ModeToolId;
+export type ToolId = Exclude<GroundKind, 'field' | 'pavement-slabs'> | ObjectKind | EdgeKind | ModeToolId;
 /** The dock's mode buttons (not in a category). */
 export type ModeToolId = 'move' | 'bulldoze';
 /**
@@ -120,7 +121,7 @@ export const TOOL_CATEGORIES: ReadonlyArray<{ id: ToolCategory; label: string }>
   { id: 'garden', label: 'Garden' },
 ];
 
-/** Model 0 uses the tool's own icon; the others are tool-<id>-v<n>.png. */
+/** Style 0 uses the tool's own icon; the others are tool-<id>-v<n>.png. */
 export const variantIcon = (id: ToolId, variant: number): string => (variant === 0 ? icon(id) : `${TOOL_ICONS}/tool-${id}-v${variant}.png`);
 
 const byId = new Map<ToolId, ToolDef>(TOOLS.map((tool) => [tool.id, tool]));
@@ -134,12 +135,27 @@ export function toolDef(id: ToolId): ToolDef {
 export const toolsInCategory = (category: ToolCategory): ToolDef[] =>
   TOOLS.filter((tool) => tool.category === category);
 
-/** `variant`: the model an object tool builds; ignored by other layers, and when omitted the rules roll one. */
+/** Ground tools that lay more than one kind: the kinds a player picks between, the tool's own first. */
+const GROUND_STYLES: Readonly<Partial<Record<ToolId, ReadonlyArray<Exclude<GroundKind, 'field'>>>>> = {
+  pavement: ['pavement', 'pavement-slabs'],
+};
+
+/** The ground kind a ground tool lays in style `variant`. */
+export const groundOfTool = (toolId: ToolId, variant = 0): Exclude<GroundKind, 'field'> => GROUND_STYLES[toolId]?.[variant] ?? (toolId as Exclude<GroundKind, 'field'>);
+
+/** Styles a player can pick between with a tool; 1 when there is nothing to pick. */
+export function pickableStyles(toolId: ToolId): number {
+  const { layer } = toolDef(toolId);
+  if (layer === 'object') return pickableVariants(objectDef(toolId as ObjectKind));
+  return GROUND_STYLES[toolId]?.length ?? 1;
+}
+
+/** `variant`: the model an object tool builds (the rules roll one when it is omitted), or the style a ground tool lays; ignored by other layers. */
 export function actionForTool(toolId: ToolId, cell: Cell, edge: Edge, rotation: Rotation, variant?: number): BuildAction {
   const def = toolDef(toolId);
   switch (def.layer) {
     case 'ground':
-      return { type: 'paint-ground', kind: toolId as Exclude<GroundKind, 'field'>, cell };
+      return { type: 'paint-ground', kind: groundOfTool(toolId, variant), cell };
     case 'object':
       return variant === undefined
         ? { type: 'place-object', kind: toolId as ObjectKind, cell, rotation }

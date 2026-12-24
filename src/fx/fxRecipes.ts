@@ -78,7 +78,7 @@ const GROUP_FX: Readonly<Record<ObjectGroup, FxClass>> = {
 /** Effect class for a placed tool id or a removed kind. */
 export function classify(id: string): FxClass {
   if (id === 'road') return 'road';
-  if (id === 'pavement' || id === 'walkway') return 'path';
+  if (id === 'pavement' || id === 'pavement-slabs' || id === 'walkway') return 'path';
   if (id === 'grass') return 'lawn';
   if (id === 'meadow') return 'meadow';
   if (id === 'pond') return 'water';

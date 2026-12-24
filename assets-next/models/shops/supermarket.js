@@ -1,7 +1,7 @@
 import { Mesh } from 'kit/mesh.js';
 import { wall, door, downpipe, text } from 'kit/real.js';
 import { leafMass } from 'kit/flora.js';
-import { layeredWall, glazing, parapetRoof, tradeBin, carton, pallet, roofUnit, roofVent, rooflight, bollard, planter, wallBox, GLASS, GLASS_SHOP, GALV } from 'models/shops/_lib.js';
+import { layeredWall, glazing, parapetRoof, tradeBin, carton, pallet, roofUnit, roofVent, rooflight, bollard, planter, wallBox, GLASS, GLASS_SHOP, GALV, GROUND } from 'models/shops/_lib.js';
 
 const PANEL = { c: 'metal', tint: '#e2e3e0' };
 const DARK = { c: 'metal', tint: '#5a5f67' };
@@ -79,8 +79,7 @@ function supermarket() {
     }
   };
 
-  // Paved forecourt, an asphalt service lane up the east side and the delivery yard behind.
-  m.box(2.44, 0.55, 0.032, { c: 'paving', tint: '#cfc8ba', at: [0, -0.695, 0], open: 'b' });
+  // An asphalt service lane up the east side and the delivery yard behind.
   m.box(0.34, 1.39, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [1.05, 0.275, 0], open: 'b' });
   m.box(1.38, 0.29, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [0.19, 0.825, 0], open: 'b' });
   // Markings lie in the asphalt's plane: finish cuts the asphalt out under them.
@@ -108,11 +107,11 @@ function supermarket() {
         m.box(0.92, 0.27, 0.02, { c: 'metal', tint: '#d5d8da', at: [0, -0.135, 0.372] });
         m.box(0.928, 0.006, 0.032, { ...ORANGE, at: [0, -0.273, 0.366] });
         for (const s of [-1, 1]) {
-          m.cyl(0.007, 0.342, { c: 'metalLight', sides: 8, at: [s * 0.43, -0.245, 0.03] });
+          m.cyl(0.007, 0.352, { c: 'metalLight', sides: 8, at: [s * 0.43, -0.245, GROUND] });
           m.rod([s * 0.385, 0, 0.52], [s * 0.385, -0.22, 0.392], 0.003, { c: 'metalLight', sides: 4 });
         }
       });
-      m.decal(0.34, 0.07, { c: 'rubber', at: [0, -PD / 2 - 0.06, 0.036] });
+      m.box(0.34, 0.07, 0.027, { c: 'rubber', at: [0, -PD / 2 - 0.06, 0], open: 'b' });
     });
 
     m.side('s', W, D, () => {
@@ -208,15 +207,15 @@ function supermarket() {
     m.pipe([[0.42, -0.25, R + 0.005], [0.42, 0.2, R + 0.005]], 0.006, { c: 'metalMid', sides: 5 });
   });
 
-  // The forecourt: trolleys, bollards across the entrance, planters, cycle stands, a litter bin and the totem.
-  trolleyBay(m, { at: [0.42, -0.6, 0.032] });
-  for (let i = 0; i < 5; i++) bollard(m, { at: [-0.84 + i * 0.18, -0.9, 0.032], c: 'metalLight', band: null });
-  planter(m, { at: [-0.98, -0.5, 0.032], w: 0.2, d: 0.07, plants: [{ cell: 0, r: 0.045 }, { cell: 3, r: 0.04 }], seed: 3 });
-  planter(m, { at: [0.0, -0.5, 0.032], w: 0.2, d: 0.07, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.045 }], seed: 8 });
-  bikeStands(m, { at: [0.9, -0.6, 0.032] });
-  m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [-0.08, -0.6, 0.032] });
-  m.cyl(0.029, 0.008, { c: 'metalBlack', sides: 10, at: [-0.08, -0.6, 0.117] });
-  totem(m, { at: [-1.1, -0.86, 0.032] });
+  // Out front: trolleys, bollards across the entrance, planters, cycle stands, a litter bin and the totem.
+  trolleyBay(m, { at: [0.42, -0.6, GROUND] });
+  for (let i = 0; i < 5; i++) bollard(m, { at: [-0.84 + i * 0.18, -0.9, GROUND], c: 'metalLight', band: null });
+  planter(m, { at: [-0.98, -0.5, GROUND], w: 0.2, d: 0.07, plants: [{ cell: 0, r: 0.045 }, { cell: 3, r: 0.04 }], seed: 3 });
+  planter(m, { at: [0.0, -0.5, GROUND], w: 0.2, d: 0.07, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.045 }], seed: 8 });
+  bikeStands(m, { at: [0.9, -0.6, GROUND] });
+  m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [-0.08, -0.6, GROUND] });
+  m.cyl(0.029, 0.008, { c: 'metalBlack', sides: 10, at: [-0.08, -0.6, GROUND + 0.085] });
+  totem(m, { at: [-1.1, -0.86, GROUND] });
 
   // The yard: trade bins by the dock, a hedge screening the plant side.
   tradeBin(m, { at: [-0.3, 0.76, 0.027], rz: 180, c: 'metalBlue' });

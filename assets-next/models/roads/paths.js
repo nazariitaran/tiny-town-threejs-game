@@ -2,13 +2,13 @@
 import { Mesh, hash } from 'kit/mesh.js';
 import { Surface, HI, Z_KERB, finish } from 'models/roads/_lib.js';
 
-// One repeat of the tarmac: its grain carries on from tile to tile in both directions.
+// One repeat of its texture: the grain, or the slabs' bond, carries on from tile to tile in both directions.
 // Its sides take the same material, so the tile is one draw.
-function pavementTile() {
+const pavementTile = (surface) => () => {
   const S = new Surface();
-  S.rect(-0.25, -0.25, 0.25, 0.25, 'footway', { ...HI, wall: 'footway' });
+  S.rect(-0.25, -0.25, 0.25, 0.25, surface, { ...HI, wall: surface });
   return S.toMesh();
-}
+};
 
 const PATH_BASE = Z_KERB;
 const PATH_TOP = 0.032;
@@ -65,7 +65,8 @@ function stonesHub() {
 const piece = (id, order, title, notes, build, extra = {}) => ({ id, title, category: 'roads', replaces: [id], footprint: null, order, notes, ground: false, ao: false, build, ...extra });
 
 export const models = [
-  piece('pavement-tile', 30, 'Pavement tile', 'One 0.5 cell of pavement in fine rolled tarmac, one repeat of the texture, so the surface carries on from tile to tile without a joint.', pavementTile),
+  piece('pavement-tile', 30, 'Pavement tile', 'One 0.5 cell of pavement in fine rolled tarmac, one repeat of the texture, so the surface carries on from tile to tile without a joint.', pavementTile('footway')),
+  piece('pavement-slabs-tile', 31, 'Pavement tile: slabs', 'One 0.5 cell of pavement in stone slabs, one repeat of their bond, at the same level as the tarmac: the joints are in the texture alone.', pavementTile('paving')),
   piece('walkway-hub', 90, 'Garden path: hub', 'Where path runs meet: a threshold of crazy paving in stone, 0.25 square and 0.012 thick, level with the runs\' edgings.', walkwayHub, { ground: true }),
   piece('walkway-arm', 91, 'Garden path: run', 'A run of gravel path, 0.25 wide and 0.5 long, between two raised concrete edgings.', walkwayArm, { ground: true }),
   piece('walkway-stones-hub', 92, 'Stepping stones: hub', 'One large riven stepping stone with two small ones beside it, for where stone paths meet.', stonesHub, { ground: true }),

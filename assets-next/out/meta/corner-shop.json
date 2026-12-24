@@ -13,10 +13,10 @@
  "notes": "A two-storey red-brick corner shop with a flat above under a slate hip roof: a green painted timber shop front on both street sides (pilasters, stallriser, recessed doorway, fascia lettering), a striped canvas awning over crates of produce, a hanging apple sign, papers and a headline board outside, the flat's red door and a wall post box on the side street, a painted advertisement on the blind wall, bins and a condenser in the yard behind.",
  "source": "models/shops/corner-shop.js",
  "stats": {
-  "tris": 4376,
-  "culled": 1326,
-  "source": 4554,
-  "overlaps": 69,
+  "tris": 4343,
+  "culled": 1315,
+  "source": 4536,
+  "overlaps": 67,
   "materials": [
    "brick",
    "brickDark",
@@ -24,7 +24,6 @@
    "fabric",
    "leafcard",
    "leaves",
-   "paving",
    "planks",
    "plaster",
    "pooltile",
@@ -35,9 +34,9 @@
  "fits": true,
  "ground": true,
  "size": [
-  1.44,
+  1.292,
   1.28,
-  1.44
+  1.318
  ],
  "renders": {
   "hero": "renders/corner-shop/hero.png",
@@ -50,7 +49,7 @@
   "wire": "renders/corner-shop/wire.png"
  },
  "exported": {
-  "triangles": 4376,
+  "triangles": 4343,
   "degenerate": 0
  }
 }
