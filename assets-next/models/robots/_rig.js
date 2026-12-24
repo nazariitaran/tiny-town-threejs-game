@@ -9,11 +9,11 @@ export const F = (fx, fy) => [(fx - 711) / 2.3, (1570 - fy) / 2.3];
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const len = (a) => Math.hypot(a[0], a[1]);
-const rot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
+export const rot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
 const angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, t) => {
+export const smooth = (a, b, t) => {
   const k = clamp01((t - a) / (b - a));
   return k * k * (3 - 2 * k);
 };
@@ -87,7 +87,7 @@ export const SHOCK_LEN = len(sub(ANKLE, SHOCK));
 /** The coil's fixed ends: how far from the thigh pin it starts, and how much of the rod end stays outside it. */
 export const COIL_TOP = 30, COIL_TAIL = 58;
 
-const BODY = S(600, 800);
+export const BODY = S(600, 800);
 export const PISTON = [-80, 268];
 export const PISTON_REST = -11 * DEG;
 export const FOOT_LEN = 166;
@@ -96,7 +96,7 @@ export const FOOT_H = 42;
 export const FOOT = [PISTON[0] + FOOT_LEN * Math.sin(PISTON_REST), PISTON[1] - FOOT_LEN * Math.cos(PISTON_REST)];
 /** Where the big springs hang on the piston's axis, and their length at rest. */
 export const SPRING_TOP = 38, SPRING_LEN = 114;
-const MAX_STROKE = 150;
+export const MAX_STROKE = 150;
 export const ANTENNA = [68, ...S(955, 322)];
 export const ANTENNA_MID = [71, ...S(985, 190)];
 const onPiston = (d) => [PISTON[0] + d * Math.sin(PISTON_REST), PISTON[1] - d * Math.cos(PISTON_REST)];
@@ -138,8 +138,9 @@ for (const [side, k] of [['L', 1], ['R', -1]]) {
  * Turns a handful of controls into every joint.
  *   lift: the tracks off the ground · body: { z, pitch, roll } over the tracks (pitch > 0 = nose down)
  *   bogie: track pitch · piston: its angle from vertical · stroke: how far it is pushed out
- *   links: distance driven, in links · eyes: their height · whip: [base, tip] antenna bend
- * Returns { joints: { name: { move, rx, ry, scale } }, belt }: move is added to the joint's rest place, rx and ry replace its turn.
+ *   links: distance driven, in links, or [left, right] · eyes: their height · whip: [base, tip] antenna bend
+ * Returns { joints: { name: { move, rx, ry, scale } }, belts }: move is added to the joint's rest place, rx and ry replace its turn;
+ * belts are how far, 0 to 1, the left and right links are on their way to the next one's place.
  */
 export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, bogie = 0, piston = PISTON_REST, stroke = 0, links = 0, eyes = 1, whip = [0, 0] }) {
   const j = {
@@ -153,7 +154,8 @@ export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, bogie = 0, piston 
     springs: { scale: [1, 1, (SPRING_LEN + stroke) / SPRING_LEN] },
     foot: { move: [0, 0, -stroke], rx: -piston },
   };
-  for (const [side, k] of [['L', 1], ['R', -1]]) {
+  const run = Array.isArray(links) ? links : [links, links];
+  for (const [side, k, links] of [['L', 1, run[0]], ['R', -1, run[1]]]) {
     // Everything below is in the root's side plane.
     const arm = rot(sub(HIP, BODY), pitch);
     const hip = [BODY[0] + arm[0], BODY[1] + z + arm[1] - k * LEG_X * Math.sin(roll)];
@@ -178,7 +180,7 @@ export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, bogie = 0, piston 
     // The rollers' bolt circle repeats every 60°: at this ratio they close with the belt and hardly slip.
     for (let i = 1; i <= 4; i++) j[`roller${i}_${side}`] = { rx: links * ROLLER_TURN };
   }
-  return { joints: j, belt: links - Math.floor(links + 1e-9) };
+  return { joints: j, belts: run.map((links) => links - Math.floor(links + 1e-9)) };
 }
 
 // ---- clips ---------------------------------------------------------------------------------
@@ -189,58 +191,22 @@ const ROLLER_TURN = (() => {
   return (Math.round(total / step) * step) / RIDE_LINKS;
 })();
 
-function ride(t) {
-  const w = (n, phase = 0) => Math.sin(2 * Math.PI * ((n * t) / RIDE_TIME) + phase);
-  return solve({
-    links: (RIDE_LINKS * t) / RIDE_TIME,
+/** Ground covered by one round of the ride's shake, and the speed the shake is tuned at. */
+export const RIDE_TRAVEL = RIDE_LINKS * PITCH, RIDE_SPEED = RIDE_TRAVEL / RIDE_TIME;
+
+/** The shake of driving, `round` counting its repeats. */
+export function rideShake(round) {
+  const w = (n, phase = 0) => Math.sin(2 * Math.PI * (n * round) + phase);
+  return {
     z: 3.2 * w(3) + 1.6 * w(5, 1.1) + 0.7 * w(9, 2),
     pitch: (1.1 * w(3, 0.9) + 0.5 * w(4, 2.2) + 0.8) * DEG,
     roll: (0.5 * w(2, 0.4) + 0.3 * w(5, 1.7)) * DEG,
     piston: PISTON_REST + (1.6 * w(3, -0.7) + 1.2) * DEG,
     stroke: 3 * w(6, 0.5),
     whip: [(3.2 * w(3, -0.6) - 3) * DEG, (4.2 * w(3, -1.5) + 1.6 * w(6, 0.3) - 4) * DEG],
-  });
+  };
 }
-
-// The jump follows real gravity for a robot 1.8 m tall. The piston plants its foot, throws the body up until it
-// is fully out, the legs run out of travel and pull the tracks off the ground; the suspension takes the landing.
-const G = 3170, CROUCH = -50, APEX = 330, DROOP = 45, TUCK = 12;
-const LAUNCH_Z = MAX_STROKE - 3 + FOOT_LEN + FOOT_H - PISTON[1];
-const LAUNCH_V = Math.sqrt(2 * G * (APEX - LAUNCH_Z));
-const T_PLANT = 0.3, T_PUSH = 0.42;
-const T_LAUNCH = T_PUSH + (2 * (LAUNCH_Z - CROUCH)) / LAUNCH_V;
-const T_APEX = T_LAUNCH + LAUNCH_V / G;
-const T_LAND = T_APEX + Math.sqrt((2 * (APEX - DROOP)) / G);
-const JUMP_TIME = 2.4;
-
-/** The body's height over its rest height. */
-function bodyHeight(t) {
-  if (t < T_PUSH) return CROUCH * smooth(0, 0.36, t);
-  if (t < T_LAUNCH) return CROUCH + ((LAUNCH_Z - CROUCH) * (t - T_PUSH) ** 2) / (T_LAUNCH - T_PUSH) ** 2;
-  if (t < T_LAND) return APEX - (G * (t - T_APEX) ** 2) / 2;
-  const s = t - T_LAND, zeta = 0.45, w = 12, wd = w * Math.sqrt(1 - zeta * zeta);
-  const v = -G * (T_LAND - T_APEX);
-  const swing = Math.exp(-zeta * w * s) * (DROOP * Math.cos(wd * s) + ((v + zeta * w * DROOP) / wd) * Math.sin(wd * s));
-  return swing * (1 - smooth(0.55, JUMP_TIME - T_LAND, s));
-}
-
-/** The antenna as a weighted whip, driven by the body's own acceleration; [base, tip] per 1/240 s. */
-const WHIP = (() => {
-  const h = 1 / 240, n = Math.round(JUMP_TIME / h), out = [];
-  const state = [[0, 0], [0, 0]];
-  for (let i = 0; i <= n; i++) {
-    const t = i * h;
-    const a = Math.max(-9000, Math.min(16000, (bodyHeight(t + h) - 2 * bodyHeight(t) + bodyHeight(t - h)) / (h * h)));
-    [[17, 0.16, -0.0062], [23, 0.13, -0.0085]].forEach(([w, zeta, gain], k) => {
-      const [x, v] = state[k];
-      const nv = v + h * (-w * w * x - 2 * zeta * w * v + gain * a);
-      state[k] = [x + h * nv, nv];
-    });
-    const fade = 1 - smooth(JUMP_TIME - 0.45, JUMP_TIME, t);
-    out.push(state.map(([x]) => Math.max(-0.5, Math.min(0.5, x)) * fade));
-  }
-  return (t) => out[Math.min(n, Math.round(t / h))];
-})();
+const ride = (t) => solve({ links: (RIDE_LINKS * t) / RIDE_TIME, ...rideShake(t / RIDE_TIME) });
 
 /** Piecewise ease through [time, value] keys. */
 const keys = (list) => (t) => {
@@ -248,39 +214,111 @@ const keys = (list) => (t) => {
   for (let i = 1; i < list.length; i++) if (t < list[i][0]) return lerp(list[i - 1][1], list[i][1], smooth(list[i - 1][0], list[i][0], t));
   return list[list.length - 1][1];
 };
-const jumpPitch = keys([[0, 0], [0.34, 3.5], [T_PUSH, 3.5], [T_LAUNCH, -4], [T_APEX, -2], [T_LAND, 4], [T_LAND + 0.13, 6], [T_LAND + 0.38, -1.4], [T_LAND + 0.62, 0]]);
-const jumpBogie = keys([[T_LAUNCH - 0.06, 0], [T_APEX - 0.06, -11], [T_LAND - 0.03, 0]]);
-const jumpEyes = keys([[0, 1], [0.26, 0.5], [T_PUSH, 0.45], [T_LAUNCH, 1.12], [T_APEX + 0.1, 1.12], [T_LAND, 0.9], [T_LAND + 0.08, 0.12], [T_LAND + 0.2, 0.12], [T_LAND + 0.32, 1]]);
-const pistonSwing = keys([[0.02, 1], [T_PLANT, 0], [T_LAUNCH, 0], [T_LAUNCH + 0.4, 1]]);
-/** Leg travel in the air: run out at take-off, tucked at the top, reaching for the ground again. */
-const legDroop = keys([[T_LAUNCH, DROOP], [T_APEX, TUCK], [T_LAND - 0.06, DROOP]]);
+
+const G = 3170, CROUCH = -50, APEX = 330, DROOP = 45, TUCK = 12;
+const T_PLANT = 0.3;
+/** The piston's length, mount to ankle, as it leaves the ground, and the body's pitch then. */
+export const LAUNCH_REACH = FOOT_LEN + MAX_STROKE - 3, LAUNCH_PITCH = -4 * DEG;
+
+/**
+ * A jump under real gravity for a robot 1.8 m tall. The piston plants its foot, throws the body up until it is fully
+ * out, the legs run out of travel and pull the tracks off the ground; the suspension takes the landing.
+ *   hold: how long the planted foot waits before the push · drop: height a slanted piston loses at launch
+ * Nothing before the plant depends on either, so a plan can be replaced at that moment.
+ */
+export function planJump({ hold = 0.12, drop = 0 } = {}) {
+  const launchZ = LAUNCH_REACH + FOOT_H - PISTON[1] - drop;
+  const launchV = Math.sqrt(2 * G * (APEX - launchZ));
+  const push = T_PLANT + hold;
+  const launch = push + (2 * (launchZ - CROUCH)) / launchV;
+  const apex = launch + launchV / G;
+  const land = apex + Math.sqrt((2 * (APEX - DROOP)) / G);
+  const end = land + 0.944;
+
+  /** The body's height over its rest height. */
+  function height(t) {
+    if (t < push) return CROUCH * smooth(0, 0.36, t);
+    if (t < launch) return CROUCH + ((launchZ - CROUCH) * (t - push) ** 2) / (launch - push) ** 2;
+    if (t < land) return APEX - (G * (t - apex) ** 2) / 2;
+    const s = t - land, zeta = 0.45, w = 12, wd = w * Math.sqrt(1 - zeta * zeta);
+    const v = -G * (land - apex);
+    const swing = Math.exp(-zeta * w * s) * (DROOP * Math.cos(wd * s) + ((v + zeta * w * DROOP) / wd) * Math.sin(wd * s));
+    return swing * (1 - smooth(0.55, end - land, s));
+  }
+  /** The body's vertical acceleration, as the antenna feels it. */
+  function heave(t) {
+    const h = 1 / 240;
+    return Math.max(-9000, Math.min(16000, (height(t + h) - 2 * height(t) + height(t - h)) / (h * h)));
+  }
+
+  const pitch = keys([[0, 0], [0.34, 3.5], [push, 3.5], [launch, LAUNCH_PITCH / DEG], [apex, -2], [land, 4], [land + 0.13, 6], [land + 0.38, -1.4], [land + 0.62, 0]]);
+  const bogie = keys([[launch - 0.06, 0], [apex - 0.06, -11], [land - 0.03, 0]]);
+  const eyes = keys([[0, 1], [0.26, 0.5], [push, 0.45], [launch, 1.12], [apex + 0.1, 1.12], [land, 0.9], [land + 0.08, 0.12], [land + 0.2, 0.12], [land + 0.32, 1]]);
+  /** Leg travel in the air: run out at take-off, tucked at the top, reaching for the ground again. */
+  const droop = keys([[launch, DROOP], [apex, TUCK], [land - 0.06, DROOP]]);
+
+  return {
+    times: { plant: T_PLANT, push, launch, apex, land, end },
+    height,
+    heave,
+    /** The controls the jump decides on its own; the piston depends on where its foot stands. */
+    controls(t) {
+      const h = height(t);
+      let z = h;
+      if (t >= launch && t < land) z = droop(t);
+      else if (t < launch) z = Math.min(h, DROOP);
+      return { lift: Math.max(0, h - z), z, pitch: pitch(t) * DEG, bogie: bogie(t) * DEG, eyes: eyes(t) };
+    },
+    /** What is left of the launch stroke while the piston springs back. */
+    retract(t) {
+      const s = t - launch;
+      return Math.exp(-6 * s) * Math.cos(11 * s) * (1 - smooth(0.5, 0.8, s));
+    },
+  };
+}
+
+export const WHIP_SPRINGS = [[17, 0.16, -0.0062], [23, 0.13, -0.0085]];
+/** Moves the antenna's two springs, each [bend, speed], on by h seconds under an acceleration. */
+export function stepWhip(state, a, h) {
+  WHIP_SPRINGS.forEach(([w, zeta, gain], k) => {
+    const [x, v] = state[k];
+    const nv = v + h * (-w * w * x - 2 * zeta * w * v + gain * a);
+    state[k] = [x + h * nv, nv];
+  });
+}
+export const whipBend = (state) => state.map(([x]) => Math.max(-0.5, Math.min(0.5, x)));
+
+const STANDING = planJump();
+const JUMP_TIME = 2.4;
+
+/** The standing jump's antenna; [base, tip] per 1/240 s. */
+const WHIP = (() => {
+  const h = 1 / 240, n = Math.round(JUMP_TIME / h), out = [];
+  const state = [[0, 0], [0, 0]];
+  for (let i = 0; i <= n; i++) {
+    stepWhip(state, STANDING.heave(i * h), h);
+    const fade = 1 - smooth(JUMP_TIME - 0.45, JUMP_TIME, i * h);
+    out.push(whipBend(state).map((x) => x * fade));
+  }
+  return (t) => out[Math.min(n, Math.round(t / h))];
+})();
+
+const pistonSwing = keys([[0.02, 1], [T_PLANT, 0], [STANDING.times.launch, 0], [STANDING.times.launch + 0.4, 1]]);
 
 function jump(t) {
-  const height = bodyHeight(t);
-  const pitch = jumpPitch(t) * DEG;
-  let z = height;
-  if (t >= T_LAUNCH && t < T_LAND) z = legDroop(t);
-  else if (t < T_LAUNCH) z = Math.min(height, DROOP);
-  const lift = Math.max(0, height - z);
+  const { launch } = STANDING.times;
+  const controls = STANDING.controls(t);
   const piston = PISTON_REST * pistonSwing(t);
-  const mount = rot(sub(PISTON, BODY), pitch);
-  const planted = (BODY[1] + height + mount[1] - FOOT_H) / Math.cos(piston) - FOOT_LEN;
+  const planted = (at, pitch) => (BODY[1] + STANDING.height(at) + rot(sub(PISTON, BODY), pitch)[1] - FOOT_H) / Math.cos(piston) - FOOT_LEN;
   let stroke;
-  if (t < T_PLANT) stroke = planted * smooth(0.06, T_PLANT, t);
-  else if (t < T_LAUNCH) stroke = planted;
-  else {
-    const s = t - T_LAUNCH;
-    stroke = planted0 * Math.exp(-6 * s) * Math.cos(11 * s) * (1 - smooth(0.5, 0.8, s));
-  }
-  return solve({ lift, z, pitch, bogie: jumpBogie(t) * DEG, piston, stroke, eyes: jumpEyes(t), whip: WHIP(t) });
+  if (t < T_PLANT) stroke = planted(t, controls.pitch) * smooth(0.06, T_PLANT, t);
+  else if (t < launch) stroke = planted(t, controls.pitch);
+  else stroke = (BODY[1] + STANDING.height(launch) + rot(sub(PISTON, BODY), LAUNCH_PITCH)[1] - FOOT_H - FOOT_LEN) * STANDING.retract(t);
+  return solve({ ...controls, piston, stroke, whip: WHIP(t) });
 }
-const planted0 = (() => {
-  const mount = rot(sub(PISTON, BODY), jumpPitch(T_LAUNCH) * DEG);
-  return BODY[1] + LAUNCH_Z + mount[1] - FOOT_H - FOOT_LEN;
-})();
 
 /** Clips the exporter samples. `travel` is the ground covered by one pass, `events` are moments worth a sound or a puff of dust. */
 export const CLIPS = [
-  { name: 'ride', duration: RIDE_TIME, loop: true, fps: 30, travel: RIDE_LINKS * PITCH, links: RIDE_LINKS, pose: ride },
-  { name: 'jump', duration: JUMP_TIME, loop: false, fps: 60, apex: APEX - TUCK, events: { plant: T_PLANT, launch: T_LAUNCH, apex: T_APEX, land: T_LAND }, pose: jump },
+  { name: 'ride', duration: RIDE_TIME, loop: true, fps: 30, travel: RIDE_TRAVEL, links: RIDE_LINKS, pose: ride },
+  { name: 'jump', duration: JUMP_TIME, loop: false, fps: 60, apex: APEX - TUCK, events: (({ plant, launch, apex, land }) => ({ plant, launch, apex, land }))(STANDING.times), pose: jump },
 ];

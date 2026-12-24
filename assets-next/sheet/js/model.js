@@ -268,13 +268,18 @@ export function mountModel(root, ctx, id) {
     ? h(
         'div.toolbar.motion',
         { role: 'toolbar', 'aria-label': 'Animation' },
-        segment('clip', [...model.clips.map((c) => [c.name, c.name.charAt(0).toUpperCase() + c.name.slice(1)]), ['rest', 'Rest pose']], 'Clip'),
+        segment('clip', [...model.clips.map((c) => [c.name, c.name.charAt(0).toUpperCase() + c.name.slice(1)]), ['rest', 'Rest pose'], ...(model.drive ? [['drive', 'Drive']] : [])], 'Clip'),
         segment('playing', [[true, 'Play'], [false, 'Pause']], 'Playback'),
         segment('speed', [[0.25, '¼ speed'], [0.5, '½ speed'], [1, 'Full speed']], 'Speed'),
         scrub,
         clock,
       )
     : '';
+  const driveHint = h(
+    'p.drive-hint',
+    { hidden: true },
+    h('kbd', '↑'), h('kbd', '↓'), ' drive and reverse, ', h('kbd', '←'), h('kbd', '→'), ' turn (on the spot when standing), ', h('kbd', 'Space'), ' jump. The arrow keys do not change the page or scroll it while the viewer is on screen.',
+  );
   const syncTime = (time, duration) => {
     scrub.disabled = !duration;
     if (duration) scrub.max = duration;
@@ -282,6 +287,7 @@ export function mountModel(root, ctx, id) {
     clock.textContent = duration ? `${time.toFixed(2)} / ${duration.toFixed(2)} s` : '';
   };
   const syncTools = (state) => {
+    driveHint.hidden = state.clip !== 'drive';
     for (const [name, entry] of Object.entries(toggles)) {
       if (entry.button) entry.button.setAttribute('aria-pressed', String(state[name] === entry.on));
       else for (const button of entry.buttons) button.setAttribute('aria-pressed', String(String(state[name]) === button.dataset.value));
@@ -300,6 +306,7 @@ export function mountModel(root, ctx, id) {
       'section.live',
       h('div.live-head', h('h2', 'Live model'), h('p.live-hint', 'The published GLB with its own materials, under the game’s sun, sky light and tone mapping. Drag to orbit, scroll to zoom, right-drag to pan.')),
       motionBar,
+      driveHint,
       toolbar,
       host,
       h(

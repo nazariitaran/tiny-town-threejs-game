@@ -5,7 +5,8 @@
  "replaces": [],
  "footprint": null,
  "order": 10,
- "notes": "A tracked robot from the owner’s four-view sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips: ride (a loop) and jump.",
+ "notes": "A tracked robot from a four-view reference sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips, ride (a loop) and jump, and a live controller that drives, turns, brakes and jumps on the move.",
+ "drive": "models/robots/_drive.js",
  "peekViews": [
   [
    "hero",

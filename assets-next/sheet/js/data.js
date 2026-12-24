@@ -81,6 +81,8 @@ function cleanModel(raw) {
     drawCalls: num(raw.drawCalls),
     /** Animation clips of a jointed model: { name, duration, loop, travel?, apex?, events? }. */
     clips: Array.isArray(raw.clips) ? raw.clips : [],
+    /** The module that poses a jointed model live, from assets-next/. */
+    drive: typeof raw.drive === 'string' ? raw.drive : null,
     renders: raw.renders && typeof raw.renders === 'object' ? raw.renders : {},
     replaces: Array.isArray(raw.replaces) ? raw.replaces : [],
     current,

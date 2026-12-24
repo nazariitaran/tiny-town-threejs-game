@@ -1,5 +1,6 @@
 // Plays a jointed model's clips in the viewer: blends between them, scrubs, and slides marks along the ground so a
 // driving robot can be judged for slip.
+import { createDrive } from './drive.js';
 import { THREE } from './stage.js';
 
 const FADE = 0.22;
@@ -7,6 +8,7 @@ const FADE = 0.22;
 const GAP = 0.6;
 const MARK_GAP = 0.06;
 const MARKS = 26;
+const ORIGIN = new THREE.Vector3();
 
 function groundMarks(y) {
   const points = [];
@@ -21,8 +23,11 @@ function groundMarks(y) {
   return lines;
 }
 
-/** specs: the manifest's clips. `floor` is the height of the ground under the model. */
-export function createMotion(group, rigged, specs, floor) {
+/**
+ * specs: the manifest's clips. `floor` is the height of the ground under the model. `driver`, if the model has one,
+ * adds 'drive' to the clips: the keys move the model and the driver poses it.
+ */
+export function createMotion(group, rigged, specs, floor, { driver, host } = {}) {
   const mixer = new THREE.AnimationMixer(rigged.scene);
   const lanes = specs.map((spec) => {
     const action = mixer.clipAction(rigged.clips.find((clip) => clip.name === spec.name));
@@ -33,6 +38,7 @@ export function createMotion(group, rigged, specs, floor) {
   });
   const marks = groundMarks(floor);
   group.add(marks);
+  const drive = driver ? createDrive(group, rigged, driver, floor, host) : null;
   let current = null;
   let travelled = 0;
   let wires = [];
@@ -47,7 +53,9 @@ export function createMotion(group, rigged, specs, floor) {
 
   return {
     play(name) {
+      drive?.stop();
       current = lanes.find((lane) => lane.spec.name === name) || null;
+      if (name === 'drive') drive?.start();
       if (current) current.time = 0;
     },
     seek(seconds) {
@@ -58,6 +66,12 @@ export function createMotion(group, rigged, specs, floor) {
     },
     /** dt drives the clip (0 while paused); real is the wall clock, which the blends follow. */
     update(dt, real) {
+      if (drive?.on()) {
+        for (const lane of lanes) lane.weight = 0;
+        marks.visible = false;
+        drive.update(dt, real);
+        return;
+      }
       for (const lane of lanes) {
         lane.weight = THREE.MathUtils.clamp(lane.weight + ((lane === current ? 1 : -1) * real) / FADE, 0, 1);
         if (!lane.weight) continue;
@@ -76,7 +90,10 @@ export function createMotion(group, rigged, specs, floor) {
     },
     time: () => (current ? Math.min(current.time, current.spec.duration) : 0),
     duration: () => current?.spec.duration || 0,
-    apex: (name) => specs.find((spec) => spec.name === name)?.apex || 0,
+    /** How far the model has driven from where it stands. */
+    offset: () => drive?.offset() || ORIGIN,
+    driven: () => drive?.state(),
+    apex: (name) => (name === 'drive' ? Math.max(0, ...specs.map((spec) => spec.apex || 0)) : specs.find((spec) => spec.name === name)?.apex || 0),
     setWire(on, material) {
       if (on === wires.length > 0) return;
       if (on) {
@@ -96,6 +113,7 @@ export function createMotion(group, rigged, specs, floor) {
     },
     dispose() {
       this.setWire(false);
+      drive?.dispose();
       mixer.stopAllAction();
       mixer.uncacheRoot(rigged.scene);
       rigged.scene.removeFromParent();

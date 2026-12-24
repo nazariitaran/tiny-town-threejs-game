@@ -1,4 +1,4 @@
-// A tracked robot that jumps on a sprung piston, built from the owner's four-view sheet. Drawn in the sheet's pixels
+// A tracked robot that jumps on a sprung piston, built from a four-view reference sheet. Drawn in the sheet's pixels
 // (see _rig.js) and scaled at the end; every face is tagged with the joint that carries it.
 import { Mesh, V } from 'kit/mesh.js';
 import { text } from 'kit/real.js';
@@ -475,10 +475,11 @@ export const models = [
     replaces: [],
     footprint: null,
     order: 10,
-    notes: 'A tracked robot from the owner’s four-view sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips: ride (a loop) and jump.',
+    notes: 'A tracked robot from a four-view reference sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips, ride (a loop) and jump, and a live controller that drives, turns, brakes and jumps on the move.',
     ground: false,
     cull: 'parts',
     scale: WIDTH / ((R.TRACK_X[1]) * 2 * WORK),
+    drive: 'models/robots/_drive.js',
     rig: { bones: R.BONES, clips: R.CLIPS, unit: WORK, pitch: R.PITCH, linkShift: R.linkShift },
     peekViews: [['hero', 38, 22], ['front', 0, 4], ['side', 90, 4], ['rear', 200, 18]],
     build: robot,

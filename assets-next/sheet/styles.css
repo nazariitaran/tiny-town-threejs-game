@@ -1668,6 +1668,11 @@ dialog {
   accent-color: var(--ink);
 }
 
+.drive-hint {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+}
+
 .scrub-time {
   min-width: 96px;
   color: var(--ink-2);

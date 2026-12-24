@@ -1,6 +1,7 @@
 // The live viewer of one model: the real GLB with its own materials under the game's lighting (or the proposed
 // one), optionally beside the model it replaces.
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ROOT } from './data.js';
 import { h } from './dom.js';
 import { createMotion } from './motion.js';
 import { getPref, setPref } from './prefs.js';
@@ -8,6 +9,9 @@ import { THREE, GAME, PAGE_BG, MAX_POLAR, attachCanvas, createRig, fitDistance, 
 
 const VIEW = { yaw: 38, polar: 60, fov: 30 };
 const INK = '#1c1c1f';
+const ORIGIN = new THREE.Vector3();
+/** How much wider than the model the view is while it drives. */
+const DRIVE_ROOM = 1.05;
 
 /** The lot as an outline with its cells; without a lot, only the cells the model covers, faintly, for scale. */
 function footprintLines(cellsX, cellsZ, isLot) {
@@ -42,7 +46,7 @@ function disposeLines(group) {
 
 /**
  * Mounts the viewer in `host`. Options are switched with set(name, value):
- * clip (a clip's name or 'rest'), playing, speed (jointed models),
+ * clip (a clip's name, 'drive' or 'rest'), playing, speed (jointed models),
  * compare, night, ground ('studio' | 'grass' | 'textured'), lighting ('game' | 'proposed'), wire, footprint, rotate.
  */
 export function createViewer(host, model, { onState, onTime } = {}) {
@@ -78,6 +82,10 @@ export function createViewer(host, model, { onState, onTime } = {}) {
   const items = [];
   let fitRadius = 1;
   const target = new THREE.Vector3();
+  /** The middle of what is on show, and how far the camera and the sun have followed a driven model. */
+  const middle = new THREE.Vector3();
+  const followed = new THREE.Vector3();
+  const moved = new THREE.Vector3();
   let destroyed = false;
   let currentRequested = false;
 
@@ -131,7 +139,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     for (const item of items) {
       const visible = shown.includes(item);
       item.group.visible = visible;
-      item.lines.visible = visible && state.footprint;
+      item.lines.visible = visible && state.footprint && state.clip !== 'drive';
       item.el.hidden = !visible || shown.length < 2;
       if (!visible) continue;
       const w = widths[shown.indexOf(item)];
@@ -151,14 +159,17 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     }
     if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    fitRadius = sphere.radius;
-    rig.frame(sphere.center, sphere.radius * 1.5 + 0.5);
+    fitRadius = sphere.radius * (state.clip === 'drive' ? DRIVE_ROOM : 1);
+    middle.copy(sphere.center);
+    rig.frame(middle, sphere.radius * 1.5 + 0.5);
     if (reframe) frame(sphere.center, false);
   }
 
   /** Keep the viewing angle, move to see everything; `home` returns to the sheet's hero angle. */
   function frame(centre, home) {
     const distance = fitDistance(camera, fitRadius, 0.98);
+    followed.copy(motion ? motion.offset() : ORIGIN);
+    centre = centre.clone().add(followed);
     if (home || !items.length) {
       target.copy(centre);
       orbitPosition(target, VIEW.yaw, VIEW.polar, distance, camera.position);
@@ -236,6 +247,16 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     }
   }
 
+  /** Keeps a driven model in the middle of the picture and of the sun's shadow. */
+  function follow() {
+    moved.copy(motion.offset()).sub(followed);
+    if (!moved.lengthSq()) return;
+    followed.add(moved);
+    camera.position.add(moved);
+    controls.target.add(moved);
+    rig.frame(moved.copy(middle).add(followed), fitRadius / DRIVE_ROOM * 1.5 + 0.5);
+  }
+
   let raf = 0;
   let last = 0;
   function tick(now = 0) {
@@ -245,6 +266,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     last = now;
     if (motion) {
       motion.update(state.playing ? dt * state.speed : 0, dt);
+      if (state.clip === 'drive') follow();
       onTime?.(motion.time(), motion.duration());
     }
     controls.update();
@@ -256,12 +278,12 @@ export function createViewer(host, model, { onState, onTime } = {}) {
   frame(new THREE.Vector3(0, 0.5, 0), true);
   tick();
 
-  Promise.all([loadNew(model), model.clips.length ? loadRigged(model) : null]).then(
-    ([template, rigged]) => {
+  Promise.all([loadNew(model), model.clips.length ? loadRigged(model) : null, model.drive ? import(`${ROOT}${model.drive}`) : null]).then(
+    ([template, rigged, driver]) => {
       if (destroyed) return;
       const item = addItem(template, 'new', 'Rebuilt', model.footprint, rigged);
       if (rigged) {
-        motion = createMotion(item.group, rigged, model.clips, planeY);
+        motion = createMotion(item.group, rigged, model.clips, planeY, { driver: driver && (() => driver.createDriver(model)), host });
         state.clip = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rest' : model.clips[0].name;
         motion.play(state.clip);
       }
@@ -294,6 +316,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       if (name === 'footprint') arrange({ reframe: false });
       if (name === 'clip') {
         motion?.play(value);
+        if (value === 'drive') viewer.set('playing', true);
         arrange();
       }
     },
@@ -312,6 +335,8 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       if (motion) box.max.y += motion.apex(state.clip);
       frame(box.getBoundingSphere(new THREE.Sphere()).center, true);
     },
+    /** For checks: where a driven model is and what it is doing. */
+    driven: () => motion?.driven(),
     /** For checks: look from `yaw` / `polar` degrees at `zoom` times the usual size, `rise` above the usual target. */
     look(yaw, polar, zoom = 1, rise = 0) {
       viewer.reset();

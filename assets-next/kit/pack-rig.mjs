@@ -1,12 +1,6 @@
 // Packs a jointed model (out/raw/<id>.rig.json, from kit/rig.js) into one GLB: a skinned mesh whose every vertex
 // follows one joint, a morphing mesh for each running belt, and the clips. Authoring axes (x, y back, z up) become glTF's.
-const axes = ([x, y, z]) => [x, z, -y];
-const quat = (rx = 0, ry = 0) => {
-  const [a, b, c, d] = [Math.sin(rx / 2), Math.cos(rx / 2), Math.sin(ry / 2), Math.cos(ry / 2)];
-  // x-turn then y-turn in authoring axes; authoring y is −z here.
-  return [a * d, -a * c, -b * c, b * d];
-};
-const turnBack = ([x, y, z], rx) => [x, y * Math.cos(rx) + z * Math.sin(rx), -y * Math.sin(rx) + z * Math.cos(rx)];
+import { axes, placeJoint, quat, restJoints, turnBack } from './joints.js';
 
 /** Drops keys that a straight blend between their neighbours already gives. */
 function thin(times, values, tolerance) {
@@ -60,10 +54,7 @@ export function packRig(rig, { materialTable, writeGlb }) {
 
   // --- joints
   const index = new Map(rig.bones.map(([name], i) => [name, i]));
-  const joints = rig.bones.map(([name, parent, at, turn]) => {
-    const up = parent === null ? { at: [0, 0, 0], turn: 0 } : { at: rig.bones[index.get(parent)][2], turn: rig.bones[index.get(parent)][3] };
-    return { name, parent, at, turn, move: turnBack(at.map((v, k) => v - up.at[k]), up.turn), local: turn - up.turn };
-  });
+  const joints = restJoints(rig.bones);
   const place = (move) => axes(move).map((v) => v * unit);
   const nodes = joints.map((j) => ({ name: j.name, translation: place(j.move), rotation: quat(j.local) }));
   joints.forEach((j, i) => {
@@ -147,12 +138,8 @@ export function packRig(rig, { materialTable, writeGlb }) {
     };
     const times = clip.frames.map((_, i) => (i / (clip.frames.length - 1)) * clip.duration);
     joints.forEach((j, node) => {
-      const poses = clip.frames.map((f) => f.joints[j.name] || {});
-      const lanes = [
-        ['translation', 'VEC3', poses.map((p) => place(j.move.map((v, k) => v + (p.move ? p.move[k] : 0)))), 2e-6],
-        ['rotation', 'VEC4', poses.map((p) => quat(p.rx ?? j.local, p.ry)), 4e-5],
-        ['scale', 'VEC3', poses.map((p) => (p.scale ? [p.scale[0], p.scale[2], p.scale[1]] : [1, 1, 1])), 2e-4],
-      ];
+      const places = clip.frames.map((f) => placeJoint(j, f.joints[j.name], unit));
+      const lanes = [['translation', 'VEC3', 2e-6], ['rotation', 'VEC4', 4e-5], ['scale', 'VEC3', 2e-4]].map(([name, type, tolerance]) => [name, type, places.map((p) => p[name]), tolerance]);
       for (const [name, type, values, tolerance] of lanes) {
         const rest = name === 'scale' ? [1, 1, 1] : nodes[node][name];
         if (values.every((v) => v.every((x, k) => Math.abs(x - rest[k]) <= tolerance))) continue;
