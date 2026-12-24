@@ -35,7 +35,6 @@ export const FINISH = {
   footway: { c: 'tarmac', tint: '#9b9a98' },
   paving: { c: 'paving', tint: '#cfc8ba' },
   setts: { c: 'cobble', tint: '#a9755f', uv: { scale: 5 / 6 } },
-  settsGrey: { c: 'cobble', tint: '#8f8d89', uv: { scale: 5 / 6 } },
   gravel: { c: 'gravel', tint: '#f1e7d5', uv: { scale: 0.625 } },
   edging: { c: 'concrete', tint: '#bdb7aa' },
   flag: { c: 'stone', tint: '#cfc8bb' },
@@ -43,7 +42,7 @@ export const FINISH = {
   slabB: { c: 'concrete', tint: '#a8a295' },
   bed: { c: 'soil', tint: '#8a6a50' },
 };
-const WALL = { kerb: 'kerbFace', footway: 'kerbFace', paving: 'kerbFace', grassField: 'soil', setts: 'setts', settsGrey: 'settsGrey' };
+const WALL = { kerb: 'kerbFace', footway: 'kerbFace', paving: 'kerbFace', grassField: 'soil', setts: 'setts' };
 /** Options for a kit primitive in a finish: m.box(w, d, h, { ...finish('kerb'), at }). */
 export const finish = (name) => FINISH[name] || { c: name };
 

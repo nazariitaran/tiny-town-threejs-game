@@ -5644,21 +5644,20 @@
     2
    ],
    "order": 50,
-   "notes": "Four nose-in asphalt bays open to the street across a course of setts, with wheel stops inside a concrete kerb; slab paving behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.",
+   "notes": "Four nose-in asphalt bays open to the street, with wheel stops inside a concrete kerb; tarmac pavement behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 725,
+    "tris": 717,
     "culled": 8,
-    "source": 733,
+    "source": 725,
     "overlaps": 0,
     "materials": [
      "asphalt",
-     "cobble",
      "concrete",
      "leafcard",
      "leaves",
-     "paving",
      "soil",
+     "tarmac",
      "tt-palette"
     ]
    },
@@ -5680,21 +5679,20 @@
     "wire": "renders/parking-small/wire.png"
    },
    "exported": {
-    "triangles": 725,
+    "triangles": 717,
     "degenerate": 0
    },
    "glb": "out/parking-small.glb",
-   "triangles": 725,
-   "vertices": 1157,
-   "bytes": 55840,
+   "triangles": 717,
+   "vertices": 1147,
+   "bytes": 54272,
    "materials": [
     "asphalt",
-    "cobble",
     "concrete",
     "leafcard",
     "leaves",
-    "paving",
     "soil",
+    "tarmac",
     "tt-palette"
    ],
    "min": [
@@ -5738,16 +5736,15 @@
     4
    ],
    "order": 51,
-   "notes": "Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.",
+   "notes": "Eight stalls either side of an asphalt aisle: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 517,
+    "tris": 505,
     "culled": 10,
-    "source": 527,
+    "source": 515,
     "overlaps": 0,
     "materials": [
      "asphalt",
-     "cobble",
      "concrete",
      "leafcard",
      "leaves",
@@ -5774,16 +5771,15 @@
     "wire": "renders/parking-medium/wire.png"
    },
    "exported": {
-    "triangles": 517,
+    "triangles": 505,
     "degenerate": 0
    },
    "glb": "out/parking-medium.glb",
-   "triangles": 517,
-   "vertices": 823,
-   "bytes": 42476,
+   "triangles": 505,
+   "vertices": 807,
+   "bytes": 40676,
    "materials": [
     "asphalt",
-    "cobble",
     "concrete",
     "leafcard",
     "leaves",
@@ -5832,16 +5828,15 @@
     6
    ],
    "order": 52,
-   "notes": "Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; setts along the aisle, keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.",
+   "notes": "Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.",
    "source": "models/roads/parking.js",
    "stats": {
-    "tris": 816,
+    "tris": 796,
     "culled": 43,
-    "source": 859,
+    "source": 839,
     "overlaps": 8,
     "materials": [
      "asphalt",
-     "cobble",
      "concrete",
      "leafcard",
      "leaves",
@@ -5868,16 +5863,15 @@
     "wire": "renders/parking-large/wire.png"
    },
    "exported": {
-    "triangles": 816,
+    "triangles": 796,
     "degenerate": 0
    },
    "glb": "out/parking-large.glb",
-   "triangles": 816,
-   "vertices": 1283,
-   "bytes": 60856,
+   "triangles": 796,
+   "vertices": 1255,
+   "bytes": 58572,
    "materials": [
     "asphalt",
-    "cobble",
     "concrete",
     "leafcard",
     "leaves",

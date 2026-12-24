@@ -9,8 +9,6 @@ const LINE_W = 0.018;
 const STONE = 0.0375;
 /** How far the nub between the two gates runs in before it rounds off. */
 const NUB = 0.0375;
-/** The flush course of setts between the driving surface and the bays. */
-const SETTS = 0.035;
 
 /** The corners the two road tiles in front have along the lot's front edge (centre line, bay, gutter and kerb lines), so the edges match. */
 function frontPins(S, y) {
@@ -29,15 +27,14 @@ function arrow(S, x, y, flip = false) {
 function parkingSmall() {
   const S = new Surface();
   const half = (4 * STALL_W) / 2, back = -0.5 + STALL_D;
-  S.rect(-1, -0.5, 1, 0.5, 'paving', HI);
+  S.rect(-1, -0.5, 1, 0.5, 'footway', HI);
   S.paintRect(-half, -0.5, half, back, 'bay', { z: 0.01 });
-  S.paintRect(-half, -0.5, half, -0.5 + SETTS, 'settsGrey', { z: 0.01 });
   for (let i = 0; i <= 4; i++) {
     const x = -half + i * STALL_W;
     const x0 = i === 0 ? x : i === 4 ? x - LINE_W : x - LINE_W / 2;
-    S.paintRect(x0, -0.5 + SETTS + 0.012, x0 + LINE_W, back - 0.02, 'paintWhite', { z: 0.01 });
+    S.paintRect(x0, -0.5 + 0.012, x0 + LINE_W, back - 0.02, 'paintWhite', { z: 0.01 });
   }
-  // A kerbstone round the bays, and two beds cut into the paving at the ends.
+  // A kerbstone round the bays, and two beds cut into the tarmac at the ends.
   S.paintRect(-half - STONE, back, half + STONE, back + STONE, 'kerb', HI);
   for (const s of [-1, 1]) S.paintRect(s > 0 ? half : -half - STONE, -0.5, s > 0 ? half + STONE : -half, back, 'kerb', HI);
   S.paintRect(-0.955, -0.14, -0.79, 0.4, 'bed', HI);
@@ -77,12 +74,11 @@ function aisleLot(depth, groups) {
       S.paintRect(1 - gutter, y0, 1 - KERB_W, y0 + APRON, 'gutter');
       let y = y0 + APRON;
       groups.forEach((n, gi) => {
-        S.paintRect(aisle + SETTS, y, inner, y + n * STALL_W, 'bay');
-        S.paintRect(aisle, y, aisle + SETTS, y + n * STALL_W, 'settsGrey');
+        S.paintRect(aisle, y, inner, y + n * STALL_W, 'bay');
         // The island or the back kerb marks a group's far side, so only the lines between stalls and the first one are painted.
         for (let i = gi === 0 ? 0 : 1; i < n; i++) {
           const ly = y + i * STALL_W - (i === 0 ? 0 : LINE_W / 2);
-          S.paintRect(aisle + SETTS + 0.012, ly, inner - 0.02, ly + LINE_W, 'paintWhite');
+          S.paintRect(aisle + 0.012, ly, inner - 0.02, ly + LINE_W, 'paintWhite');
         }
         y += n * STALL_W;
         if (gi < groups.length - 1) {
@@ -162,7 +158,7 @@ const lot = (id, order, title, cells, notes, build) => ({ id, title, category: '
 export const builders = { parkingSmall, parkingMedium, parkingLarge };
 
 export const models = [
-  lot('parking-small', 50, 'Car park: small', [4, 2], 'Four nose-in asphalt bays open to the street across a course of setts, with wheel stops inside a concrete kerb; slab paving behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.', parkingSmall),
-  lot('parking-medium', 51, 'Car park: medium', [4, 4], 'Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.', parkingMedium),
-  lot('parking-large', 52, 'Car park: large', [4, 6], 'Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; setts along the aisle, keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.', parkingLarge),
+  lot('parking-small', 50, 'Car park: small', [4, 2], 'Four nose-in asphalt bays open to the street, with wheel stops inside a concrete kerb; tarmac pavement behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.', parkingSmall),
+  lot('parking-medium', 51, 'Car park: medium', [4, 4], 'Eight stalls either side of an asphalt aisle: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.', parkingMedium),
+  lot('parking-large', 52, 'Car park: large', [4, 6], 'Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.', parkingLarge),
 ];

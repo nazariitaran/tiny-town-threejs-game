@@ -10,16 +10,15 @@
   4
  ],
  "order": 51,
- "notes": "Eight stalls either side of an asphalt aisle, set off by a flush course of setts: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.",
+ "notes": "Eight stalls either side of an asphalt aisle: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.",
  "source": "models/roads/parking.js",
  "stats": {
-  "tris": 517,
+  "tris": 505,
   "culled": 10,
-  "source": 527,
+  "source": 515,
   "overlaps": 0,
   "materials": [
    "asphalt",
-   "cobble",
    "concrete",
    "leafcard",
    "leaves",
@@ -46,7 +45,7 @@
   "wire": "renders/parking-medium/wire.png"
  },
  "exported": {
-  "triangles": 517,
+  "triangles": 505,
   "degenerate": 0
  }
 }
