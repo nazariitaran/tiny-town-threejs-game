@@ -114,6 +114,8 @@ for (const [el, count] of [[9, 16], [20, 16], [34, 12], [48, 10], [62, 8], [78, 
     EYES.push([Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)]);
   }
 }
+// The same all round, for parts that move: they can end up seen from below.
+const EYES_ALL = [...EYES, ...EYES.map((d) => V.mul(d, -1))];
 // The hidden-face test. A wall is also seen from head on, at these elevations. Points a hair inside the
 // outline: how far inside, how far apart and at most how many along one edge. Lines across the face: how far
 // apart the points on a line and the lines are, and at most how many of each.
@@ -187,6 +189,8 @@ export function cutCoplanar(polys) {
     for (let x = 0; x < list.length; x++) {
       for (let y = x + 1; y < list.length && height[list[y]] - height[list[x]] <= 2 * SAME_PLANE; y++) {
         const i = Math.min(list[x], list[y]), j = Math.max(list[x], list[y]);
+        // Parts on different joints move apart, so neither may cut the other.
+        if (polys[i].bone !== polys[j].bone) continue;
         if (V.dot(polys[i].fn, polys[j].fn) < 1 - 1e-8 || sameLook(polys[i], polys[j])) continue;
         if (!cutters.has(i)) cutters.set(i, new Set());
         cutters.get(i).add(j);
@@ -251,7 +255,8 @@ export function cutCoplanar(polys) {
  * Finish a Mesh as the object `name` at the origin.
  *   ground: the model stands on the town's ground, which hides everything below 0.02 and shades its foot
  *           (default true; false for roads, shores, slabs and anything that is itself ground or floats).
- *   ao / cull: switch the bake or the hidden-face pass off (both default on).
+ *   onFaces(faces, colour): called with the finished faces and their colour function (kit/rig.js).
+ *   ao / cull: switch the bake or the hidden-face pass off (both default on); cull: 'parts' for a jointed model.
  * Returns { tris, culled, source, overlaps (faces that had a later coplanar face cut out of them), materials }.
  */
 export async function finish(mesh, name, opts = {}) {
@@ -272,7 +277,7 @@ export async function finish(mesh, name, opts = {}) {
   const probe = '__tt_probe';
   const solid = polys.filter((f) => !(MATERIALS[f.mat] && MATERIALS[f.mat].cutout));
   await upload(probe, solid.length ? solid : polys, null, null);
-  const ob = D.objects.get(probe);
+  let ob = D.objects.get(probe);
   C.view_layer.update();
   const blocked = (o, d, reach) => {
     const r = reach === undefined ? ob.ray_cast(o, d) : ob.ray_cast(o, d, { distance: reach });
@@ -376,8 +381,9 @@ export async function finish(mesh, name, opts = {}) {
   // --- drop what no camera can see -----------------------------------------
   let kept = work;
   if (opts.cull !== false) {
-    kept = work.filter((f) => {
-      const eyes = EYES.filter((d) => V.dot(d, f.fn) > 0.02);
+    const all = opts.cull === 'parts' ? EYES_ALL : EYES;
+    const visible = (f) => {
+      const eyes = all.filter((d) => V.dot(d, f.fn) > 0.02);
       if (!eyes.length) return false;
       const origin = (q) => V.add(q, V.mul(f.fn, 0.0006));
       const from = (o) => eyes.some((d) => blocked(o, d) < 0);
@@ -449,7 +455,19 @@ export async function finish(mesh, name, opts = {}) {
         }
       }
       return false;
-    });
+    };
+    if (opts.cull !== 'parts') kept = work.filter(visible);
+    else {
+      // A jointed model: a face may only go if its own part hides it, since the other parts move away.
+      kept = [];
+      for (const bone of new Set(work.map((f) => f.bone))) {
+        const own = work.filter((f) => f.bone === bone);
+        await upload(probe, own, null, null);
+        ob = D.objects.get(probe);
+        C.view_layer.update();
+        for (const f of own) if (visible(f)) kept.push(f);
+      }
+    }
   }
   D.objects.remove(ob, { do_unlink: true });
 
@@ -468,6 +486,7 @@ export async function finish(mesh, name, opts = {}) {
     return c;
   };
   const slots = [...new Set(kept.map((f) => f.mat))].sort();
+  opts.onFaces?.(kept, shade);
   const me = await upload(name, kept, shade, slots);
   if (me.materials.length !== slots.length) throw new Error(`${name}: material slots were lost on upload`);
   C.view_layer.update();

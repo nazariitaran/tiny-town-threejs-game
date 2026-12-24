@@ -217,6 +217,18 @@ const MATERIALS = {
       return { c: [k, k, k], h: 0.5 + 0.4 * brush, r: clamp(0.4 + 0.12 * blot + 0.06 * brush) };
     },
   },
+  /** Enamel on machinery: a soft sheen with hairline scratches and a few chips. */
+  paint: {
+    scale: 0.5, rough: 0.46, metal: 0.1, bump: 0.5,
+    fn(u, v) {
+      const blot = fbm(u, v, 5, 5, 4, 401), grain = fbm(u, v, 90, 90, 2, 402);
+      const w = worley(u, v, 7, 7, 403, 0.95), ragged = 0.05 * fbm(u, v, 48, 48, 2, 404);
+      const chip = w.id > 0.72 ? 1 - smooth(0.05, 0.075, w.f1 + ragged) : 0;
+      const line = Math.abs(fbm(u, v, 3, 9, 2, 405)), scratch = (1 - smooth(0.002, 0.007, line)) * smooth(0.3, 0.5, fbm(u, v, 6, 6, 2, 406));
+      const k = (0.955 + 0.03 * blot + 0.012 * grain) * (1 - 0.5 * chip) * (1 - 0.16 * scratch);
+      return { c: [k, k * 0.997, k * 0.99], h: 0.6 + 0.05 * grain - 0.35 * chip - 0.12 * scratch, r: clamp(0.44 + 0.1 * blot + 0.25 * chip + 0.12 * scratch) };
+    },
+  },
   seam: {
     scale: 0.5, rough: 0.5, metal: 0.6, bump: 2.6,
     fn(u, v) {

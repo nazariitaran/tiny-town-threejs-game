@@ -87,6 +87,7 @@ Don't pave the front: the player lays tarmac or slabs there, so stand its props 
   | Car | 800-1,300 | 1,500 |
   | Road tile (1 × 1) | 20-120 | 160 |
   | Pond shore piece | 10-60 | 80 |
+  | Jointed character, one of a kind | 15,000-20,000 | 24,000 |
 
   Things placed by the hundred (grass tufts, flowers, shore pieces, road tiles, fences, hedges) stay at
   the low end.
@@ -178,6 +179,7 @@ colours them** (it multiplies, so a tint can only darken: pick the colour you wa
 | `tarmac` | footways: finer and plainer than the road's | `#9b9a98` |
 | `paving` | paving slabs | `#d9d0bf`, `#c2bdb2` |
 | `cobble`, `gravel`, `soil`, `sand` | setts, loose stone, earth and mulch, sand | as needed |
+| `paint` | enamel on machinery: hairline scratches and a few chips | any |
 | `metal` | brushed / galvanised metal sheet | `#c9ced6`, `#6f7680` |
 | `fabric` | canvas (awnings, parasols, tents) | awning colours |
 | `pooltile` | small glazed tiles | `#e6f1f4`, `#6fb6d6` |
@@ -319,6 +321,25 @@ right). A `flicker` line adds up every pair of faces in those two materials and 
 among them, so one line can be several places. "(title pose only)" shows at 12° alone and matters least. Publish, run the audit on your models and
 fix what it lists; if a line is not a defect, say which and why in your report rather than bending the
 model.
+
+## Jointed models
+
+`models/robots/robot.js` is the example. A model that moves tags every face with the joint that carries it
+(`bone`), and its entry adds:
+
+- `rig: { bones, clips, unit, pitch, linkShift }`: joints as `[name, parent, rest position, turn about x]`, and clips whose
+  `pose(t)` returns each joint's place. Keep the linkages in a file without geometry (`_rig.js`), so they can be
+  checked on their own.
+- `cull: 'parts'`: a face is dropped only when its own part hides it, because the other parts move away.
+- `scale`: build at about a house's size, where the shading bake is tuned, and shrink to the real one.
+
+Faces that also carry `link` belong to a running belt: they become a mesh with two morph targets (half a link on, a
+whole link on). A game can drive each belt by its distance, without a clip:
+`f = (distance / linkPitch) % 1`, then the weights are `[2f, 0]` up to a half and `[2 - 2f, 2f - 1]` after it.
+
+`publish` writes a skinned GLB through `kit/pack-rig.mjs`; a clip's ground speed, jump height and event times are in
+its `extras` and in the manifest. The sheet plays the clips. `kit/pack-game.mjs` leaves jointed models out: the game's
+batches are static.
 
 ## Checklist before you publish a model
 

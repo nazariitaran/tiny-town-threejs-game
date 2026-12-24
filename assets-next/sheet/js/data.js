@@ -13,6 +13,7 @@ export const CATEGORY_TITLES = {
   plants: 'Plants',
   pond: 'Pond',
   garden: 'Garden',
+  robots: 'Robots',
   other: 'Other',
 };
 
@@ -76,6 +77,10 @@ function cleanModel(raw) {
     triangles: num(raw.triangles),
     vertices: num(raw.vertices),
     bytes: num(raw.bytes),
+    joints: num(raw.joints),
+    drawCalls: num(raw.drawCalls),
+    /** Animation clips of a jointed model: { name, duration, loop, travel?, apex?, events? }. */
+    clips: Array.isArray(raw.clips) ? raw.clips : [],
     renders: raw.renders && typeof raw.renders === 'object' ? raw.renders : {},
     replaces: Array.isArray(raw.replaces) ? raw.replaces : [],
     current,
@@ -126,8 +131,8 @@ function derive(json, lineups) {
       trisCurrent,
       bytesNew: models.reduce((sum, m) => sum + (m.bytes || 0), 0),
       materials: new Set(models.flatMap((m) => m.materials)).size,
-      drawCalls: models.reduce((sum, m) => sum + m.materials.length, 0),
-      drawCallsMax: models.reduce((max, m) => Math.max(max, m.materials.length), 0),
+      drawCalls: models.reduce((sum, m) => sum + (m.drawCalls ?? m.materials.length), 0),
+      drawCallsMax: models.reduce((max, m) => Math.max(max, m.drawCalls ?? m.materials.length), 0),
     },
   };
 }

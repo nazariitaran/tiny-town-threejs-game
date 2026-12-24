@@ -2,8 +2,9 @@
 // one), optionally beside the model it replaces.
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { h } from './dom.js';
+import { createMotion } from './motion.js';
 import { getPref, setPref } from './prefs.js';
-import { THREE, GAME, PAGE_BG, MAX_POLAR, attachCanvas, createRig, fitDistance, getRenderer, groundUv, instantiate, loadCurrent, loadNew, orbitPosition, texturedGrass } from './stage.js';
+import { THREE, GAME, PAGE_BG, MAX_POLAR, attachCanvas, createRig, fitDistance, getRenderer, groundUv, instantiate, loadCurrent, loadNew, loadRigged, orbitPosition, texturedGrass } from './stage.js';
 
 const VIEW = { yaw: 38, polar: 60, fov: 30 };
 const INK = '#1c1c1f';
@@ -41,13 +42,15 @@ function disposeLines(group) {
 
 /**
  * Mounts the viewer in `host`. Options are switched with set(name, value):
+ * clip (a clip's name or 'rest'), playing, speed (jointed models),
  * compare, night, ground ('studio' | 'grass' | 'textured'), lighting ('game' | 'proposed'), wire, footprint, rotate.
  */
-export function createViewer(host, model, { onState } = {}) {
+export function createViewer(host, model, { onState, onTime } = {}) {
   const renderer = getRenderer();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.05, 2000);
-  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false };
+  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1 };
+  let motion = null;
   const rig = createRig(scene, { shadowSize: 2048, lighting: state.lighting });
   const planeY = model.ground ? GAME.groundY : -0.002;
 
@@ -98,11 +101,11 @@ export function createViewer(host, model, { onState } = {}) {
     message.hidden = !text;
   }
 
-  function addItem(template, kind, label, cells) {
-    const group = instantiate(template);
+  function addItem(template, kind, label, cells, rigged) {
+    const group = rigged ? new THREE.Group().add(rigged.scene) : instantiate(template);
     const size = template.bounds.getSize(new THREE.Vector3());
     const wireGroup = new THREE.Group();
-    for (const part of template.parts) wireGroup.add(new THREE.Mesh(part.geometry, wireMaterial));
+    if (!rigged) for (const part of template.parts) wireGroup.add(new THREE.Mesh(part.geometry, wireMaterial));
     wireGroup.visible = state.wire;
     group.add(wireGroup);
     const fx = cells ? cells[0] : Math.max(1, Math.ceil(size.x / GAME.cell - 0.02));
@@ -137,7 +140,10 @@ export function createViewer(host, model, { onState } = {}) {
       x += w + GAP;
       const b = item.template.bounds.clone().translate(item.group.position);
       b.min.y = Math.max(b.min.y, planeY);
+      if (motion && item.kind === 'new') b.max.y += motion.apex(state.clip);
       box.union(b);
+      // A jointed model is watched closely, so a missing lot does not widen the view.
+      if (motion && !item.hasLot) continue;
       const hx = (item.cells[0] * GAME.cell) / 2;
       const hz = (item.cells[1] * GAME.cell) / 2;
       box.expandByPoint(new THREE.Vector3(item.group.position.x - hx, planeY, -hz));
@@ -196,6 +202,7 @@ export function createViewer(host, model, { onState } = {}) {
         part.material.polygonOffsetUnits = 1;
       }
     }
+    motion?.setWire(state.wire, wireMaterial);
     controls.autoRotate = state.rotate;
     onState?.({ ...state });
   }
@@ -230,8 +237,16 @@ export function createViewer(host, model, { onState } = {}) {
   }
 
   let raf = 0;
-  function tick() {
+  let last = 0;
+  function tick(now = 0) {
     raf = requestAnimationFrame(tick);
+    // A tab coming back from the background must not leap through the clip.
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (motion) {
+      motion.update(state.playing ? dt * state.speed : 0, dt);
+      onTime?.(motion.time(), motion.duration());
+    }
     controls.update();
     placeLabels();
     renderer.render(scene, camera);
@@ -241,10 +256,15 @@ export function createViewer(host, model, { onState } = {}) {
   frame(new THREE.Vector3(0, 0.5, 0), true);
   tick();
 
-  loadNew(model).then(
-    (template) => {
+  Promise.all([loadNew(model), model.clips.length ? loadRigged(model) : null]).then(
+    ([template, rigged]) => {
       if (destroyed) return;
-      addItem(template, 'new', 'Rebuilt', model.footprint);
+      const item = addItem(template, 'new', 'Rebuilt', model.footprint, rigged);
+      if (rigged) {
+        motion = createMotion(item.group, rigged, model.clips, planeY);
+        state.clip = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rest' : model.clips[0].name;
+        motion.play(state.clip);
+      }
       applyLook();
       arrange({ reframe: false });
       const sphere = new THREE.Box3().copy(template.bounds).getBoundingSphere(new THREE.Sphere());
@@ -272,6 +292,15 @@ export function createViewer(host, model, { onState } = {}) {
         else arrange();
       }
       if (name === 'footprint') arrange({ reframe: false });
+      if (name === 'clip') {
+        motion?.play(value);
+        arrange();
+      }
+    },
+    /** Holds a jointed model at `seconds` into its clip. */
+    seek(seconds) {
+      motion?.seek(seconds);
+      viewer.set('playing', false);
     },
     reset() {
       const box = new THREE.Box3();
@@ -280,7 +309,16 @@ export function createViewer(host, model, { onState } = {}) {
       }
       if (box.isEmpty()) return;
       box.min.y = Math.max(box.min.y, planeY);
+      if (motion) box.max.y += motion.apex(state.clip);
       frame(box.getBoundingSphere(new THREE.Sphere()).center, true);
+    },
+    /** For checks: look from `yaw` / `polar` degrees at `zoom` times the usual size, `rise` above the usual target. */
+    look(yaw, polar, zoom = 1, rise = 0) {
+      viewer.reset();
+      controls.minDistance = 0;
+      controls.target.y += rise;
+      orbitPosition(controls.target, yaw, polar, camera.position.distanceTo(controls.target) / zoom, camera.position);
+      controls.update();
     },
     /** For checks: what is on show and how big it is, in game units. */
     measure() {
@@ -300,6 +338,7 @@ export function createViewer(host, model, { onState } = {}) {
       destroyed = true;
       cancelAnimationFrame(raf);
       controls.dispose();
+      motion?.dispose();
       canvasLink.release();
       for (const item of items) {
         disposeLines(item.lines);

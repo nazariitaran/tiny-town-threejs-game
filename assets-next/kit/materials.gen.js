@@ -150,6 +150,16 @@ export const MATERIALS = {
   "orm": true,
   "emissive": false
  },
+ "paint": {
+  "scale": 0.5,
+  "rough": 0.46,
+  "metal": 0.1,
+  "fit": null,
+  "cutout": false,
+  "normal": true,
+  "orm": true,
+  "emissive": false
+ },
  "seam": {
   "scale": 0.5,
   "rough": 0.5,

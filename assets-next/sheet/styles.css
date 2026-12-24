@@ -1656,3 +1656,20 @@ dialog {
     transition-duration: 0.01ms !important;
   }
 }
+
+.motion + .toolbar {
+  margin-top: 0;
+}
+
+.scrub {
+  flex: 1 1 160px;
+  min-width: 120px;
+  max-width: 320px;
+  accent-color: var(--ink);
+}
+
+.scrub-time {
+  min-width: 96px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}

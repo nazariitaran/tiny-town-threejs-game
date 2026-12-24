@@ -310,6 +310,8 @@ const specs = [];
 const ring = [];
 let bytes = 0;
 for (const model of [...manifest.models].sort((a, b) => a.id.localeCompare(b.id))) {
+  // Jointed models keep their skeleton and clips, which this static pack would flatten.
+  if (model.clips) continue;
   const prims = takeGround(readGlb(path.join(out, `${model.id}.glb`)));
   for (const [slot, swatch] of Object.entries(POSTERS[model.id]?.slots ?? {})) takePoster(model.id, prims, slot, swatch);
   for (const p of prims) if (texInfo.materials[p.material]) used.add(p.material);

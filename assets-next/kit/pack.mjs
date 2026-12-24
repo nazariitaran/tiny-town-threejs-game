@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packRig } from './pack-rig.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -34,21 +35,30 @@ function accessor(glb, index) {
 const texInfo = fs.existsSync(path.join(out, 'tex/materials.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'tex/materials.json'), 'utf8')) : { materials: {}, webp: false };
 const texExt = texInfo.webp ? 'webp' : 'png';
 
-function pack(id) {
-  const glb = readGlb(path.join(out, 'raw', `${id}.glb`));
-  const prims = glb.json.meshes.flatMap((m) => m.primitives);
-  const chunks = [];
-  const views = [];
-  let offset = 0;
-  const add = (arr, target) => {
-    const buf = Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength);
-    const pad = (4 - (buf.length % 4)) % 4;
-    views.push({ buffer: 0, byteOffset: offset, byteLength: buf.length, target });
-    chunks.push(buf, Buffer.alloc(pad));
-    offset += buf.length + pad;
-    return views.length - 1;
-  };
-  const accessors = [], materials = [], textures = [], images = [];
+function writeGlb(id, json, chunks) {
+  let jsonBuf = Buffer.from(JSON.stringify(json), 'utf8');
+  jsonBuf = Buffer.concat([jsonBuf, Buffer.alloc((4 - (jsonBuf.length % 4)) % 4, 0x20)]);
+  const bin = Buffer.concat(chunks);
+  const header = Buffer.alloc(12);
+  header.writeUInt32LE(0x46546c67, 0);
+  header.writeUInt32LE(2, 4);
+  header.writeUInt32LE(12 + 8 + jsonBuf.length + 8 + bin.length, 8);
+  const h1 = Buffer.alloc(8);
+  h1.writeUInt32LE(jsonBuf.length, 0);
+  h1.writeUInt32LE(0x4e4f534a, 4);
+  const h2 = Buffer.alloc(8);
+  h2.writeUInt32LE(bin.length, 0);
+  h2.writeUInt32LE(0x004e4942, 4);
+  const file = Buffer.concat([header, h1, jsonBuf, h2, bin]);
+  const tmpGlb = path.join(out, `${id}.${process.pid}.tmp`);
+  fs.writeFileSync(tmpGlb, file);
+  fs.renameSync(tmpGlb, path.join(out, `${id}.glb`));
+  return file;
+}
+
+/** The shared materials a GLB names, by the kit's material names; textures by relative URI. */
+function materialTable() {
+  const materials = [], textures = [], images = [];
   const samplers = [{ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 }, { magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }];
   const texture = (uri, sampler) => {
     let i = images.findIndex((x) => x.uri === uri);
@@ -84,6 +94,25 @@ function pack(id) {
     materials.push(def);
     return materials.length - 1;
   };
+  return { materials, textures, images, samplers, material };
+}
+
+function pack(id) {
+  const glb = readGlb(path.join(out, 'raw', `${id}.glb`));
+  const prims = glb.json.meshes.flatMap((m) => m.primitives);
+  const chunks = [];
+  const views = [];
+  let offset = 0;
+  const add = (arr, target) => {
+    const buf = Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength);
+    const pad = (4 - (buf.length % 4)) % 4;
+    views.push({ buffer: 0, byteOffset: offset, byteLength: buf.length, target });
+    chunks.push(buf, Buffer.alloc(pad));
+    offset += buf.length + pad;
+    return views.length - 1;
+  };
+  const accessors = [];
+  const { materials, textures, images, samplers, material } = materialTable();
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   let triangles = 0, vertices = 0;
   const outPrims = [];
@@ -138,23 +167,7 @@ function pack(id) {
     bufferViews: views,
     buffers: [{ byteLength: offset }],
   };
-  let jsonBuf = Buffer.from(JSON.stringify(json), 'utf8');
-  jsonBuf = Buffer.concat([jsonBuf, Buffer.alloc((4 - (jsonBuf.length % 4)) % 4, 0x20)]);
-  const bin = Buffer.concat(chunks);
-  const header = Buffer.alloc(12);
-  header.writeUInt32LE(0x46546c67, 0);
-  header.writeUInt32LE(2, 4);
-  header.writeUInt32LE(12 + 8 + jsonBuf.length + 8 + bin.length, 8);
-  const h1 = Buffer.alloc(8);
-  h1.writeUInt32LE(jsonBuf.length, 0);
-  h1.writeUInt32LE(0x4e4f534a, 4);
-  const h2 = Buffer.alloc(8);
-  h2.writeUInt32LE(bin.length, 0);
-  h2.writeUInt32LE(0x004e4942, 4);
-  const file = Buffer.concat([header, h1, jsonBuf, h2, bin]);
-  const tmpGlb = path.join(out, `${id}.${process.pid}.tmp`);
-  fs.writeFileSync(tmpGlb, file);
-  fs.renameSync(tmpGlb, path.join(out, `${id}.glb`));
+  const file = writeGlb(id, json, chunks);
   return { triangles, vertices, bytes: file.length, materials: materials.map((m) => m.name), min: lo.map((x) => +x.toFixed(4)), max: hi.map((x) => +x.toFixed(4)) };
 }
 
@@ -175,7 +188,7 @@ for (const m of catalog.matchAll(/^\s*'?([\w-]+)'?:\s*M\('([^']+\.glb)'(?:,\s*([
   current[id] = { id, url, scale: s, rotationOffset: Number(rot || 0), offset: offset ? offset[1].split(',').map(Number) : [0, 0, 0], nativeOrigin: !!extra && /nativeOrigin:\s*true/.test(extra), triangles: tris, bytes: glb.bytes, meshes: glb.json.meshes.length, materials: (glb.json.materials || []).length };
 }
 
-const ORDER = ['homes', 'shops', 'civic', 'roads', 'street', 'vehicles', 'trees', 'plants', 'pond', 'garden'];
+const ORDER = ['homes', 'shops', 'civic', 'roads', 'street', 'vehicles', 'trees', 'plants', 'pond', 'garden', 'robots'];
 const metaDir = path.join(out, 'meta');
 const models = [];
 for (const f of fs.existsSync(metaDir) ? fs.readdirSync(metaDir).filter((x) => x.endsWith('.json')).sort() : []) {
@@ -184,7 +197,8 @@ for (const f of fs.existsSync(metaDir) ? fs.readdirSync(metaDir).filter((x) => x
   try {
     meta = JSON.parse(fs.readFileSync(path.join(metaDir, f), 'utf8'));
     if (!fs.existsSync(path.join(out, 'raw', `${meta.id}.glb`))) continue;
-    packed = pack(meta.id);
+    const rig = path.join(out, 'raw', `${meta.id}.rig.json`);
+    packed = fs.existsSync(rig) ? packRig(JSON.parse(fs.readFileSync(rig, 'utf8')), { materialTable, writeGlb }) : pack(meta.id);
   } catch (e) {
     console.warn(`skipped ${f}: ${e.message}`);
     continue;

@@ -9,7 +9,8 @@
   "trees",
   "plants",
   "pond",
-  "garden"
+  "garden",
+  "robots"
  ],
  "textures": [
   "out/palette.png",
@@ -13499,6 +13500,112 @@
      "materials": 5
     }
    ]
+  },
+  {
+   "id": "robot",
+   "title": "Jumping robot",
+   "category": "robots",
+   "replaces": [],
+   "footprint": null,
+   "order": 10,
+   "notes": "A tracked robot from the owner’s four-view sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips: ride (a loop) and jump.",
+   "peekViews": [
+    [
+     "hero",
+     38,
+     22
+    ],
+    [
+     "front",
+     0,
+     4
+    ],
+    [
+     "side",
+     90,
+     4
+    ],
+    [
+     "rear",
+     200,
+     18
+    ]
+   ],
+   "source": "models/robots/robot.js",
+   "stats": {
+    "tris": 23897,
+    "culled": 856,
+    "source": 24506,
+    "overlaps": 2,
+    "materials": [
+     "paint",
+     "tt-palette"
+    ]
+   },
+   "fits": null,
+   "ground": false,
+   "size": [
+    0.232,
+    0.268,
+    0.211
+   ],
+   "renders": {
+    "hero": "renders/robot/hero.png",
+    "front": "renders/robot/front.png",
+    "right": "renders/robot/right.png",
+    "back": "renders/robot/back.png",
+    "left": "renders/robot/left.png",
+    "top": "renders/robot/top.png",
+    "low": "renders/robot/low.png",
+    "wire": "renders/robot/wire.png"
+   },
+   "exported": {
+    "triangles": 23897,
+    "degenerate": 0
+   },
+   "glb": "out/robot.glb",
+   "triangles": 23897,
+   "vertices": 36804,
+   "bytes": 2192856,
+   "materials": [
+    "paint",
+    "robot-eyes",
+    "tt-palette"
+   ],
+   "drawCalls": 5,
+   "joints": 35,
+   "linkPitch": 0.01352,
+   "clips": [
+    {
+     "name": "ride",
+     "duration": 1.2,
+     "loop": true,
+     "travel": 0.2434
+    },
+    {
+     "name": "jump",
+     "duration": 2.4,
+     "loop": false,
+     "apex": 0.1261,
+     "events": {
+      "plant": 0.3,
+      "launch": 0.641,
+      "apex": 1.032,
+      "land": 1.456
+     }
+    }
+   ],
+   "min": [
+    -0.1158,
+    0.0002,
+    -0.1054
+   ],
+   "max": [
+    0.1158,
+    0.2683,
+    0.1058
+   ],
+   "current": []
   }
  ]
 }

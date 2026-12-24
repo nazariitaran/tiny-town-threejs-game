@@ -45,8 +45,8 @@ function numbersTable(model) {
     row('Triangles', withRatio(model.triangles, first?.triangles, fmtInt), (c) => fmtInt(c.triangles)),
     row('Vertices', fmtInt(model.vertices), () => '…', 'vertices'),
     row('File size', withRatio(model.bytes, first?.bytes, fmtBytes), (c) => fmtBytes(c.bytes)),
-    row('Meshes · materials', model.materials.length ? `1 · ${fmtInt(model.materials.length)}` : '–', (c) => `${fmtInt(c.meshes)} · ${fmtInt(c.materials)}`),
-    row('Draw calls', model.materials.length ? fmtInt(model.materials.length) : '–', (c) => fmtInt(c.materials)),
+    row('Meshes · materials', model.materials.length ? `${model.clips.length ? 3 : 1} · ${fmtInt(model.materials.length)}` : '–', (c) => `${fmtInt(c.meshes)} · ${fmtInt(c.materials)}`),
+    row('Draw calls', model.materials.length ? fmtInt(model.drawCalls ?? model.materials.length) : '–', (c) => fmtInt(c.materials)),
     row('Materials', materialList(model), null),
     row('Size (w × h × d)', sizeText(model.size), () => '…', 'size'),
     row(
@@ -56,6 +56,8 @@ function numbersTable(model) {
     ),
     row('Fits its lot', model.fits == null ? '–' : model.fits ? 'Yes' : h('span.warn', 'No, it pokes out'), null),
     row('Faces culled', model.stats?.culled != null ? fmtInt(model.stats.culled) : '–', null),
+    model.clips.length ? row('Joints', fmtInt(model.joints), null) : null,
+    model.clips.length ? row('Clips', model.clips.map((c) => `${c.name}, ${c.duration} s${c.loop ? ' loop' : ''}`).join(' · '), null) : null,
     row('Ground', model.ground ? 'Stands on the ground' : 'Ground piece or floating', null),
   );
   const table = h('table.numbers', h('thead', head), body);
@@ -260,6 +262,25 @@ export function mountModel(root, ctx, id) {
     toggle('rotate', 'Auto-rotate'),
     h('button.tool', { type: 'button', onclick: () => viewer?.reset() }, icon('reset'), 'Reset view'),
   );
+  const scrub = h('input.scrub', { type: 'range', min: 0, max: 1, step: 0.001, value: 0, 'aria-label': 'Position in the clip', oninput: () => viewer?.seek(Number(scrub.value)) });
+  const clock = h('span.scrub-time', { 'aria-hidden': 'true' });
+  const motionBar = model.clips.length
+    ? h(
+        'div.toolbar.motion',
+        { role: 'toolbar', 'aria-label': 'Animation' },
+        segment('clip', [...model.clips.map((c) => [c.name, c.name.charAt(0).toUpperCase() + c.name.slice(1)]), ['rest', 'Rest pose']], 'Clip'),
+        segment('playing', [[true, 'Play'], [false, 'Pause']], 'Playback'),
+        segment('speed', [[0.25, '¼ speed'], [0.5, '½ speed'], [1, 'Full speed']], 'Speed'),
+        scrub,
+        clock,
+      )
+    : '';
+  const syncTime = (time, duration) => {
+    scrub.disabled = !duration;
+    if (duration) scrub.max = duration;
+    if (document.activeElement !== scrub || viewer?.state.playing) scrub.value = time;
+    clock.textContent = duration ? `${time.toFixed(2)} / ${duration.toFixed(2)} s` : '';
+  };
   const syncTools = (state) => {
     for (const [name, entry] of Object.entries(toggles)) {
       if (entry.button) entry.button.setAttribute('aria-pressed', String(state[name] === entry.on));
@@ -278,6 +299,7 @@ export function mountModel(root, ctx, id) {
     h(
       'section.live',
       h('div.live-head', h('h2', 'Live model'), h('p.live-hint', 'The published GLB with its own materials, under the game’s sun, sky light and tone mapping. Drag to orbit, scroll to zoom, right-drag to pan.')),
+      motionBar,
       toolbar,
       host,
       h(
@@ -294,7 +316,7 @@ export function mountModel(root, ctx, id) {
   import('./viewer.js')
     .then(({ createViewer }) => {
       if (!alive) return;
-      viewer = createViewer(host, model, { onState: syncTools });
+      viewer = createViewer(host, model, { onState: syncTools, onTime: syncTime });
       syncTools(viewer.state);
       window.__sheet.viewer = viewer;
     })

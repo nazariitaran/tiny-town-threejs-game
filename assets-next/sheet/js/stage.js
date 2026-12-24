@@ -422,6 +422,12 @@ function templateOf(key, id, root, share, cloneGeometry) {
   root.traverse((object) => {
     if (!object.isMesh) return;
     const material = share(Array.isArray(object.material) ? object.material[0] : object.material);
+    // A jointed model stands in its rest pose here; loadRigged() is the moving one.
+    if (object.isSkinnedMesh || object.morphTargetInfluences) {
+      for (const name of ['skinIndex', 'skinWeight']) object.geometry.deleteAttribute(name);
+      object.geometry.morphAttributes = {};
+      object.geometry.morphTargetsRelative = false;
+    }
     const geometry = (cloneGeometry ? object.geometry.clone() : object.geometry).applyMatrix4(object.matrixWorld);
     if (!byMaterial.has(material)) byMaterial.set(material, []);
     byMaterial.get(material).push(geometry);
@@ -451,6 +457,25 @@ export function loadNew(model) {
     const gltf = await loader.loadAsync(url);
     gltf.scene.updateMatrixWorld(true);
     return templateOf(`new:${model.id}`, model.id, gltf.scene, (material) => sharedNewMaterial(material, gltf, url), false);
+  });
+}
+
+/** A jointed model with its clips, on the shared materials. One copy per page: only one viewer shows at a time. */
+export function loadRigged(model) {
+  const url = `${ROOT}${model.glb}?v=${model.bytes || 0}`;
+  return remember(`rigged:${url}`, async () => {
+    const gltf = await loader.loadAsync(url);
+    const meshes = [];
+    gltf.scene.traverse((object) => {
+      if (object.isMesh) meshes.push(object);
+    });
+    for (const mesh of meshes) {
+      mesh.material = sharedNewMaterial(mesh.material, gltf, url);
+      mesh.castShadow = mesh.receiveShadow = true;
+      // Its bounds are the rest pose's; a jump leaves them.
+      mesh.frustumCulled = false;
+    }
+    return { scene: gltf.scene, meshes, clips: gltf.animations };
   });
 }
 
