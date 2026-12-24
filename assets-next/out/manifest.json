@@ -193,6 +193,22 @@
    "meshes": 1,
    "materials": 1
   },
+  "pavement-slabs-tile": {
+   "id": "pavement-slabs-tile",
+   "url": "/assets/models/roads/pavement-slabs.glb",
+   "scale": 1,
+   "rotationOffset": 0,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "nativeOrigin": true,
+   "triangles": 34,
+   "bytes": 3620,
+   "meshes": 1,
+   "materials": 1
+  },
   "roundabout": {
    "id": "roundabout",
    "url": "/assets/models/roads/road-roundabout.glb",
@@ -222,6 +238,22 @@
    "nativeOrigin": false,
    "triangles": 10,
    "bytes": 1928,
+   "meshes": 1,
+   "materials": 1
+  },
+  "roundabout-corner-slabs": {
+   "id": "roundabout-corner-slabs",
+   "url": "/assets/models/roads/roundabout-corner-slabs.glb",
+   "scale": 1,
+   "rotationOffset": 0,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "nativeOrigin": true,
+   "triangles": 148,
+   "bytes": 12016,
    "meshes": 1,
    "materials": 1
   },
@@ -3455,11 +3487,11 @@
     4
    ],
    "order": 30,
-   "notes": "A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind.",
+   "notes": "A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind, reached by a lane from the street.",
    "source": "models/shops/supermarket.js",
    "stats": {
-    "tris": 5023,
-    "culled": 1343,
+    "tris": 5033,
+    "culled": 1347,
     "source": 5281,
     "overlaps": 77,
     "materials": [
@@ -3480,7 +3512,7 @@
    "size": [
     2.395,
     0.669,
-    1.878
+    1.97
    ],
    "renders": {
     "hero": "renders/supermarket/hero.png",
@@ -3493,13 +3525,13 @@
     "wire": "renders/supermarket/wire.png"
    },
    "exported": {
-    "triangles": 5023,
+    "triangles": 5033,
     "degenerate": 0
    },
    "glb": "out/supermarket.glb",
-   "triangles": 5023,
-   "vertices": 7190,
-   "bytes": 301424,
+   "triangles": 5033,
+   "vertices": 7204,
+   "bytes": 301972,
    "materials": [
     "asphalt",
     "brick",
@@ -3520,7 +3552,7 @@
    "max": [
     1.22,
     0.669,
-    0.9079
+    1
    ],
    "current": [
     {
@@ -5125,7 +5157,19 @@
    "current": [
     {
      "id": "pavement-slabs-tile",
-     "missing": true
+     "url": "/assets/models/roads/pavement-slabs.glb",
+     "scale": 1,
+     "rotationOffset": 0,
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "nativeOrigin": true,
+     "triangles": 34,
+     "bytes": 3620,
+     "meshes": 1,
+     "materials": 1
     }
    ]
   },
@@ -5495,7 +5539,19 @@
    "current": [
     {
      "id": "roundabout-corner-slabs",
-     "missing": true
+     "url": "/assets/models/roads/roundabout-corner-slabs.glb",
+     "scale": 1,
+     "rotationOffset": 0,
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "nativeOrigin": true,
+     "triangles": 148,
+     "bytes": 12016,
+     "meshes": 1,
+     "materials": 1
     }
    ]
   },
@@ -8044,16 +8100,15 @@
     1
    ],
    "order": 30,
-   "notes": "A modern glazed bus shelter open to the road (−y), 2.6 m tall: a tinted glass roof on cantilevered rafters over three slim anthracite posts, a glazed back, a double-sided advertising end screen, a timber perch bench with a forgotten newspaper, a timetable case, a route flag on a pole (a bus pictogram over routes 7 and 41) and a litter bin, on a paved pad.",
+   "notes": "A modern glazed bus shelter open to the road (−y), 2.6 m tall: a tinted glass roof on cantilevered rafters over three slim anthracite posts, a glazed back, a double-sided advertising end screen, a timber perch bench with a forgotten newspaper, a timetable case, a route flag on a pole (a bus pictogram over routes 7 and 41) and a litter bin.",
    "source": "models/street/bus-stop.js",
    "stats": {
-    "tris": 488,
-    "culled": 88,
-    "source": 428,
+    "tris": 468,
+    "culled": 86,
+    "source": 418,
     "overlaps": 0,
     "materials": [
      "metal",
-     "paving",
      "planks",
      "tt-palette"
     ]
@@ -8061,9 +8116,9 @@
    "fits": true,
    "ground": true,
    "size": [
-    0.94,
+    0.815,
     0.37,
-    0.44
+    0.345
    ],
    "renders": {
     "hero": "renders/bus-stop/hero.png",
@@ -8076,28 +8131,27 @@
     "wire": "renders/bus-stop/wire.png"
    },
    "exported": {
-    "triangles": 488,
+    "triangles": 468,
     "degenerate": 0
    },
    "glb": "out/bus-stop.glb",
-   "triangles": 488,
-   "vertices": 754,
-   "bytes": 35344,
+   "triangles": 468,
+   "vertices": 718,
+   "bytes": 32780,
    "materials": [
     "metal",
-    "paving",
     "planks",
     "tt-palette"
    ],
    "min": [
-    -0.47,
+    -0.4208,
     0,
-    -0.22
+    -0.184
    ],
    "max": [
-    0.47,
+    0.3939,
     0.37,
-    0.22
+    0.1605
    ],
    "current": [
     {

@@ -22,9 +22,8 @@ function poster(m, w, h, sky, hill) {
 
 function busStop() {
   const m = new Mesh();
-  // Paved pad.
-  const PZ = 0.032;
-  m.box(0.94, 0.44, PZ, { c: 'paving', tint: '#cfc9bc', open: 'b' });
+  // Ground level: the shelter stands on whatever the player lays.
+  const PZ = 0.02;
 
   // Shelter: three posts along the back, rafters cantilevered forward under a tinted glass roof.
   const X0 = -0.3, XM = -0.04, X1 = 0.22, YB = 0.15, PH = 0.2925;
@@ -55,7 +54,7 @@ function busStop() {
   const BX = -0.03, BW = 0.4, BZ = PZ + 0.052;
   for (const x of [BX - 0.15, BX + 0.15]) m.box(0.008, 0.036, BZ - PZ, { c: FRAME, at: [x, 0.112, PZ] });
   for (const y of [0.1, 0.122]) m.box(BW, 0.017, 0.006, { c: 'planks', tint: '#b98b5e', at: [BX, y, BZ] });
-  // The gap between the slats is a shadow line, not a slit to see the paving through.
+  // The gap between the slats is a shadow line, not a slit to see the ground through.
   m.decal(BW, 0.009, { c: FRAME, at: [BX, 0.111, BZ + 0.0015], g: 0.3 });
 
   m.box(0.022, 0.015, LIFT, { c: 'chalk', at: [BX + 0.09, 0.108, BZ + 0.006], rz: 14 });
@@ -97,7 +96,7 @@ export const models = [
     replaces: ['bus-stop'],
     footprint: [2, 1],
     order: 30,
-    notes: 'A modern glazed bus shelter open to the road (−y), 2.6 m tall: a tinted glass roof on cantilevered rafters over three slim anthracite posts, a glazed back, a double-sided advertising end screen, a timber perch bench with a forgotten newspaper, a timetable case, a route flag on a pole (a bus pictogram over routes 7 and 41) and a litter bin, on a paved pad.',
+    notes: 'A modern glazed bus shelter open to the road (−y), 2.6 m tall: a tinted glass roof on cantilevered rafters over three slim anthracite posts, a glazed back, a double-sided advertising end screen, a timber perch bench with a forgotten newspaper, a timetable case, a route flag on a pole (a bus pictogram over routes 7 and 41) and a litter bin.',
     build: busStop,
   },
 ];

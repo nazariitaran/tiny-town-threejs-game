@@ -79,12 +79,12 @@ function supermarket() {
     }
   };
 
-  // An asphalt service lane up the east side and the delivery yard behind.
-  m.box(0.34, 1.39, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [1.05, 0.275, 0], open: 'b' });
+  // An asphalt service lane from the street up the east side and the delivery yard behind.
+  m.box(0.34, 1.97, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [1.05, -0.015, 0], open: 'b' });
   m.box(1.38, 0.29, 0.027, { c: 'asphalt', tint: '#6a6e78', at: [0.19, 0.825, 0], open: 'b' });
   // Markings lie in the asphalt's plane: finish cuts the asphalt out under them.
   for (let i = 0; i < 4; i++) m.decal(0.012, 0.22, { c: 'paintYellow', at: [1.06, 0.66 + i * 0.075, 0.027], rz: 55 });
-  m.decal(0.012, 1.2, { c: 'paintWhite', at: [0.9, 0.2, 0.027] });
+  m.decal(0.012, 1.76, { c: 'paintWhite', at: [0.9, -0.08, 0.027] });
 
   m.group({ at: [CX, CY, 0] }, () => {
     parapetRoof(m, { w: W, d: D, h: PAR, t: 0.03, at: [0, 0, H], coping: { c: 'metalWhite' }, inner: PANEL });
@@ -212,7 +212,7 @@ function supermarket() {
   for (let i = 0; i < 5; i++) bollard(m, { at: [-0.84 + i * 0.18, -0.9, GROUND], c: 'metalLight', band: null });
   planter(m, { at: [-0.98, -0.5, GROUND], w: 0.2, d: 0.07, plants: [{ cell: 0, r: 0.045 }, { cell: 3, r: 0.04 }], seed: 3 });
   planter(m, { at: [0.0, -0.5, GROUND], w: 0.2, d: 0.07, plants: [{ cell: 3, r: 0.04 }, { cell: 0, r: 0.045 }], seed: 8 });
-  bikeStands(m, { at: [0.9, -0.6, GROUND] });
+  bikeStands(m, { at: [0.69, -0.6, GROUND] });
   m.cyl(0.024, 0.085, { c: 'metalDark', sides: 10, at: [-0.08, -0.6, GROUND] });
   m.cyl(0.029, 0.008, { c: 'metalBlack', sides: 10, at: [-0.08, -0.6, GROUND + 0.085] });
   totem(m, { at: [-1.1, -0.86, GROUND] });
@@ -233,7 +233,7 @@ export const models = [
     replaces: ['supermarket'],
     footprint: [5, 4],
     order: 30,
-    notes: 'A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind.',
+    notes: 'A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind, reached by a lane from the street.',
     build: supermarket,
   },
 ];

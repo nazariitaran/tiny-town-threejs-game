@@ -10,11 +10,11 @@
   4
  ],
  "order": 30,
- "notes": "A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind.",
+ "notes": "A modern single-storey supermarket: white composite panels with an orange band over a brick base, a taller dark-clad entrance pavilion with TINY MART in raised letters over glazed sliding doors and a deep canopy; a window band with offers, a cash machine, a trolley bay, bollards, cycle stands and a sign pylon out front; rooflights, air units, a condenser pack and vents behind the parapet; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind, reached by a lane from the street.",
  "source": "models/shops/supermarket.js",
  "stats": {
-  "tris": 5023,
-  "culled": 1343,
+  "tris": 5033,
+  "culled": 1347,
   "source": 5281,
   "overlaps": 77,
   "materials": [
@@ -35,7 +35,7 @@
  "size": [
   2.395,
   0.669,
-  1.878
+  1.97
  ],
  "renders": {
   "hero": "renders/supermarket/hero.png",
@@ -48,7 +48,7 @@
   "wire": "renders/supermarket/wire.png"
  },
  "exported": {
-  "triangles": 5023,
+  "triangles": 5033,
   "degenerate": 0
  }
 }

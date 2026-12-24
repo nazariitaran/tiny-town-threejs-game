@@ -9,7 +9,7 @@ Player-facing release notes for Tiny Town. How things behave is in `docs/game-de
 - Pavement comes in two styles, tarmac and stone slabs. Pick one from the strip above the tray, or press V. Slabs lie level with everything round them, and you can drag either style over the other.
 
 ### Changed
-- In the new look, the shops, the burger bar, the cinema and the church no longer bring a paved front of their own: they stand on whatever ground you give them. Pave it yourself with either style of pavement. The stadium's surround is tarmac, like the pavement.
+- In the new look, the shops, the burger bar, the cinema, the church and the bus stop no longer bring paving of their own: they stand on whatever ground you give them. Pave it yourself with either style of pavement. The stadium's surround is tarmac, like the pavement.
 
 ## v0.9.4 — 2026-11-19
 
