@@ -15,6 +15,8 @@ const INK = '#1c1c1f';
 const ORIGIN = new THREE.Vector3();
 /** How much wider than the model the view is while it drives. */
 const DRIVE_ROOM = 1.5;
+/** Boosters widen the lens by so many degrees and shake the camera by so many game units. */
+const RUSH = 8, RATTLE = 0.0016;
 /** Game units around a driven model that get shadows, and how far it goes before the sun follows. */
 const DRIVE_SHADOW = 1.6, DRIVE_STEP = 0.25;
 
@@ -65,7 +67,9 @@ export function createViewer(host, model, { onState, onTime } = {}) {
 
   const labels = h('div.viewer-labels', { 'aria-hidden': 'true' });
   const message = h('p.viewer-message', { hidden: true });
-  host.append(labels, message);
+  const fuelBar = h('i');
+  const fuel = h('div.viewer-fuel', { hidden: true, role: 'meter', 'aria-label': 'Booster fuel', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span', 'Boost'), h('b', fuelBar));
+  host.append(labels, message, fuel);
 
   // Ground. Studio by day: a depth-only sheet hides what the town's ground would hide and a shadow
   // catcher draws the shadows, so the floor is the page itself. Otherwise a lit plane that fades into the sky.
@@ -95,6 +99,10 @@ export function createViewer(host, model, { onState, onTime } = {}) {
   let destroyed = false;
   let currentRequested = false;
   let driving = false;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /** How far the boosters have pulled the camera in, 0 to 1. */
+  let rush = 0;
+  const rattle = new THREE.Vector3();
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -269,6 +277,27 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     rig.frame(moved.copy(middle).add(followed), DRIVE_SHADOW);
   }
 
+  /** The boosters as the camera and the gauge show them. */
+  function showBoost(dt, now) {
+    const driven = state.clip === 'drive' ? motion?.driven() : null;
+    const has = driven?.fuel !== undefined;
+    fuel.hidden = !has;
+    const burn = has && !calm.matches ? driven.burn : 0;
+    const before = rush;
+    rush += (burn - rush) * (1 - Math.exp(-dt / (burn > rush ? 0.16 : 0.45)));
+    if (rush < 1e-3) rush = 0;
+    if (rush !== before) {
+      camera.fov = VIEW.fov + RUSH * rush;
+      camera.updateProjectionMatrix();
+    }
+    const t = now / 1000;
+    rattle.set(Math.sin(t * 83), Math.sin(t * 71 + 1), Math.sin(t * 97 + 2)).multiplyScalar(RATTLE * burn * (state.playing ? 1 : 0));
+    if (!has) return;
+    fuelBar.style.transform = `scaleX(${driven.fuel.toFixed(3)})`;
+    fuel.dataset.state = driven.dry ? 'dry' : driven.burn > 0 ? 'burning' : 'ready';
+    fuel.setAttribute('aria-valuenow', Math.round(driven.fuel * 100));
+  }
+
   let raf = 0;
   let last = 0;
   function tick(now = 0) {
@@ -282,8 +311,11 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       onTime?.(motion.time(), motion.duration());
     }
     controls.update();
+    showBoost(dt, now);
     placeLabels();
+    camera.position.add(rattle);
     renderer.render(scene, camera);
+    camera.position.sub(rattle);
   }
 
   applyLook();

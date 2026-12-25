@@ -15,6 +15,10 @@ const SLIDERS = [
   ['hop', 'Tap jump', 0.2, 1, 0.05, 'm'],
   ['leap', 'Hold jump', 0.6, 2.2, 0.05, 'm'],
   ['airPush', 'Push in the air', 0, 6, 0.5, 'm/s²'],
+  ['boost', 'Booster thrust', 2, 15, 0.5, 'm/s²'],
+  ['boostSpeed', 'Boosted speed', 4, 12, 0.5, 'm/s'],
+  ['tank', 'Fuel lasts', 1, 10, 0.5, 's'],
+  ['refill', 'Refill takes', 0.5, 10, 0.5, 's'],
 ];
 
 export function savedTuning() {

@@ -124,6 +124,35 @@ def knock(i):
     return layers(0.22, (plastic(1.25 - 0.15 * i, 1.2), 0, 0), (rubber(1.3), -4, 0.001), (plastic(0.75), -12, 0.03))
 
 
+def boost():
+    """Boosters blowing: a soft low roar that flutters, with a little air over it."""
+    n = 2 * SR
+    f = np.fft.rfftfreq(n, 1 / SR)
+    spectrum = np.fft.rfft(rng.normal(size=n))
+    roar = 1 / (1 + (np.maximum(f, 1) / 260) ** 1.7) * (f > 55)
+    air = 0.05 * np.exp(-(((f - 1100) / 700) ** 2))
+    t = seconds(2)
+    flutter = 1 + sum(a * np.sin(2 * np.pi * k * t + p) for k, a, p in [(9.5, 0.1, 0), (14, 0.08, 1), (23, 0.07, 2)])
+    return np.fft.irfft(spectrum * (roar + air), n) * flutter
+
+def ignite():
+    """A gas ring catching: whoomp."""
+    t = seconds(0.5)
+    whoomp = sweep(62 + 70 * np.exp(-t / 0.07)) * bump(t, 0.02, 0.1)
+    puff = band(rng.normal(size=len(t)), 120, 900)
+    return whoomp + 0.7 * puff / np.std(puff) * bump(t, 0.03, 0.11)
+
+def splutter():
+    """The last drops: three small puffs."""
+    x = np.zeros(int(0.6 * SR))
+    for at, size in [(0, 1), (0.13, 0.7), (0.29, 0.45)]:
+        t = seconds(0.16)
+        puff = band(rng.normal(size=len(t)), 130, 750)
+        i = int(at * SR)
+        x[i:i + len(t)] += size * puff / np.std(puff) * bump(t, 0.008, 0.03)
+    return x
+
+
 # ---- files ------------------------------------------------------------------------------------
 
 def measure(path):
@@ -164,6 +193,9 @@ if __name__ == '__main__':
         'land': [write(f'land-{i + 1}', land(i), -25, False) for i in range(3)],
         'bump': [write(f'bump-{i + 1}', knock(i), -26, False) for i in range(2)],
     }
+    # Last, so that the sounds above keep the random numbers they were made with.
+    loops['boost'] = {'file': write('boost', boost(), -29, True), 'start': PAD, 'length': 2}
+    shots |= {'ignite': [write('ignite', ignite(), -27, False)], 'splutter': [write('splutter', splutter(), -30, False)]}
     with open(os.path.join(OUT, 'sounds.json'), 'w') as f:
         json.dump({'loops': loops, 'shots': shots}, f, indent=2)
         f.write('\n')

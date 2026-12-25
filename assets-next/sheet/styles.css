@@ -1677,6 +1677,50 @@ dialog {
   color: var(--ink-2);
 }
 
+.viewer-fuel {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgb(28 28 31 / 0.82);
+  color: #fff;
+  font-size: 13px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.viewer-fuel[hidden] {
+  display: none;
+}
+
+.viewer-fuel b {
+  width: 150px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.viewer-fuel i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #f2a53a;
+  transform-origin: left;
+}
+
+.viewer-fuel[data-state='burning'] i {
+  background: #ff7a2f;
+}
+
+.viewer-fuel[data-state='dry'] i {
+  background: #8f9199;
+}
+
 .tuning {
   margin: 12px 0 4px;
 }

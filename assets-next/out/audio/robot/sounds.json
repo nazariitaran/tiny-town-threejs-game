@@ -4,6 +4,11 @@
       "file": "tracks.mp3",
       "start": 0.1,
       "length": 2
+    },
+    "boost": {
+      "file": "boost.mp3",
+      "start": 0.1,
+      "length": 2
     }
   },
   "shots": {
@@ -26,6 +31,12 @@
     "bump": [
       "bump-1.mp3",
       "bump-2.mp3"
+    ],
+    "ignite": [
+      "ignite.mp3"
+    ],
+    "splutter": [
+      "splutter.mp3"
     ]
   }
 }

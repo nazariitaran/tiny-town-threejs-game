@@ -135,14 +135,30 @@ for (const [side, k] of [['L', 1], ['R', -1]]) {
 }
 
 /**
+ * The boosters: two big pods and two small ones under them, each on a pivot, with a nozzle that slides out of it.
+ *   x, from, to: the pod's axis, intake to mouth · size: against the big one · swing: the turn that lines it up to burn
+ */
+export const PODS = [
+  { name: 'pod', x: 143, from: S(772, 462), to: S(1244, 398), pivot: S(905, 455), size: 1, swing: -11 * DEG },
+  { name: 'jet', x: 137, from: S(940, 548), to: S(1232, 660), pivot: S(975, 565), size: 0.72, swing: 12 * DEG },
+].flatMap((pod) => [['L', 1], ['R', -1]].map(([side, k]) => {
+  const along = sub(pod.to, pod.from), length = len(along);
+  return { ...pod, name: `${pod.name}_${side}`, nozzle: `nozzle_${pod.name}_${side}`, x: k * pod.x, length, axis: [0, along[0] / length, along[1] / length] };
+}));
+/** How far a big pod's nozzle slides out. */
+export const NOZZLE_OUT = 13;
+for (const { name, nozzle, x, to, pivot } of PODS) BONES.push([name, 'body', [x, ...pivot], 0], [nozzle, name, [x, ...to], 0]);
+
+/**
  * Turns a handful of controls into every joint.
  *   lift: the tracks off the ground · z, pitch, roll, twist: the body over the tracks (pitch > 0 = nose down, twist > 0 = left)
  *   bogie: track pitch · piston: its angle from vertical · stroke: how far it is pushed out
  *   links: distance driven, in links, or [left, right] · eyes: their height · whip: [base, tip] antenna bend
+ *   burn: how far the boosters are lined up to burn, 0 to 1 · recoil: how far they are pushed forward
  * Returns { joints: { name: { move, rx, ry, scale } }, belts }: move is added to the joint's rest place, rx and ry replace its turn;
  * belts are how far, 0 to 1, the left and right links are on their way to the next one's place.
  */
-export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, twist = 0, bogie = 0, piston = PISTON_REST, stroke = 0, links = 0, eyes = 1, whip = [0, 0] }) {
+export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, twist = 0, bogie = 0, piston = PISTON_REST, stroke = 0, links = 0, eyes = 1, whip = [0, 0], burn = 0, recoil = 0 }) {
   const j = {
     root: { move: [0, 0, lift] },
     body: { move: [0, 0, z], rx: pitch, ry: roll },
@@ -154,6 +170,10 @@ export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, twist = 0, bogie =
     springs: { scale: [1, 1, (SPRING_LEN + stroke) / SPRING_LEN] },
     foot: { move: [0, 0, -stroke], rx: -piston },
   };
+  for (const { name, nozzle, axis, size, swing } of PODS) {
+    j[name] = { rx: burn * swing, move: axis.map((v) => -v * recoil * size) };
+    j[nozzle] = { move: axis.map((v) => v * burn * NOZZLE_OUT * size) };
+  }
   const run = Array.isArray(links) ? links : [links, links];
   for (const [side, k, links] of [['L', 1, run[0]], ['R', -1, run[1]]]) {
     // Everything below is in the root's side plane.

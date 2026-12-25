@@ -1,10 +1,11 @@
 // Lets the arrow keys and the space bar drive a jointed model around the viewer's floor.
 import { THREE } from './stage.js';
 import { isTyping } from './dom.js';
+import { createBoosters } from './boosters.js';
 import { createDriveSound } from './drive-sound.js';
 import { OBSTACLES, createPlayground } from './playground.js';
 
-const KEYS = { ArrowUp: 'ahead', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', ' ': 'jump' };
+const KEYS = { ArrowUp: 'ahead', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', ' ': 'jump', Shift: 'boost' };
 /** Seconds to ease from the clip's pose into the live one. */
 const FADE = 0.2;
 const GRID = 0.125;
@@ -49,7 +50,7 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
   const sound = createDriveSound(soundsUrl);
   const place = new THREE.Vector3();
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
-  let driver = null;
+  let driver = null, boosters = null;
   let playground = null, wanted = true;
   /** Where the camera looks, chasing the model. */
   const look = new THREE.Vector3(), aim = new THREE.Vector3();
@@ -122,6 +123,8 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
   }
   function build() {
     driver = make({ obstacles: wanted ? OBSTACLES : [] });
+    boosters?.dispose();
+    boosters = driver.jets ? createBoosters(group, bones, driver.jets) : null;
     look.set(0, 0, 0);
     footing = 0;
     if (wanted && !playground) {
@@ -165,6 +168,8 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
       }
       belts.forEach((mesh, i) => before.belts[i].forEach((w, k) => (mesh.morphTargetInfluences[k] = w)));
       driver = null;
+      boosters?.dispose();
+      boosters = null;
       if (playground) playground.group.visible = false;
       look.set(0, 0, 0);
       sound.stop();
@@ -177,11 +182,12 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
     update(dt, real) {
       blend = Math.min(1, blend + real / FADE);
       if (dt) {
-        driver.update(dt, { drive: axis('ahead', 'back'), turn: axis('left', 'right'), jump: held.has('jump') });
+        driver.update(dt, { drive: axis('ahead', 'back'), turn: axis('left', 'right'), jump: held.has('jump'), boost: held.has('boost') });
         chase(dt);
       }
       sound.update(driver.state(), dt, real);
       apply();
+      boosters?.update(driver.state(), dt);
     },
     dispose() {
       this.stop();

@@ -33,7 +33,15 @@ export const TUNING = {
   hop: 0.55, leap: 1.25,
   /** What the robot can do about its flight: push along (m/s²) up to a speed, and turn (rad/s²). */
   airPush: 2.5, airSpeed: 2.3, airTurn: 1.2,
+  /** Boosters: push in m/s², the speed at which it is spent, seconds of fuel and seconds to fill up again. */
+  boost: 7, boostSpeed: 7.5, tank: 2.5, refill: 4,
 };
+/** Seconds the pods take to line up before they light, and to reach full thrust and die down. */
+const SPOOL = 0.12, LIGHT = 0.07, DIE = 0.16;
+/** Seconds without burning before the tank fills, and how full an emptied one must be to light again, on a new press. */
+const REST = 0.5, RELIGHT = 0.3;
+/** The share of the thrust that holds it up in the air: the small pods point down. */
+const FLOAT = 0.4;
 
 /** Leg travel from rest: where the top stop starts and ends, the same for the bump stop, and the crouch. */
 const TOP = 0.1, TOP_END = 0.143, BUMP = -0.07, BUMP_END = -0.165, CROUCHED = -0.12;
@@ -78,13 +86,16 @@ export function createPhysics(world, tuning = {}) {
     lean: [0, 0], leanV: [0, 0], tilt: [0, 0], tiltV: [0, 0],
     twist: 0, twistV: 0,
     belt: [0, 0], torque: [0, 0], run: [0, 0],
-    phase: 'ground', time: 0,
+    phase: 'ground', time: 0, clock: 0,
     /** { x, z, h, heading } where the foot stands during the push. */
     foot: null, thrust: 0,
     /** Acceleration felt by the body: forward and up. */
     surge: 0, heave: 0,
     load: 0, slip: 0, impact: 0, bumps: 0, landed: 0,
+    /** Boosters: lined up, thrust and fuel, each 0 to 1; run dry; and how often they have lit. */
+    spool: 0, burn: 0, fuel: 1, dry: false, lit: 0,
   };
+  let idle = REST;
   let grounded = 1, waiting = 0, pressed = false, quiet = 0, ledge = 0, start = null;
   let forces = null;
 
@@ -145,12 +156,31 @@ export function createPhysics(world, tuning = {}) {
   /** Seconds spent squeezed between walls. */
   let squeezed = 0;
 
+  function boosters(h, input) {
+    const wanted = !!input.boost && input.drive >= 0 && !s.dry;
+    s.spool = clamp(s.spool + (wanted ? h / SPOOL : -h / 0.3), 0, 1);
+    const firing = wanted && s.spool === 1;
+    if (firing && idle > 0) s.lit++;
+    idle = firing ? 0 : idle + h;
+    s.burn = clamp(s.burn + (firing ? h / LIGHT : -h / DIE), 0, 1);
+    if (firing) s.fuel -= h / p.tank;
+    else if (idle > REST) s.fuel = Math.min(1, s.fuel + h / p.refill);
+    if (s.fuel <= 0) {
+      s.fuel = 0;
+      s.dry = true;
+    } else if (s.fuel > RELIGHT && !input.boost) s.dry = false;
+  }
+
   function step(h, input) {
+    boosters(h, input);
+    // The boosters alone drive it forward: the tracks roll along instead of braking.
+    const drive = s.burn > 0 && input.drive >= 0 ? Math.max(input.drive, s.burn) : input.drive;
     const w = 2 * Math.PI;
     const [fx, fz] = forward();
     const aloft = s.phase === 'air' || s.phase === 'fall';
     let ahead = s.v[0] * fx + s.v[1] * fz, aside = s.v[0] * fz - s.v[1] * fx;
     s.time += h;
+    s.clock += h;
 
     // ---- the jump's phases
     if (input.jump && !pressed) waiting = BUFFER;
@@ -261,15 +291,15 @@ export function createPhysics(world, tuning = {}) {
     useful = Math.min(1, GRIPPING / Math.max(1, lift));
 
     // ---- motors and belts
-    const wantV = input.drive > 0 ? p.speed * input.drive : p.reverse * input.drive;
+    const wantV = drive > 0 ? Math.max(p.speed * drive, Math.min(ahead, p.boostSpeed) * s.burn) : p.reverse * drive;
     const wantTurn = input.turn * p.steer * (1 - 0.05 * Math.min(1, Math.abs(ahead) / p.speed));
-    const fastest = p.speed * 1.2;
+    const fastest = Math.max(p.speed, wantV) * 1.2;
     let effort = 0;
     for (const k of [0, 1]) {
       const u = s.belt[k], want = clamp(wantV + (k ? 1 : -1) * wantTurn, -fastest, fastest);
       // Geared low for a climb: the slope is paid for on top of the usual pull.
       const most = MASS * 0.5 * p.pull + 0.5 * Math.max(0, uphill * Math.sign(want));
-      const limit = want === 0 ? MASS * 0.5 * (p.brake + (Math.abs(u) < 0.3 ? 2.5 : 0)) : want * u >= 0 && Math.abs(want) >= Math.abs(u) ? most * clamp(1 - Math.abs(u) / (2.5 * p.speed), 0, 1) : most;
+      const limit = want === 0 ? MASS * 0.5 * (p.brake + (Math.abs(u) < 0.3 ? 2.5 : 0)) : want * u >= 0 && Math.abs(want) >= Math.abs(u) ? most * clamp(1 - Math.abs(u) / (2.5 * p.speed), 0, 1) : u > p.speed && want > 0 ? most * 0.4 : most;
       s.torque[k] += (clamp(5.5 * MASS * (want - u), -2 * limit, 2 * limit) - s.torque[k]) * (1 - Math.exp(-h / 0.05));
       const inertia = 0.1 * MASS, rolling = (0.145 * MASS * h) / inertia;
       let next = u + (h * (s.torque[k] - beltPull[k])) / inertia;
@@ -297,11 +327,14 @@ export function createPhysics(world, tuning = {}) {
       ax += slide * (sideways ? fz : fx);
       az += slide * (sideways ? -fx : fz);
     }
+    const thrust = p.boost * s.burn * clamp((p.boostSpeed - ahead) / 1.2, 0, 1);
+    ax += thrust * fx;
+    az += thrust * fz;
     if (aloft) {
       // Running belts catch the lip of a wall they were held against and haul the robot over it.
       const hauled = ledge > 0;
-      if (input.drive && ahead * Math.sign(input.drive) < (hauled ? 2 : p.airSpeed)) {
-        const along = (hauled ? 9 : p.airPush) * input.drive;
+      if (drive && ahead * Math.sign(drive) < (hauled ? 2 : p.airSpeed)) {
+        const along = (hauled ? 9 : p.airPush) * drive;
         ax += along * fx;
         az += along * fz;
       }
@@ -325,7 +358,7 @@ export function createPhysics(world, tuning = {}) {
           return;
         }
       }
-      if (aloft && input.drive * (o.nx * fx + o.nz * fz) < -0.5) ledge = 0.35;
+      if (aloft && drive * (o.nx * fx + o.nz * fz) < -0.5) ledge = 0.35;
       // Turning left moves a point at (rx, rz) along (rz, −rx).
       const vx = s.v[0] + s.turn * rz, vz = s.v[1] - s.turn * rx;
       const into = vx * o.nx + vz * o.nz;
@@ -374,8 +407,9 @@ export function createPhysics(world, tuning = {}) {
     // ---- the body over its legs, and the legs over the tracks
     const falling = s.plateV;
     s.heave = (leg + push) / BODY - G;
-    s.bodyV += s.heave * h;
-    s.plateV += (-leg / PLATE - G + lift / PLATE) * h;
+    const float = aloft ? FLOAT * p.boost * s.burn : 0;
+    s.bodyV += (s.heave + float) * h;
+    s.plateV += (-leg / PLATE - G + lift / PLATE + float) * h;
     const swayK = [0, 1].map((i) => {
       const inertia = BODY_INERTIA[i] + BODY * BODY_UP * BODY_UP, wn = w * p.sway * (i ? 1.12 : 1);
       return [inertia, inertia * wn * wn + BODY * G * TOPPLE, 2 * p.damping * wn * inertia];

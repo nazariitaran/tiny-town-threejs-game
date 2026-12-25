@@ -3,7 +3,7 @@
 //
 // The physics works in metres. Positions, sizes of obstacles, speeds and joints come in and out in game units and glTF
 // axes: the robot faces +z, its left is +x.
-import { placeJoint, quat, restJoints } from '../../kit/joints.js';
+import { axes, placeJoint, quat, restJoints } from '../../kit/joints.js';
 import { ANKLE_UP, CROUCH_TIME, TUNING, createPhysics, findThrust } from './_physics.js';
 import * as R from './_rig.js';
 import { createWorld } from './_world.js';
@@ -52,6 +52,9 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
   const whip = [[0, 0], [0, 0]];
   const shown = [0, 0];
   let eyes = 1, blink = 0, seen = 0, round = 0;
+  /** Recoil of the pods, a spring: [push, speed]; and the lit count it has answered. */
+  const kick = [0, 0];
+  let lit = 0;
   /** The piston as it left the ground, and how long ago. */
   let left = null, since = 0;
   let lastFoot = null;
@@ -63,7 +66,7 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
   }
   /** The body over the tracks, as the rig wants it. */
   function posture() {
-    const k = SHAKE * Math.min(1.2, (Math.abs(s.belt[0]) + Math.abs(s.belt[1])) / 2 / (R.RIDE_SPEED * px)) * (s.phase === 'ground' ? 1 : 0);
+    const k = SHAKE * Math.min(1.2, (Math.abs(s.belt[0]) + Math.abs(s.belt[1])) / 2 / (R.RIDE_SPEED * px)) * (s.phase === 'ground' ? 1 : 0) * (1 + 0.8 * s.burn);
     const shake = R.rideShake(round);
     return {
       z: (s.body - s.plate) / px + shake.z * k,
@@ -108,7 +111,14 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
     const leg = s.phase === 'crouch' || s.phase === 'push' || left ? piston(c) : null;
     if (leg) c.stroke = leg.stroke;
     const links = shown.map((run) => run / px / R.PITCH);
-    const { joints: j, belts } = R.solve({ ...c, links, eyes });
+    const ease = smooth(0, 1, s.spool);
+    const { joints: j, belts } = R.solve({ ...c, links, eyes, burn: ease, recoil: kick[0] });
+    // The pods point into a turn, as if they steered it, and shiver while they burn.
+    const steer = Math.max(-0.2, Math.min(0.2, 0.12 * s.turn)) * ease;
+    R.PODS.forEach(({ name }, i) => {
+      const shiver = 0.012 * s.burn * Math.sin(97 * s.clock + 2.1 * i);
+      j[name].q = mul(heading(steer + shiver), quat(j[name].rx + 0.7 * shiver));
+    });
     // Where the tracks' frame stands is the page's business; what is left is its height, its tilt and what the tilt moves aside.
     j.root = { move: [base.aside / px, -base.ahead / px, base.y / px], q: base.q };
     const body = mul(heading(c.twist), quat(c.pitch, c.roll)), level = inverse(body);
@@ -138,7 +148,11 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
       seen = s.landed + s.bumps;
     }
     blink -= dt;
-    const wide = { crouch: 0.5, push: 0.5, air: 1.12, fall: 1.12 }[s.phase] || 1;
+    if (s.lit !== lit) kick[1] += 420;
+    lit = s.lit;
+    kick[1] += (900 * (4 * s.burn - kick[0]) - 22 * kick[1]) * dt;
+    kick[0] += kick[1] * dt;
+    const wide = { crouch: 0.5, push: 0.5, air: 1.12, fall: 1.12 }[s.phase] || 1 - 0.3 * s.burn;
     eyes += ((blink > 0 ? 0.12 : wide) - eyes) * (1 - Math.exp(-dt * (blink > 0 ? 45 : 18)));
     const n = Math.ceil(dt * 240);
     const felt = Math.max(-9000, Math.min(16000, s.heave / px)) + Math.max(-12, Math.min(12, s.surge)) * (4 / px);
@@ -155,7 +169,7 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
       thrust(p.hop);
       thrust(p.leap);
     },
-    /** input: { drive, turn: −1 to 1, left is positive, jump: held or not }. A short press hops, a long one leaps. */
+    /** input: { drive, turn: −1 to 1, left is positive, jump, boost: held or not }. A short jump hops, a long one leaps. */
     update(dt, input) {
       const n = Math.max(1, Math.ceil(dt * 120));
       for (let i = 0; i < n; i++) {
@@ -182,6 +196,10 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
       /** 0 to 1: how hard the motors pull, how much the rubber slides, how hard the last landing or wall was; and walls hit. */
       load: s.load, slip: s.slip, impact: s.impact, bumps: s.bumps,
       tilt: [...s.tilt], lean: [...s.lean],
+      /** Boosters, 0 to 1: lined up, thrust and fuel; whether the tank must fill before they light again; times lit. */
+      spool: s.spool, burn: s.burn, fuel: s.fuel, dry: s.dry, lit: s.lit,
     }),
+    /** Where flames belong: the joint, the mouth's place and direction in that joint's frame, and its radius. */
+    jets: R.PODS.map(({ nozzle, axis, size }) => ({ joint: nozzle, at: [0, 0, 0], dir: axes(axis), radius: 25 * size * unit })),
   };
 }

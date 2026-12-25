@@ -1,4 +1,5 @@
-// The sounds of a driven model, as a small plastic toy's: its tracks clatter, and one-shots mark its jumps and bumps.
+// The sounds of a driven model, as a small plastic toy's: its tracks clatter, its
+// boosters blow, and one-shots mark its jumps and bumps.
 // Only what the driver says it is doing decides them, so they hold for any way of moving it.
 
 const LEVEL = 0.9;
@@ -32,9 +33,9 @@ export function createVoice(context, out, loopBuffers, shotBuffers, specs) {
   muffled.frequency.value = 1700;
   muffled.Q.value = 0.5;
   muffled.connect(out);
-  function loop(name, pan) {
+  function loop(name, pan, to = muffled) {
     const spec = specs[name], source = context.createBufferSource(), side = aside(pan), level = gain(0, side);
-    side.connect(muffled);
+    side.connect(to);
     source.buffer = loopBuffers[name];
     source.loop = true;
     source.loopStart = spec.start;
@@ -43,14 +44,17 @@ export function createVoice(context, out, loopBuffers, shotBuffers, specs) {
     source.start(0, spec.start + (pan > 0 ? spec.length * 0.37 : 0));
     return { source, level };
   }
+  const blow = loop('boost', 0, out);
   const patter = [loop('tracks', -0.35), loop('tracks', 0.35)];
   let count = 0;
 
   const ease = (param, value) => param.setTargetAtTime(value, context.currentTime, EASE);
 
   return {
-    /** belts in units a second by the clock. */
-    run({ belts, grounded }) {
+    /** belts in units a second by the clock; burn, the boosters' thrust, 0 to 1. */
+    run({ belts, grounded, burn }) {
+      ease(blow.level.gain, burn);
+      ease(blow.source.playbackRate, 0.8 + 0.2 * burn);
       belts.forEach((belt, i) => {
         const speed = Math.abs(belt);
         ease(patter[i].level.gain, clamp(speed / 0.2) * (grounded ? 0.3 : 0.075));
@@ -58,7 +62,7 @@ export function createVoice(context, out, loopBuffers, shotBuffers, specs) {
       });
     },
     hush() {
-      for (const { level } of patter) ease(level.gain, 0);
+      for (const { level } of [blow, ...patter]) ease(level.gain, 0);
     },
     shoot(name, rate = 1, loud = 1) {
       const takes = shotBuffers[name], source = context.createBufferSource();
@@ -90,7 +94,9 @@ export function createListener(voice, onShot) {
       if (!before) return;
       const slow = clamp(dt / real, 0.4);
       const belts = state.tracks.map((s, i) => (s - before.tracks[i]) / real);
-      voice.run({ belts, grounded: !ALOFT.includes(state.phase) });
+      voice.run({ belts, grounded: !ALOFT.includes(state.phase), burn: state.burn ?? 0 });
+      if (state.lit > before.lit) shoot('ignite', slow);
+      if (state.dry && !before.dry) shoot('splutter', slow);
       const impact = clamp(state.impact ?? 0.8);
       const landed = ALOFT.includes(before.phase) && state.phase === 'ground';
       // Driving over bumps lands all the time: a light touch is next to nothing, and a little higher.

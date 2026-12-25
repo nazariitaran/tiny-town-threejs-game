@@ -171,7 +171,7 @@ function bodyParts(m) {
     });
   }
 
-  thrusters(m);
+  podMounts(m);
 
   // Piston mount: a yoke under the hull.
   m.box(150, 46, 26, { ...DARK, bevel: 5, at: [0, R.PISTON[0], R.PISTON[1] - 10] });
@@ -188,41 +188,48 @@ function bodyParts(m) {
   m.cyl(9.5, 20, { ...DARK, r2: 4.5, sides: 8, at: [ax, ay, az - 14] });
 }
 
-/** Four pods on the rear shoulders: intake at the front, nozzle at the back. */
-function thrusters(m) {
-  const pod = (x, a, b, k, louvres, label) => {
-    const from = [x, ...S(...a)], to = [x, ...S(...b)], L = V.len(V.sub(to, from));
-    const sides = k > 0.9 ? 16 : 12;
-    m._along(from, to, () => {
-      const seg = (c, list) => m.lathe(list.map(([r, t]) => [r * k, t * L]), { ...c, sides, capTop: false, capBottom: false, g: 0.9 });
-      m.lathe([[24 * k, 0.09 * L], [23.9 * k, 0.1 * L]], { ...DEEP, sides, capTop: false, g: 0.4 });
-      seg(DEEP, [[24, 0.1], [25, 0]]);
-      seg(GREY, [[25, 0], [31, 0], [36, 0.12]]);
-      seg(WHITE, [[36, 0.12], [40, 0.15], [40, 0.61]]);
-      seg(YELLOW, [[40, 0.61], [41.5, 0.62], [41.5, 0.7], [36, 0.745], [28, 0.745]]);
-      seg(GREY, [[28, 0.745], [33, 0.97], [31, 1], [25, 1]]);
-      m.lathe([[17 * k, 0.8 * L], [25 * k, L]].reverse(), { ...DEEP, sides, capTop: true, capBottom: false, g: 0.5 });
-      if (louvres) for (let i = -2; i <= 2; i++) m.box(2 * Math.sqrt(24 * 24 - (i * 8.4) ** 2) * k, 4, 5, { ...GREY, at: [0, i * 8.4 * k, L * 0.05] });
-      for (let i = 0; i < 7; i++) {
-        const c = Math.cos((i * 2 * Math.PI) / 7), n = Math.sin((i * 2 * Math.PI) / 7);
-        const P = (r, w, t) => [(r * c - w * n) * k, (r * n + w * c) * k, L * t];
-        m.quad(P(30.6, -1.8, 0.81), P(30.6, 1.8, 0.81), P(33.4, 1.8, 0.94), P(33.4, -1.8, 0.94), DEEP);
-      }
-    });
-    if (label) {
-      // Lettering on the outer flank, along the pod.
-      const d = V.norm(V.sub(to, from)), p = V.add(from, V.mul(d, L * 0.37)), tilt = (Math.atan2(d[2], d[1]) * 180) / Math.PI;
-      const out = Math.sign(x);
-      m.group({ at: [p[0] + out * (41.2 * k), p[1], p[2] - 5], rz: out > 0 ? 90 : -90 }, () => m.group({ ry: out > 0 ? -tilt : tilt }, () => text(m, 'TINY-01', { h: 11, c: 'carTrim', at: [0, 0, 0] })));
-    }
-  };
+function podMounts(m) {
   for (const k of [1, -1]) {
-    pod(143 * k, [772, 462], [1244, 398], 1, true, true);
-    pod(137 * k, [940, 548], [1232, 660], 0.72, false, false);
     m.group({ s: [k, 1, 1] }, () => {
       m.rod([92, ...S(890, 480)], [120, ...S(905, 455)], 13, { ...DARK, sides: 10 });
       m.rod([92, ...S(955, 575)], [128, ...S(975, 565)], 11, { ...DARK, sides: 10 });
       m.rod([140, ...S(930, 500)], [138, ...S(965, 560)], 9, { ...DARK, sides: 8 });
+    });
+  }
+}
+
+/** Four pods on the rear shoulders: intake at the front, nozzle at the back. */
+function boosters(m, part) {
+  for (const { name, nozzle, x, from: a, to: b, size: k, length: L, axis: d } of R.PODS) {
+    const from = [x, ...a], to = [x, ...b], big = k === 1, sides = big ? 16 : 12;
+    const seg = (c, list) => m.lathe(list.map(([r, t]) => [r * k, t * L]), { ...c, sides, capTop: false, capBottom: false, g: 0.9 });
+    part(name, () => {
+      m._along(from, to, () => {
+        m.lathe([[24 * k, 0.09 * L], [23.9 * k, 0.1 * L]], { ...DEEP, sides, capTop: false, g: 0.4 });
+        seg(DEEP, [[24, 0.1], [25, 0]]);
+        seg(GREY, [[25, 0], [31, 0], [36, 0.12]]);
+        seg(WHITE, [[36, 0.12], [40, 0.15], [40, 0.61]]);
+        seg(YELLOW, [[40, 0.61], [41.5, 0.62], [41.5, 0.7], [36, 0.745], [26, 0.745]]);
+        // The sleeve the nozzle slides out on.
+        seg(STEEL, [[26, 0.745], [26, 0.84]]);
+        if (big) for (let i = -2; i <= 2; i++) m.box(2 * Math.sqrt(24 * 24 - (i * 8.4) ** 2) * k, 4, 5, { ...GREY, at: [0, i * 8.4 * k, L * 0.05] });
+      });
+      if (!big) return;
+      // Lettering on the outer flank, along the pod.
+      const p = V.add(from, V.mul(d, L * 0.37)), tilt = (Math.atan2(d[2], d[1]) * 180) / Math.PI;
+      const out = Math.sign(x);
+      m.group({ at: [p[0] + out * (41.2 * k), p[1], p[2] - 5], rz: out > 0 ? 90 : -90 }, () => m.group({ ry: out > 0 ? -tilt : tilt }, () => text(m, 'TINY-01', { h: 11, c: 'carTrim', at: [0, 0, 0] })));
+    });
+    part(nozzle, () => {
+      m._along(from, to, () => {
+        seg(GREY, [[26.6, 0.745], [28, 0.745], [33, 0.97], [31, 1], [25, 1]]);
+        m.lathe([[17 * k, 0.85 * L], [25 * k, L]].reverse(), { ...DEEP, sides, capTop: true, capBottom: false, g: 0.5 });
+        for (let i = 0; i < 7; i++) {
+          const c = Math.cos((i * 2 * Math.PI) / 7), n = Math.sin((i * 2 * Math.PI) / 7);
+          const P = (r, w, t) => [(r * c - w * n) * k, (r * n + w * c) * k, L * t];
+          m.quad(P(30.6, -1.8, 0.81), P(30.6, 1.8, 0.81), P(33.4, 1.8, 0.94), P(33.4, -1.8, 0.94), DEEP);
+        }
+      });
     });
   }
 }
@@ -457,6 +464,7 @@ function robot() {
   };
   part('body', () => bodyParts(m));
   part('eyes', () => eyes(m), { material: 'robot-eyes' });
+  boosters(m, part);
   antenna(m, part);
   jumper(m, part);
   for (const [side, k] of [['L', 1], ['R', -1]]) {
@@ -475,7 +483,7 @@ export const models = [
     replaces: [],
     footprint: null,
     order: 10,
-    notes: 'A tracked robot from a four-view reference sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips, ride (a loop) and jump, and a live controller that drives, turns, brakes and jumps on the move.',
+    notes: 'A tracked robot from a four-view reference sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips, ride (a loop) and jump, and a live controller that drives, turns, brakes, jumps and fires its four boosters on the move.',
     ground: false,
     cull: 'parts',
     scale: WIDTH / ((R.TRACK_X[1]) * 2 * WORK),

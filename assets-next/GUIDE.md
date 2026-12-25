@@ -339,7 +339,7 @@ whole link on). A game can drive each belt by its distance, without a clip:
 
 An entry may also name a `drive` module that poses the model live, for moves whose shape depends on speed (turning,
 braking, jumping on the move). It exports `TUNING` and `createDriver({ linkPitch, obstacles, tuning })`, which returns
-`update(dt, { drive, turn, jump })`, `pose()` (each joint's translation, rotation and scale in glTF axes, plus the two
+`update(dt, { drive, turn, jump, boost })`, `pose()` (each joint's translation, rotation and scale in glTF axes, plus the two
 belts' places), `state()` (where the model is and what it is doing), `tune(changes)` and `place(x, z, turn)`. It has no
 three.js, so a game can use it as it is. The robot's is in three files:
 
@@ -347,6 +347,9 @@ three.js, so a game can use it as it is. The robot's is in three files:
 - `_world.js`: what it drives on. Boxes with a turn, an optional sloping top (`h0`) and an optional open underside
   (`bottom`); a few of them describe a car or a bus shelter. A game would hand over the boxes of what stands nearby.
 - `_drive.js`: turns the physics into joints through the clips' own linkages.
+
+The driver also says where its boosters' flames belong (`jets`) and, in `state()`, how hard they burn and how much fuel is
+left. What that looks like is the page's: `sheet/js/boosters.js` draws flames, glow, light and smoke.
 
 The sheet's Drive button plays it, with obstacles from `sheet/js/playground.js`, sliders over `TUNING` and the sounds in
 `out/audio/<id>/` (`sounds.json` lists the loops and the one-shots; `python3 assets-next/audio/build-robot.py` from the

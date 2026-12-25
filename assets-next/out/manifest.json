@@ -13508,7 +13508,7 @@
    "replaces": [],
    "footprint": null,
    "order": 10,
-   "notes": "A tracked robot from a four-view reference sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips, ride (a loop) and jump, and a live controller that drives, turns, brakes and jumps on the move.",
+   "notes": "A tracked robot from a four-view reference sheet, person-tall and as wide as a car. Every link of its tracks runs, the wheels, legs and shocks are real linkages, and a sprung two-stage piston under the body throws it into the air. Two clips, ride (a loop) and jump, and a live controller that drives, turns, brakes, jumps and fires its four boosters on the move.",
    "drive": "models/robots/_drive.js",
    "peekViews": [
     [
@@ -13534,9 +13534,9 @@
    ],
    "source": "models/robots/robot.js",
    "stats": {
-    "tris": 23897,
-    "culled": 856,
-    "source": 24506,
+    "tris": 24285,
+    "culled": 692,
+    "source": 24730,
     "overlaps": 2,
     "materials": [
      "paint",
@@ -13561,20 +13561,20 @@
     "wire": "renders/robot/wire.png"
    },
    "exported": {
-    "triangles": 23897,
+    "triangles": 24285,
     "degenerate": 0
    },
    "glb": "out/robot.glb",
-   "triangles": 23897,
-   "vertices": 36804,
-   "bytes": 2192856,
+   "triangles": 24285,
+   "vertices": 37422,
+   "bytes": 2223876,
    "materials": [
     "paint",
     "robot-eyes",
     "tt-palette"
    ],
    "drawCalls": 5,
-   "joints": 35,
+   "joints": 43,
    "linkPitch": 0.01352,
    "clips": [
     {
