@@ -94,6 +94,7 @@ export function createMotion(group, rigged, specs, floor, { driver, host, sounds
     offset: () => drive?.offset() || ORIGIN,
     driven: () => drive?.state(),
     heard: () => drive?.heard(),
+    setGrid: (on) => drive?.setGrid(on),
     setSound: (on) => drive?.setSound(on),
     restart: (obstacles) => drive?.restart(obstacles),
     tune: (changes) => drive?.tune(changes),

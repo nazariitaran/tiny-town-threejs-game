@@ -268,6 +268,7 @@ export function mountModel(root, ctx, id) {
   const soundButton = model.drive ? toggle('sound', 'Sound', { title: 'Motor, tracks and jump, while driving' }) : null;
   const obstacleButton = model.drive ? toggle('obstacles', 'Obstacles', { title: 'Blocks, cars and a bus shelter to climb; the robot goes back to the start' }) : null;
   const cameraPick = model.drive ? segment('camera', [['chase', 'Follow'], ['free', 'Free camera']], 'Camera') : null;
+  const bladePick = model.drive ? segment('blades', [['off', 'No blades'], ['medium', 'Medium'], ['high', 'High']], 'Grass blades') : null;
   const tuning = h('div', { hidden: true });
   if (model.drive) {
     import(`${ROOT}${model.drive}`).then(({ TUNING }) => tuning.append(tuningPanel(TUNING, (changes) => viewer?.tune(changes))));
@@ -282,6 +283,7 @@ export function mountModel(root, ctx, id) {
         soundButton,
         obstacleButton,
         cameraPick,
+        bladePick,
         scrub,
         clock,
       )
@@ -300,6 +302,7 @@ export function mountModel(root, ctx, id) {
   const syncTools = (state) => {
     driveHint.hidden = state.clip !== 'drive';
     for (const el of [soundButton, obstacleButton, cameraPick, tuning]) if (el) el.hidden = state.clip !== 'drive';
+    if (bladePick) bladePick.hidden = state.clip !== 'drive' || state.ground !== 'textured';
     for (const [name, entry] of Object.entries(toggles)) {
       if (entry.button) entry.button.setAttribute('aria-pressed', String(state[name] === entry.on));
       else for (const button of entry.buttons) button.setAttribute('aria-pressed', String(String(state[name]) === button.dataset.value));

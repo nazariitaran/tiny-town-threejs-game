@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createChaseCamera } from './chase-camera.js';
 import { ROOT } from './data.js';
 import { h } from './dom.js';
+import { createLawn } from './lawn.js';
 import { createMotion } from './motion.js';
 import { savedTuning } from './tuning.js';
 import { getPref, setPref } from './prefs.js';
@@ -57,13 +58,16 @@ function disposeLines(group) {
 /**
  * Mounts the viewer in `host`. Options are switched with set(name, value):
  * clip (a clip's name, 'drive' or 'rest'), playing, speed, sound, obstacles, camera ('chase' | 'free', while driving),
+ * blades ('off' | 'medium' | 'high', on textured grass while driving),
  * compare, night, ground ('studio' | 'grass' | 'textured'), lighting ('game' | 'proposed'), wire, footprint, rotate.
  */
 export function createViewer(host, model, { onState, onTime } = {}) {
   const renderer = getRenderer();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.05, 2000);
-  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1, sound: true, obstacles: true, camera: 'chase' };
+  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1, sound: true, obstacles: true, camera: 'chase', blades: 'medium' };
+  const onLawn = () => state.clip === 'drive' && state.ground === 'textured';
+  let lawn = null;
   const chasing = () => state.clip === 'drive' && state.camera === 'chase';
   let motion = null;
   const rig = createRig(scene, { shadowSize: 2048, lighting: state.lighting });
@@ -233,7 +237,14 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     occluder.visible = studioDay;
     catcher.visible = studioDay;
     lit.visible = !studioDay;
-    lit.material = state.ground === 'textured' ? texturedGrass() : flat;
+    if (onLawn()) {
+      lawn ||= createLawn(scene, planeY);
+      lawn.setKind(state.blades);
+      lawn.calm(calm.matches);
+    }
+    lawn?.setVisible(onLawn());
+    motion?.setGrid(!onLawn());
+    lit.material = onLawn() ? lawn.ground : state.ground === 'textured' ? texturedGrass() : flat;
     flat.color.set(studio ? '#d9d9dc' : GAME.grass);
     rig.setLighting(state.lighting);
     rig.setNight(state.night);
@@ -326,6 +337,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     }
     if (chasing()) chase.update(motion.driven(), motion.offset().y, dt);
     else controls.update();
+    if (onLawn()) lawn?.update(motion.driven(), camera, state.playing ? dt * state.speed : 0);
     showBoost(dt, now);
     placeLabels();
     camera.position.add(rattle);
@@ -376,11 +388,14 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       if (name === 'obstacles') {
         motion?.restart(value);
         chase.setObstacles(value);
+        lawn?.reset(value);
         viewer.reset();
       }
       if (name === 'camera' && state.clip === 'drive') frame(middle, true);
       if (name === 'clip') {
         motion?.play(value);
+        lawn?.reset(state.obstacles);
+        applyLook();
         const turnsRound = driving !== (value === 'drive');
         driving = value === 'drive';
         if (driving) viewer.set('playing', true);
@@ -396,6 +411,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     tune: (changes) => motion?.tune(changes),
     reset() {
       motion?.restart();
+      lawn?.reset(state.obstacles);
       const box = new THREE.Box3();
       for (const item of items) {
         if (item.group.visible) box.union(item.template.bounds.clone().translate(item.group.position));
@@ -408,6 +424,17 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     /** For checks: where a driven model is and what it is doing. */
     driven: () => motion?.driven(),
     heard: () => motion?.heard(),
+    /** For checks: milliseconds to draw one frame, waiting for the graphics card, and what it drew. */
+    cost(frames = 60) {
+      const gl = renderer.getContext(), pixel = new Uint8Array(4);
+      const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      renderer.render(scene, camera);
+      wait();
+      const start = performance.now();
+      for (let i = 0; i < frames; i++) renderer.render(scene, camera);
+      wait();
+      return { ms: (performance.now() - start) / frames, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    },
     /** For checks: look from `yaw` / `polar` degrees at `zoom` times the usual size, `rise` above the usual target. */
     look(yaw, polar, zoom = 1, rise = 0) {
       viewer.set('camera', 'free');
@@ -436,6 +463,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       cancelAnimationFrame(raf);
       controls.dispose();
       chase.dispose();
+      lawn?.dispose();
       motion?.dispose();
       canvasLink.release();
       for (const item of items) {

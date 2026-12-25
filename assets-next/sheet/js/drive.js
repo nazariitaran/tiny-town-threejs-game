@@ -51,7 +51,7 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
   const place = new THREE.Vector3();
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
   let driver = null, boosters = null;
-  let playground = null, wanted = true;
+  let playground = null, wanted = true, lines = true;
   /** Where the camera looks, chasing the model. */
   const look = new THREE.Vector3(), aim = new THREE.Vector3();
   let footing = 0;
@@ -153,8 +153,12 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
       };
       blend = 0;
       build();
-      grid.visible = true;
+      grid.visible = lines;
       sound.start();
+    },
+    setGrid(on) {
+      lines = on;
+      grid.visible = on && !!driver;
     },
     setSound: (on) => sound.setOn(on),
     /** For checks: the loudness going out now, and what has been played. */
