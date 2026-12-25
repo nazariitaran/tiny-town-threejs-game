@@ -23,16 +23,16 @@ const BELLY = { up: 0.2, at: [-0.4, 0, 0.4], grip: 0.35 };
 
 export const TUNING = {
   /** Top speeds forward and back, and how much faster or slower than that each belt runs to turn. */
-  speed: 2.4, reverse: 1.3, steer: 1.9,
+  speed: 4, reverse: 2.2, steer: 2.1,
   /** Motor pull and brake per kilogram of robot. */
-  pull: 2.7, brake: 1.9,
+  pull: 4.5, brake: 3.2,
   grip: 0.7,
   /** Springs, in cycles a second and share of critical damping: heave, pitch, roll. */
   bounce: 1.6, sway: 1.25, damping: 0.4,
   /** How far the tracks clear the ground after a tap and after a long press. */
   hop: 0.55, leap: 1.25,
   /** What the robot can do about its flight: push along (m/s²) up to a speed, and turn (rad/s²). */
-  airPush: 2.5, airSpeed: 1.4, airTurn: 1.2,
+  airPush: 2.5, airSpeed: 2.3, airTurn: 1.2,
 };
 
 /** Leg travel from rest: where the top stop starts and ends, the same for the bump stop, and the crouch. */
@@ -263,14 +263,13 @@ export function createPhysics(world, tuning = {}) {
     // ---- motors and belts
     const wantV = input.drive > 0 ? p.speed * input.drive : p.reverse * input.drive;
     const wantTurn = input.turn * p.steer * (1 - 0.05 * Math.min(1, Math.abs(ahead) / p.speed));
-    // Not much over top speed: at 60 frames a second faster belts would seem to run backwards.
     const fastest = p.speed * 1.2;
     let effort = 0;
     for (const k of [0, 1]) {
       const u = s.belt[k], want = clamp(wantV + (k ? 1 : -1) * wantTurn, -fastest, fastest);
       // Geared low for a climb: the slope is paid for on top of the usual pull.
       const most = MASS * 0.5 * p.pull + 0.5 * Math.max(0, uphill * Math.sign(want));
-      const limit = want === 0 ? MASS * 0.5 * (p.brake + (Math.abs(u) < 0.3 ? 2.5 : 0)) : want * u >= 0 && Math.abs(want) >= Math.abs(u) ? most * clamp(1 - Math.abs(u) / 6, 0, 1) : most;
+      const limit = want === 0 ? MASS * 0.5 * (p.brake + (Math.abs(u) < 0.3 ? 2.5 : 0)) : want * u >= 0 && Math.abs(want) >= Math.abs(u) ? most * clamp(1 - Math.abs(u) / (2.5 * p.speed), 0, 1) : most;
       s.torque[k] += (clamp(5.5 * MASS * (want - u), -2 * limit, 2 * limit) - s.torque[k]) * (1 - Math.exp(-h / 0.05));
       const inertia = 0.1 * MASS, rolling = (0.145 * MASS * h) / inertia;
       let next = u + (h * (s.torque[k] - beltPull[k])) / inertia;

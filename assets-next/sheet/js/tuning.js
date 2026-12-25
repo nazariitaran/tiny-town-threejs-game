@@ -4,9 +4,9 @@ import { h, toast } from './dom.js';
 const KEY = 'tt-sheet-drive-tuning';
 /** name, label, from, to, step, unit */
 const SLIDERS = [
-  ['speed', 'Top speed', 1, 4, 0.1, 'm/s'],
-  ['pull', 'Motor strength', 1, 6, 0.1, 'm/s²'],
-  ['brake', 'Brakes', 0.5, 5, 0.1, 'm/s²'],
+  ['speed', 'Top speed', 1, 7, 0.1, 'm/s'],
+  ['pull', 'Motor strength', 1, 9, 0.1, 'm/s²'],
+  ['brake', 'Brakes', 0.5, 7, 0.1, 'm/s²'],
   ['steer', 'Steering', 0.8, 3, 0.05, 'm/s'],
   ['grip', 'Track grip', 0.2, 1.4, 0.05, ''],
   ['bounce', 'Spring stiffness', 0.8, 3, 0.05, 'Hz'],

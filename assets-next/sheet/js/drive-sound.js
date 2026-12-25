@@ -6,11 +6,11 @@ const LEVEL = 0.9;
 /** Seconds for a level or a pitch to follow. */
 const EASE = 0.03;
 /** Belt speed, in game units a second, of the model at full tilt. */
-const PACE = 0.3;
-/** The motor's note at that speed. It follows the belt in proportion, so the ear hears the speed. */
-const TOP_NOTE = 640;
+const PACE = 0.5;
+/** The motor's note as it starts to turn and at that speed. A narrow range: a note in proportion to the belt whines. */
+const LOW_NOTE = 150, TOP_NOTE = 330;
 /** How fast a motor picks up and runs down, in seconds. */
-const SPIN_UP = 0.07, SPIN_DOWN = 0.14;
+const SPIN_UP = 0.14, SPIN_DOWN = 0.22;
 /** Belt acceleration that counts as pulling hard, and belt difference that counts as scrubbing hard, when the driver
  * does not say. */
 const PULL = 0.4, DRAG = 0.4;
@@ -73,48 +73,44 @@ export function createVoice(context, out, loopBuffers, shotBuffers, specs) {
     return node;
   };
 
-  // The commutator buzzes, the gears tick until the ticks run together, the brushes hiss; all of it inside a plastic
-  // shell, whose own tones stay put while the motor's climb.
-  const buzz = wave(context, [1, 0.62, 0.5, 0.26, 0.2, 0.1, 0.07, 0.04], true);
-  const teeth = wave(context, Array.from({ length: 28 }, (_, i) => 1 / (1 + i / 12)), false);
+  // A round hum with a little gear whirr over it and some air, all of it dull, as from inside a closed plastic shell.
+  const hum = wave(context, [1, 0.34, 0.14, 0.05], true);
   const turn = wave(context, [1], false);
   const noise = hiss(context);
   function motor(pan, tune) {
     const side = aside(pan);
     side.connect(out);
-    let shell = filter('lowpass', 4600, 0.5, 0, side);
-    shell = filter('highshelf', 2600, 0, -9, shell);
-    shell = filter('peaking', 1500, 1.4, 5, shell);
-    shell = filter('peaking', 700, 1.2, 4, shell);
-    shell = filter('highpass', 190, 0.6, 0, shell);
+    let shell = filter('lowpass', 1500, 0.5, 0, side);
+    shell = filter('lowpass', 2200, 0.5, 0, shell);
+    shell = filter('highpass', 110, 0.6, 0, shell);
     const level = gain(0, shell);
     // Three poles never pull quite alike, so the note throbs once a turn.
-    const throb = gain(0.8, level);
-    const whine = tone(buzz, gain(0.5, throb));
+    const throb = gain(0.9, level);
+    const whine = tone(hum, gain(0.6, throb));
     // A battery and cheap bearings: the speed is never quite steady, or a long straight would drone.
     const drift = gain(9, whine.detune);
     for (const rate of [0.83, 2.1 + pan]) {
       const sway = tone(turn, drift);
       sway.frequency.value = rate;
     }
-    const depth = gain(0.22, throb.gain);
+    const depth = gain(0.08, throb.gain);
     const rotor = tone(turn, depth);
-    const gearLevel = gain(0, level);
-    const gears = tone(teeth, gearLevel);
+    const gears = tone(turn, gain(0.07, level));
     const brushLevel = gain(0, throb);
-    const brushes = filter('bandpass', 1200, 0.9, 0, brushLevel);
+    const brushes = filter('bandpass', 600, 0.7, 0, brushLevel);
     const source = context.createBufferSource();
     source.buffer = noise;
     source.loop = true;
     source.connect(brushes);
     source.start(0, pan > 0 ? 0.7 : 0);
-    return { tune, level, whine, rotor, gears, gearLevel, brushes, brushLevel, spin: 0 };
+    return { tune, level, whine, rotor, gears, brushes, brushLevel, spin: 0 };
   }
   const motors = [motor(-0.25, 1), motor(0.25, 1.013)];
 
+  const muffled = filter('lowpass', 1700, 0.5, 0, out);
   function loop(name, pan) {
     const spec = specs[name], source = context.createBufferSource(), side = aside(pan), level = gain(0, side);
-    side.connect(out);
+    side.connect(muffled);
     source.buffer = loopBuffers[name];
     source.loop = true;
     source.loopStart = spec.start;
@@ -136,20 +132,18 @@ export function createVoice(context, out, loopBuffers, shotBuffers, specs) {
         const m = motors[i], want = Math.abs(belt);
         m.spin += (want - m.spin) * (1 - Math.exp(-dt / (want > m.spin ? SPIN_UP : SPIN_DOWN)));
         const run = m.spin / PACE;
-        const note = Math.max(24, TOP_NOTE * run * m.tune * (1 - 0.05 * load));
-        const going = clamp(run / 0.12);
-        ease(m.level.gain, going * (0.042 + 0.024 * clamp(run) + 0.036 * load));
+        const note = (LOW_NOTE + (TOP_NOTE - LOW_NOTE) * clamp(run, 0, 1.3)) * m.tune * (1 - 0.04 * load);
+        ease(m.level.gain, clamp(run / 0.15) * (0.045 + 0.012 * clamp(run) + 0.014 * load));
         ease(m.whine.frequency, note);
-        ease(m.rotor.frequency, note / 6);
-        ease(m.gears.frequency, note * 0.37);
-        ease(m.gearLevel.gain, 0.5 - 0.22 * clamp(run) + 0.15 * load);
-        ease(m.brushes.frequency, clamp(note * 2.6, 700, 2400));
-        ease(m.brushLevel.gain, 0.12 + 0.12 * clamp(run) + 0.1 * load);
+        ease(m.rotor.frequency, note / 12);
+        ease(m.gears.frequency, note * 2.5);
+        ease(m.brushes.frequency, 450 + 350 * clamp(run));
+        ease(m.brushLevel.gain, 0.08 + 0.1 * clamp(run));
         const speed = Math.abs(belt);
-        ease(patter[i].level.gain, clamp(speed / 0.12) * (grounded ? 0.3 : 0.08));
-        ease(patter[i].source.playbackRate, clamp(speed / link / patter[i].links, 0.1, 2.5));
+        ease(patter[i].level.gain, clamp(speed / 0.2) * (grounded ? 0.2 : 0.05));
+        ease(patter[i].source.playbackRate, clamp(speed / link / patter[i].links, 0.1, 1.4));
       });
-      ease(scrub.level.gain, grounded ? 0.5 * clamp(slip) ** 1.5 : 0);
+      ease(scrub.level.gain, grounded ? 0.25 * clamp(slip) ** 1.5 : 0);
       ease(scrub.source.playbackRate, 0.85 + 0.3 * clamp(Math.max(...motors.map((m) => m.spin)) / PACE));
     },
     hush() {

@@ -14,6 +14,10 @@ const { BODY, FOOT_LEN, PISTON, PISTON_REST, smooth } = R;
 export const METRES = 8;
 /** How much of the ride clip's shake is left over what the springs do by themselves. */
 const SHAKE = 0.35;
+/** Belts are drawn at their own speed up to EVEN and never faster than EVEN + MORE, in m/s: at 60 frames a second faster
+ * ones would seem to run backwards. */
+const EVEN = 1.9, MORE = 0.8;
+const drawn = (v) => Math.sign(v) * (Math.abs(v) < EVEN ? Math.abs(v) : EVEN + MORE * (1 - Math.exp((EVEN - Math.abs(v)) / MORE)));
 
 const turnZ = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 const mul = ([ax, ay, az, aw], [bx, by, bz, bw]) => [
@@ -46,6 +50,7 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
   thrust(p.leap);
 
   const whip = [[0, 0], [0, 0]];
+  const shown = [0, 0];
   let eyes = 1, blink = 0, seen = 0, round = 0;
   /** The piston as it left the ground, and how long ago. */
   let left = null, since = 0;
@@ -102,7 +107,7 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
     const c = posture();
     const leg = s.phase === 'crouch' || s.phase === 'push' || left ? piston(c) : null;
     if (leg) c.stroke = leg.stroke;
-    const links = s.run.map((run) => run / px / R.PITCH);
+    const links = shown.map((run) => run / px / R.PITCH);
     const { joints: j, belts } = R.solve({ ...c, links, eyes });
     // Where the tracks' frame stands is the page's business; what is left is its height, its tilt and what the tilt moves aside.
     j.root = { move: [base.aside / px, -base.ahead / px, base.y / px], q: base.q };
@@ -119,6 +124,7 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
   }
 
   function follow(dt) {
+    for (const k of [0, 1]) shown[k] += drawn(s.belt[k]) * dt;
     round += ((Math.abs(s.belt[0]) + Math.abs(s.belt[1])) / 2 / px / R.RIDE_TRAVEL) * dt;
     if (lastFoot && !s.foot && s.phase === 'air') {
       left = lastFoot;
