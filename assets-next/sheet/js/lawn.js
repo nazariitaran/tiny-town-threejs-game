@@ -1,6 +1,6 @@
 // Grass to drive over: ground that stays sharp close up, and real blades around the camera only. The blades are one
 // fixed set of clumps that wraps round as the camera moves, so they cost the same in a field of any size.
-import { THREE, texturedGrass } from './stage.js';
+import { THREE, getRenderer, texturedGrass } from './stage.js';
 import { OBSTACLES } from './playground.js';
 
 const METRES = 8;
@@ -13,10 +13,11 @@ const PER_CLUMP = 7, CLUMP = m(0.2);
 const TALL = m(0.17), WIDE = m(0.021);
 /** One repeat of the fine texture. */
 const FINE = m(1.7);
-/** The map of pressed grass: cells across, and the size of one. It is a window that moves with the model and wraps. */
-const CELLS = 256, CELL = m(0.125), SPAN = CELLS * CELL;
-/** Seconds for pressed grass to stand up again, and how often the map is worked through. */
-const RECOVER = 12, TICK = 1 / 12;
+/** Seconds for pressed grass to stand up again. Any length costs the same. */
+const RECOVER = 180;
+/** The map of when grass was pressed: cells across, a power of two, and the size of one. It is a window that moves with
+ * the model, CHUNK cells at a time, and wraps; what falls out of it is forgotten. */
+const CELLS = 1024, CELL = m(0.125), CHUNK = 16;
 /** The tracks from the robot's middle: aside, half their width and half their length on the ground. */
 const TRACK = { aside: 0.7565, half: 0.19, long: 0.68 };
 
@@ -72,13 +73,22 @@ const PATCHES = `
     float n = 0.62 * lawnNoise(p * 1.1 + 40.0) + 0.38 * lawnNoise(p * 3.7 + 90.0);
     return vec3(${GREEN.join(', ')}) * mix(vec3(0.8, 0.86, 0.86), vec3(1.2, 1.13, 1.06), smoothstep(0.2, 0.8, n));
   }`;
-/** Pressed grass and bare spots at p; nothing outside the window. */
+/** How pressed the grass is at p and how much of it is under an obstacle; nothing outside the window. */
 const PRESSED = `
-  uniform sampler2D pressed;
+  uniform highp sampler2D pressed;
   uniform vec2 window;
+  uniform float clock;
+  vec2 lawnCell(ivec2 cell) {
+    float when = texelFetch(pressed, cell & ${CELLS - 1}, 0).r;
+    return vec2(when > 0.0 ? clamp(1.0 - (clock - when) / ${RECOVER.toFixed(1)}, 0.0, 1.0) : 0.0, when < 0.0 ? 1.0 : 0.0);
+  }
   vec2 lawnPressed(vec2 p) {
-    vec2 off = abs(p - window) / ${(SPAN / 2).toFixed(4)};
-    return texture2D(pressed, p / ${SPAN.toFixed(4)}).rg * step(max(off.x, off.y), 0.97);
+    vec2 off = abs(p - window) / ${((CELLS * CELL) / 2).toFixed(4)};
+    if (max(off.x, off.y) > 0.97) return vec2(0.0);
+    // Times cannot be blended by the sampler, only what they come to.
+    vec2 at = p / ${CELL.toFixed(6)} - 0.5, f = fract(at);
+    ivec2 i = ivec2(floor(at));
+    return mix(mix(lawnCell(i), lawnCell(i + ivec2(1, 0)), f.x), mix(lawnCell(i + ivec2(0, 1)), lawnCell(i + ivec2(1, 1)), f.x), f.y);
   }`;
 
 function closeGround(uniforms, fine) {
@@ -181,67 +191,94 @@ function bladeMaterial(uniforms) {
   return material;
 }
 
-/** What the tracks have pressed (red) and what stands on the grass (green), in a window that follows the model. */
+/** When each spot was last pressed, in seconds of `clock`: 0 is never, below 0 something stands there. */
 function pressedMap() {
-  const data = new Uint8Array(CELLS * CELLS * 2);
-  const texture = new THREE.DataTexture(data, CELLS, CELLS, THREE.RGFormat, THREE.UnsignedByteType);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.magFilter = texture.minFilter = THREE.LinearFilter;
-  const boxes = OBSTACLES.filter((b) => !b.bottom).map((b) => ({ ...b, c: Math.cos(b.turn || 0), s: Math.sin(b.turn || 0) }));
-  const middle = new THREE.Vector2();
-  let cx = NaN, cz = NaN, solid = true, due = 0;
-  const wrap = (i) => ((i % CELLS) + CELLS) % CELLS;
-  const slot = (i, k) => 2 * (wrap(k) * CELLS + wrap(i));
-  function fresh(i, k) {
-    const x = (i + 0.5) * CELL, z = (k + 0.5) * CELL, n = slot(i, k);
-    data[n] = 0;
-    data[n + 1] = solid && boxes.some((b) => Math.abs((x - b.x) * b.c - (z - b.z) * b.s) < b.w / 2 + m(0.05) && Math.abs((x - b.x) * b.s + (z - b.z) * b.c) < b.d / 2 + m(0.05)) ? 255 : 0;
-  }
-  /** Cells that come into the window forget what they held on the other side of it. */
-  function shift(x, z) {
-    const nx = Math.round(x / CELL), nz = Math.round(z / CELL), half = CELLS / 2;
-    if (nx === cx && nz === cz) return;
-    const all = !(Math.abs(nx - cx) < half && Math.abs(nz - cz) < half);
-    for (let k = nz - half; k < nz + half; k++) {
-      const row = all || k < cz - half || k >= cz + half;
-      if (row) for (let i = nx - half; i < nx + half; i++) fresh(i, k);
-      else {
-        for (let i = nx - half; i < Math.min(nx + half, cx - half); i++) fresh(i, k);
-        for (let i = Math.max(nx - half, cx + half); i < nx + half; i++) fresh(i, k);
+  const data = new Float32Array(CELLS * CELLS);
+  const make = () => new THREE.DataTexture(data, CELLS, CELLS, THREE.RedFormat, THREE.FloatType);
+  // The second one is never drawn with: it is how three.js is told to send a part of the same numbers.
+  const texture = make(), source = make();
+  const boxes = OBSTACLES.filter((b) => !b.bottom).map((b) => ({ ...b, c: Math.cos(b.turn || 0), s: Math.sin(b.turn || 0), reach: Math.hypot(b.w, b.d) / 2 + CELL }));
+  const middle = new THREE.Vector2(), clock = { value: 1 };
+  const region = new THREE.Box2(), corner = new THREE.Vector2();
+  let cx = NaN, cz = NaN, solid = true;
+  const wrap = (i) => i & (CELLS - 1);
+  const slot = (i, k) => wrap(k) * CELLS + wrap(i);
+
+  /** Sends w × d cells from (i, k), in up to four parts where they run over the map's edge. */
+  function send(i, k, w, d) {
+    for (let z = 0; z < d; ) {
+      const row = wrap(k + z), deep = Math.min(d - z, CELLS - row);
+      for (let x = 0; x < w; ) {
+        const column = wrap(i + x), wide = Math.min(w - x, CELLS - column);
+        corner.set(column, row);
+        region.min.copy(corner);
+        region.max.set(column + wide, row + deep);
+        getRenderer().copyTextureToTexture(source, texture, region, corner);
+        x += wide;
       }
+      z += deep;
+    }
+  }
+  /** Ground that has just come into the window: untouched, but for what stands on it. */
+  function fresh(i0, k0, w, d) {
+    for (let k = k0; k < k0 + d; k++) for (let i = i0; i < i0 + w; i++) data[slot(i, k)] = 0;
+    if (!solid) return;
+    for (const b of boxes) {
+      const from = [Math.max(i0, Math.floor((b.x - b.reach) / CELL)), Math.max(k0, Math.floor((b.z - b.reach) / CELL))];
+      const to = [Math.min(i0 + w, Math.ceil((b.x + b.reach) / CELL)), Math.min(k0 + d, Math.ceil((b.z + b.reach) / CELL))];
+      for (let k = from[1]; k < to[1]; k++) {
+        for (let i = from[0]; i < to[0]; i++) {
+          const x = (i + 0.5) * CELL - b.x, z = (k + 0.5) * CELL - b.z;
+          if (Math.abs(x * b.c - z * b.s) < b.w / 2 + m(0.05) && Math.abs(x * b.s + z * b.c) < b.d / 2 + m(0.05)) data[slot(i, k)] = -1;
+        }
+      }
+    }
+  }
+  function shift(x, z) {
+    const nx = Math.round(x / CELL / CHUNK) * CHUNK, nz = Math.round(z / CELL / CHUNK) * CHUNK, half = CELLS / 2;
+    if (nx === cx && nz === cz) return;
+    const [dx, dz] = [nx - cx, nz - cz];
+    if (Math.abs(dx) < CELLS && Math.abs(dz) < CELLS) {
+      const strips = [];
+      if (dx) strips.push([dx > 0 ? cx + half : nx - half, nz - half, Math.abs(dx), CELLS]);
+      if (dz) strips.push([nx - half, dz > 0 ? cz + half : nz - half, CELLS, Math.abs(dz)]);
+      for (const strip of strips) {
+        fresh(...strip);
+        send(...strip);
+      }
+    } else {
+      fresh(nx - half, nz - half, CELLS, CELLS);
+      texture.needsUpdate = true;
     }
     cx = nx;
     cz = nz;
     middle.set(cx * CELL, cz * CELL);
-    texture.needsUpdate = true;
   }
   return {
-    texture, middle,
+    texture, middle, clock,
     reset(obstacles) {
       solid = obstacles;
       cx = cz = NaN;
     },
     update({ x, y, z, heading, phase }, dt) {
+      clock.value += dt;
       shift(x, z);
-      due += dt;
-      if (due > TICK) {
-        const less = Math.round((255 * due) / RECOVER);
-        for (let n = 0; n < data.length; n += 2) if (data[n]) data[n] = Math.max(0, data[n] - less);
-        due = 0;
-        texture.needsUpdate = true;
-      }
       const lying = phase === 'down' || phase === 'rise';
       if (!dt || phase === 'air' || phase === 'fall' || (y > m(0.1) && !lying)) return;
-      const c = Math.cos(heading), s = Math.sin(heading), r = Math.ceil(m(1.2) / CELL);
-      for (let k = cz - r; k <= cz + r; k++) {
-        for (let i = cx - r; i <= cx + r; i++) {
+      const c = Math.cos(heading), s = Math.sin(heading), r = Math.ceil(m(1.2) / CELL), i0 = Math.floor(x / CELL) - r, k0 = Math.floor(z / CELL) - r;
+      for (let k = k0; k <= k0 + 2 * r; k++) {
+        for (let i = i0; i <= i0 + 2 * r; i++) {
           const dx = ((i + 0.5) * CELL - x) * METRES, dz = ((k + 0.5) * CELL - z) * METRES;
           const ahead = Math.abs(dx * s + dz * c), aside = Math.abs(dx * c - dz * s);
           const over = lying ? dx * dx + dz * dz < 0.9 : ahead < TRACK.long && Math.abs(aside - TRACK.aside) < TRACK.half;
-          if (over) data[slot(i, k)] = 255;
+          if (over && data[slot(i, k)] >= 0) data[slot(i, k)] = clock.value;
         }
       }
-      texture.needsUpdate = true;
+      send(i0, k0, 2 * r + 1, 2 * r + 1);
+    },
+    dispose() {
+      texture.dispose();
+      source.dispose();
     },
   };
 }
@@ -249,7 +286,7 @@ function pressedMap() {
 export function createLawn(scene, floor) {
   const fine = fineTexture(), map = pressedMap();
   const uniforms = {
-    pressed: { value: map.texture }, window: { value: map.middle }, middle: { value: new THREE.Vector2() }, reach: { value: 1 },
+    pressed: { value: map.texture }, window: { value: map.middle }, clock: map.clock, middle: { value: new THREE.Vector2() }, reach: { value: 1 },
     time: { value: 0 }, wind: { value: 1 }, blast: { value: 0 }, jet: { value: new THREE.Vector2() }, jetWay: { value: new THREE.Vector2(0, -1) },
   };
   const ground = closeGround(uniforms, fine);
@@ -298,7 +335,7 @@ export function createLawn(scene, floor) {
       material.dispose();
       ground.dispose();
       fine.texture.dispose();
-      map.texture.dispose();
+      map.dispose();
     },
   };
 }

@@ -354,7 +354,8 @@ left. What that looks like is the page's: `sheet/js/boosters.js` draws flames, g
 
 `sheet/js/chase-camera.js` follows it from behind, from `state()` alone. On textured grass `sheet/js/lawn.js` gives the
 ground a fine texture and grows real blades in front of the camera: one draw call of a fixed set of clumps, which wrap
-round as it moves, and a small map of where the tracks pressed them.
+round as it moves, and a map of when
+the tracks pressed them (`RECOVER` is how long that shows).
 
 The sheet's Drive button plays it, with obstacles from `sheet/js/playground.js`, sliders over `TUNING` and the sounds in
 `out/audio/<id>/` (`sounds.json` lists the loops and the one-shots; `python3 assets-next/audio/build-robot.py` from the
