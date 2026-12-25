@@ -4,14 +4,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ROOT } from './data.js';
 import { h } from './dom.js';
 import { createMotion } from './motion.js';
+import { savedTuning } from './tuning.js';
 import { getPref, setPref } from './prefs.js';
 import { THREE, GAME, PAGE_BG, MAX_POLAR, attachCanvas, createRig, fitDistance, getRenderer, groundUv, instantiate, loadCurrent, loadNew, loadRigged, orbitPosition, texturedGrass } from './stage.js';
 
 const VIEW = { yaw: 38, polar: 60, fov: 30 };
+/** Behind the model's shoulder, to see where it is going. */
+const DRIVE_VIEW = { yaw: 202, polar: 62 };
 const INK = '#1c1c1f';
 const ORIGIN = new THREE.Vector3();
 /** How much wider than the model the view is while it drives. */
-const DRIVE_ROOM = 1.05;
+const DRIVE_ROOM = 1.5;
+/** Game units around a driven model that get shadows, and how far it goes before the sun follows. */
+const DRIVE_SHADOW = 1.6, DRIVE_STEP = 0.25;
 
 /** The lot as an outline with its cells; without a lot, only the cells the model covers, faintly, for scale. */
 function footprintLines(cellsX, cellsZ, isLot) {
@@ -46,14 +51,14 @@ function disposeLines(group) {
 
 /**
  * Mounts the viewer in `host`. Options are switched with set(name, value):
- * clip (a clip's name, 'drive' or 'rest'), playing, speed, sound (jointed models),
+ * clip (a clip's name, 'drive' or 'rest'), playing, speed, sound, obstacles (jointed models),
  * compare, night, ground ('studio' | 'grass' | 'textured'), lighting ('game' | 'proposed'), wire, footprint, rotate.
  */
 export function createViewer(host, model, { onState, onTime } = {}) {
   const renderer = getRenderer();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.05, 2000);
-  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1, sound: true };
+  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1, sound: true, obstacles: true };
   let motion = null;
   const rig = createRig(scene, { shadowSize: 2048, lighting: state.lighting });
   const planeY = model.ground ? GAME.groundY : -0.002;
@@ -86,8 +91,10 @@ export function createViewer(host, model, { onState, onTime } = {}) {
   const middle = new THREE.Vector3();
   const followed = new THREE.Vector3();
   const moved = new THREE.Vector3();
+  const sunAt = new THREE.Vector3();
   let destroyed = false;
   let currentRequested = false;
+  let driving = false;
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -161,7 +168,8 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     fitRadius = sphere.radius * (state.clip === 'drive' ? DRIVE_ROOM : 1);
     middle.copy(sphere.center);
-    rig.frame(middle, sphere.radius * 1.5 + 0.5);
+    rig.frame(middle, state.clip === 'drive' ? DRIVE_SHADOW : sphere.radius * 1.5 + 0.5);
+    sunAt.copy(ORIGIN);
     if (reframe) frame(sphere.center, false);
   }
 
@@ -172,7 +180,8 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     centre = centre.clone().add(followed);
     if (home || !items.length) {
       target.copy(centre);
-      orbitPosition(target, VIEW.yaw, VIEW.polar, distance, camera.position);
+      const view = state.clip === 'drive' ? DRIVE_VIEW : VIEW;
+      orbitPosition(target, view.yaw, view.polar, distance, camera.position);
     } else {
       const direction = camera.position.clone().sub(controls.target);
       if (direction.lengthSq() < 1e-6) direction.set(0.5, 0.5, 0.7);
@@ -255,7 +264,9 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     followed.add(moved);
     camera.position.add(moved);
     controls.target.add(moved);
-    rig.frame(moved.copy(middle).add(followed), fitRadius / DRIVE_ROOM * 1.5 + 0.5);
+    if (sunAt.distanceTo(followed) < DRIVE_STEP) return;
+    sunAt.copy(followed);
+    rig.frame(moved.copy(middle).add(followed), DRIVE_SHADOW);
   }
 
   let raf = 0;
@@ -284,7 +295,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       if (destroyed) return;
       const item = addItem(template, 'new', 'Rebuilt', model.footprint, rigged);
       if (rigged) {
-        motion = createMotion(item.group, rigged, model.clips, planeY, { driver: driver && (() => driver.createDriver(model)), host, soundsUrl: `${ROOT}out/audio/${model.id}/` });
+        motion = createMotion(item.group, rigged, model.clips, planeY, { driver: driver && ((world) => driver.createDriver({ ...model, ...world, tuning: savedTuning() })), host, soundsUrl: `${ROOT}out/audio/${model.id}/` });
         state.clip = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rest' : model.clips[0].name;
         motion.play(state.clip);
       }
@@ -315,10 +326,17 @@ export function createViewer(host, model, { onState, onTime } = {}) {
         else arrange();
       }
       if (name === 'footprint') arrange({ reframe: false });
+      if (name === 'obstacles') {
+        motion?.restart(value);
+        viewer.reset();
+      }
       if (name === 'clip') {
         motion?.play(value);
-        if (value === 'drive') viewer.set('playing', true);
+        const turnsRound = driving !== (value === 'drive');
+        driving = value === 'drive';
+        if (driving) viewer.set('playing', true);
         arrange();
+        if (turnsRound) frame(middle, true);
       }
     },
     /** Holds a jointed model at `seconds` into its clip. */
@@ -326,7 +344,9 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       motion?.seek(seconds);
       viewer.set('playing', false);
     },
+    tune: (changes) => motion?.tune(changes),
     reset() {
+      motion?.restart();
       const box = new THREE.Box3();
       for (const item of items) {
         if (item.group.visible) box.union(item.template.bounds.clone().translate(item.group.position));

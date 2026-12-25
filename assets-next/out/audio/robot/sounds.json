@@ -1,10 +1,5 @@
 {
   "loops": {
-    "motor": {
-      "file": "motor.mp3",
-      "start": 0.1,
-      "length": 2
-    },
     "tracks": {
       "file": "tracks.mp3",
       "start": 0.1,
@@ -33,6 +28,10 @@
       "land-1.mp3",
       "land-2.mp3",
       "land-3.mp3"
+    ],
+    "bump": [
+      "bump-1.mp3",
+      "bump-2.mp3"
     ]
   }
 }

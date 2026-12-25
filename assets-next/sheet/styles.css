@@ -1677,6 +1677,45 @@ dialog {
   color: var(--ink-2);
 }
 
+.tuning {
+  margin: 12px 0 4px;
+}
+
+.tuning summary {
+  cursor: pointer;
+}
+
+.tuning-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px 32px;
+  margin-top: 12px;
+}
+
+.tune {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+}
+
+.tune input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--ink);
+}
+
+.tune output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tune[data-changed] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .scrub-time {
   min-width: 96px;
   color: var(--ink-2);

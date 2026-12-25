@@ -1,6 +1,7 @@
 // One model: its renders, the designer's notes, numbers against the current model, the live viewer and the review.
 import { h, icon, fmtBytes, fmtInt, fmtRatio, fmtUnits, isTyping, toast } from './dom.js';
-import { assetPath, categoryTitle } from './data.js';
+import { ROOT, assetPath, categoryTitle } from './data.js';
+import { tuningPanel } from './tuning.js';
 import { LIGHTING_LABELS, LIGHTING_NOTE } from './lighting.js';
 import { noteOf, setNote, setStatus, statusLabel, statusOf, STATUSES, updatedOf } from './review.js';
 import { lightboxOpen, openLightbox } from './lightbox.js';
@@ -265,6 +266,11 @@ export function mountModel(root, ctx, id) {
   const scrub = h('input.scrub', { type: 'range', min: 0, max: 1, step: 0.001, value: 0, 'aria-label': 'Position in the clip', oninput: () => viewer?.seek(Number(scrub.value)) });
   const clock = h('span.scrub-time', { 'aria-hidden': 'true' });
   const soundButton = model.drive ? toggle('sound', 'Sound', { title: 'Motor, tracks and jump, while driving' }) : null;
+  const obstacleButton = model.drive ? toggle('obstacles', 'Obstacles', { title: 'Blocks, cars and a bus shelter to climb; the robot goes back to the start' }) : null;
+  const tuning = h('div', { hidden: true });
+  if (model.drive) {
+    import(`${ROOT}${model.drive}`).then(({ TUNING }) => tuning.append(tuningPanel(TUNING, (changes) => viewer?.tune(changes))));
+  }
   const motionBar = model.clips.length
     ? h(
         'div.toolbar.motion',
@@ -273,6 +279,7 @@ export function mountModel(root, ctx, id) {
         segment('playing', [[true, 'Play'], [false, 'Pause']], 'Playback'),
         segment('speed', [[0.25, '¼ speed'], [0.5, '½ speed'], [1, 'Full speed']], 'Speed'),
         soundButton,
+        obstacleButton,
         scrub,
         clock,
       )
@@ -280,7 +287,7 @@ export function mountModel(root, ctx, id) {
   const driveHint = h(
     'p.drive-hint',
     { hidden: true },
-    h('kbd', '↑'), h('kbd', '↓'), ' drive and reverse, ', h('kbd', '←'), h('kbd', '→'), ' turn (on the spot when standing), ', h('kbd', 'Space'), ' jump. The arrow keys do not change the page or scroll it while the viewer is on screen.',
+    h('kbd', '↑'), h('kbd', '↓'), ' drive and reverse, ', h('kbd', '←'), h('kbd', '→'), ' turn (on the spot when standing), ', h('kbd', 'Space'), ' jump: a tap is a hop, holding it leaps higher. Reset view puts the robot back at the start.',
   );
   const syncTime = (time, duration) => {
     scrub.disabled = !duration;
@@ -290,7 +297,7 @@ export function mountModel(root, ctx, id) {
   };
   const syncTools = (state) => {
     driveHint.hidden = state.clip !== 'drive';
-    if (soundButton) soundButton.hidden = state.clip !== 'drive';
+    for (const el of [soundButton, obstacleButton, tuning]) if (el) el.hidden = state.clip !== 'drive';
     for (const [name, entry] of Object.entries(toggles)) {
       if (entry.button) entry.button.setAttribute('aria-pressed', String(state[name] === entry.on));
       else for (const button of entry.buttons) button.setAttribute('aria-pressed', String(String(state[name]) === button.dataset.value));
@@ -312,6 +319,7 @@ export function mountModel(root, ctx, id) {
       driveHint,
       toolbar,
       host,
+      tuning,
       h(
         'p.live-foot',
         model.ground

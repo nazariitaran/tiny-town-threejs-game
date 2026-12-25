@@ -338,11 +338,20 @@ whole link on). A game can drive each belt by its distance, without a clip:
 `f = (distance / linkPitch) % 1`, then the weights are `[2f, 0]` up to a half and `[2 - 2f, 2f - 1]` after it.
 
 An entry may also name a `drive` module that poses the model live, for moves whose shape depends on speed (turning,
-braking, jumping on the move). It exports `createDriver({ linkPitch })`, which returns `update(dt, { drive, turn, jump })`,
-`pose()` (each joint's translation, rotation and scale in glTF axes, plus the two belts' places) and `state()` (where the
-model stands). It uses the clips' own linkages and has no three.js, so a game can use it as it is; its speeds are in
-`TUNING`. The sheet's Drive button plays it, with the sounds in `out/audio/<id>/` (`sounds.json` lists the loops and the
-one-shots; `python3 assets-next/audio/build-robot.py` from the repo root makes the robot's, all synthesised). `kit/joints.js` holds the change of axes it shares with the packer.
+braking, jumping on the move). It exports `TUNING` and `createDriver({ linkPitch, obstacles, tuning })`, which returns
+`update(dt, { drive, turn, jump })`, `pose()` (each joint's translation, rotation and scale in glTF axes, plus the two
+belts' places), `state()` (where the model is and what it is doing), `tune(changes)` and `place(x, z, turn)`. It has no
+three.js, so a game can use it as it is. The robot's is in three files:
+
+- `_physics.js`: two masses on two belts, in metres. Grip, springs, the piston's push, bumps, falls and ledges.
+- `_world.js`: what it drives on. Boxes with a turn, an optional sloping top (`h0`) and an optional open underside
+  (`bottom`); a few of them describe a car or a bus shelter. A game would hand over the boxes of what stands nearby.
+- `_drive.js`: turns the physics into joints through the clips' own linkages.
+
+The sheet's Drive button plays it, with obstacles from `sheet/js/playground.js`, sliders over `TUNING` and the sounds in
+`out/audio/<id>/` (`sounds.json` lists the loops and the one-shots; `python3 assets-next/audio/build-robot.py` from the
+repo root makes the robot's, all synthesised, and `sheet/js/drive-sound.js` runs its motors live). `kit/joints.js` holds
+the change of axes the driver shares with the packer.
 
 `publish` writes a skinned GLB through `kit/pack-rig.mjs`; a clip's ground speed, jump height and event times are in
 its `extras` and in the manifest. The sheet plays the clips. `kit/pack-game.mjs` leaves jointed models out: the game's

@@ -226,7 +226,7 @@ Which tool plays which placement event: `sfx` in `src/catalog/tools.ts`. `duck-q
 Loudness is **one-shot LUFS**: the highest EBU R128 momentary (400 ms) loudness, measured with 0.6 s of silence padded on. Targets: UI −29 to −32 (`invalid` −26), placements −21 to −25, `remove` −24, `rotate` −28. Kenney impacts are a single transient and the build allows at most 4 dB of limiting, so several placements land a few LU under target. Per-event runtime gain (`suggestedVolume`): UI 0.35–0.6, SFX 0.6–1.0; a building (1.0) is the loudest thing the player does, the bulldozer (0.75) sits under it. Measured numbers per file: `scripts/data/audio.json`.
 
 ### Robot (not in the game)
-`assets-next/out/audio/robot/`: motor, track and scrubbing loops (−26 to −27 LUFS) and one-shots for the crouch, foot, launch and landing (−30 to −22), heard on the model sheet. All synthesised by `assets-next/audio/build-robot.py`; no recordings or packs.
+`assets-next/out/audio/robot/`: a toy car's sounds, heard on the model sheet: track and scrubbing loops, and one-shots for the crouch, foot, launch, landing and bumps. All synthesised by `assets-next/audio/build-robot.py`; no recordings or packs. The two electric motors are not files: `assets-next/sheet/js/drive-sound.js` runs them live, because their pitch follows the tracks.
 
 ### Rebuilding the SFX
 `scripts/build-audio.py` builds every MP3 and writes `scripts/data/audio.json`; `npm run gen:sfx` turns that JSON into `src/audio/sfxTable.ts` (generated, never edited by hand). Edit the `PLAN` list at the top of the script to change sources, layers, targets or runtime gains. It needs Python 3 with numpy and scipy, plus ffmpeg.

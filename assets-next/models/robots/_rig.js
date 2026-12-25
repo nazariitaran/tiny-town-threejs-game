@@ -136,13 +136,13 @@ for (const [side, k] of [['L', 1], ['R', -1]]) {
 
 /**
  * Turns a handful of controls into every joint.
- *   lift: the tracks off the ground · body: { z, pitch, roll } over the tracks (pitch > 0 = nose down)
+ *   lift: the tracks off the ground · z, pitch, roll, twist: the body over the tracks (pitch > 0 = nose down, twist > 0 = left)
  *   bogie: track pitch · piston: its angle from vertical · stroke: how far it is pushed out
  *   links: distance driven, in links, or [left, right] · eyes: their height · whip: [base, tip] antenna bend
  * Returns { joints: { name: { move, rx, ry, scale } }, belts }: move is added to the joint's rest place, rx and ry replace its turn;
  * belts are how far, 0 to 1, the left and right links are on their way to the next one's place.
  */
-export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, bogie = 0, piston = PISTON_REST, stroke = 0, links = 0, eyes = 1, whip = [0, 0] }) {
+export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, twist = 0, bogie = 0, piston = PISTON_REST, stroke = 0, links = 0, eyes = 1, whip = [0, 0] }) {
   const j = {
     root: { move: [0, 0, lift] },
     body: { move: [0, 0, z], rx: pitch, ry: roll },
@@ -158,7 +158,7 @@ export function solve({ lift = 0, z = 0, pitch = 0, roll = 0, bogie = 0, piston 
   for (const [side, k, links] of [['L', 1, run[0]], ['R', -1, run[1]]]) {
     // Everything below is in the root's side plane.
     const arm = rot(sub(HIP, BODY), pitch);
-    const hip = [BODY[0] + arm[0], BODY[1] + z + arm[1] - k * LEG_X * Math.sin(roll)];
+    const hip = [BODY[0] + arm[0] + k * LEG_X * Math.sin(twist), BODY[1] + z + arm[1] - k * LEG_X * Math.sin(roll)];
     const reach = len(sub(ANKLE, hip));
     const d = Math.min(reach, (THIGH + SHIN) * 0.999);
     const bend = Math.acos((THIGH * THIGH + d * d - SHIN * SHIN) / (2 * THIGH * d));

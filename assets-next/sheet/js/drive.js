@@ -2,12 +2,15 @@
 import { THREE } from './stage.js';
 import { isTyping } from './dom.js';
 import { createDriveSound } from './drive-sound.js';
+import { OBSTACLES, createPlayground } from './playground.js';
 
 const KEYS = { ArrowUp: 'ahead', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', ' ': 'jump' };
 /** Seconds to ease from the clip's pose into the live one. */
 const FADE = 0.2;
 const GRID = 0.125;
-const REACH = 1.5;
+const REACH = 2.5;
+/** Camera: seconds to close half the way to the model, seconds of travel it looks ahead, and the same for height. */
+const CATCH_UP = 0.1, AHEAD = 0.25, RISE = 0.3;
 
 /** Floor lines around the model that thin out with distance; every fourth is a town cell. */
 function floorGrid(y) {
@@ -34,7 +37,7 @@ function floorGrid(y) {
   return lines;
 }
 
-/** `make` builds a fresh driver: update(dt, input), pose(), state(). */
+/** `make` builds a fresh driver from { obstacles }: update(dt, input), pose(), state(), tune(changes). */
 export function createDrive(group, rigged, make, floor, host, soundsUrl) {
   const { scene } = rigged;
   const grid = floorGrid(floor);
@@ -47,6 +50,10 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
   const place = new THREE.Vector3();
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
   let driver = null;
+  let playground = null, wanted = true;
+  /** Where the camera looks, chasing the model. */
+  const look = new THREE.Vector3(), aim = new THREE.Vector3();
+  let footing = 0;
   /** The pose the clips left, to ease out of and to hand back: the mixer only writes what it changes. */
   let before = null;
   let blend = 0;
@@ -61,7 +68,7 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
     if (!name) return;
     if (event.type === 'keyup' && !held.delete(name)) return;
     if (event.type === 'keydown') {
-      if (!driver || !seen() || event.metaKey || event.ctrlKey || event.altKey || (isTyping(event.target) && event.target.type !== 'range')) return;
+      if (!driver || !seen() || event.metaKey || event.ctrlKey || event.altKey || (isTyping(event.target) && (event.target.type !== 'range' || event.target.matches(':focus-visible')))) return;
       held.add(name);
     }
     event.preventDefault();
@@ -105,9 +112,36 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
     grid.position.z = Math.round(z / cell) * cell;
   }
 
+  /** The camera trails a little, so that pulling away, braking and drifting show, and follows height only once it lasts. */
+  function chase(dt) {
+    const { x, y, z, vx, vz, phase } = driver.state();
+    if (phase === 'ground' || phase === 'crouch') footing = y;
+    aim.set(x + vx * AHEAD, footing, z + vz * AHEAD);
+    const near = 1 - 2 ** (-dt / CATCH_UP), up = 1 - 2 ** (-dt / RISE);
+    look.set(look.x + (aim.x - look.x) * near, look.y + (aim.y - look.y) * up, look.z + (aim.z - look.z) * near);
+  }
+  function build() {
+    driver = make({ obstacles: wanted ? OBSTACLES : [] });
+    look.set(0, 0, 0);
+    footing = 0;
+    if (wanted && !playground) {
+      playground = createPlayground();
+      group.add(playground.group);
+    }
+    if (playground) playground.group.visible = wanted;
+  }
+
   return {
     on: () => !!driver,
-    offset: () => place,
+    offset: () => look,
+    /** Back to the start, with or without things in the way. */
+    restart(obstacles = wanted) {
+      wanted = obstacles;
+      if (!driver) return;
+      build();
+      sound.start();
+    },
+    tune: (changes) => driver?.tune(changes),
     state: () => driver?.state(),
     start() {
       before = {
@@ -115,7 +149,7 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
         belts: belts.map((mesh) => [...mesh.morphTargetInfluences]),
       };
       blend = 0;
-      driver = make();
+      build();
       grid.visible = true;
       sound.start();
     },
@@ -131,6 +165,8 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
       }
       belts.forEach((mesh, i) => before.belts[i].forEach((w, k) => (mesh.morphTargetInfluences[k] = w)));
       driver = null;
+      if (playground) playground.group.visible = false;
+      look.set(0, 0, 0);
       sound.stop();
       release();
       place.set(0, 0, 0);
@@ -140,13 +176,17 @@ export function createDrive(group, rigged, make, floor, host, soundsUrl) {
     },
     update(dt, real) {
       blend = Math.min(1, blend + real / FADE);
-      if (dt) driver.update(dt, { drive: axis('ahead', 'back'), turn: axis('left', 'right'), jump: held.has('jump') });
+      if (dt) {
+        driver.update(dt, { drive: axis('ahead', 'back'), turn: axis('left', 'right'), jump: held.has('jump') });
+        chase(dt);
+      }
       sound.update(driver.state(), dt, real);
       apply();
     },
     dispose() {
       this.stop();
       sound.dispose();
+      playground?.dispose();
       removeEventListener('keydown', onKey, true);
       removeEventListener('keyup', onKey, true);
       removeEventListener('blur', release);

@@ -95,6 +95,8 @@ export function createMotion(group, rigged, specs, floor, { driver, host, sounds
     driven: () => drive?.state(),
     heard: () => drive?.heard(),
     setSound: (on) => drive?.setSound(on),
+    restart: (obstacles) => drive?.restart(obstacles),
+    tune: (changes) => drive?.tune(changes),
     apex: (name) => (name === 'drive' ? Math.max(0, ...specs.map((spec) => spec.apex || 0)) : specs.find((spec) => spec.name === name)?.apex || 0),
     setWire(on, material) {
       if (on === wires.length > 0) return;
