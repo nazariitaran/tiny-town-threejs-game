@@ -3,12 +3,6 @@
     "tracks": {
       "file": "tracks.mp3",
       "start": 0.1,
-      "length": 2,
-      "links": 32
-    },
-    "scrub": {
-      "file": "scrub.mp3",
-      "start": 0.1,
       "length": 2
     }
   },

@@ -3,9 +3,8 @@
 
     python3 assets-next/audio/build-robot.py    # from the repo root
 
-Every sound is synthesised here, with no recordings: a small battery toy, so light plastic and nothing heavy. The motors
-are not files: sheet/js/drive-sound.js runs them live, because their pitch has to follow the belts. Needs numpy, scipy and
-ffmpeg. Seeded, so a rebuild gives the same sounds.
+Every sound is synthesised here, with no recordings: a small toy, so light plastic and nothing heavy. Needs numpy, scipy
+and ffmpeg. Seeded, so a rebuild gives the same sounds.
 
 Loops are made periodic rather than cross-faded. Each file holds its loop with PAD seconds of itself on either side, so
 playback can loop from PAD for the loop's length without meeting the MP3's own padding.
@@ -29,13 +28,6 @@ def seconds(t):
 
 def band(x, lo, hi, order=2):
     return sosfiltfilt(butter(order, [lo, hi], 'bandpass', fs=SR, output='sos'), x)
-
-def ring_noise(n, lo, hi, slope=0.0):
-    """Noise that repeats after n samples: random phases on the loop's own harmonics."""
-    f = np.fft.rfftfreq(n, 1 / SR)
-    level = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4) * np.maximum(f, 20) ** slope
-    x = np.fft.irfft(level * np.exp(2j * np.pi * rng.random(len(f))), n)
-    return x / np.sqrt(np.mean(x ** 2))
 
 def ring_add(loop, x, at):
     np.add.at(loop, (int(at * SR) + np.arange(len(x))) % len(loop), x)
@@ -94,18 +86,6 @@ def tracks():
         ring_add(loop, pads[rng.integers(9)] * rng.uniform(0.5, 0.8), at)
         ring_add(loop, pins[rng.integers(9)] * rng.uniform(0.12, 0.3), at + 0.01)
     return loop
-
-def scrub():
-    """Small rubber pads dragged sideways: grainy, because they stick and let go."""
-    n = 2 * SR
-    grain = np.zeros(n)
-    at = 0.0
-    while at < 2:
-        t = seconds(rng.uniform(0.02, 0.05))
-        ring_add(grain, np.sin(np.pi * t / t[-1]) ** 2 * rng.uniform(0.3, 1), at)
-        at += rng.uniform(0.014, 0.036)
-    return ring_noise(n, 480, 1900, -0.3) * (0.25 + grain)
-
 
 # ---- one-shots --------------------------------------------------------------------------------
 
@@ -176,8 +156,7 @@ def write(name, x, target, loop):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    loops = {name: {'file': write(name, make(), level, True), 'start': PAD, 'length': 2} for name, make, level in [('tracks', tracks, -28), ('scrub', scrub, -28)]}
-    loops['tracks']['links'] = LINKS
+    loops = {name: {'file': write(name, make(), level, True), 'start': PAD, 'length': 2} for name, make, level in [('tracks', tracks, -28)]}
     shots = {
         'crouch': [write('crouch', crouch(), -31, False)],
         'plant': [write(f'plant-{i + 1}', plant(i), -29, False) for i in range(2)],

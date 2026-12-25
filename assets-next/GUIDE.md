@@ -350,8 +350,7 @@ three.js, so a game can use it as it is. The robot's is in three files:
 
 The sheet's Drive button plays it, with obstacles from `sheet/js/playground.js`, sliders over `TUNING` and the sounds in
 `out/audio/<id>/` (`sounds.json` lists the loops and the one-shots; `python3 assets-next/audio/build-robot.py` from the
-repo root makes the robot's, all synthesised, and `sheet/js/drive-sound.js` runs its motors live). `kit/joints.js` holds
-the change of axes the driver shares with the packer.
+repo root makes the robot's, all synthesised). `kit/joints.js` holds the change of axes the driver shares with the packer.
 
 `publish` writes a skinned GLB through `kit/pack-rig.mjs`; a clip's ground speed, jump height and event times are in
 its `extras` and in the manifest. The sheet plays the clips. `kit/pack-game.mjs` leaves jointed models out: the game's
