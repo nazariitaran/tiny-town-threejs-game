@@ -187,6 +187,11 @@ A road block in front of a car park's entrance draws its usual Kenney piece with
 - **A new shore variant:** add its builder to the script (it exports the `-lawn` twin too), both files to `MODELS`, its id to `POND_SHORE_MODELS` and the pair to `POND_LAWN_SHORE_MODELS` (`src/catalog/models.ts`); a hash of the quarter picks among a kind's models. An outer corner whose land leaves room for a pond item at the cell centre also goes in `POND_ROOMY_OUTER_MODELS`. Budget: an edge ≤ 40 triangles, a corner ≤ 70 (a 10 × 10 pond draws about 80–100 shore quarters).
 - **Rebuild:** `/Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/build-pond.py` (byte-identical from run to run), then `node scripts/render-icons.mjs --only pond,lily-pads,reeds,cattails,bird-house`. In an open session, `exec` the script with `__file__` set and call `build_pond()` to review the models in a "Pond" collection.
 
+### Robot
+`public/assets/robot/`, fetched on the first drive; the same robot in both looks.
+- `robot.glb`, `tex/`, `sounds/`: `node scripts/build-robot.mjs`, from `assets-next/out/robot.glb` (built from `assets-next/models/robots/`) and the sounds above.
+- `solids-town.json`, `solids-classic.json`: what the robot can bump into and stand on, as boxes measured from each look's GLBs, plus the flat paving where no blades grow and the cars. Rebuild with `node scripts/build-robot-solids.mjs` after adding or changing a model, or the robot will drive through it.
+
 ### Ground colours
 Grass and wildflower ground share one lawn colour, walkways their own; both are flat procedural sheets (a top face, no sides) in `GROUND_MODELS` (`src/catalog/models.ts`), with an instanced tuft or flower scatter on the lawn. Pavement is the kit's `tile-low` with the warm atlas; its slab style is `pavement-slabs.glb`. Pond water is a flat sheet too (§Pond).
 
@@ -225,8 +230,8 @@ Which tool plays which placement event: `sfx` in `src/catalog/tools.ts`. `duck-q
 ### Levels
 Loudness is **one-shot LUFS**: the highest EBU R128 momentary (400 ms) loudness, measured with 0.6 s of silence padded on. Targets: UI −29 to −32 (`invalid` −26), placements −21 to −25, `remove` −24, `rotate` −28. Kenney impacts are a single transient and the build allows at most 4 dB of limiting, so several placements land a few LU under target. Per-event runtime gain (`suggestedVolume`): UI 0.35–0.6, SFX 0.6–1.0; a building (1.0) is the loudest thing the player does, the bulldozer (0.75) sits under it. Measured numbers per file: `scripts/data/audio.json`.
 
-### Robot (not in the game)
-`assets-next/out/audio/robot/`: a plastic toy's sounds, heard on the model sheet: loops for the tracks and the boosters, and one-shots for the crouch, foot, launch, landing, bumps, and the boosters lighting and running dry. All synthesised by `assets-next/audio/build-robot.py`; no recordings or packs.
+### Robot sounds
+A plastic toy's sounds: loops for the tracks and the boosters, and one-shots for the crouch, foot, launch, landing, bumps, splash, and the boosters lighting and running dry. All synthesised by `assets-next/audio/build-robot.py` into `assets-next/out/audio/robot/`; no recordings or packs. `scripts/build-robot.mjs` copies them into the game (§Robot).
 
 ### Rebuilding the SFX
 `scripts/build-audio.py` builds every MP3 and writes `scripts/data/audio.json`; `npm run gen:sfx` turns that JSON into `src/audio/sfxTable.ts` (generated, never edited by hand). Edit the `PLAN` list at the top of the script to change sources, layers, targets or runtime gains. It needs Python 3 with numpy and scipy, plus ffmpeg.
