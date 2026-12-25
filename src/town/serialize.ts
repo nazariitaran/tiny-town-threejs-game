@@ -6,7 +6,7 @@
  * FROM), and repairs or drops anything that breaks a placement rule, so the result always loads.
  */
 import { isTownSize, TOWN_PLOTS, townSizeFor } from '../game/config';
-import { OBJECTS, placedFootprint } from '../catalog/objects';
+import { OBJECTS, placedFootprint, sharesCell, type ObjectDef } from '../catalog/objects';
 import { cellKey, edgeCells, edgeInBounds, edgeKey, footprintCells, isPavement, ROAD_BLOCK } from './grid';
 import { isFeatureCorner } from './roadTiles';
 import { sanitizeTownName } from './townName';
@@ -34,7 +34,7 @@ const MAX_SAVE_DIMENSION = 512;
 export const SAVE_MIGRATIONS: Readonly<Record<number, (raw: RawSave) => RawSave>> = {
   // A version 4 save is always a small plot.
   4: (raw) => ({ ...raw, version: 5, size: 'small' }),
-  // Version 5 only lacks the ground kind 'pavement-slabs'.
+  // Version 5 only lacks the ground kind 'pavement-slabs' and plants under an oak.
   5: (raw) => ({ ...raw, version: 6 }),
 };
 
@@ -186,7 +186,7 @@ function parseSaveUnsafe(input: unknown, options: ParseOptions): SavedTown | Err
   if (!Array.isArray(raw.objects)) return new Error('Save objects is not a list');
   const objects: PlacedObject[] = [];
   const ids = new Set<number>();
-  const occupied = new Set<string>();
+  const standing = new Map<string, ObjectDef[]>();
   for (const entry of raw.objects) {
     const object = parseObject(entry, ox, oz);
     if (!object || ids.has(object.id)) continue;
@@ -197,11 +197,11 @@ function parseSaveUnsafe(input: unknown, options: ParseOptions): SavedTown | Err
     const fits = cells.every((c) => {
       const ground = groundAt(c.x, c.z);
       const groundOk = def.roadFeature ? ground === 'road' || (isPavement(ground) && isFeatureCorner(object, c)) : def.allowedGround.includes(ground);
-      return c.x >= 0 && c.z >= 0 && c.x < plotW && c.z < plotD && !occupied.has(cellKey(c)) && groundOk;
+      return c.x >= 0 && c.z >= 0 && c.x < plotW && c.z < plotD && (standing.get(cellKey(c)) ?? []).every((other) => sharesCell(def, other)) && groundOk;
     });
     if (!fits) continue;
     ids.add(object.id);
-    for (const c of cells) occupied.add(cellKey(c));
+    for (const c of cells) standing.set(cellKey(c), [...(standing.get(cellKey(c)) ?? []), def]);
     objects.push(object);
   }
   objects.sort((a, b) => a.id - b.id);

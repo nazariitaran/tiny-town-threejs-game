@@ -608,8 +608,11 @@ export class ToolController {
       : ground === 'road'
       ? `g:${cellKey(roadBlockAnchor(cell))}`
       : `g:${cellKey(cell)}`;
-    if (stroke.visited.has(key)) return;
+    // A plant goes alone: the tree over it stays while the pointer is on that cell.
+    const under = `u:${cellKey(cell)}`;
+    if (stroke.visited.has(key) || (object && objectDef(object.kind).canopy && stroke.visited.has(under))) return;
     stroke.visited.add(key);
+    if (object && objectDef(object.kind).undergrowth) stroke.visited.add(under);
     if (!state.inBounds(cell) && !fence) return;
     const result = this.applyAction({ type: 'bulldoze', cell, edge }, cell, fromPress);
     if (result.ok) {

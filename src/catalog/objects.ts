@@ -43,6 +43,9 @@ export interface ObjectDef {
   roadMarking?: boolean;
   /** The model carries its own ground slab over its whole footprint: no ground tile is drawn under it. The painted ground stays in the town. */
   coversGround?: boolean;
+  /** Its branches are over the cells: an `undergrowth` kind may share them, one to a cell. */
+  canopy?: boolean;
+  undergrowth?: boolean;
   /** Residents counted in stats (>0 means it's a home). */
   residents: number;
   /** Vertical stretch of the drawn model (default 1); drawing only, never changes the footprint. */
@@ -56,6 +59,9 @@ export interface ObjectDef {
    */
   variantWeights?: readonly number[];
 }
+
+/** Whether two objects may stand on the same cell. */
+export const sharesCell = (a: ObjectDef, b: ObjectDef): boolean => (a.canopy === true && b.undergrowth === true) || (a.undergrowth === true && b.canopy === true);
 
 /** Models a player can pick between: 1 when the kind rolls its model by weight. */
 export const pickableVariants = (def: ObjectDef): number => (def.variantWeights ? 1 : def.variants);
@@ -120,11 +126,11 @@ export const OBJECTS: Readonly<Record<ObjectKind, ObjectDef>> = {
   'burger-restaurant': def({ kind: 'burger-restaurant', label: 'Burger bar', group: 'amenity', footprint: [4, 4], allowedGround: PAVED_OK, residents: 0, models: ['burger-restaurant'] }),
   fountain: def({ kind: 'fountain', label: 'Fountain', group: 'amenity', footprint: [2, 2], allowedGround: PROP_GROUND, residents: 0, models: ['fountain'] }),
   'tiered-fountain': def({ kind: 'tiered-fountain', label: 'Tiered fountain', group: 'amenity', footprint: [3, 3], allowedGround: PROP_GROUND, residents: 0, models: ['tiered-fountain'] }),
-  oak: def({ kind: 'oak', label: 'Oak', group: 'tree', footprint: [2, 2], allowedGround: OPEN_GROUND, residents: 0, models: ['oak'] }),
+  oak: def({ kind: 'oak', label: 'Oak', group: 'tree', footprint: [2, 2], allowedGround: OPEN_GROUND, canopy: true, residents: 0, models: ['oak'] }),
   pine: def({ kind: 'pine', label: 'Pine', group: 'tree', footprint: [1, 1], allowedGround: OPEN_GROUND, height: PINE_HEIGHT, residents: 0, models: ['pine'] }),
   birch: def({ kind: 'birch', label: 'Birch', group: 'tree', footprint: [1, 1], allowedGround: OPEN_GROUND, residents: 0, models: ['birch', 'birch-small'] }),
-  bush: def({ kind: 'bush', label: 'Bush', group: 'plant', footprint: [1, 1], allowedGround: OPEN_GROUND, residents: 0, models: ['bush'] }),
-  tulips: def({ kind: 'tulips', label: 'Tulips', group: 'plant', footprint: [1, 1], allowedGround: OPEN_GROUND, residents: 0, models: ['tulips-a', 'tulips-b', 'tulips-c'] }),
+  bush: def({ kind: 'bush', label: 'Bush', group: 'plant', footprint: [1, 1], allowedGround: OPEN_GROUND, undergrowth: true, residents: 0, models: ['bush'] }),
+  tulips: def({ kind: 'tulips', label: 'Tulips', group: 'plant', footprint: [1, 1], allowedGround: OPEN_GROUND, undergrowth: true, residents: 0, models: ['tulips-a', 'tulips-b', 'tulips-c'] }),
   'lily-pads': def({ kind: 'lily-pads', label: 'Lily pads', group: 'plant', footprint: [1, 1], allowedGround: POND, residents: 0, models: ['lily-pads-a', 'lily-pads-b', 'lily-pads-c'], variantWeights: [34, 33, 33] }),
   reeds: def({ kind: 'reeds', label: 'Reeds', group: 'plant', footprint: [1, 1], allowedGround: POND, residents: 0, models: ['reeds-a', 'reeds-b'], variantWeights: [50, 50] }),
   cattails: def({ kind: 'cattails', label: 'Cattails', group: 'plant', footprint: [1, 1], allowedGround: POND, residents: 0, models: ['cattails-a', 'cattails-b'], variantWeights: [50, 50] }),

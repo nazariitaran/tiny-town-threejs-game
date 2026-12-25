@@ -14,6 +14,7 @@
  *    stand on road: they are block-aligned, paint their footprint to road when placed and back to field
  *    when bulldozed, and the renderer draws them instead of the road tiles underneath.
  *  - A kind whose styles differ in size (ObjectDef.footprints) covers the footprint of its variant.
+ *  - Plants (ObjectDef.undergrowth) may stand under a tree that has a `canopy`; nothing else shares a cell.
  *  - Pond cells join their 8 neighbours into one water surface (town/pondTiles.ts); no hedge or fence
  *    stands between two pond cells.
  */
@@ -154,8 +155,10 @@ export interface TownStateReader {
   readonly depth: number;
   inBounds(cell: Cell): boolean;
   getGround(cell: Cell): GroundKind;
-  /** Object whose footprint covers `cell`, if any. */
+  /** Object whose footprint covers `cell`, if any: a plant under a tree rather than the tree. */
   getObjectAt(cell: Cell): PlacedObject | undefined;
+  /** The tree whose branches are over `cell` (ObjectDef.canopy), if any. */
+  getCanopyAt(cell: Cell): PlacedObject | undefined;
   getObject(id: number): PlacedObject | undefined;
   getEdge(edge: Edge): PlacedEdge | undefined;
   objects(): Iterable<PlacedObject>;

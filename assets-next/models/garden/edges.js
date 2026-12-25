@@ -69,13 +69,12 @@ export function fenceTall() {
   // Close boards on a concrete gravel board, under a capping rail. The boarding lies on the cell edge itself
   // (the post straddles it), so two pieces close up at a corner.
   face5(m, [-L, -T, Z0], [L, -T, Z0], [L, -T, Z1], [-L, -T, Z1], boards);
-  face5(m, [L, T, Z0], [-L, T, Z0], [-L, T, Z1], [L, T, Z1], { ...boards, tint: DARK, uv: { rot: 90, scale: 0.25, off: [0.37, 0] } });
+  face5(m, [L, T, Z0], [-L, T, Z0], [-L, T, Z1], [L, T, Z1], { ...boards, uv: { rot: 90, scale: 0.25, off: [0.37, 0] } });
   m.quad([-L, T, Z0], [-L, -T, Z0], [-L, -T, Z1], [-L, T, Z1], boards);
   m.quad([L, -T, Z0], [L, T, Z0], [L, T, Z1], [L, -T, Z1], boards);
   longBox(m, 2 * L, 0.0056, Z0, { c: 'concrete', tint: '#c9c4b8', at: [0, 0, 0] });
   longBox(m, 2 * L, 0.0105, 0.0045, { c: 'planks', tint: DARK, uv: { scale: 0.5 }, at: [0, 0, Z1] });
-  // The back: three arris rails. The post shows on both faces, 0.004 proud of the gravel board.
-  for (const z of [0.062, 0.122, 0.184]) longBox(m, 2 * L, 0.0056, 0.0085, { c: 'planks', tint: DARK, uv: { scale: 0.5 }, at: [0, T + 0.0028, z] });
+  // A piece can't be turned, so both faces are boards. The post stands 0.004 proud of the gravel board on each.
   m.box(0.0136, 0.0136, 0.222, { c: 'planks', tint: DARK, uv: { rot: 90, scale: 0.5 }, at: [0, 0, 0], open: 'b' });
   m.box(0.0176, 0.0176, 0.003, { c: 'planks', tint: '#7d6248', at: [0, 0, 0.222] });
   return centredOnEdge(m);
@@ -118,7 +117,7 @@ export const models = [
     replaces: ['fence-tall'],
     footprint: null,
     order: 12,
-    notes: 'A 1.75 m close-boarded timber fence section: vertical boards on a concrete gravel board under a capping rail; three arris rails on the back, and a capped post that shows on both faces.',
+    notes: 'A 1.75 m close-boarded timber fence section: vertical boards on a concrete gravel board under a capping rail, with a capped post; both faces are the same.',
     build: fenceTall,
   },
 ];

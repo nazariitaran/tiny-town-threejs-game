@@ -12575,12 +12575,12 @@
    ],
    "footprint": null,
    "order": 12,
-   "notes": "A 1.75 m close-boarded timber fence section: vertical boards on a concrete gravel board under a capping rail; three arris rails on the back, and a capped post that shows on both faces.",
+   "notes": "A 1.75 m close-boarded timber fence section: vertical boards on a concrete gravel board under a capping rail, with a capped post; both faces are the same.",
    "source": "models/garden/edges.js",
    "stats": {
-    "tris": 88,
-    "culled": 13,
-    "source": 97,
+    "tris": 58,
+    "culled": 4,
+    "source": 58,
     "overlaps": 0,
     "materials": [
      "concrete",
@@ -12605,13 +12605,13 @@
     "wire": "renders/fence-tall/wire.png"
    },
    "exported": {
-    "triangles": 88,
+    "triangles": 58,
     "degenerate": 0
    },
    "glb": "out/fence-tall.glb",
-   "triangles": 88,
-   "vertices": 158,
-   "bytes": 8936,
+   "triangles": 58,
+   "vertices": 104,
+   "bytes": 6804,
    "materials": [
     "concrete",
     "planks"

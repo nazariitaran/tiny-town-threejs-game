@@ -128,6 +128,9 @@ class FakeTown implements TownStateReader {
       footprintCells(o.anchor, placedFootprint(o), o.rotation).some((c) => c.x === cell.x && c.z === cell.z),
     );
   }
+  getCanopyAt(): PlacedObject | undefined {
+    return undefined;
+  }
   getObject(id: number): PlacedObject | undefined {
     return this.objectList.find((o) => o.id === id);
   }
