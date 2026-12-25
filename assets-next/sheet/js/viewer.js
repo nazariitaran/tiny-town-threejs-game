@@ -16,7 +16,7 @@ const ORIGIN = new THREE.Vector3();
 /** How much wider than the model the view is while it drives. */
 const DRIVE_ROOM = 1.5;
 /** Boosters widen the lens by so many degrees and shake the camera by so many game units. */
-const RUSH = 8, RATTLE = 0.0016;
+const RUSH = 8, RATTLE = 0.001;
 /** Game units around a driven model that get shadows, and how far it goes before the sun follows. */
 const DRIVE_SHADOW = 1.6, DRIVE_STEP = 0.25;
 

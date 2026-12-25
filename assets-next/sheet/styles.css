@@ -1709,12 +1709,12 @@ dialog {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: #f2a53a;
+  background: #63dcec;
   transform-origin: left;
 }
 
 .viewer-fuel[data-state='burning'] i {
-  background: #ff7a2f;
+  background: #38a8ff;
 }
 
 .viewer-fuel[data-state='dry'] i {

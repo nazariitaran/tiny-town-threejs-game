@@ -54,7 +54,7 @@ const SMOKE = {
       if (d > 1.0) discard;
       float light = 0.5 - 0.35 * p.y;
       vec3 grey = mix(vec3(0.62, 0.61, 0.62), vec3(0.93, 0.92, 0.90), light) * s;
-      gl_FragColor = vec4(mix(grey, vec3(1.0, 0.62, 0.24), step(1.5, s)), a * (1.0 - smoothstep(0.0, 1.0, d)));
+      gl_FragColor = vec4(mix(grey, vec3(0.25, 0.80, 1.0), step(1.5, s)), a * (1.0 - smoothstep(0.0, 1.0, d)));
     }`,
 };
 
@@ -77,8 +77,8 @@ export function createBoosters(group, bones, jets) {
     const holder = new THREE.Group();
     holder.position.fromArray(at);
     holder.quaternion.setFromUnitVectors(forward, new THREE.Vector3(...dir));
-    const outer = new THREE.Mesh(tube, layer([1, 0.62, 0.1], [0.96, 0.24, 0.03], 0.95, burn));
-    const core = new THREE.Mesh(tube, layer([1, 1, 0.94], [1, 0.86, 0.4], 1, burn));
+    const outer = new THREE.Mesh(tube, layer([0.3, 0.88, 1], [0.05, 0.32, 0.98], 0.95, burn));
+    const core = new THREE.Mesh(tube, layer([0.96, 1, 1], [0.42, 0.93, 1], 1, burn));
     outer.scale.set(radius, radius, radius * 11);
     core.scale.set(radius * 0.62, radius * 0.62, radius * 6.5);
     outer.renderOrder = 2;
@@ -93,7 +93,7 @@ export function createBoosters(group, bones, jets) {
     return { holder, outer, core, glow, burn, radius, due: 0 };
   });
 
-  const light = new THREE.PointLight('#ff9a3c', 0, 1.2, 2);
+  const light = new THREE.PointLight('#4fc4ff', 0, 1.2, 2);
   group.add(light);
 
   const cloud = new THREE.BufferGeometry();
@@ -132,7 +132,7 @@ export function createBoosters(group, bones, jets) {
 
   let heat = 0, lit = null, dry = false;
   const carried = new THREE.Vector3();
-  const COLD = new THREE.Color(0.55, 0.06, 0.02), HOT = new THREE.Color(1, 0.72, 0.3);
+  const COLD = new THREE.Color(0.01, 0.06, 0.3), HOT = new THREE.Color(0.45, 0.9, 1);
 
   return {
     update({ burn, fuel, vx, vz, ...state }, dt) {

@@ -4,7 +4,7 @@
 // The physics works in metres. Positions, sizes of obstacles, speeds and joints come in and out in game units and glTF
 // axes: the robot faces +z, its left is +x.
 import { axes, placeJoint, quat, restJoints } from '../../kit/joints.js';
-import { ANKLE_UP, CROUCH_TIME, TUNING, createPhysics, findThrust } from './_physics.js';
+import { ANKLE_UP, CROUCH_TIME, TUNING, VECTOR, createPhysics, findThrust } from './_physics.js';
 import * as R from './_rig.js';
 import { createWorld } from './_world.js';
 
@@ -113,8 +113,8 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
     const links = shown.map((run) => run / px / R.PITCH);
     const ease = smooth(0, 1, s.spool);
     const { joints: j, belts } = R.solve({ ...c, links, eyes, burn: ease, recoil: kick[0] });
-    // The pods point into a turn, as if they steered it, and shiver while they burn.
-    const steer = Math.max(-0.2, Math.min(0.2, 0.12 * s.turn)) * ease;
+    // The flames point to the inside of a turn and push the tail out; the pods shiver while they burn.
+    const steer = -VECTOR * s.vector;
     R.PODS.forEach(({ name }, i) => {
       const shiver = 0.012 * s.burn * Math.sin(97 * s.clock + 2.1 * i);
       j[name].q = mul(heading(steer + shiver), quat(j[name].rx + 0.7 * shiver));
