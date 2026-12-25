@@ -19,7 +19,7 @@ import { DriveKeys } from './DriveKeys';
 import type { Car } from '../life/TrafficSim';
 import { hash01 } from '../render/tween';
 import { CarHorns } from './CarHorns';
-import { bitsOf, brushedPlant, touchedTree } from './foliage';
+import { bitsOf, brushedLeaves, brushedPlant, touchedTree } from './foliage';
 import { Lawn, loadSoil } from './Lawn';
 import type { RobotInput } from './physics';
 import { RobotModel } from './RobotModel';
@@ -265,12 +265,12 @@ export class RobotMode {
 
   /** Bushes, hedges and flowers part for it, and lose a few leaves and petals. */
   private brushPlants(state: Readonly<RobotState>, dt: number, calm: boolean): void {
-    const { boosters, sound } = this.drive!;
+    const { town, boosters, sound } = this.drive!;
     const { x, y, z, vx, vz } = state;
     const speed = Math.hypot(vx, vz);
     const hard = Math.min(1, speed / RUSTLE_FAST);
     this.shake *= Math.exp(-dt / SETTLE);
-    const plant = brushedPlant(this.host.town, x, z, y);
+    const plant = brushedPlant(this.host.town, x, z, y) ?? brushedLeaves(town.leafy, x, z, y);
     if (!plant) this.brushed = RUSTLE_EVERY;
     else if (hard > 0.05) {
       this.shake = Math.max(this.shake, hard);

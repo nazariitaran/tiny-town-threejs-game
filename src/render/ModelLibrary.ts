@@ -18,11 +18,12 @@ import { assetUrl } from '../game/config';
 import { SEATS, swingMaterial } from '../fx/swingSeats';
 import { applyWindSway, type Touch } from '../fx/windSway';
 import { applyLampLight } from './lampLight';
+import { LEAFY, splitLeaves } from './leaves';
 import { GROUND_SURFACES, LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
 import { createModelLoader } from './modelLoader';
 import { applyFloodlight, GlowRegistry } from './nightGlow';
-import { sliceAlongX } from './slices';
+import { sliceAlong } from './slices';
 import { copySurfaceLayers } from './surfaceLayers';
 
 /** What the robot's touch does to foliage. */
@@ -210,6 +211,13 @@ export class ModelLibrary {
 
     // Bake every mesh into model space, grouped by its shared material.
     const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    /** What gives way to the robot in a model that otherwise stands firm. */
+    const leavesByMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    const add = (to: Map<THREE.Material, THREE.BufferGeometry[]>, material: THREE.Material, geometry: THREE.BufferGeometry): void => {
+      const list = to.get(material);
+      if (list) list.push(geometry);
+      else to.set(material, [geometry]);
+    };
     const sourceGeometries = new Set<THREE.BufferGeometry>();
     root.traverse((object) => {
       const mesh = object as THREE.Mesh;
@@ -227,22 +235,28 @@ export class ModelLibrary {
           ? this.named!.merged
           : (this.named?.get(materials[0].name) ?? this.shareMaterial(materials[0], gltf, fileUrl));
       if (slot >= 0) remapToAtlasCell(geometry, slot);
-      const list = byMaterial.get(material) ?? [];
-      list.push(geometry);
-      byMaterial.set(material, list);
+      if (!LEAFY.has(id)) {
+        add(byMaterial, material, geometry);
+        return;
+      }
+      const { leaves, rest } = splitLeaves(geometry, materials[0].name);
+      if (leaves) add(leavesByMaterial, material, leaves);
+      if (rest) add(byMaterial, material, rest);
+      geometry.dispose();
     });
     for (const geometry of sourceGeometries) geometry.dispose();
 
     const parts: ModelPart[] = [];
     let triangles = 0;
-    for (const [shared, geometries] of byMaterial) {
+    for (const [shared, geometries, leafy] of [...[...byMaterial].map(([m, g]) => [m, g, false] as const), ...[...leavesByMaterial].map(([m, g]) => [m, g, true] as const)]) {
+      const touch = leafy ? 'parts' : TOUCH[id];
       let material = shared;
-      if (spec.sway || TOUCH[id]) {
+      if (spec.sway || touch) {
         // Foliage gets a private clone so the wind-sway shader patch never leaks onto shared materials.
         material = shared.clone();
         material.name = `${shared.name}:sway:${id}`;
         copySurfaceLayers(shared, material);
-        applyWindSway(material, TOUCH[id], !spec.sway);
+        applyWindSway(material, touch, !spec.sway);
         this.swayMaterials.add(material);
       } else if (id === 'swing') {
         material = swingMaterial(shared, SEATS[this.look.id]);
@@ -253,11 +267,13 @@ export class ModelLibrary {
         if (spec.glow === 'floodlight' && shared === this.named.merged) material = this.floodlitMaterial(material);
       } else if (spec.glow) material = this.glowMaterial(material, spec.glow);
       let geometry = mergeParts(id, geometries);
-      if (id === 'hedge' && !this.named) {
-        // The classic hedge is one long box, with no points to part at.
-        const whole = geometry;
-        geometry = sliceAlongX(whole, 0.06);
-        whole.dispose();
+      // These hedges are long boxes, with no points to part at.
+      if (leafy || (id === 'hedge' && !this.named)) {
+        for (const axis of ['x', 'z'] as const) {
+          const whole = geometry;
+          geometry = sliceAlong(axis, whole, 0.06);
+          whole.dispose();
+        }
       }
       geometry.computeBoundingBox();
       geometry.computeBoundingSphere();

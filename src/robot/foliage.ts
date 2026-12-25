@@ -5,6 +5,8 @@ import { footprintOf, objectDef } from '../catalog/objects';
 import { CELL_SIZE, cellToWorld, edgeToWorld, footprintCentreWorld, worldToCell } from '../game/config';
 import { meadowScatterModel, meadowScatterOffset } from '../render/meadowScatter';
 import type { Cell, Edge, TownStateReader } from '../town/types';
+import { METRES } from './driver';
+import type { Solid, World } from './world';
 
 export interface Plant {
   model: ModelId;
@@ -16,6 +18,8 @@ export interface Plant {
 const BUSH = { near: 0.25, tall: 0.175 };
 /** From the middle line of a hedge. */
 const HEDGE = { near: 0.17, tall: 0.15 };
+/** From the edge of a hedge or bush that is part of a bigger model. */
+const LEAVES_NEAR = 0.125;
 const FLOWER = { near: 0.145, tall: 0.06 };
 const TRUNK_NEAR = 0.24;
 
@@ -97,6 +101,31 @@ export function brushedPlant(town: TownStateReader, x: number, z: number, y: num
     }
   }
   return best < 1 ? found : null;
+}
+
+const near: Solid[] = [];
+
+/** The hedge or bush of a bigger model (`TownWorld.leafy`) that the robot brushes through; a shared scratch. */
+export function brushedLeaves(leafy: World, x: number, z: number, y: number): Plant | null {
+  if (y > HEDGE.tall) return null;
+  let best = LEAVES_NEAR * METRES;
+  let any = false;
+  for (const box of leafy.collect(x * METRES, z * METRES, best, near)) {
+    const dx = x * METRES - box.x;
+    const dz = z * METRES - box.z;
+    const across = Math.min(box.w / 2, Math.max(-box.w / 2, dx * box.c - dz * box.s));
+    const along = Math.min(box.d / 2, Math.max(-box.d / 2, dx * box.s + dz * box.c));
+    const nx = box.x + across * box.c + along * box.s;
+    const nz = box.z - across * box.s + along * box.c;
+    const away = Math.hypot(nx - x * METRES, nz - z * METRES);
+    if (away >= best) continue;
+    best = away;
+    any = true;
+    found.model = 'hedge';
+    found.x = nx / METRES;
+    found.z = nz / METRES;
+  }
+  return any ? found : null;
 }
 
 /** The tree whose trunk the robot is up against; a shared scratch. */

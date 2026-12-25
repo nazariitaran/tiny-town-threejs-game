@@ -13,7 +13,7 @@ import { createDriver, METRES } from './driver';
 import type { RobotInput } from './physics';
 import { carSolids, createTownWorld, placeCar, type SolidTable } from './solids';
 import { meadowScatterModel, meadowScatterOffset } from '../render/meadowScatter';
-import { brushedPlant, touchedTree } from './foliage';
+import { brushedLeaves, brushedPlant, touchedTree } from './foliage';
 import { findSpawn, ROOM, SOFT } from './spawn';
 
 const table = (look: LookId): SolidTable => JSON.parse(readFileSync(`public/assets/robot/solids-${look}.json`, 'utf8')) as SolidTable;
@@ -142,6 +142,33 @@ describe('robot in town', () => {
     expect(brushedPlant(state, x, line - 0.1, 0)).toMatchObject({ model: 'hedge', x, z: line });
     expect(brushedPlant(state, x, line - 0.2, 0)).toBeNull();
     expect(brushedPlant(state, x, line, 0.2)).toBeNull();
+  });
+
+  it.each([[0, 'small', 2], [1, 'medium', 4], [2, 'large', 6]] as const)('drives through the hedge behind a car park (%i, %s)', (variant, _, deep) => {
+    for (const rotation of [0, 1, 2, 3] as const) {
+      const { state } = town({ type: 'place-object', kind: 'parking', cell: { x: 30, z: 30 }, rotation, variant });
+      const [w, d] = rotation % 2 ? [deep, 4] : [4, deep];
+      const middle = cellToWorld({ x: 30, z: 30 });
+      const yaw = (rotation * Math.PI) / 2;
+      const at = { x: middle.x + ((w - 1) * CELL_SIZE) / 2, z: middle.z + ((d - 1) * CELL_SIZE) / 2 };
+      const point = (x: number, z: number) => ({ x: at.x + x * Math.cos(yaw) + z * Math.sin(yaw), z: at.z + z * Math.cos(yaw) - x * Math.sin(yaw) });
+      const world = createTownWorld(state, LOOKS.town, table('town'));
+      const driver = createDriver(world.world);
+      const back = (-deep * CELL_SIZE) / 2;
+      const start = point(0.55, back - 1);
+      driver.place(start.x, start.z, yaw);
+      const into = (): number => (driver.state().x - at.x) * Math.sin(yaw) + (driver.state().z - at.z) * Math.cos(yaw);
+      let brushed = false;
+      for (let t = 0; t < 4 && into() < back + 0.35; t += 1 / 60) {
+        driver.update(1 / 60, AHEAD);
+        const { x, z, y } = driver.state();
+        brushed ||= brushedLeaves(world.leafy, x, z, y)?.model === 'hedge';
+      }
+      expect(driver.state().bumps, `rotation ${rotation}`).toBe(0);
+      expect(into(), `rotation ${rotation}`).toBeGreaterThan(back + 0.3);
+      expect(brushed, `rotation ${rotation}`).toBe(true);
+      expect(brushedLeaves(world.leafy, start.x, start.z, 0)).toBeNull();
+    }
   });
 
   it('runs into the oak that plants stand under', () => {

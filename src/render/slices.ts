@@ -1,32 +1,32 @@
 import * as THREE from 'three';
 
 /**
- * Cuts a geometry's triangles along planes across x, `step` apart, so that a long flat piece has points to bend at.
+ * Cuts a geometry's triangles along planes across x or z, `step` apart, so that a long flat piece has points to bend at.
  * Neighbours are cut at the same places, so no gap opens between them. Returns a new geometry without an index.
  */
-export function sliceAlongX(geometry: THREE.BufferGeometry, step: number): THREE.BufferGeometry {
+export function sliceAlong(axis: 'x' | 'z', geometry: THREE.BufferGeometry, step: number): THREE.BufferGeometry {
   const flat = geometry.index ? geometry.toNonIndexed() : geometry;
   const names = Object.keys(flat.attributes);
   const sizes = names.map((name) => flat.getAttribute(name).itemSize);
   const stride = sizes.reduce((sum, size) => sum + size, 0);
-  const xAt = sizes.slice(0, names.indexOf('position')).reduce((sum, size) => sum + size, 0);
+  const at = sizes.slice(0, names.indexOf('position')).reduce((sum, size) => sum + size, axis === 'x' ? 0 : 2);
   type Point = number[];
   const points: Point[] = [];
   for (let i = 0; i < flat.getAttribute('position').count; i += 1) {
     points.push(names.flatMap((name, a) => Array.from({ length: sizes[a] }, (_, k) => flat.getAttribute(name).getComponent(i, k))));
   }
   const between = (a: Point, b: Point, x: number): Point => {
-    const u = (x - a[xAt]) / (b[xAt] - a[xAt]);
+    const u = (x - a[at]) / (b[at] - a[at]);
     const point = a.map((v, k) => v + (b[k] - v) * u);
-    point[xAt] = x;
+    point[at] = x;
     return point;
   };
-  /** The part of a convex polygon on one side of the plane at x. */
+  /** The part of a convex polygon on one side of the plane at `x`. */
   const half = (polygon: readonly Point[], x: number, side: 1 | -1): Point[] =>
     polygon.flatMap((a, i) => {
       const b = polygon[(i + 1) % polygon.length];
-      const da = (a[xAt] - x) * side;
-      const db = (b[xAt] - x) * side;
+      const da = (a[at] - x) * side;
+      const db = (b[at] - x) * side;
       return [...(da >= 0 ? [a] : []), ...(da * db < 0 ? [between(a, b, x)] : [])];
     });
   const out: number[] = [];
@@ -35,7 +35,7 @@ export function sliceAlongX(geometry: THREE.BufferGeometry, step: number): THREE
   };
   for (let i = 0; i < points.length; i += 3) {
     let rest = points.slice(i, i + 3);
-    const xs = rest.map((p) => p[xAt]);
+    const xs = rest.map((p) => p[at]);
     const last = Math.max(...xs) - 1e-6;
     for (let k = Math.floor((Math.min(...xs) + 1e-6) / step) + 1; k * step < last; k += 1) {
       add(half(rest, k * step, -1));

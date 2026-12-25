@@ -52,6 +52,7 @@ const { OBJECTS } = await vite.ssrLoadModule('/src/catalog/objects.ts');
 const models = await vite.ssrLoadModule('/src/catalog/models.ts');
 const { SEATS, onSeat } = await vite.ssrLoadModule('/src/fx/swingSeats.ts');
 const { SOFT, SOFT_EDGES } = await vite.ssrLoadModule('/src/robot/spawn.ts');
+const { LEAFY, isLeaf } = await vite.ssrLoadModule('/src/render/leaves.ts');
 const { GROUND_Y } = await vite.ssrLoadModule('/src/game/config.ts');
 const manager = new THREE.LoadingManager();
 manager.setURLModifier(() => 'data:image/png;base64,iVBORw0KGgo=');
@@ -74,13 +75,16 @@ async function load(spec) {
   return root;
 }
 
-function triangles(root, [sx, sy, sz]) {
+/** `leaves`: only those (true) or all but those (false) of a model whose hedges and bushes give way. */
+function triangles(root, [sx, sy, sz], leaves = null) {
   const out = [], v = new THREE.Vector3();
   root.traverse((mesh) => {
     if (!mesh.isMesh) return;
     const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
-    const n = index ? index.count : position.count;
+    const n = index ? index.count : position.count, uv = mesh.geometry.getAttribute('uv');
     for (let i = 0; i < n; i += 3) {
+      const first = index ? index.getX(i) : i;
+      if (leaves !== null && isLeaf(mesh.material.name, uv.getX(first), uv.getY(first)) !== leaves) continue;
       const t = [];
       for (let k = 0; k < 3; k += 1) {
         v.fromBufferAttribute(position, index ? index.getX(i + k) : i + k).applyMatrix4(mesh.matrixWorld);
@@ -201,9 +205,15 @@ function post(tris) {
 }
 
 for (const look of Object.values(LOOKS)) {
-  const table = {}, paved = {};
+  const table = {}, paved = {}, leafy = {};
   const add = async (key, spec, scale, floor, kind) => {
-    let tris = triangles(await load(spec), scale);
+    const root = await load(spec);
+    let tris = triangles(root, scale, LEAFY.has(key) ? false : null);
+    if (LEAFY.has(key)) {
+      // Only where they are matters: as if all were a metre high, they merge into few boxes.
+      const flat = triangles(root, scale, true).map((t) => t.map((v, k) => (k % 3 === 1 ? 1 : v)));
+      if (flat.length) leafy[key] = solids(flat, 0, 0.2).map((box) => box.slice(0, 4));
+    }
     // The seats give way.
     if (kind === 'swing') tris = tris.filter((t) => ![0, 3, 6].every((k) => onSeat(SEATS[look.id], t[k] / METRES, t[k + 1] / METRES + GROUND_Y)));
     const stairs = STAIRS[look.id]?.[key];
@@ -237,7 +247,7 @@ for (const look of Object.values(LOOKS)) {
   const cars = [];
   for (const url of look.cars.urls) cars.push(solids(triangles(await load({ url, scale: look.cars.scale, rotationOffset: 0, offset: [0, GROUND_Y, 0] }), [1, 1, 1]), 0, 0.3));
   const file = `public/assets/robot/solids-${look.id}.json`;
-  fs.writeFileSync(file, `${JSON.stringify({ road, models: table, paved, cars })}\n`);
+  fs.writeFileSync(file, `${JSON.stringify({ road, models: table, paved, leafy, cars })}\n`);
   const counts = Object.entries(table).map(([id, b]) => [id, b.length]).sort((a, b) => b[1] - a[1]);
   console.log(look.id, `road ${road.toFixed(3)} m`, counts.length, 'models', counts.reduce((n, [, c]) => n + c, 0), 'boxes', Object.values(paved).flat().length, 'paved,', (fs.statSync(file).size / 1024).toFixed(0), 'kB', counts.slice(0, 40).map((c) => c.join(':')).join(' '));
 }
