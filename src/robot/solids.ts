@@ -2,7 +2,7 @@
 import type { LookDef } from '../catalog/looks';
 import { EDGE_MODELS } from '../catalog/models';
 import { footprintOf, objectDef } from '../catalog/objects';
-import { CELL_SIZE, edgeToWorld, cellToWorld, footprintCentreWorld, GROUND_Y, plot, roadBlockCentreWorld, worldToCell } from '../game/config';
+import { CELL_SIZE, edgeToWorld, footprintCentreWorld, GROUND_Y, plot, roadBlockCentreWorld } from '../game/config';
 import { objectPose, type ObjectPose } from '../render/objectPose';
 import { ROAD_BLOCK } from '../town/grid';
 import { roadLook, underRoadFeature } from '../town/roadTiles';
@@ -28,9 +28,6 @@ const EDGE_THICK = 4;
 const DEEP = 0.7;
 /** Water this far over the plate's height counts as wading. */
 const WET = 0.15;
-/** A bush: how near the robot's middle brushes it, and how high its leaves reach. */
-const BUSH_NEAR = 2;
-const BUSH_TALL = 1.4;
 const TEXEL = (CELL_SIZE / SPLASH_TEXELS_PER_CELL) * METRES;
 
 export interface TownWorld {
@@ -39,8 +36,6 @@ export interface TownWorld {
   paved: Solid[];
   /** Whether the robot, its plate at height `y`, is in water there. */
   inWater(x: number, z: number, y: number): boolean;
-  /** Whether the robot, its plate at height `y`, is among the leaves of a bush. */
-  inBush(x: number, z: number, y: number): boolean;
 }
 
 export function townBoxes(town: TownStateReader, look: LookDef, table: SolidTable): { boxes: Box[]; paved: Box[] } {
@@ -142,25 +137,12 @@ export function createTownWorld(town: TownStateReader, look: LookDef, table: Sol
     return bare[Math.floor((z - z0) / (TEXEL * SPLASH_TEXELS_PER_CELL)) * width + cx];
   };
   const { boxes, paved } = townBoxes(town, look, table);
-  const around: Cell = { x: 0, z: 0 };
   return {
     world: new World(boxes, floor),
     paved: paved.map(solid),
     inWater(x, z, y) {
       const index = texel(x, z);
       return index >= 0 && water[index] === 1 && y < (surfaces[ids[index]].top - GROUND_Y) * METRES + WET;
-    },
-    inBush(x, z, y) {
-      if (y > BUSH_TALL) return false;
-      const middle = worldToCell(x / METRES, z / METRES);
-      for (around.z = middle.z - 1; around.z <= middle.z + 1; around.z += 1) {
-        for (around.x = middle.x - 1; around.x <= middle.x + 1; around.x += 1) {
-          if (!town.inBounds(around) || town.getObjectAt(around)?.kind !== 'bush') continue;
-          const at = cellToWorld(around);
-          if (Math.hypot(at.x * METRES - x, at.z * METRES - z) < BUSH_NEAR) return true;
-        }
-      }
-      return false;
     },
   };
 }

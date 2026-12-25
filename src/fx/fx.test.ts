@@ -6,7 +6,7 @@ import { createSeededRandom } from '../utils/random';
 import { buildingBurstRadius, classify, emitPlaced, emitRemoved, footprintPoofRadius, strokeCount, type FxPools } from './fxRecipes';
 import { Curve, FLOOR_Y, ParticlePool, type ParticleSpec } from './particlePool';
 import { PlacementFx } from './PlacementFx';
-import { WIND_SWAY_CACHE_KEY, applyWindSway, closeFoliage, partFoliage, patchShader, setWindStrength, updateWindSway, windStrength } from './windSway';
+import { WIND_SWAY_CACHE_KEY, applyWindSway, closeFoliage, knockTree, partFoliage, patchShader, setWindStrength, updateWindSway, windStrength } from './windSway';
 
 const baseSpec = (overrides: Partial<ParticleSpec> = {}): ParticleSpec => ({
   x: 0, y: 0.5, z: 0, vx: 0, vy: 0, vz: 0, life: 1, delay: 0, size: 0.1, gravity: 0, drag: 0,
@@ -279,20 +279,26 @@ describe('windSway', () => {
     expect(shader.vertexShader).toContain('swayWorld');
   });
 
-  it('makes way for the robot only in foliage that parts, with a program of its own', () => {
+  it('feels the robot only as its kind does, each with a program of its own', () => {
     const tree = fakeShader();
     const bush = fakeShader();
     patchShader(tree);
-    patchShader(bush, true);
+    patchShader(bush, 'parts');
     expect(tree.vertexShader).not.toContain('uPartAt');
     expect(bush.vertexShader).toContain('swayWorld');
     partFoliage(1, 2, 3, 0.5);
     expect(bush.uniforms.uPartAt.value).toMatchObject({ x: 1, y: 2, z: 3 });
     closeFoliage();
     expect(bush.uniforms.uPartAt.value).toMatchObject({ y: 1000 });
+    const oak = fakeShader();
+    patchShader(oak, 'shakes');
+    expect(oak.vertexShader).not.toContain('uPartAt');
+    knockTree(1, 4, 5, 0.2, 0.3, 0.6);
+    expect((oak.uniforms.uKnock.value as THREE.Vector4[])[1].toArray()).toEqual([4, 5, 0.2, 0.3]);
+    knockTree(1, 0, 0, 0, 0, 0);
     const [plain, parting] = [new THREE.MeshStandardMaterial(), new THREE.MeshStandardMaterial()];
     applyWindSway(plain);
-    applyWindSway(parting, true);
+    applyWindSway(parting, 'parts');
     expect(parting.customProgramCacheKey()).not.toBe(plain.customProgramCacheKey());
   });
 

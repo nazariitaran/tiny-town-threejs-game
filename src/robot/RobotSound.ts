@@ -81,9 +81,9 @@ export class RobotSound {
     this.before.heard = false;
   }
 
-  /** Through a bush; `loud`: 0 to 1. */
-  rustle(loud: number): void {
-    this.shoot('rustle', 0.95 + 0.15 * loud, loud);
+  /** Leaves brushed or shaken; `rate`: higher for a smaller plant; `loud`: 0 to 1. */
+  rustle(rate: number, loud: number): void {
+    this.shoot('rustle', rate, loud);
   }
 
   dispose(): void {

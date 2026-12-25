@@ -6,7 +6,8 @@
  * mapped back to object space with Mᵀ / s² (rotation × uniform scale). Shadows use three's depth
  * material and don't sway; the motion is a few cm, so the mismatch is invisible.
  *
- * Bushes also part: the robot presses down what stands over its tracks and pushes it aside.
+ * The robot's touch comes on top: bushes and flowers part, pressed down and pushed aside by its tracks, and a tree it
+ * runs into shakes.
  */
 import * as THREE from 'three';
 import { GROUND_Y } from '../game/config';
@@ -29,12 +30,24 @@ const PART_FAR = 0.3;
 const PART_ASIDE = 0.07;
 const PART_LEFT = 0.25;
 
+/** Trees that can shake at once. */
+export const KNOCKS = 3;
+/** World units a tree leans at one unit up, and how far its leaves shiver. */
+const KNOCK_LEAN = 0.075;
+const KNOCK_SHIVER = 0.016;
+
+/** What the robot's touch does to a plant. */
+export type Touch = 'parts' | 'shakes';
+
 /** Shared by every patched program: one write per frame animates all foliage. */
 const uniforms = {
   uWindTime: { value: 0 },
   uWindStrength: { value: 1 },
   uPartAt: { value: new THREE.Vector3(0, FAR_UP, 0) },
   uPartShake: { value: 0 },
+  /** The tree's x and z, then its lean. */
+  uKnock: { value: Array.from({ length: KNOCKS }, () => new THREE.Vector4()) },
+  uKnockShiver: { value: new Array<number>(KNOCKS).fill(0) },
 };
 
 const VERTEX_PARS = /* glsl */ `uniform float uWindTime;
@@ -88,37 +101,71 @@ const VERTEX_PART = /* glsl */ `#include <begin_vertex>
 }
 `;
 
+const SHAKE_PARS = /* glsl */ `uniform vec4 uKnock[${KNOCKS}];
+uniform float uKnockShiver[${KNOCKS}];
+`;
+
+const VERTEX_SHAKE = /* glsl */ `#include <begin_vertex>
+for (int i = 0; i < ${KNOCKS}; i++) {
+  if (uKnockShiver[i] <= 0.0) continue;
+  mat4 knockModel = modelMatrix;
+  #ifdef USE_INSTANCING
+    knockModel = modelMatrix * instanceMatrix;
+  #endif
+  if (distance(knockModel[3].xz, uKnock[i].xy) > 0.02) continue;
+  float knockH = max(position.y, 0.0) * length(knockModel[1].xyz);
+  knockH -= 0.5 * max(knockH - 1.0, 0.0);
+  vec3 knockMove = vec3(uKnock[i].z, 0.0, uKnock[i].w) * ${KNOCK_LEAN.toFixed(3)} * knockH * (0.5 + 0.5 * knockH);
+  // Leaves shiver, the trunk does not.
+  vec3 knockFlutter = vec3(sin(uWindTime * 43.0 + position.y * 31.0 + position.z * 17.0), sin(uWindTime * 37.0 + position.x * 29.0), cos(uWindTime * 39.0 + position.x * 23.0 + position.y * 19.0));
+  knockMove += knockFlutter * uKnockShiver[i] * ${KNOCK_SHIVER.toFixed(3)} * smoothstep(0.1, 0.4, knockH) * smoothstep(0.06, 0.2, length(position.xz) * length(knockModel[0].xyz));
+  mat3 knockTurn = mat3(knockModel);
+  transformed += (transpose(knockTurn) * knockMove) / vec3(dot(knockTurn[0], knockTurn[0]), dot(knockTurn[1], knockTurn[1]), dot(knockTurn[2], knockTurn[2]));
+}
+`;
+
 interface ShaderLike {
   uniforms: Record<string, { value: unknown }>;
   vertexShader: string;
 }
 
-/** Makes a private foliage material sway, and with `parts` make way for the robot. Idempotent. */
-export function applyWindSway(material: THREE.Material, parts = false): void {
+/** Makes a private foliage material sway, and feel the robot's touch. Idempotent. */
+export function applyWindSway(material: THREE.Material, touch?: Touch): void {
   if (material.userData.windSway) return;
   material.userData.windSway = true;
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
-    patchShader(shader, parts);
+    patchShader(shader, touch);
   };
   const previousKey = material.customProgramCacheKey;
-  material.customProgramCacheKey = () => `${previousKey.call(material)}|${WIND_SWAY_CACHE_KEY}${parts ? ':parts' : ''}`;
+  material.customProgramCacheKey = () => `${previousKey.call(material)}|${WIND_SWAY_CACHE_KEY}${touch ? `:${touch}` : ''}`;
   material.needsUpdate = true;
 }
 
-export function patchShader(shader: ShaderLike, parts = false): void {
+export function patchShader(shader: ShaderLike, touch?: Touch): void {
   if (!shader.vertexShader.includes('#include <begin_vertex>')) return;
   shader.uniforms.uWindTime = uniforms.uWindTime;
   shader.uniforms.uWindStrength = uniforms.uWindStrength;
   shader.vertexShader = VERTEX_PARS + shader.vertexShader.replace('#include <begin_vertex>', VERTEX_SWAY);
-  if (!parts) return;
-  shader.uniforms.uPartAt = uniforms.uPartAt;
-  shader.uniforms.uPartShake = uniforms.uPartShake;
-  shader.vertexShader = PART_PARS + shader.vertexShader.replace('#include <begin_vertex>', VERTEX_PART);
+  if (touch === 'parts') {
+    shader.uniforms.uPartAt = uniforms.uPartAt;
+    shader.uniforms.uPartShake = uniforms.uPartShake;
+    shader.vertexShader = PART_PARS + shader.vertexShader.replace('#include <begin_vertex>', VERTEX_PART);
+  } else if (touch === 'shakes') {
+    shader.uniforms.uKnock = uniforms.uKnock;
+    shader.uniforms.uKnockShiver = uniforms.uKnockShiver;
+    shader.vertexShader = SHAKE_PARS + shader.vertexShader.replace('#include <begin_vertex>', VERTEX_SHAKE);
+  }
 }
 
-/** The underside of what bushes make way for, in world units, and how hard it shakes them, 0 to 1. */
+/** Shakes the tree that stands at (x, z): its lean and how hard its leaves shiver, about 0 to 1; 0 is at rest. */
+export function knockTree(slot: number, x: number, z: number, leanX: number, leanZ: number, shiver: number): void {
+  uniforms.uKnock.value[slot].set(x, z, leanX, leanZ);
+  uniforms.uKnockShiver.value[slot] = shiver;
+}
+
+/** The underside of what bushes and flowers make way for, in world units, and how hard it shakes them, 0 to 1. */
 export function partFoliage(x: number, y: number, z: number, shake: number): void {
   uniforms.uPartAt.value.set(x, y, z);
   uniforms.uPartShake.value = shake;
