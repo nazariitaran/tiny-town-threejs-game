@@ -48,7 +48,7 @@ const FLOAT = 0.3;
 export const VECTOR = 0.2;
 const TAIL = 0.9;
 /** How much sharper it turns with the pods' help: enough to lift a track, and to go over if held. */
-const WHIP = 1.25;
+const WHIP = 1.23;
 /** What holds a turn steady: how hard it corrects, and its most in rad/s². */
 const STEADY = 12, STEADIER = 8;
 

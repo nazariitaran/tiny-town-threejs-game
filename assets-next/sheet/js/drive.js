@@ -9,7 +9,7 @@ const KEYS = { ArrowUp: 'ahead', ArrowDown: 'back', ArrowLeft: 'left', ArrowRigh
 /** Seconds to ease from the clip's pose into the live one. */
 const FADE = 0.2;
 const GRID = 0.125;
-const REACH = 2.5;
+const REACH = 4.5;
 /** Camera: seconds to close half the way to the model, seconds of travel it looks ahead, and the same for height. */
 const CATCH_UP = 0.1, AHEAD = 0.25, RISE = 0.3;
 

@@ -352,6 +352,8 @@ three.js, so a game can use it as it is. The robot's is in three files:
 The driver also says where its boosters' flames belong (`jets`) and, in `state()`, how hard they burn and how much fuel is
 left. What that looks like is the page's: `sheet/js/boosters.js` draws flames, glow, light and smoke.
 
+`sheet/js/chase-camera.js` follows it from behind, from `state()` alone.
+
 The sheet's Drive button plays it, with obstacles from `sheet/js/playground.js`, sliders over `TUNING` and the sounds in
 `out/audio/<id>/` (`sounds.json` lists the loops and the one-shots; `python3 assets-next/audio/build-robot.py` from the
 repo root makes the robot's, all synthesised). `kit/joints.js` holds the change of axes the driver shares with the packer.

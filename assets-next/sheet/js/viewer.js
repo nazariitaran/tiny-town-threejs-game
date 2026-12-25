@@ -1,6 +1,7 @@
 // The live viewer of one model: the real GLB with its own materials under the game's lighting (or the proposed
 // one), optionally beside the model it replaces.
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createChaseCamera } from './chase-camera.js';
 import { ROOT } from './data.js';
 import { h } from './dom.js';
 import { createMotion } from './motion.js';
@@ -9,6 +10,8 @@ import { getPref, setPref } from './prefs.js';
 import { THREE, GAME, PAGE_BG, MAX_POLAR, attachCanvas, createRig, fitDistance, getRenderer, groundUv, instantiate, loadCurrent, loadNew, loadRigged, orbitPosition, texturedGrass } from './stage.js';
 
 const VIEW = { yaw: 38, polar: 60, fov: 30 };
+/** The lens of the camera that chases a driven model. */
+const CHASE_FOV = 48;
 /** Behind the model's shoulder, to see where it is going. */
 const DRIVE_VIEW = { yaw: 202, polar: 62 };
 const INK = '#1c1c1f';
@@ -18,7 +21,7 @@ const DRIVE_ROOM = 1.5;
 /** Boosters widen the lens by so many degrees and shake the camera by so many game units. */
 const RUSH = 8, RATTLE = 0.001;
 /** Game units around a driven model that get shadows, and how far it goes before the sun follows. */
-const DRIVE_SHADOW = 1.6, DRIVE_STEP = 0.25;
+const DRIVE_SHADOW = 2.4, DRIVE_STEP = 0.25;
 
 /** The lot as an outline with its cells; without a lot, only the cells the model covers, faintly, for scale. */
 function footprintLines(cellsX, cellsZ, isLot) {
@@ -53,14 +56,15 @@ function disposeLines(group) {
 
 /**
  * Mounts the viewer in `host`. Options are switched with set(name, value):
- * clip (a clip's name, 'drive' or 'rest'), playing, speed, sound, obstacles (jointed models),
+ * clip (a clip's name, 'drive' or 'rest'), playing, speed, sound, obstacles, camera ('chase' | 'free', while driving),
  * compare, night, ground ('studio' | 'grass' | 'textured'), lighting ('game' | 'proposed'), wire, footprint, rotate.
  */
 export function createViewer(host, model, { onState, onTime } = {}) {
   const renderer = getRenderer();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.05, 2000);
-  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1, sound: true, obstacles: true };
+  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1, sound: true, obstacles: true, camera: 'chase' };
+  const chasing = () => state.clip === 'drive' && state.camera === 'chase';
   let motion = null;
   const rig = createRig(scene, { shadowSize: 2048, lighting: state.lighting });
   const planeY = model.ground ? GAME.groundY : -0.002;
@@ -111,6 +115,8 @@ export function createViewer(host, model, { onState, onTime } = {}) {
   controls.minPolarAngle = 0.02;
   controls.autoRotateSpeed = 1.4;
   controls.zoomSpeed = 0.8;
+
+  const chase = createChaseCamera(camera, renderer.domElement);
 
   const canvasLink = attachCanvas(host, {
     onResize: (w, hgt) => {
@@ -183,6 +189,8 @@ export function createViewer(host, model, { onState, onTime } = {}) {
 
   /** Keep the viewing angle, move to see everything; `home` returns to the sheet's hero angle. */
   function frame(centre, home) {
+    camera.fov = VIEW.fov;
+    rush = 0;
     const distance = fitDistance(camera, fitRadius, 0.98);
     followed.copy(motion ? motion.offset() : ORIGIN);
     centre = centre.clone().add(followed);
@@ -205,6 +213,15 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     scene.fog.near = distance * 2.2;
     scene.fog.far = distance * 9;
     controls.update();
+    controls.enabled = !chasing();
+    if (chasing()) chase.start(motion.driven()?.heading);
+    else chase.stop();
+    setLens();
+  }
+
+  function setLens() {
+    camera.fov = (chasing() ? CHASE_FOV : VIEW.fov) + RUSH * rush;
+    camera.updateProjectionMatrix();
   }
 
   function applyLook() {
@@ -286,12 +303,9 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     const before = rush;
     rush += (burn - rush) * (1 - Math.exp(-dt / (burn > rush ? 0.16 : 0.45)));
     if (rush < 1e-3) rush = 0;
-    if (rush !== before) {
-      camera.fov = VIEW.fov + RUSH * rush;
-      camera.updateProjectionMatrix();
-    }
+    if (rush !== before) setLens();
     const t = now / 1000;
-    rattle.set(Math.sin(t * 83), Math.sin(t * 71 + 1), Math.sin(t * 97 + 2)).multiplyScalar(RATTLE * burn * (state.playing ? 1 : 0));
+    rattle.set(Math.sin(t * 83), Math.sin(t * 71 + 1), Math.sin(t * 97 + 2)).multiplyScalar(RATTLE * (chasing() ? 0.5 : 1) * burn * (state.playing ? 1 : 0));
     if (!has) return;
     fuelBar.style.transform = `scaleX(${driven.fuel.toFixed(3)})`;
     fuel.dataset.state = driven.dry ? 'dry' : driven.burn > 0 ? 'burning' : 'ready';
@@ -310,7 +324,8 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       if (state.clip === 'drive') follow();
       onTime?.(motion.time(), motion.duration());
     }
-    controls.update();
+    if (chasing()) chase.update(motion.driven(), motion.offset().y, dt);
+    else controls.update();
     showBoost(dt, now);
     placeLabels();
     camera.position.add(rattle);
@@ -360,8 +375,10 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       if (name === 'footprint') arrange({ reframe: false });
       if (name === 'obstacles') {
         motion?.restart(value);
+        chase.setObstacles(value);
         viewer.reset();
       }
+      if (name === 'camera' && state.clip === 'drive') frame(middle, true);
       if (name === 'clip') {
         motion?.play(value);
         const turnsRound = driving !== (value === 'drive');
@@ -393,6 +410,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     heard: () => motion?.heard(),
     /** For checks: look from `yaw` / `polar` degrees at `zoom` times the usual size, `rise` above the usual target. */
     look(yaw, polar, zoom = 1, rise = 0) {
+      viewer.set('camera', 'free');
       viewer.reset();
       controls.minDistance = 0;
       controls.target.y += rise;
@@ -417,6 +435,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       destroyed = true;
       cancelAnimationFrame(raf);
       controls.dispose();
+      chase.dispose();
       motion?.dispose();
       canvasLink.release();
       for (const item of items) {

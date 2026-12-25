@@ -44,6 +44,8 @@ const SMOKE = {
       s = shade;
       vec4 seen = modelViewMatrix * vec4(position, 1.0);
       gl_Position = projectionMatrix * seen;
+      // Seen from behind, the trail would fill the picture.
+      a *= smoothstep(0.15, 0.7, gl_Position.w);
       gl_PointSize = size * scale * projectionMatrix[1][1] / gl_Position.w;
     }`,
   fragmentShader: `

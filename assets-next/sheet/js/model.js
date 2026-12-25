@@ -267,6 +267,7 @@ export function mountModel(root, ctx, id) {
   const clock = h('span.scrub-time', { 'aria-hidden': 'true' });
   const soundButton = model.drive ? toggle('sound', 'Sound', { title: 'Motor, tracks and jump, while driving' }) : null;
   const obstacleButton = model.drive ? toggle('obstacles', 'Obstacles', { title: 'Blocks, cars and a bus shelter to climb; the robot goes back to the start' }) : null;
+  const cameraPick = model.drive ? segment('camera', [['chase', 'Follow'], ['free', 'Free camera']], 'Camera') : null;
   const tuning = h('div', { hidden: true });
   if (model.drive) {
     import(`${ROOT}${model.drive}`).then(({ TUNING }) => tuning.append(tuningPanel(TUNING, (changes) => viewer?.tune(changes))));
@@ -280,6 +281,7 @@ export function mountModel(root, ctx, id) {
         segment('speed', [[0.25, '¼ speed'], [0.5, '½ speed'], [1, 'Full speed']], 'Speed'),
         soundButton,
         obstacleButton,
+        cameraPick,
         scrub,
         clock,
       )
@@ -287,7 +289,7 @@ export function mountModel(root, ctx, id) {
   const driveHint = h(
     'p.drive-hint',
     { hidden: true },
-    h('kbd', '↑'), h('kbd', '↓'), ' drive and reverse, ', h('kbd', '←'), h('kbd', '→'), ' turn (on the spot when standing), ', h('kbd', 'Space'), ' jump: a tap is a hop, holding it leaps higher, ', h('kbd', 'Shift'), ' hold to fire the boosters, in the air too. Hold a turn for too long at full boost and it falls over; it gets up by itself. Reset view puts the robot back at the start.',
+    h('kbd', '↑'), h('kbd', '↓'), ' drive and reverse, ', h('kbd', '←'), h('kbd', '→'), ' turn (on the spot when standing), ', h('kbd', 'Space'), ' jump: a tap is a hop, holding it leaps higher, ', h('kbd', 'Shift'), ' hold to fire the boosters, in the air too. Hold a turn for too long at full boost and it falls over; it gets up by itself. Drag to look around, scroll to move the camera closer or away. Reset view puts the robot back at the start.',
   );
   const syncTime = (time, duration) => {
     scrub.disabled = !duration;
@@ -297,7 +299,7 @@ export function mountModel(root, ctx, id) {
   };
   const syncTools = (state) => {
     driveHint.hidden = state.clip !== 'drive';
-    for (const el of [soundButton, obstacleButton, tuning]) if (el) el.hidden = state.clip !== 'drive';
+    for (const el of [soundButton, obstacleButton, cameraPick, tuning]) if (el) el.hidden = state.clip !== 'drive';
     for (const [name, entry] of Object.entries(toggles)) {
       if (entry.button) entry.button.setAttribute('aria-pressed', String(state[name] === entry.on));
       else for (const button of entry.buttons) button.setAttribute('aria-pressed', String(String(state[name]) === button.dataset.value));
