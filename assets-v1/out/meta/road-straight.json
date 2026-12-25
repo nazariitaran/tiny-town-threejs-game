@@ -1,0 +1,38 @@
+{
+ "id": "road-straight",
+ "title": "Road: straight",
+ "category": "roads",
+ "replaces": [
+  "road-straight"
+ ],
+ "footprint": null,
+ "order": 10,
+ "notes": "North-south road: kerbstones in two tones, dark gutters, a dashed centre line (two dashes a tile, half a gap at each edge) and a drain grate in the east gutter.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 100,
+  "culled": 0,
+  "source": 100
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-straight/hero.png",
+  "front": "renders/road-straight/front.png",
+  "right": "renders/road-straight/right.png",
+  "back": "renders/road-straight/back.png",
+  "left": "renders/road-straight/left.png",
+  "top": "renders/road-straight/top.png",
+  "low": "renders/road-straight/low.png",
+  "wire": "renders/road-straight/wire.png"
+ },
+ "exported": {
+  "triangles": 100,
+  "degenerate": 0
+ }
+}

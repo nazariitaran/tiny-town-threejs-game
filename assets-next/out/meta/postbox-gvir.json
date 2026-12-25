@@ -1,0 +1,45 @@
+{
+ "id": "postbox-gvir",
+ "title": "Postbox (George VI)",
+ "category": "street",
+ "replaces": [
+  "postbox-gvir"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40.5,
+ "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of George VI in raised iron, folded round the pillar.",
+ "source": "models/street/postbox.js",
+ "stats": {
+  "tris": 909,
+  "culled": 24,
+  "source": 933,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.066,
+  0.2,
+  0.08
+ ],
+ "renders": {
+  "hero": "renders/postbox-gvir/hero.png",
+  "front": "renders/postbox-gvir/front.png",
+  "right": "renders/postbox-gvir/right.png",
+  "back": "renders/postbox-gvir/back.png",
+  "left": "renders/postbox-gvir/left.png",
+  "top": "renders/postbox-gvir/top.png",
+  "low": "renders/postbox-gvir/low.png",
+  "wire": "renders/postbox-gvir/wire.png"
+ },
+ "exported": {
+  "triangles": 909,
+  "degenerate": 0
+ }
+}

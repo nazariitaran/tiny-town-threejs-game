@@ -1,0 +1,58 @@
+{
+ "id": "garage-house-s",
+ "title": "Suburban C",
+ "category": "homes",
+ "replaces": [
+  "garage-house-s"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 52,
+ "notes": "A buff-brick house under a green-grey slate roof: a gabled bay carries a bedroom whose French door opens onto a railed balcony over the garage, with green boarded garage doors below and planted boxes on the rail; a red front door under a gabled hood, soldier-course lintels. A white picket fence in front; a swing, a sandpit and a kennel behind.",
+ "source": "models/homes/garage-house-s.js",
+ "stats": {
+  "tris": 2356,
+  "culled": 517,
+  "source": 2482,
+  "overlaps": 32,
+  "materials": [
+   "bark",
+   "brickBuff",
+   "brickDark",
+   "concrete",
+   "leafcard",
+   "leaves",
+   "paving",
+   "planks",
+   "sand",
+   "shingle",
+   "slate",
+   "soil",
+   "tt-palette",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.916,
+  1.195,
+  1.867
+ ],
+ "renders": {
+  "hero": "renders/garage-house-s/hero.png",
+  "front": "renders/garage-house-s/front.png",
+  "right": "renders/garage-house-s/right.png",
+  "back": "renders/garage-house-s/back.png",
+  "left": "renders/garage-house-s/left.png",
+  "top": "renders/garage-house-s/top.png",
+  "low": "renders/garage-house-s/low.png",
+  "wire": "renders/garage-house-s/wire.png"
+ },
+ "exported": {
+  "triangles": 2356,
+  "degenerate": 0
+ }
+}

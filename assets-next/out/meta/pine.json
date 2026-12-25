@@ -1,0 +1,48 @@
+{
+ "id": "pine",
+ "title": "Pine",
+ "category": "trees",
+ "replaces": [
+  "pine"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 20,
+ "notes": "A tall spruce: a straight bark trunk, ten whorls of downswept boughs carrying needle sprays, narrowing to a leader, over a mat of fallen needles. Authored at its full 1.8 height, so it needs no vertical stretch in the game.",
+ "source": "models/trees/pine.js",
+ "stats": {
+  "tris": 900,
+  "culled": 31,
+  "source": 795,
+  "overlaps": 0,
+  "materials": [
+   "bark",
+   "leafcard",
+   "leaves",
+   "soil"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.488,
+  1.8,
+  0.486
+ ],
+ "renders": {
+  "hero": "renders/pine/hero.png",
+  "front": "renders/pine/front.png",
+  "right": "renders/pine/right.png",
+  "back": "renders/pine/back.png",
+  "left": "renders/pine/left.png",
+  "top": "renders/pine/top.png",
+  "low": "renders/pine/low.png",
+  "wire": "renders/pine/wire.png"
+ },
+ "exported": {
+  "triangles": 900,
+  "degenerate": 0
+ }
+}

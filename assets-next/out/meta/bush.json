@@ -1,0 +1,47 @@
+{
+ "id": "bush",
+ "title": "Bush",
+ "category": "plants",
+ "replaces": [
+  "bush"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 10,
+ "notes": "A garden shrub about 1.8 m tall, in flower: a dome and two lower shoulders of pink-flowered sprays over dark inner masses, on woody stems.",
+ "source": "models/plants/bush.js",
+ "stats": {
+  "tris": 201,
+  "culled": 7,
+  "source": 208,
+  "overlaps": 0,
+  "materials": [
+   "bark",
+   "leafcard",
+   "leaves"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.366,
+  0.244,
+  0.315
+ ],
+ "renders": {
+  "hero": "renders/bush/hero.png",
+  "front": "renders/bush/front.png",
+  "right": "renders/bush/right.png",
+  "back": "renders/bush/back.png",
+  "left": "renders/bush/left.png",
+  "top": "renders/bush/top.png",
+  "low": "renders/bush/low.png",
+  "wire": "renders/bush/wire.png"
+ },
+ "exported": {
+  "triangles": 201,
+  "degenerate": 0
+ }
+}

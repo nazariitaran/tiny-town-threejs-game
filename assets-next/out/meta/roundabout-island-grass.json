@@ -1,0 +1,46 @@
+{
+ "id": "roundabout-island-grass",
+ "title": "Roundabout: island planting",
+ "category": "roads",
+ "replaces": [
+  "roundabout-island-grass"
+ ],
+ "footprint": null,
+ "order": 41,
+ "notes": "The disc that fills the island: grass at ground level, a round bed of soil with a small flowering tree and a ring of low shrubs.",
+ "source": "models/roads/roundabout.js",
+ "stats": {
+  "tris": 414,
+  "culled": 6,
+  "source": 420,
+  "overlaps": 0,
+  "materials": [
+   "bark",
+   "leafcard",
+   "leaves",
+   "soil",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.498,
+  0.414,
+  0.498
+ ],
+ "renders": {
+  "hero": "renders/roundabout-island-grass/hero.png",
+  "front": "renders/roundabout-island-grass/front.png",
+  "right": "renders/roundabout-island-grass/right.png",
+  "back": "renders/roundabout-island-grass/back.png",
+  "left": "renders/roundabout-island-grass/left.png",
+  "top": "renders/roundabout-island-grass/top.png",
+  "low": "renders/roundabout-island-grass/low.png",
+  "wire": "renders/roundabout-island-grass/wire.png"
+ },
+ "exported": {
+  "triangles": 414,
+  "degenerate": 0
+ }
+}

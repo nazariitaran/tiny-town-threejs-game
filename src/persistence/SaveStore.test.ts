@@ -6,6 +6,7 @@ import { serializeTown } from '../town/serialize';
 import { TownEditor } from '../town/TownEditor';
 import { TownState } from '../town/TownState';
 import { createSeededRandom } from '../utils/random';
+import { DEFAULT_LOOK } from '../catalog/looks';
 import { AUTOSAVE_DEBOUNCE_MS, DEFAULT_SETTINGS, SaveStore, type StorageLike, type TimerApi } from './SaveStore';
 
 class MemoryStorage implements StorageLike {
@@ -125,7 +126,7 @@ describe('SaveStore basic API', () => {
     storage.data.set(SAVE_STORAGE_KEY, JSON.stringify({ ...v5, version: 4 }));
     const { store, editor } = setup(storage);
     const save = store.read()!;
-    expect([save.version, save.size, save.width, save.depth]).toEqual([5, 'small', PLOT_WIDTH, PLOT_DEPTH]);
+    expect([save.version, save.size, save.width, save.depth]).toEqual([6, 'small', PLOT_WIDTH, PLOT_DEPTH]);
     expect(save).toEqual(serializeTown(source.editor.state));
     editor.load(save);
     expect(editor.state.stats()).toEqual(source.editor.state.stats());
@@ -352,16 +353,16 @@ describe('SaveStore autosave', () => {
 describe('SaveStore settings', () => {
   it('defaults when nothing is stored', () => {
     const { store } = setup();
-    expect(store.getSettings()).toEqual({ muted: false, volume: 0.8, grid: true, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
+    expect(store.getSettings()).toEqual({ muted: false, volume: 0.8, grid: true, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
   });
 
   it('setSettings merges, clamps volume and persists under SETTINGS_STORAGE_KEY', () => {
     const { store, storage } = setup();
-    expect(store.setSettings({ muted: true })).toEqual({ muted: true, volume: 0.8, grid: true, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
-    expect(store.setSettings({ volume: 7 })).toEqual({ muted: true, volume: 1, grid: true, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
-    expect(store.setSettings({ volume: -2, grid: false })).toEqual({ muted: true, volume: 0, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
+    expect(store.setSettings({ muted: true })).toEqual({ muted: true, volume: 0.8, grid: true, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
+    expect(store.setSettings({ volume: 7 })).toEqual({ muted: true, volume: 1, grid: true, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
+    expect(store.setSettings({ volume: -2, grid: false })).toEqual({ muted: true, volume: 0, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
     expect(JSON.parse((storage as MemoryStorage).data.get(SETTINGS_STORAGE_KEY)!)).toEqual({ muted: true, volume: 0, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
-    expect(store.getSettings()).toEqual({ muted: true, volume: 0, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
+    expect(store.getSettings()).toEqual({ muted: true, volume: 0, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
   });
 
   it('round-trips timeMode and falls back to auto for bad values', () => {
@@ -371,7 +372,7 @@ describe('SaveStore settings', () => {
     expect(store.getSettings().timeMode).toBe('night');
     expect(store.setSettings({ timeMode: 'dusk' as unknown as 'day' }).timeMode).toBe('night');
     storage.data.set(SETTINGS_STORAGE_KEY, JSON.stringify({ timeMode: 'noon', grid: false }));
-    expect(store.getSettings()).toEqual({ ...DEFAULT_SETTINGS, grid: false, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
+    expect(store.getSettings()).toEqual({ ...DEFAULT_SETTINGS, grid: false, timeMode: 'auto', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
   });
 
   it('round-trips the graphics preset and falls back to medium for bad values', () => {
@@ -389,7 +390,36 @@ describe('SaveStore settings', () => {
     }
     // Settings without a graphics field load as Medium and keep their other fields.
     storage.data.set(SETTINGS_STORAGE_KEY, JSON.stringify({ muted: true, volume: 0.3, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'night' }));
-    expect(store.getSettings()).toEqual({ muted: true, volume: 0.3, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'night', rainMode: 'auto', graphics: 'medium' });
+    expect(store.getSettings()).toEqual({ muted: true, volume: 0.3, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'night', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
+  });
+
+  it('stores the look only once one is set, whatever else changes', () => {
+    const storage = new MemoryStorage();
+    const { store } = setup(storage);
+    const stored = () => JSON.parse(storage.data.get(SETTINGS_STORAGE_KEY)!) as Record<string, unknown>;
+    expect(store.hasLook).toBe(false);
+    store.setSettings({ muted: true });
+    expect(store.hasLook).toBe(false);
+    expect(stored()).not.toHaveProperty('look');
+    store.setSettings({ look: 'classic' });
+    store.setSettings({ grid: false });
+    expect(store.hasLook).toBe(true);
+    expect(stored()).toMatchObject({ look: 'classic', muted: true, grid: false });
+    storage.data.set(SETTINGS_STORAGE_KEY, '{broken');
+    expect(store.hasLook).toBe(false);
+  });
+
+  it('round-trips the look and falls back to the default for bad values', () => {
+    const storage = new MemoryStorage();
+    const { store } = setup(storage);
+    expect(store.getSettings().look).toBe(DEFAULT_LOOK);
+    expect(store.setSettings({ look: 'classic' }).look).toBe('classic');
+    expect(setup(storage).store.getSettings().look).toBe('classic');
+    expect(store.setSettings({ look: 'toy' as unknown as 'town' }).look).toBe('classic');
+    for (const bad of ['toy', 'Town', '', 1, null, {}]) {
+      storage.data.set(SETTINGS_STORAGE_KEY, JSON.stringify({ look: bad, grid: false }));
+      expect(store.getSettings(), JSON.stringify(bad)).toEqual({ ...DEFAULT_SETTINGS, grid: false });
+    }
   });
 
   it('ignores invalid patch fields', () => {
@@ -412,7 +442,7 @@ describe('SaveStore settings', () => {
     const storage = new MemoryStorage();
     const { store } = setup(storage);
     storage.data.set(SETTINGS_STORAGE_KEY, JSON.stringify({ muted: true, volume: 0.3, grid: false }));
-    expect(store.getSettings()).toEqual({ muted: true, volume: 0.3, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium' });
+    expect(store.getSettings()).toEqual({ muted: true, volume: 0.3, grid: false, fps: false, music: true, musicVolume: 0.5, timeMode: 'auto', rainMode: 'auto', graphics: 'medium', look: DEFAULT_LOOK });
     expect(store.setSettings({ music: false, musicVolume: 3 })).toMatchObject({ music: false, musicVolume: 1, volume: 0.3 });
     expect(store.setSettings({ musicVolume: 0.25, music: 'no' as unknown as boolean })).toMatchObject({ music: false, musicVolume: 0.25 });
     storage.data.set(SETTINGS_STORAGE_KEY, JSON.stringify({ music: 1, musicVolume: 'x' }));

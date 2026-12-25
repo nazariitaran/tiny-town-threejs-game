@@ -1,0 +1,55 @@
+{
+ "id": "big-house-d",
+ "title": "Big house",
+ "category": "homes",
+ "replaces": [
+  "big-house-d"
+ ],
+ "footprint": [
+  5,
+  4
+ ],
+ "order": 60,
+ "notes": "The grandest home in town: a wide symmetrical two-storey villa in white render on a stone base, under a hipped clay-tile roof with two rendered stacks. A four-column portico with a pediment and an oculus shelters a navy double-height entrance with an iron balcony; tall navy-shuttered windows. Lamp piers, clipped hedges, standard roses and potted cones in the forecourt; a paved terrace with a parasol and a climbing rose behind.",
+ "source": "models/homes/big-house-d.js",
+ "stats": {
+  "tris": 2949,
+  "culled": 624,
+  "source": 2894,
+  "overlaps": 20,
+  "materials": [
+   "bark",
+   "concrete",
+   "fabric",
+   "leafcard",
+   "leaves",
+   "paving",
+   "plaster",
+   "rooftile",
+   "soil",
+   "tt-palette",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  2.369,
+  1.275,
+  1.94
+ ],
+ "renders": {
+  "hero": "renders/big-house-d/hero.png",
+  "front": "renders/big-house-d/front.png",
+  "right": "renders/big-house-d/right.png",
+  "back": "renders/big-house-d/back.png",
+  "left": "renders/big-house-d/left.png",
+  "top": "renders/big-house-d/top.png",
+  "low": "renders/big-house-d/low.png",
+  "wire": "renders/big-house-d/wire.png"
+ },
+ "exported": {
+  "triangles": 2949,
+  "degenerate": 0
+ }
+}

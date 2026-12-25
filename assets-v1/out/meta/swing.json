@@ -1,0 +1,41 @@
+{
+ "id": "swing",
+ "title": "Swing set",
+ "category": "garden",
+ "replaces": [
+  "swing"
+ ],
+ "footprint": [
+  2,
+  1
+ ],
+ "order": 50,
+ "notes": "A blue A-frame swing set along x with yellow gusset plates: a red and a yellow seat on chains (the red one caught mid-swing), worn bark patches under them and a green ball left by a leg.",
+ "source": "models/garden/play.js",
+ "stats": {
+  "tris": 370,
+  "culled": 42,
+  "source": 314
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.926,
+  0.466,
+  0.424
+ ],
+ "renders": {
+  "hero": "renders/swing/hero.png",
+  "front": "renders/swing/front.png",
+  "right": "renders/swing/right.png",
+  "back": "renders/swing/back.png",
+  "left": "renders/swing/left.png",
+  "top": "renders/swing/top.png",
+  "low": "renders/swing/low.png",
+  "wire": "renders/swing/wire.png"
+ },
+ "exported": {
+  "triangles": 370,
+  "degenerate": 0
+ }
+}

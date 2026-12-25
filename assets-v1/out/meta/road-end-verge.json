@@ -1,0 +1,38 @@
+{
+ "id": "road-end-verge",
+ "title": "Road: dead-end verge",
+ "category": "roads",
+ "replaces": [
+  "road-end-verge"
+ ],
+ "footprint": null,
+ "order": 15,
+ "notes": "The grass that fills the two corners the round end leaves open: one flat top at ground level, no walls.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 10,
+  "culled": 0,
+  "source": 10
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0,
+  0.5
+ ],
+ "renders": {
+  "hero": "renders/road-end-verge/hero.png",
+  "front": "renders/road-end-verge/front.png",
+  "right": "renders/road-end-verge/right.png",
+  "back": "renders/road-end-verge/back.png",
+  "left": "renders/road-end-verge/left.png",
+  "top": "renders/road-end-verge/top.png",
+  "low": "renders/road-end-verge/low.png",
+  "wire": "renders/road-end-verge/wire.png"
+ },
+ "exported": {
+  "triangles": 10,
+  "degenerate": 0
+ }
+}

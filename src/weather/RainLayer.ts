@@ -27,7 +27,7 @@ import {
   type RainCuts,
   type RainOctave,
 } from './rainField';
-import { rasterSplashSurface, SPLASH_GROUND, SPLASH_SURFACE_STRIDE, SPLASH_SURFACES, SPLASH_TEXELS_PER_CELL } from './splashSurface';
+import { CLASSIC_SPLASH, rasterSplashSurface, SPLASH_GROUND, SPLASH_SURFACE_STRIDE, SPLASH_TEXELS_PER_CELL, type SplashTable } from './splashSurface';
 
 export interface RainDiagnostics {
   /** Drops drawn (both octaves, by their cuts). */
@@ -87,21 +87,24 @@ export class RainLayer {
     uSplashFar: { value: new THREE.Vector2(1, 2) },
     uSplashOpacity: { value: 0 },
     /** Height the splashes fade by distance at. */
-    uGround: { value: SPLASH_SURFACES[SPLASH_GROUND].y },
+    uGround: { value: 0 },
     uSurfaceMap: { value: null as THREE.DataTexture | null },
     /** Texels per world unit, then the world origin in texels. */
     uSurfaceMapping: { value: new THREE.Vector3() },
     /** The live plot in texels. */
     uSurfacePlot: { value: new THREE.Vector2() },
     /** Per surface id: ring height, ring size, water (1) or not (0), opacity gain. */
-    uSurface: { value: SPLASH_SURFACES.map((s) => new THREE.Vector4(s.y, s.size, s.water ? 1 : 0, s.strength)) },
+    uSurface: { value: [] as THREE.Vector4[] },
   };
 
   constructor(
     scene: THREE.Scene,
     seed: () => number,
     private readonly town: TownStateReader,
+    private readonly splash: SplashTable = CLASSIC_SPLASH,
   ) {
+    this.uniforms.uGround.value = splash.surfaces[SPLASH_GROUND].y;
+    this.uniforms.uSurface.value = splash.surfaces.map((s) => new THREE.Vector4(s.y, s.size, s.water ? 1 : 0, s.strength));
     this.group.name = 'weather:rain';
     this.streaks = new THREE.Mesh(
       seededQuads(2 * this.tuning.maxStreaks, seed, false),
@@ -235,7 +238,7 @@ export class RainLayer {
       this.surfaceTexture = texture;
       this.uniforms.uSurfaceMap.value = texture;
     }
-    this.surfaceWaterTexels = rasterSplashSurface(this.town, this.surfaceData, SPLASH_SURFACE_STRIDE);
+    this.surfaceWaterTexels = rasterSplashSurface(this.town, this.surfaceData, SPLASH_SURFACE_STRIDE, this.splash);
     this.surfaceTexture.needsUpdate = true;
     this.surfaceVersion += 1;
     this.surfaceDirty = false;
@@ -375,7 +378,7 @@ uniform float uGround;
 uniform sampler2D uSurfaceMap;
 uniform vec3 uSurfaceMapping;
 uniform vec2 uSurfacePlot;
-uniform vec4 uSurface[${SPLASH_SURFACES.length}];
+uniform vec4 uSurface[${CLASSIC_SPLASH.surfaces.length}];
 attribute vec4 aSeed;
 varying vec2 vUv;
 varying float vLife;

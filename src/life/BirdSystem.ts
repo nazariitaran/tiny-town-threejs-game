@@ -1,6 +1,7 @@
 /**
- * Flocks that now and then fly over the town: one InstancedMesh of a procedural 18-triangle bird with a
- * per-instance colour (the species) and `aFlap` (inner, outer wing angle) written every frame. The vertex
+ * Flocks that now and then fly over the town: InstancedMeshes with `aFlap` (inner, outer wing angle) written
+ * every frame. A look has either a detailed bird for each species (birdGeometry.ts), drawn only while one is
+ * in the air, or one procedural 18-triangle bird with a per-instance colour (the species). The vertex
  * shader folds the wings; the shadow depth material has the same patch, so the shadow flaps too.
  */
 import * as THREE from 'three';
@@ -8,12 +9,17 @@ import type { DebugTools } from '../debug/DebugTools';
 import { createLitMaterial, type LitMaterial, type MaterialMode } from '../render/materials';
 import type { DayPhase } from '../world/dayCycle';
 import type { TownStateReader } from '../town/types';
+import { createDetailedBird, HINGE_Y, INNER_HINGE, OUTER_HINGE } from './birdGeometry';
 import { BIRD_SPECIES, FlockSim, MAX_BIRDS, SPECIES, type BirdSpecies } from './FlockSim';
 
-/** Where the wings fold (base-bird units, |x|): the shoulder and the wrist. */
-const INNER_HINGE = 0.028;
-const OUTER_HINGE = 0.1;
-const BIRD_CACHE_KEY = 'tiny-town:bird-flap:v1';
+const BIRD_CACHE_KEY = 'tiny-town:bird-flap:v2';
+
+/** The birds drawn by one mesh. */
+interface Batch {
+  mesh: THREE.InstancedMesh;
+  flap: THREE.InstancedBufferAttribute;
+  count: number;
+}
 
 export interface BirdDiagnostics {
   /** Spontaneous flocks on. */
@@ -34,11 +40,11 @@ export interface BirdDiagnostics {
 
 export class BirdSystem {
   readonly sim: FlockSim;
-  readonly mesh: THREE.InstancedMesh;
-  private readonly geometry: THREE.BufferGeometry;
+  private readonly batches: readonly Batch[];
+  /** The batch that draws each species. */
+  private readonly batchOf: Readonly<Record<BirdSpecies, Batch>>;
   private readonly material: LitMaterial;
   private readonly depthMaterial: THREE.MeshDepthMaterial;
-  private readonly flap: THREE.InstancedBufferAttribute;
   private colourVersion = -1;
   /** lil-gui `Birds` folder. */
   private readonly tuning = { visible: true, scale: 1 };
@@ -55,17 +61,14 @@ export class BirdSystem {
     seed: number,
     debug?: DebugTools,
     materialMode: MaterialMode = 'standard',
+    private readonly detailed = false,
   ) {
     this.sim = new FlockSim(seed, () => town.stats().trees);
-    this.geometry = createBirdGeometry();
-    this.flap = new THREE.InstancedBufferAttribute(new Float32Array(MAX_BIRDS * 2), 2);
-    this.flap.setUsage(THREE.DynamicDrawUsage);
-    this.geometry.setAttribute('aFlap', this.flap);
     this.material = createLitMaterial(
       {
         name: 'life:birds',
         vertexColors: true,
-        flatShading: true,
+        flatShading: !detailed,
         roughness: 0.9,
         metalness: 0,
         side: THREE.DoubleSide,
@@ -75,19 +78,16 @@ export class BirdSystem {
     applyWingFlap(this.material);
     this.depthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
     applyWingFlap(this.depthMaterial);
-    const mesh = new THREE.InstancedMesh(this.geometry, this.material, MAX_BIRDS);
-    mesh.name = 'life:birds';
-    mesh.customDepthMaterial = this.depthMaterial;
-    mesh.castShadow = true;
-    mesh.receiveShadow = false;
-    mesh.frustumCulled = false; // birds spread over the whole sky; ≤ 16 instances
-    mesh.count = 0;
-    mesh.visible = false;
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    // Up front, so the program is built once with instance colours (setColorAt would add it lazily).
-    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_BIRDS * 3).fill(1), 3);
-    this.mesh = mesh;
-    scene.add(mesh);
+    if (detailed) {
+      const own = Object.fromEntries(BIRD_SPECIES.map((species) => [species, this.createBatch(createDetailedBird(species))])) as Record<BirdSpecies, Batch>;
+      this.batchOf = own;
+      this.batches = Object.values(own);
+    } else {
+      const all = this.createBatch(createBirdGeometry());
+      this.batchOf = { pigeon: all, starling: all, goose: all, gull: all };
+      this.batches = [all];
+    }
+    for (const { mesh } of this.batches) scene.add(mesh);
 
     const folder = debug?.folder('Birds');
     if (folder) {
@@ -140,12 +140,12 @@ export class BirdSystem {
   }
 
   get castsShadows(): boolean {
-    return this.mesh.visible && this.mesh.castShadow && this.mesh.count > 0;
+    return this.batches.some(({ mesh }) => mesh.visible && mesh.castShadow);
   }
 
   getDiagnostics(): BirdDiagnostics {
     const stats = this.sim.stats;
-    const drawn = this.mesh.visible ? 1 : 0;
+    const drawn = this.batches.filter(({ mesh }) => mesh.visible);
     return {
       auto: stats.auto,
       flocks: stats.flocks,
@@ -153,44 +153,66 @@ export class BirdSystem {
       spawned: stats.spawned,
       nextFlockIn: Math.round(stats.nextFlockIn * 100) / 100,
       species: this.sim.flocks.map((flock) => flock.species),
-      drawCalls: drawn,
-      shadowDrawCalls: drawn && this.mesh.castShadow ? 1 : 0,
+      drawCalls: drawn.length,
+      shadowDrawCalls: drawn.filter(({ mesh }) => mesh.castShadow).length,
       positions: this.sim.birds.map((b) => ({ x: round3(b.x), y: round3(b.y), z: round3(b.z) })),
     };
   }
 
   dispose(): void {
-    this.mesh.removeFromParent();
-    this.mesh.dispose();
-    this.geometry.dispose();
+    for (const { mesh } of this.batches) {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      mesh.dispose();
+    }
     this.material.dispose();
     this.depthMaterial.dispose();
+  }
+
+  private createBatch(geometry: THREE.BufferGeometry): Batch {
+    const flap = new THREE.InstancedBufferAttribute(new Float32Array(MAX_BIRDS * 2), 2);
+    flap.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('aFlap', flap);
+    const mesh = new THREE.InstancedMesh(geometry, this.material, MAX_BIRDS);
+    mesh.name = 'life:birds';
+    mesh.customDepthMaterial = this.depthMaterial;
+    mesh.castShadow = true;
+    mesh.receiveShadow = false;
+    mesh.frustumCulled = false; // birds spread over the whole sky; ≤ 16 instances
+    mesh.count = 0;
+    mesh.visible = false;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // Up front, so the program is built once with instance colours (setColorAt would add it lazily).
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_BIRDS * 3).fill(1), 3);
+    return { mesh, flap, count: 0 };
   }
 
   /** Colours are rewritten only when the set of birds changed. */
   private sync(): void {
     const birds = this.sim.birds;
-    const mesh = this.mesh;
-    const recolour = this.colourVersion !== this.sim.version;
+    const recolour = !this.detailed && this.colourVersion !== this.sim.version;
     this.colourVersion = this.sim.version;
-    const flap = this.flap.array as Float32Array;
+    for (const batch of this.batches) batch.count = 0;
     for (let i = 0; i < birds.length; i += 1) {
       const bird = birds[i];
+      const batch = this.batchOf[bird.species];
+      const slot = batch.count;
+      batch.count += 1;
       this.position.set(bird.x, bird.y, bird.z);
       this.euler.set(0, bird.yaw, bird.bank);
       this.quaternion.setFromEuler(this.euler);
       this.scale.setScalar(Math.max(bird.scale * this.tuning.scale, 0.0001));
       this.matrix.compose(this.position, this.quaternion, this.scale);
-      mesh.setMatrixAt(i, this.matrix);
-      flap[i * 2] = bird.wingInner;
-      flap[i * 2 + 1] = bird.wingOuter;
-      if (recolour) mesh.setColorAt(i, this.colour.setHex(SPECIES[bird.species].color));
+      batch.mesh.setMatrixAt(slot, this.matrix);
+      batch.flap.setXY(slot, bird.wingInner, bird.wingOuter);
+      if (recolour) batch.mesh.setColorAt(slot, this.colour.setHex(SPECIES[bird.species].color));
     }
-    mesh.count = birds.length;
-    mesh.visible = this.tuning.visible && birds.length > 0;
-    if (birds.length > 0) {
+    for (const { mesh, flap, count } of this.batches) {
+      mesh.count = count;
+      mesh.visible = this.tuning.visible && count > 0;
+      if (count === 0) continue;
       mesh.instanceMatrix.needsUpdate = true;
-      this.flap.needsUpdate = true;
+      flap.needsUpdate = true;
       if (recolour && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
@@ -234,7 +256,7 @@ export function createBirdGeometry(): THREE.BufferGeometry {
   tri(tailRoot, [0, 0.01, -0.13], [-0.042, 0.01, -0.155], 0.72, 0);
   // Wings (mirrored): inner panel shoulder → wrist, outer panel wrist → swept-back tip.
   for (const s of [1, -1]) {
-    const y = 0.012;
+    const y = HINGE_Y;
     const rootLead = [s * INNER_HINGE, y, 0.035];
     const rootTrail = [s * INNER_HINGE, y, -0.035];
     const wristLead = [s * OUTER_HINGE, y, 0.03];
@@ -260,23 +282,32 @@ export function createBirdGeometry(): THREE.BufferGeometry {
 function applyWingFlap(material: THREE.Material): void {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute float aWing;\nattribute vec2 aFlap;`)
+      .replace(
+        '#include <common>',
+        /* glsl */ `#include <common>
+attribute float aWing;
+attribute vec2 aFlap;
+vec2 wingTurn(vec2 p, float a) { return vec2(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y); }
+`,
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        /* glsl */ `#include <beginnormal_vertex>
+if (aWing > 0.5) objectNormal.xy = wingTurn(objectNormal.xy, (position.x >= 0.0 ? 1.0 : -1.0) * (aFlap.x + (aWing > 1.5 ? aFlap.y : 0.0)));
+`,
+      )
       .replace(
         '#include <begin_vertex>',
         /* glsl */ `#include <begin_vertex>
 {
   float wingSide = transformed.x >= 0.0 ? 1.0 : -1.0;
   if (aWing > 1.5) {
-    vec2 hinge = vec2(wingSide * ${OUTER_HINGE.toFixed(4)}, 0.012);
-    float a = wingSide * aFlap.y;
-    vec2 d = transformed.xy - hinge;
-    transformed.xy = hinge + vec2(cos(a) * d.x - sin(a) * d.y, sin(a) * d.x + cos(a) * d.y);
+    vec2 hinge = vec2(wingSide * ${OUTER_HINGE.toFixed(4)}, ${HINGE_Y.toFixed(4)});
+    transformed.xy = hinge + wingTurn(transformed.xy - hinge, wingSide * aFlap.y);
   }
   if (aWing > 0.5) {
-    vec2 hinge = vec2(wingSide * ${INNER_HINGE.toFixed(4)}, 0.012);
-    float a = wingSide * aFlap.x;
-    vec2 d = transformed.xy - hinge;
-    transformed.xy = hinge + vec2(cos(a) * d.x - sin(a) * d.y, sin(a) * d.x + cos(a) * d.y);
+    vec2 hinge = vec2(wingSide * ${INNER_HINGE.toFixed(4)}, ${HINGE_Y.toFixed(4)});
+    transformed.xy = hinge + wingTurn(transformed.xy - hinge, wingSide * aFlap.x);
   }
 }`,
       );

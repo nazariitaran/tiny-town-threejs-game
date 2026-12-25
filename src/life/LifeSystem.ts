@@ -6,8 +6,11 @@
  * but casts no beam.
  */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { litMaterial, type LitMaterial, type MaterialMode } from '../render/materials';
+import { DEFAULT_LOOK, LOOKS } from '../catalog/looks';
+import type { LookMaterials } from '../render/lookMaterials';
+import { createModelLoader } from '../render/modelLoader';
+import { litMaterial, type LitMaterial } from '../render/materials';
+import type { ModelLibrary } from '../render/ModelLibrary';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { DebugTools } from '../debug/DebugTools';
 import { assetUrl, GROUND_Y, worldToCell } from '../game/config';
@@ -17,12 +20,6 @@ import type { TownStateReader } from '../town/types';
 import { createGlowMask, DEFAULT_GLOW_TUNING, glowIntensity } from '../render/nightGlow';
 import { CAR_MODELS, MAX_CARS, TrafficSim, type Car, type CarPhase } from './TrafficSim';
 
-/** Car Kit files in model-index order (TrafficSim picks 0..CAR_MODELS-1). */
-export const CAR_FILES = ['sedan', 'hatchback-sports', 'van', 'taxi'] as const;
-/** Kenney Car Kit → world units: 0.255 wide × 0.43–0.48 long, fits one 0.37 lane. */
-export const CAR_SCALE = 0.17;
-/** Car Kit models already face +Z (headlights at +Z, tail lights at −Z), which is our forward. */
-const FRONT_ROTATION = 0;
 /** Road / pavement tile top. */
 export const ROAD_TOP_Y = GROUND_Y;
 const POP_IN_S = 0.32;
@@ -120,7 +117,7 @@ export class LifeSystem {
     bus: GameBus,
     rng: () => number,
     debug?: DebugTools,
-    private readonly materialMode: MaterialMode = 'standard',
+    private readonly art: Pick<ModelLibrary, 'look' | 'materialMode' | 'named'> = { look: LOOKS[DEFAULT_LOOK], materialMode: 'standard', named: null },
   ) {
     this.sim = new TrafficSim(town, rng);
     this.sim.onRemove = (car) => this.releaseVisual(car);
@@ -141,38 +138,15 @@ export class LifeSystem {
 
   /** Cars simulate before this resolves but aren't drawn. */
   async load(): Promise<void> {
-    const loader = new GLTFLoader();
-    const gltfs = await Promise.all(CAR_FILES.map((name) => loader.loadAsync(assetUrl(`/assets/models/cars/${name}.glb`))));
+    const loader = createModelLoader();
+    const { look, named } = this.art;
+    const [gltfs] = await Promise.all([Promise.all(look.cars.urls.map((url) => loader.loadAsync(assetUrl(url)))), named?.load()]);
     if (this.disposed) return;
-    const geometries: THREE.BufferGeometry[] = [];
-    let material: THREE.Material | null = null;
-    const extraMaterials = new Set<THREE.Material>();
-    for (const gltf of gltfs) {
-      const { geometry, material: own } = normaliseCar(gltf.scene);
-      geometries.push(geometry);
-      this.frontZ.push(geometry.boundingBox?.max.z ?? 0.24);
-      if (!material) material = own;
-      else if (own !== material) extraMaterials.add(own);
-    }
-    // Every car shares the same atlas; keep one material, free the duplicates' textures.
-    for (const extra of extraMaterials) {
-      (extra as THREE.MeshStandardMaterial).map?.dispose();
-      extra.dispose();
-    }
-    // Lambert on the Low preset.
-    const shared = litMaterial(material as THREE.Material, this.materialMode) as LitMaterial;
-    if (shared.map) {
-      shared.map.colorSpace = THREE.SRGBColorSpace;
-      shared.map.anisotropy = 8;
-      shared.map.needsUpdate = true;
-    }
-    shared.side = THREE.FrontSide;
-    // Head/tail lights: intensity follows setNight, 0 by day.
-    this.glowMask = createGlowMask('headlights');
-    shared.emissiveMap = this.glowMask;
-    shared.emissive.setRGB(1, 1, 1);
-    shared.emissiveIntensity = glowIntensity('headlights', this.night, DEFAULT_GLOW_TUNING);
-    shared.needsUpdate = true;
+    const cars = gltfs.map((gltf) => normaliseCar(gltf.scene, look.cars.scale, named !== null));
+    const geometries = cars.map((car) => car.geometry);
+    for (const geometry of geometries) this.frontZ.push(geometry.boundingBox?.max.z ?? 0.24);
+    // A clone, so what is set on the cars never reaches the models that share the material.
+    const shared = named ? this.paletteMaterial(named, cars[0].material.name) : this.atlasMaterial(cars.map((car) => car.material));
     const vertexCount = geometries.reduce((n, g) => n + g.getAttribute('position').count, 0);
     const indexCount = geometries.reduce((n, g) => n + (g.index?.count ?? 0), 0);
     const mesh = new THREE.BatchedMesh(MAX_CARS, vertexCount, indexCount, shared);
@@ -203,6 +177,40 @@ export class LifeSystem {
     else this.sim.step(Math.min(animDelta, 0.1));
     this.shadowSettle = Math.max(0, this.shadowSettle - animDelta);
     this.sync(animDelta);
+  }
+
+  /** The look's palette with its lights: on a car only the lamps have any. */
+  private paletteMaterial(named: LookMaterials, name: string): LitMaterial {
+    const material = named.get(name).clone() as LitMaterial;
+    material.emissiveMap = named.paletteGlow;
+    if (named.paletteGlow) material.emissive.setRGB(1, 1, 1);
+    material.emissiveIntensity = glowIntensity('headlights', this.night, this.headlightTuning);
+    return material;
+  }
+
+  /** The classic cars' one atlas material, with the head and tail light mask. */
+  private atlasMaterial([first, ...others]: THREE.Material[]): LitMaterial {
+    // Every car shares the same atlas; keep one material, free the duplicates' textures.
+    for (const extra of others) {
+      if (extra === first) continue;
+      (extra as THREE.MeshStandardMaterial).map?.dispose();
+      extra.dispose();
+    }
+    // Lambert on the Low preset.
+    const shared = litMaterial(first, this.art.materialMode) as LitMaterial;
+    if (shared.map) {
+      shared.map.colorSpace = THREE.SRGBColorSpace;
+      shared.map.anisotropy = 8;
+      shared.map.needsUpdate = true;
+    }
+    shared.side = THREE.FrontSide;
+    // Head/tail lights: intensity follows setNight, 0 by day.
+    this.glowMask = createGlowMask('headlights');
+    shared.emissiveMap = this.glowMask;
+    shared.emissive.setRGB(1, 1, 1);
+    shared.emissiveIntensity = glowIntensity('headlights', this.night, DEFAULT_GLOW_TUNING);
+    shared.needsUpdate = true;
+    return shared;
   }
 
   /** 0 day .. 1 full night: fewer cars (newest leave first) and head/tail lights. Called every frame. */
@@ -269,7 +277,7 @@ export class LifeSystem {
       this.mesh.dispose();
     }
     if (this.material) {
-      (this.material as LitMaterial).map?.dispose();
+      if (!this.art.named) (this.material as LitMaterial).map?.dispose();
       this.material.dispose();
     }
     this.glowMask?.dispose();
@@ -358,12 +366,11 @@ export class LifeSystem {
   }
 }
 
-/** Bake a Car Kit scene into one geometry: scaled, bonnet towards +Z, footprint-centred, base at y = 0. */
-function normaliseCar(scene: THREE.Object3D): { geometry: THREE.BufferGeometry; material: THREE.Material } {
+/** Bake a car's scene into one geometry: scaled, bonnet towards +Z as in the file, footprint-centred, base at y = 0. */
+function normaliseCar(scene: THREE.Object3D, scale: number, vertexColors: boolean): { geometry: THREE.BufferGeometry; material: THREE.Material } {
   const root = new THREE.Group();
   root.add(scene);
-  scene.scale.setScalar(CAR_SCALE);
-  scene.rotation.y = FRONT_ROTATION;
+  scene.scale.setScalar(scale);
   root.updateMatrixWorld(true);
   const parts: THREE.BufferGeometry[] = [];
   let material: THREE.Material | null = null;
@@ -372,7 +379,8 @@ function normaliseCar(scene: THREE.Object3D): { geometry: THREE.BufferGeometry; 
     if (!mesh.isMesh) return;
     material ??= Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
-    for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', 'uv'].includes(name)) geometry.deleteAttribute(name);
+    const kept = vertexColors ? ['position', 'normal', 'uv', 'color'] : ['position', 'normal', 'uv'];
+    for (const name of Object.keys(geometry.attributes)) if (!kept.includes(name)) geometry.deleteAttribute(name);
     geometry.morphAttributes = {};
     parts.push(geometry);
     mesh.geometry.dispose();

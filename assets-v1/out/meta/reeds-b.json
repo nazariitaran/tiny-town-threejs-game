@@ -1,0 +1,41 @@
+{
+ "id": "reeds-b",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Reeds, in plume",
+ "replaces": [
+  "reeds-b"
+ ],
+ "order": 71,
+ "notes": "A lower clump of reed blades with three flowering stems carrying drooping straw plumes.",
+ "source": "models/pond/reeds.js",
+ "stats": {
+  "tris": 130,
+  "culled": 0,
+  "source": 120
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.34,
+  0.281,
+  0.285
+ ],
+ "renders": {
+  "hero": "renders/reeds-b/hero.png",
+  "front": "renders/reeds-b/front.png",
+  "right": "renders/reeds-b/right.png",
+  "back": "renders/reeds-b/back.png",
+  "left": "renders/reeds-b/left.png",
+  "top": "renders/reeds-b/top.png",
+  "low": "renders/reeds-b/low.png",
+  "wire": "renders/reeds-b/wire.png"
+ },
+ "exported": {
+  "triangles": 130,
+  "degenerate": 0
+ }
+}

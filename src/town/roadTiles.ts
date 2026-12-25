@@ -18,8 +18,8 @@
  */
 import { ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, ZEBRA_PIECE_MODELS, type ModelId } from '../catalog/models';
 import { objectDef, placedFootprint } from '../catalog/objects';
-import { NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from './grid';
-import type { Cell, PlacedObject, Rotation, TownStateReader } from './types';
+import { isPavement, NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from './grid';
+import type { Cell, PavementKind, PlacedObject, Rotation, TownStateReader } from './types';
 
 export type RoadPiece = 'straight' | 'corner' | 'tee' | 'cross' | 'end' | 'single';
 
@@ -144,6 +144,13 @@ export function featureArmSide(feature: PlacedObject, cell: Cell): number {
   return bx === blocksW - 1 ? 1 : bx === 0 ? 3 : -1;
 }
 
+/** The side of the roundabout arm on the block containing `cell` (as featureArmSide) if no road joins it, else −1. */
+export function closedArmSide(state: TownStateReader, cell: Cell): number {
+  const feature = roadFeatureAt(state, cell);
+  const side = feature ? featureArmSide(feature, cell) : -1;
+  return side >= 0 && (roadMask(state, cell) & (1 << side)) === 0 ? side : -1;
+}
+
 /** Connection mask of the road block containing `cell` (N=1, E=2, S=4, W=8 neighbouring blocks). */
 export function roadMask(state: TownStateReader, cell: Cell): number {
   const anchor = roadBlockAnchor(cell, scratchAnchor);
@@ -201,6 +208,46 @@ export function roadJointFor(mask: number, plainMask: number): { piece: RoadPiec
     if (turned < best.plain) best = { piece: tile.piece, rotation: ((tile.rotation - turn + 4) % 4) as Rotation, plain: turned };
   }
   return best;
+}
+
+/** Cells beside a corner block's two outer sides, a pair each, from its anchor, per rotation (at 0: north and west). */
+const CORNER_OUTSIDE: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = (() => {
+  const north = [[0, -1], [1, -1]] as const;
+  const east = [[ROAD_BLOCK, 0], [ROAD_BLOCK, 1]] as const;
+  const south = [[0, ROAD_BLOCK], [1, ROAD_BLOCK]] as const;
+  const west = [[-1, 0], [-1, 1]] as const;
+  return [[...north, ...west], [...west, ...south], [...south, ...east], [...east, ...north]];
+})();
+
+/** The pavement along the outside of the bend on the block containing `cell`, drawn at `rotation`; null without any. */
+export function bendPavement(state: TownStateReader, cell: Cell, rotation: Rotation): PavementKind | null {
+  return pavedOutside(state, cell, rotation, 0) + pavedOutside(state, cell, rotation, 1) > 0 ? styleOutside(state, cell, rotation) : null;
+}
+
+/** The pavement that runs up to both outer sides of the roundabout corner block containing `cell`, drawn at `rotation`; null unless it does. */
+export function featureCornerPavement(state: TownStateReader, cell: Cell, rotation: Rotation): PavementKind | null {
+  return pavedOutside(state, cell, rotation, 0) > 0 && pavedOutside(state, cell, rotation, 1) > 0 ? styleOutside(state, cell, rotation) : null;
+}
+
+/** The style most of the pavement along a corner block's outer sides has; tarmac when they are level. */
+function styleOutside(state: TownStateReader, cell: Cell, rotation: Rotation): PavementKind {
+  const paved = pavedOutside(state, cell, rotation, 0) + pavedOutside(state, cell, rotation, 1);
+  const slabs = pavedOutside(state, cell, rotation, 0, 'pavement-slabs') + pavedOutside(state, cell, rotation, 1, 'pavement-slabs');
+  return slabs * 2 > paved ? 'pavement-slabs' : 'pavement';
+}
+
+/** How many of the cells beside one outer side (0 or 1) of a corner block are pavement (of `style`). */
+function pavedOutside(state: TownStateReader, cell: Cell, rotation: Rotation, side: 0 | 1, style?: PavementKind): number {
+  const anchor = roadBlockAnchor(cell, scratchAnchor);
+  let count = 0;
+  for (let i = side * 2; i < side * 2 + 2; i += 1) {
+    const [x, z] = CORNER_OUTSIDE[rotation][i];
+    scratchNeighbour.x = anchor.x + x;
+    scratchNeighbour.z = anchor.z + z;
+    const ground = state.getGround(scratchNeighbour);
+    if (style ? ground === style : isPavement(ground)) count += 1;
+  }
+  return count;
 }
 
 /** What a road block draws: its piece, the model (zebra and car-park joint variants included) and its turn. */

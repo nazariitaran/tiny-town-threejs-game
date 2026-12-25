@@ -4,6 +4,7 @@
  * sibling of the ground-tile greens so painted lawns and meadows still read against it.
  */
 import * as THREE from 'three';
+import type { GroundColours } from '../catalog/looks';
 import { CELL_SIZE, plot } from '../game/config';
 import { createLitMaterial, type MaterialMode } from '../render/materials';
 import {
@@ -27,11 +28,8 @@ const TERRAIN_PALETTE = {
   kerbSide: '#c4a674',
   soilTop: '#a0693f',
   soilBottom: '#6e4429',
-  meadowA: '#55a765',
-  meadowB: '#6cb468',
-  meadowDry: '#9cc377',
-  hillFar: '#8fbf8a',
 };
+const CLASSIC_MEADOW: GroundColours['meadow'] = { a: '#55a765', b: '#6cb468', dry: '#9cc377', far: '#8fbf8a' };
 
 const tmpA = new THREE.Color();
 const tmpB = new THREE.Color();
@@ -174,17 +172,28 @@ export function setFieldRaised(plotBase: THREE.Mesh, x: number, z: number, raise
   position.needsUpdate = true;
 }
 
+/** Draws the slab's grass with `field` and leaves its kerb and soil sides as they are. */
+export function texturePlotBase(plotBase: THREE.Mesh, field: THREE.Material): void {
+  const { geometry, material } = plotBase;
+  // The cells' quads, then the soil under them.
+  const grass = (plot.width * plot.depth + 1) * 6;
+  geometry.clearGroups();
+  geometry.addGroup(0, grass, 0);
+  geometry.addGroup(grass, geometry.getAttribute('position').count - grass, 1);
+  plotBase.material = [field, material as THREE.Material];
+}
+
 /** The meadow disc: polar grid, radial spacing growing with distance, vertex-coloured. */
-export function createOuterTerrain(mode: MaterialMode = 'standard'): THREE.Mesh {
+export function createOuterTerrain(mode: MaterialMode = 'standard', palette: GroundColours['meadow'] = CLASSIC_MEADOW): THREE.Mesh {
   const rings = 64;
   const segments = 128;
   const positions: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
-  const meadowA = new THREE.Color(TERRAIN_PALETTE.meadowA);
-  const meadowB = new THREE.Color(TERRAIN_PALETTE.meadowB);
-  const dry = new THREE.Color(TERRAIN_PALETTE.meadowDry);
-  const hill = new THREE.Color(TERRAIN_PALETTE.hillFar);
+  const meadowA = new THREE.Color(palette.a);
+  const meadowB = new THREE.Color(palette.b);
+  const dry = new THREE.Color(palette.dry);
+  const hill = new THREE.Color(palette.far);
 
   for (let i = 0; i <= rings; i += 1) {
     // Quadratic spacing: dense near the plot, coarse at the horizon.

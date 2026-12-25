@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { AudioManager } from '../audio/AudioManager';
-import { MODELS } from '../catalog/models';
+import { isLookId, LOOKS, type LookId } from '../catalog/looks';
 import { FpsMeter } from '../core/FpsMeter';
 import { FrameBudget } from '../core/FrameBudget';
 import { Loop } from '../core/Loop';
@@ -24,6 +24,7 @@ import { ToolController } from '../interaction/ToolController';
 import { ModelLibrary } from '../render/ModelLibrary';
 import { captureView } from '../photo/capture';
 import { photoFileName } from '../photo/photoLayout';
+import type { RobotMode } from '../robot/RobotMode';
 import { NightLights } from '../render/NightLights';
 import { ShadowScheduler } from '../render/ShadowScheduler';
 import { TownRenderer } from '../render/TownRenderer';
@@ -58,6 +59,8 @@ const DUCK_SEED_SALT = 0xd0c4d0c4;
 const QUACK_SEED_SALT = 0x0cac0cac;
 /** The weather likewise. */
 const WEATHER_SEED_SALT = 0x3a1ad405;
+/** So does where the robot turns up. */
+const ROBOT_SEED_SALT = 0x0b071c5d;
 const RAIN_SEED = 0x5ca77e2;
 
 /** `?graphics=low|medium|high`: boot with this preset without saving it. */
@@ -67,6 +70,18 @@ function graphicsOverride(): GraphicsPreset | null {
   const value = new URLSearchParams(window.location.search).get(GRAPHICS_URL_PARAM);
   return isGraphicsPreset(value) ? value : null;
 }
+
+/** `?look=classic|town`: boot in this look without saving it. */
+const LOOK_URL_PARAM = 'look';
+
+function lookOverride(): LookId | null {
+  const value = new URLSearchParams(window.location.search).get(LOOK_URL_PARAM);
+  return isLookId(value) ? value : null;
+}
+
+/** The near plane while the camera follows the robot, which is a quarter of a unit tall. */
+const ROBOT_NEAR = 0.03;
+const ROBOT_SHADOW_AHEAD = 5;
 
 /** Resolves once the current DOM has been painted; a timeout covers hidden tabs, where frames don't run. */
 function nextPaint(): Promise<void> {
@@ -103,6 +118,9 @@ export class Game {
   /** Fixes MSAA and the material family until a reload; the live parts follow `graphics`. */
   private readonly bootGraphics: GraphicsPreset = graphicsOverride() ?? this.saves.getSettings().graphics;
   private graphics: GraphicsPreset = this.bootGraphics;
+  /** Fixes the models and everything drawn with them until a reload. */
+  private readonly bootLook: LookId = lookOverride() ?? this.saves.getSettings().look;
+  private look: LookId = this.bootLook;
   private readonly tuning: DebugTuning = { exposure: 1.0, maxDpr: GRAPHICS_PROFILES[this.bootGraphics].maxDpr, renderScale: GRAPHICS_PROFILES[this.bootGraphics].renderScale, showStats: false };
   /** What the page really runs with: the context's MSAA and the lit material family in the scene. */
   private antialias = false;
@@ -123,7 +141,7 @@ export class Game {
 
   private readonly town = new TownState(PLOT_WIDTH, PLOT_DEPTH);
   private readonly editor: TownEditor;
-  private readonly library = new ModelLibrary(GRAPHICS_PROFILES[this.bootGraphics].material);
+  private readonly library = new ModelLibrary(GRAPHICS_PROFILES[this.bootGraphics].material, LOOKS[this.bootLook]);
   private readonly environment: Environment;
   private readonly cameraController: CameraController;
   private readonly picker: GridPicker;
@@ -146,6 +164,12 @@ export class Game {
   /** Rain showers: ambient, per page session, never saved. */
   private readonly weather: WeatherSchedule;
   private readonly rain: RainLayer;
+  /** Loaded on the first drive, then kept. */
+  private robot: RobotMode | null = null;
+  private robotLoading = false;
+  private readonly shadowSpot = { x: 0, z: 0 };
+  private builderNear = this.camera.near;
+  private robotRng = createSeededRandom(entropySeed() ^ ROBOT_SEED_SALT);
   /** Weather was showing last frame: one more frame clears what it set. */
   private weatherShown = false;
   private rainMode: RainMode = this.saves.getSettings().rainMode;
@@ -182,7 +206,7 @@ export class Game {
     });
 
     this.editor = new TownEditor(this.town, this.bus, rand);
-    this.environment = new Environment(this.scene, this.renderer, this.debug, boot.material);
+    this.environment = new Environment(this.scene, this.renderer, this.debug, boot.material, this.library.look);
     this.cameraController = new CameraController(this.camera, canvas, this.debug);
     this.picker = new GridPicker(this.camera, canvas);
     this.tools = new ToolController(canvas, this.picker, this.editor, this.cameraController, this.bus, this.scene, this.library, () => this.rng(), this.debug);
@@ -190,23 +214,24 @@ export class Game {
     this.townRenderer.fieldSurface = this.environment;
     this.fx = new PlacementFx(this.scene, this.bus, fxRand);
     // Ambient cars use the cosmetic stream so they never shift gameplay variants.
-    this.life = new LifeSystem(this.scene, this.town, this.bus, fxRand, this.debug, boot.material);
+    this.life = new LifeSystem(this.scene, this.town, this.bus, fxRand, this.debug, this.library);
     this.nightLights = new NightLights(this.scene, this.library, this.town, this.bus, this.life, this.debug);
-    this.birds = new BirdSystem(this.scene, this.town, this.seedValue ^ BIRD_SEED_SALT, this.debug, boot.material);
+    this.birds = new BirdSystem(this.scene, this.town, this.seedValue ^ BIRD_SEED_SALT, this.debug, boot.material, this.library.look.detailedFlocks);
     this.installBirdDebug();
     this.ducks = new DuckSystem(this.scene, this.library, this.town, this.bus, this.seedValue ^ DUCK_SEED_SALT, this.debug);
     // Its own stream, so a quack never shifts the effects' or the town's rolls.
     this.quacks = new QuackTimer(createSeededRandom(this.seedValue ^ QUACK_SEED_SALT));
     // Seeded per page load: showers come at different times every visit; seed() pins it.
     this.weather = new WeatherSchedule(createSeededRandom(entropySeed() ^ WEATHER_SEED_SALT));
-    this.rain = new RainLayer(this.scene, createSeededRandom(RAIN_SEED), this.town);
+    this.rain = new RainLayer(this.scene, createSeededRandom(RAIN_SEED), this.town, this.library.look.splash);
     this.applyRainMode();
     this.installWeatherDebug();
     this.clock = new DayClock(this.saves.getSettings().timeMode);
     this.installClockDebug();
     this.audio = new AudioManager(this.bus, fxRand, this.saves);
-    this.ui = new UiRoot(uiHost, this.bus, () => this.saves.has(), (avoid) => pickTownName(this.townNames, this.nameRng, avoid));
+    this.ui = new UiRoot(uiHost, this.bus, () => this.saves.has(), (avoid) => pickTownName(this.townNames, this.nameRng, avoid), this.library.look);
     this.bus.on('intent:set-graphics', ({ preset }) => this.setGraphics(preset));
+    this.bus.on('intent:set-look', ({ look }) => this.setLook(look));
     this.bus.on('intent:reload-graphics', () => this.reloadForGraphics());
 
     // Autosave 1 s after edits (never on 'load'); flush on page hide.
@@ -218,6 +243,7 @@ export class Game {
     this.bus.on('town:resized', () => this.resizeWorld());
     this.bus.on('intent:start', ({ mode, name, size }) => {
       void this.audio.unlock(); // must stay inside the click's call stack
+      const returning = this.saves.has();
       const save = mode === 'continue' ? this.saves.read() : null;
       if (save) this.editor.load(save);
       else this.editor.reset(name, size ?? DEFAULT_TOWN_SIZE); // 'new': cause 'reset' also clears the stored save
@@ -226,6 +252,7 @@ export class Game {
       this.clock.startDay(); // Auto starts in the morning; the time of day is never saved
       this.match.start(this.clock.t);
       this.applyDaylight();
+      this.settleLook(returning);
     });
     this.bus.on('intent:set-time-mode', ({ mode }) => this.setTimeMode(mode));
     this.bus.on('intent:cycle-time-mode', () => {
@@ -245,6 +272,10 @@ export class Game {
     });
     this.bus.on('intent:reset-camera', () => this.cameraController.reset());
     this.bus.on('intent:take-photo', () => this.takePhoto());
+    this.bus.on('intent:enter-robot', () => void this.enterRobot());
+    this.bus.on('intent:leave-robot', () => {
+      if (this.phase === 'robot') this.setPhase('building');
+    });
     this.bus.on('intent:toggle-grid', ({ visible }) => {
       this.gridPreferred = visible;
       this.saves.setSettings({ grid: visible });
@@ -266,6 +297,7 @@ export class Game {
     this.installPerfDebug();
     this.applyGraphics(GRAPHICS_PROFILES[this.graphics]);
     this.announceGraphics(); // the UI exists: sync its Graphics radios
+    this.announceLook();
 
     if (!this.gridPreferred) this.bus.emit('intent:toggle-grid', { visible: false }); // sync the UI switch
     if (this.saves.getSettings().fps) this.bus.emit('intent:toggle-fps', { visible: true }); // sync the UI switch and counter
@@ -281,12 +313,15 @@ export class Game {
     this.loop.start();
   }
 
+  private readonly restoreTextures = (): void => this.library.upload(this.renderer);
+
   dispose(): void {
     this.loop.stop();
     this.frameBudget.detach();
     window.removeEventListener('pagehide', this.onPageHide);
     this.saves.flush();
     this.saves.dispose();
+    this.robot?.dispose();
     this.tools.dispose();
     this.cameraController.dispose();
     this.townRenderer.dispose();
@@ -302,6 +337,7 @@ export class Game {
     this.library.dispose();
     this.debug.dispose();
     this.bus.clear();
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.restoreTextures);
     this.renderer.dispose();
     delete window.__THREE_GAME_DIAGNOSTICS__;
     window.__THREE_GAME_TEST_HOOKS__ = undefined;
@@ -312,17 +348,21 @@ export class Game {
   };
 
   private async load(): Promise<void> {
-    const progress = new LoadProgress({ models: Object.keys(MODELS).length, townsfolk: 2, scene: 1 }, (report) =>
+    const { look, named } = this.library;
+    const progress = new LoadProgress({ models: Object.keys(look.models).length, materials: named ? 1 : 0, townsfolk: 2, scene: 1 }, (report) =>
       this.bus.emit('load:progress', report),
     );
     try {
       await Promise.all([
         this.library.loadAll(() => progress.advance('models')),
+        named?.load().then(() => progress.advance('materials')),
         this.life.load().then(() => progress.advance('townsfolk')),
         this.loadTownNames().then(() => progress.advance('townsfolk')),
       ]);
       // The scene setup below blocks the main thread: let "Setting the scene…" reach the screen first.
       await nextPaint();
+      this.library.upload(this.renderer);
+      this.renderer.domElement.addEventListener('webglcontextrestored', this.restoreTextures);
       this.townRenderer.rebuildAll();
       this.environment.populate(this.library);
       this.nightLights.populate();
@@ -352,11 +392,12 @@ export class Game {
     if (phase === this.phase) return;
     const previous = this.phase;
     this.phase = phase;
+    if (previous === 'robot') this.stopRobot();
     this.tools.setEnabled(phase === 'building');
     this.environment.setGridVisible(this.gridPreferred && phase === 'building');
     // Menu is an overlay over the build view: keep the camera where it was.
     if (phase === 'title') this.cameraController.setMode('title');
-    else if (phase === 'building' && previous !== 'menu') this.cameraController.setMode('build');
+    else if (phase === 'building' && previous !== 'menu' && previous !== 'robot') this.cameraController.setMode('build');
     this.bus.emit('phase:changed', { phase, previous });
   }
 
@@ -381,8 +422,10 @@ export class Game {
       this.birds.update(animDelta);
       this.ducks.update(animDelta);
       this.updateQuacks(animDelta);
-      // The clock runs only while building (frozen on the title, in the menu, under reduced motion).
-      if (this.phase === 'building') {
+      if (this.phase === 'robot') this.robot?.update(animDelta, this.daySample.night, this.prefersReducedMotion?.matches === true);
+      if (this.phase === 'robot') this.focusShadow();
+      // The clock runs only while building or driving (frozen on the title, in the menu, under reduced motion).
+      if (this.playing) {
         this.clock.advance(animDelta);
         this.stepMatch(animDelta);
         this.stepWeather(animDelta);
@@ -393,6 +436,16 @@ export class Game {
       this.fx.update(animDelta);
     }
     this.trackActivity();
+  }
+
+  /** Time passes: neither a screen nor the menu is up. */
+  private get playing(): boolean {
+    return this.phase === 'building' || this.phase === 'robot';
+  }
+
+  /** The place on the ground the player is looking at. */
+  private get viewTarget(): Readonly<{ x: number; z: number }> {
+    return (this.phase === 'robot' ? this.robot?.state : null) ?? this.cameraController.target;
   }
 
   private render(): void {
@@ -407,8 +460,20 @@ export class Game {
       settling: this.townRenderer.isAnimating,
       cars: moving && this.life.castsShadows,
       birds: moving && this.birds.castsShadows,
+      robot: moving && this.phase === 'robot',
     });
+    this.fitNearPlane();
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Depth precision falls with the near plane, so a look with fine relief moves it out with the camera. */
+  private fitNearPlane(): void {
+    const rule = this.library.look.cameraNear;
+    if (this.phase === 'robot' || !rule) return;
+    const near = THREE.MathUtils.clamp(this.camera.position.distanceTo(this.cameraController.target) * rule.share, rule.min, rule.max);
+    if (Math.abs(near - this.camera.near) < this.camera.near * 0.02) return;
+    this.camera.near = near;
+    this.camera.updateProjectionMatrix();
   }
 
   /** One-off render from a test hook: state may have jumped, so the shadow map is redrawn too. */
@@ -429,7 +494,7 @@ export class Game {
       this.lastCameraPosition.copy(camera.position);
       this.lastCameraQuaternion.copy(camera.quaternion);
     }
-    if ((cameraMoved && this.phase !== 'title') || this.townRenderer.isAnimating || this.photo.developing) this.frameBudget.markActive();
+    if ((cameraMoved && this.phase !== 'title') || this.phase === 'robot' || this.townRenderer.isAnimating || this.photo.developing) this.frameBudget.markActive();
   }
 
   /** Applies the live parts of a preset (MSAA and the material family stay as booted); overwrites the debug sliders. */
@@ -457,12 +522,35 @@ export class Game {
     this.bus.emit('graphics:changed', { preset: this.graphics, reloadRequired: needsReload(this.bootGraphics, this.graphics) });
   }
 
-  /** Reloads so MSAA and the material follow the saved preset; a `?graphics=` override would win again, so it is dropped. */
+  private setLook(look: LookId): void {
+    if (!isLookId(look)) return;
+    this.look = look;
+    this.saves.setSettings({ look });
+    this.announceLook();
+  }
+
+  /** A player's first town fixes their look. One who already has a town, but no look, knew the game before looks. */
+  private settleLook(returning: boolean): void {
+    if (this.saves.hasLook || lookOverride()) return;
+    this.saves.setSettings({ look: this.look });
+    if (returning) this.bus.emit('look:introduced', { look: this.look });
+  }
+
+  private announceLook(): void {
+    this.bus.emit('look:changed', { look: this.look, reloadRequired: this.look !== this.bootLook });
+  }
+
+  /**
+   * Reloads so MSAA, the material and the look follow the saved settings. A `?graphics=` override would win
+   * again, so it is dropped; a `?look=` one only when the player has picked another look.
+   */
   private reloadForGraphics(): void {
     this.saves.flush();
     const url = new URL(window.location.href);
-    if (url.searchParams.has(GRAPHICS_URL_PARAM)) {
-      url.searchParams.delete(GRAPHICS_URL_PARAM);
+    const before = url.href;
+    url.searchParams.delete(GRAPHICS_URL_PARAM);
+    if (this.look !== this.bootLook) url.searchParams.delete(LOOK_URL_PARAM);
+    if (url.href !== before) {
       window.location.replace(url.href);
     } else {
       window.location.reload();
@@ -531,6 +619,65 @@ export class Game {
       }, fail);
   }
 
+  /** Its code, model, sounds and solid shapes are fetched on the first drive, so they cost the game's start nothing. */
+  private async enterRobot(): Promise<void> {
+    if (this.phase !== 'building' || this.robotLoading) return;
+    void this.audio.unlock(); // must stay inside the click's call stack
+    if (!this.robot) {
+      this.robotLoading = true;
+      this.bus.emit('robot:status', { state: 'loading' });
+      try {
+        const { RobotMode } = await import('../robot/RobotMode');
+        const { scene, camera, canvas, renderer, town, library, life, bus } = this;
+        this.robot = await RobotMode.load({ scene, camera, canvas, renderer, town, library, life, bus });
+      } catch (error) {
+        console.error(error);
+        this.bus.emit('robot:status', { state: 'failed' });
+        return;
+      } finally {
+        this.robotLoading = false;
+      }
+    }
+    // The menu may have been opened, or another town loaded, while its files came.
+    if (this.phase !== 'building') {
+      this.bus.emit('robot:status', { state: 'idle' });
+      return;
+    }
+    this.tools.setEnabled(false); // puts a carried object back before the town is read
+    this.cameraController.hold();
+    if (!this.robot.enter(() => this.robotRng(), this.audio.output, this.graphics)) {
+      this.cameraController.release();
+      this.tools.setEnabled(true);
+      this.bus.emit('robot:status', { state: 'no-room' });
+      return;
+    }
+    this.builderNear = this.camera.near;
+    this.camera.near = ROBOT_NEAR;
+    this.camera.updateProjectionMatrix();
+    this.setPhase('robot');
+    this.bus.emit('robot:status', { state: 'driving' });
+  }
+
+  /** Round a spot ahead of the robot, where the camera looks. */
+  private focusShadow(): void {
+    const { state } = this.robot ?? {};
+    if (!state) return;
+    const { x, z } = this.camera.position;
+    const away = Math.max(0.01, Math.hypot(state.x - x, state.z - z));
+    this.shadowSpot.x = state.x + ((state.x - x) / away) * ROBOT_SHADOW_AHEAD;
+    this.shadowSpot.z = state.z + ((state.z - z) / away) * ROBOT_SHADOW_AHEAD;
+    this.environment.focusShadow(this.shadowSpot);
+  }
+
+  private stopRobot(): void {
+    this.robot?.leave();
+    this.environment.focusShadow(null);
+    this.camera.near = this.builderNear;
+    this.camera.updateProjectionMatrix();
+    this.cameraController.release();
+    this.shadows.invalidate();
+  }
+
   /**
    * `town:resized`, between the old town's removals and the new town's additions (the mapping has
    * already moved): finishes the old town's tweens, then rebuilds the world for the new plot.
@@ -558,6 +705,7 @@ export class Game {
    */
   private openTown(save: SavedTown): void {
     const fromTitle = this.phase === 'title';
+    const returning = this.saves.has();
     if (!fromTitle && this.phase !== 'menu') return;
     if (fromTitle) void this.audio.unlock(); // must stay inside the click's call stack
     this.editor.load(save);
@@ -569,6 +717,7 @@ export class Game {
     if (fromTitle) {
       this.clock.startDay();
       this.match.start(this.clock.t);
+      this.settleLook(returning);
     }
     this.applyDaylight();
   }
@@ -602,11 +751,12 @@ export class Game {
    * afternoon unless a test pinned the clock. Also called from test hooks, which must work while paused.
    */
   private applyDaylight(): void {
-    const live = this.clock.isPinned || this.phase === 'building' || this.phase === 'menu';
+    const inTown = this.playing || this.phase === 'menu';
+    const live = this.clock.isPinned || inTown;
     if (live) this.clock.sample(this.daySample);
     else sampleDay(T_AFTERNOON, this.daySample);
     const weather = this.weather.sample;
-    const wet = (this.phase === 'building' || this.phase === 'menu') && (weather.overcast > 0 || weather.rain > 0 || weather.flash > 0);
+    const wet = inTown && (weather.overcast > 0 || weather.rain > 0 || weather.flash > 0);
     if (wet || this.weatherShown) {
       const overcast = wet ? weather.overcast : 0;
       shadeDaySample(this.daySample, overcast, wet ? weather.flash : 0);
@@ -663,7 +813,7 @@ export class Game {
   }
 
   private rainShown(): number {
-    return this.phase === 'building' || this.phase === 'menu' ? this.weather.sample.rain : 0;
+    return this.playing || this.phase === 'menu' ? this.weather.sample.rain : 0;
   }
 
   /** `?debug&rain=light|rain|storm`: hold that weather; lil-gui `Weather`. */
@@ -705,9 +855,10 @@ export class Game {
 
   /** Ducks near the middle of a close view quack now and then, by day. */
   private updateQuacks(delta: number): void {
-    const target = this.cameraController.target;
-    const inEarshot =
-      this.phase === 'building' && ducksInEarshot(this.ducks.sim.ducks, target.x, target.z, this.camera.position.distanceTo(target), this.daySample.night);
+    const { x, z } = this.viewTarget;
+    const { position } = this.camera;
+    const away = Math.hypot(position.x - x, position.y, position.z - z);
+    const inEarshot = this.playing && ducksInEarshot(this.ducks.sim.ducks, x, z, away, this.daySample.night);
     if (this.quacks.update(delta, inEarshot)) this.audio.play('duck-quack');
   }
 
@@ -715,8 +866,8 @@ export class Game {
   private updateCrowd(live: boolean): void {
     let level = 0;
     const sound = this.match.sound(this.daySample.night);
-    if (live && sound > 0 && (this.phase === 'building' || this.phase === 'menu')) {
-      const target = this.cameraController.target;
+    if (live && sound > 0 && (this.playing || this.phase === 'menu')) {
+      const target = this.viewTarget;
       level = sound * crowdGainAt(this.nightLights.stadiums.distanceTo(target.x, target.z));
     }
     this.audio.setCrowdLevel(level);
@@ -781,6 +932,7 @@ export class Game {
         this.birds.reset(value ^ BIRD_SEED_SALT);
         this.ducks.reset(value ^ DUCK_SEED_SALT);
         this.weather.reset(createSeededRandom(value ^ WEATHER_SEED_SALT));
+        this.robotRng = createSeededRandom(value ^ ROBOT_SEED_SALT);
       },
       setState: async (name: string) => {
         if (!(TEST_STATES as readonly string[]).includes(name)) throw new Error(`Unknown test state: ${name}`);
@@ -817,6 +969,13 @@ export class Game {
       cellToClient: (x: number, z: number) => this.picker.cellToClient({ x, z }),
       setCameraPose: (pose) => {
         this.cameraController.setPose(pose);
+        this.renderNow();
+      },
+      placeRobot: (x: number, z: number, heading: number) => {
+        if (this.phase !== 'robot' || !this.robot) throw new Error('placeRobot: the robot is not being driven');
+        this.robot.put(x, z, heading);
+        this.robot.update(0, this.daySample.night, true);
+        this.focusShadow();
         this.renderNow();
       },
       spawnFlock: (species?: string) => {
@@ -893,6 +1052,7 @@ export class Game {
         idleFps: this.frameBudget.tuning.idleFps,
         lampHalos: this.nightLights.halosEnabled,
       },
+      look: { id: this.look, booted: this.bootLook, reloadRequired: this.look !== this.bootLook },
       audio: this.audio.state,
       save: { available: this.saves.available, pending: this.saves.pending, lastError: this.saves.lastError },
       fx: this.fx.getDiagnostics(),
@@ -916,6 +1076,7 @@ export class Game {
       },
       weather: { ...this.weather.diagnostics, ...this.rain.getDiagnostics() },
       photo: { ...this.photo },
+      robot: this.robot?.diagnostics ?? null,
       perf: { targetFps: this.frameBudget.targetFps, idle: this.frameBudget.idle, shadowRenders: this.shadows.renders },
       renderer: {
         calls: info.render.calls,

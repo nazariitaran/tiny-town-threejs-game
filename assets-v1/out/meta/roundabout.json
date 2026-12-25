@@ -1,0 +1,38 @@
+{
+ "id": "roundabout",
+ "title": "Roundabout",
+ "category": "roads",
+ "replaces": [
+  "roundabout"
+ ],
+ "footprint": null,
+ "order": 40,
+ "notes": "Three by three tiles: a two-lane ring with a dashed lane marking and clockwise arrows, a brick over-run apron round the island kerb, kerbed splitters and give-way lines on the four arms, kerbstones in two tones, drain grates and a manhole.",
+ "source": "models/roads/roundabout.js",
+ "stats": {
+  "tris": 1132,
+  "culled": 0,
+  "source": 1132
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  3,
+  0.02,
+  3
+ ],
+ "renders": {
+  "hero": "renders/roundabout/hero.png",
+  "front": "renders/roundabout/front.png",
+  "right": "renders/roundabout/right.png",
+  "back": "renders/roundabout/back.png",
+  "left": "renders/roundabout/left.png",
+  "top": "renders/roundabout/top.png",
+  "low": "renders/roundabout/low.png",
+  "wire": "renders/roundabout/wire.png"
+ },
+ "exported": {
+  "triangles": 1132,
+  "degenerate": 0
+ }
+}

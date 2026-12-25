@@ -1,0 +1,36 @@
+{
+ "id": "car-hatchback",
+ "title": "Hatchback",
+ "category": "vehicles",
+ "replaces": [],
+ "footprint": null,
+ "order": 10,
+ "notes": "A small sporty hatchback in red with twin white stripes, a roof spoiler and a dark air dam. Replaces public/assets/models/cars/hatchback-sports.glb.",
+ "source": "models/vehicles/cars.js",
+ "stats": {
+  "tris": 940,
+  "culled": 74,
+  "source": 1008
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.238,
+  0.194,
+  0.441
+ ],
+ "renders": {
+  "hero": "renders/car-hatchback/hero.png",
+  "front": "renders/car-hatchback/front.png",
+  "right": "renders/car-hatchback/right.png",
+  "back": "renders/car-hatchback/back.png",
+  "left": "renders/car-hatchback/left.png",
+  "top": "renders/car-hatchback/top.png",
+  "low": "renders/car-hatchback/low.png",
+  "wire": "renders/car-hatchback/wire.png"
+ },
+ "exported": {
+  "triangles": 940,
+  "degenerate": 0
+ }
+}

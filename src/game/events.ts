@@ -6,12 +6,13 @@
  */
 import type { GraphicsPreset } from './graphics';
 import type { SfxEvent } from '../audio/sfx';
+import type { LookId } from '../catalog/looks';
 import type { ToolId } from '../catalog/tools';
 import type { Cell, Edge, ObjectKind, Rotation, SavedTown, TownChange, TownSize } from '../town/types';
 import type { DayPhase, TimeMode } from '../world/dayCycle';
 import type { RainMode } from '../weather/weatherSchedule';
 
-export type GamePhase = 'loading' | 'title' | 'building' | 'menu' | 'error';
+export type GamePhase = 'loading' | 'title' | 'building' | 'robot' | 'menu' | 'error';
 
 export type GameEvents = {
   /** `name` and `size` (default small) start a 'new' town; 'continue' takes both from the save. */
@@ -53,9 +54,15 @@ export type GameEvents = {
   'intent:cycle-rain-mode': void;
   /** Building phase only; opens the photo preview. */
   'intent:take-photo': void;
+  /** Building phase only: puts the robot somewhere free and hands the player its controls. Answered by `robot:status`. */
+  'intent:enter-robot': void;
+  /** Robot phase only: back to building, with the camera where it was. */
+  'intent:leave-robot': void;
   /** Saved; the live parts apply at once. */
   'intent:set-graphics': { preset: GraphicsPreset };
-  /** Flushes the save and reloads so antialias / material take effect. */
+  /** Saved; the page keeps the look it booted with until it reloads. */
+  'intent:set-look': { look: LookId };
+  /** Flushes the save and reloads so antialias / material / look take effect. */
   'intent:reload-graphics': void;
 
   'phase:changed': { phase: GamePhase; previous: GamePhase };
@@ -64,8 +71,8 @@ export type GameEvents = {
   'load:error': { message: string };
 
   /**
-   * `variant`: the active object tool's chosen model and model count; null for one-model tools,
-   * other layers or no tool. Also emitted when only the choice changes.
+   * `variant`: the active tool's chosen style and style count; null for one-style tools
+   * or no tool. Also emitted when only the choice changes.
    */
   'tool:changed': { toolId: ToolId | null; rotation: Rotation; variant: { choice: number; count: number } | null };
   'hover:changed': { cell: Cell | null; edge: Edge | null; valid: boolean; reason: string | null };
@@ -101,6 +108,10 @@ export type GameEvents = {
   'music:changed': { enabled: boolean; volume: number };
   /** At boot and on every change. reloadRequired: the page runs with a different antialias / material than `preset` wants. */
   'graphics:changed': { preset: GraphicsPreset; reloadRequired: boolean };
+  /** At boot and on every change. reloadRequired: the page is drawn in another look than `look`. */
+  'look:changed': { look: LookId; reloadRequired: boolean };
+  /** Once, when a player whose town was built in another default look starts building. */
+  'look:introduced': { look: LookId };
   /** Rendered frames per second, about twice a second while the counter is shown. */
   'fps:measured': { fps: number };
   /** On a rain mode change and once at boot. */
@@ -111,6 +122,10 @@ export type GameEvents = {
   /** `blob` stays valid until the next photo; the UI owns any object URL it makes from it. */
   'photo:ready': { blob: Blob; width: number; height: number; fileName: string };
   'photo:error': { message: string };
+  /** loading: its files are on their way; idle: they came, but the player has moved on; no-room: nowhere in town is free. */
+  'robot:status': { state: 'loading' | 'idle' | 'driving' | 'no-room' | 'failed' };
+  /** On entering and when it changes by a hundredth. fuel: 0..1; empty: it must fill up before it lights again. */
+  'robot:boost': { fuel: number; state: 'ready' | 'burning' | 'empty' };
   /** Emitted synchronously from `intent:export-town`, so the UI downloads it within the same click. */
   'town-file:ready': { blob: Blob; fileName: string };
 

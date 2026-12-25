@@ -1,0 +1,45 @@
+{
+ "id": "reeds-a",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Reeds",
+ "replaces": [
+  "reeds-a"
+ ],
+ "order": 70,
+ "notes": "A stand of common reed at true size (about 2 m): thin canes carrying narrow folded leaves up their top halves, young shoots round the rim, two straw-coloured canes from last year and one that has snapped and hangs to the water.",
+ "source": "models/pond/reeds.js",
+ "stats": {
+  "tris": 338,
+  "culled": 0,
+  "source": 300,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.247,
+  0.272,
+  0.264
+ ],
+ "renders": {
+  "hero": "renders/reeds-a/hero.png",
+  "front": "renders/reeds-a/front.png",
+  "right": "renders/reeds-a/right.png",
+  "back": "renders/reeds-a/back.png",
+  "left": "renders/reeds-a/left.png",
+  "top": "renders/reeds-a/top.png",
+  "low": "renders/reeds-a/low.png",
+  "wire": "renders/reeds-a/wire.png"
+ },
+ "exported": {
+  "triangles": 338,
+  "degenerate": 0
+ }
+}

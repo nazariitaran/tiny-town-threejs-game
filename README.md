@@ -4,7 +4,7 @@
 
 **[Play it in your browser →](https://tiny-town-threejs-game.nazariy-taran.workers.dev/)**
 
-![A small Tiny Town on a golden afternoon: a roundabout, green-roofed homes, a donut shop, a church, a flower garden with a pool, cars on the roads and a V of geese overhead](docs/images/town.jpg)
+![A small Tiny Town on a sunny afternoon: a roundabout with cars, brick and red-roofed homes, a donut shop, a burger bar, a supermarket, a church, an Art Deco cinema by a pond, and geese flying over](docs/images/town.jpg)
 
 Tiny Town is a cosy city-builder sandbox that runs in your browser. There are no goals, money or timers. You lay roads, put down houses, shops and gardens, and watch the town come to life as cars drive by, birds fly over and the windows light up at dusk.
 
@@ -21,9 +21,9 @@ Tiny Town is a cosy city-builder sandbox that runs in your browser. There are no
 - **Pick a graphics preset** (Low, Medium or High) to suit your device.
 - **Play with a mouse or by touch.** The controls work on phones and tablets as well as desktops.
 
-![The builder: the Homes tray is open and a see-through family home is being placed next to the church](docs/images/building.jpg)
+![The builder: the Homes tray is open and a see-through family home is being placed behind the supermarket](docs/images/building.jpg)
 
-![The same town at night, with lit windows, glowing street lamps and car headlights](docs/images/night.jpg)
+![The same town at night, with lit windows and glowing street lamps](docs/images/night.jpg)
 
 ## Controls
 

@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MUSIC_POSITION_STORAGE_KEY, SETTINGS_STORAGE_KEY } from '../src/game/config';
 import { MUSIC_URL } from '../src/audio/MusicPlayer';
-import { clickStart, openMenuTab, reloadWhenLoaded } from './helpers';
+import { clickStart, gameUrl, openMenuTab, reloadWhenLoaded } from './helpers';
 
 
 type Diag = NonNullable<Window['__THREE_GAME_DIAGNOSTICS__']>;
@@ -36,7 +36,7 @@ const cellPoint = (page: Page, x: number, z: number) =>
   page.evaluate(([cx, cz]) => window.__THREE_GAME_TEST_HOOKS__!.cellToClient(cx, cz), [x, z] as const);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto(gameUrl());
   await page.evaluate((keys) => keys.forEach((key) => window.localStorage.removeItem(key)), [SETTINGS_STORAGE_KEY, MUSIC_POSITION_STORAGE_KEY]);
   await reloadWhenLoaded(page);
 });

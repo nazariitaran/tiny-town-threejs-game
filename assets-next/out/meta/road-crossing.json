@@ -1,0 +1,44 @@
+{
+ "id": "road-crossing",
+ "title": "Zebra crossing: straight",
+ "category": "roads",
+ "replaces": [
+  "road-crossing"
+ ],
+ "footprint": null,
+ "order": 20,
+ "notes": "The straight with a zebra crossing: four bars, a stop line on each approach lane and a solid centre line up to it.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 86,
+  "culled": 0,
+  "source": 86,
+  "overlaps": 0,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-crossing/hero.png",
+  "front": "renders/road-crossing/front.png",
+  "right": "renders/road-crossing/right.png",
+  "back": "renders/road-crossing/back.png",
+  "left": "renders/road-crossing/left.png",
+  "top": "renders/road-crossing/top.png",
+  "low": "renders/road-crossing/low.png",
+  "wire": "renders/road-crossing/wire.png"
+ },
+ "exported": {
+  "triangles": 86,
+  "degenerate": 0
+ }
+}

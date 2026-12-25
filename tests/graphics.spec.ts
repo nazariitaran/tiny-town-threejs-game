@@ -3,8 +3,9 @@
  * saved setting boots as that preset; nothing saved = Medium.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { DEFAULT_LOOK, LOOK_IDS } from '../src/catalog/looks';
 import { SETTINGS_STORAGE_KEY } from '../src/game/config';
-import { applyState, diagnostics, gotoTitle, trackErrors, waitFrames } from './helpers';
+import { applyState, diagnostics, gotoTitle, openTitle, trackErrors, waitFrames } from './helpers';
 
 
 async function graphicsAt(page: Page, query: string, state = 'sample-town') {
@@ -140,6 +141,56 @@ test('a saved preset boots as that preset; the URL override is not saved', async
   await gotoTitle(page);
   expect((await diagnostics(page)).graphics).toMatchObject({ preset: 'medium', antialias: true, material: 'standard' });
   errors.expectNone();
+});
+
+test('the look: saved for the next load, overridden by the URL, fixed until a reload', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors = trackErrors(page);
+  const savedLook = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').look, SETTINGS_STORAGE_KEY);
+  const other = LOOK_IDS.find((id) => id !== DEFAULT_LOOK)!;
+  await openTitle(page, '/');
+  expect((await diagnostics(page)).look).toEqual({ id: DEFAULT_LOOK, booted: DEFAULT_LOOK, reloadRequired: false });
+
+  await openTitle(page, `/?look=${other}`);
+  expect((await diagnostics(page)).look).toEqual({ id: other, booted: other, reloadRequired: false });
+  expect(await savedLook(), 'an override is not saved').not.toBe(other);
+
+  await page.evaluate(([key, look]) => localStorage.setItem(key, JSON.stringify({ look })), [SETTINGS_STORAGE_KEY, other] as const);
+  await openTitle(page, '/');
+  expect((await diagnostics(page)).look.booted).toBe(other);
+
+  await openTitle(page, '/?look=toy');
+  expect((await diagnostics(page)).look.booted, 'a bad override falls back to the saved look').toBe(other);
+  errors.expectNone();
+});
+
+for (const [look, own, other] of [
+  ['classic', ['/assets/models/', '/assets/icons/'], ['/assets/looks/town/']],
+  ['town', ['/assets/looks/town/models/', '/assets/looks/town/icons/'], ['/assets/models/', '/assets/icons/']],
+] as const) {
+  test(`the ${look} look draws a whole town and downloads only its own art`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors = trackErrors(page);
+    const urls: string[] = [];
+    page.on('request', (request) => urls.push(new URL(request.url()).pathname));
+    await gotoTitle(page, `?look=${look}`);
+    await applyState(page, 'sample-town');
+    const { render } = await diagnostics(page);
+    expect(render.objects).toBeGreaterThan(0);
+    expect(render.trianglesEstimate).toBeGreaterThan(0);
+    for (const folder of own) expect(urls.some((url) => url.startsWith(folder)), folder).toBe(true);
+    expect(urls.filter((url) => other.some((folder) => url.startsWith(folder)))).toEqual([]);
+    errors.expectNone();
+  });
+}
+
+test('the town look on Low skips the maps Lambert cannot use', async ({ page }) => {
+  const files: string[] = [];
+  page.on('request', (request) => files.push(new URL(request.url()).pathname));
+  await gotoTitle(page, '?look=town&graphics=low');
+  expect((await diagnostics(page)).graphics.material).toBe('lambert');
+  expect(files.filter((file) => /_albedo\.webp$/.test(file)).length).toBeGreaterThan(0);
+  expect(files.filter((file) => /_(normal|orm)\.webp$/.test(file))).toEqual([]);
 });
 
 test.describe('Retina screen (DPR 2)', () => {

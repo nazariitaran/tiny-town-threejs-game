@@ -2,11 +2,12 @@
  * Boot progress in a few player-facing stages. Stages load in parallel, so the label is the first
  * unfinished stage in display order: it only ever moves forward, however the downloads finish.
  */
-export type LoadStage = 'models' | 'townsfolk' | 'scene';
+export type LoadStage = 'models' | 'materials' | 'townsfolk' | 'scene';
 
 /** Display order and the loading screen's copy for each stage. */
 export const LOAD_STAGES: readonly { id: LoadStage; label: string }[] = [
   { id: 'models', label: 'Gathering roads, houses and trees…' },
+  { id: 'materials', label: 'Mixing paint and firing bricks…' },
   { id: 'townsfolk', label: 'Waking up the townsfolk…' },
   { id: 'scene', label: 'Setting the scene…' },
 ];
@@ -21,7 +22,7 @@ export class LoadProgress {
   private readonly loaded = new Map<LoadStage, number>();
   private readonly total: number;
 
-  /** `counts`: work items per stage (files, or 1 for a step). */
+  /** `counts`: work items per stage (files, or 1 for a step; 0 skips the stage). */
   constructor(
     private readonly counts: Readonly<Record<LoadStage, number>>,
     private readonly onChange: (report: LoadProgressReport) => void,

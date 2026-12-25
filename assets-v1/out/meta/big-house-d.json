@@ -1,0 +1,41 @@
+{
+ "id": "big-house-d",
+ "title": "Big house",
+ "category": "homes",
+ "replaces": [
+  "big-house-d"
+ ],
+ "footprint": [
+  5,
+  4
+ ],
+ "order": 60,
+ "notes": "The grandest home in town: a wide white villa under a red hipped roof, with a four-column portico and pediment, a fanlight door, an iron balcony, tall navy-shuttered windows and two chimneys. Lamp piers, clipped hedges, rose beds and potted cones in the forecourt; a garden terrace behind.",
+ "source": "models/homes/big-house-d.js",
+ "stats": {
+  "tris": 2796,
+  "culled": 911,
+  "source": 2393
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  2.3,
+  1.759,
+  1.92
+ ],
+ "renders": {
+  "hero": "renders/big-house-d/hero.png",
+  "front": "renders/big-house-d/front.png",
+  "right": "renders/big-house-d/right.png",
+  "back": "renders/big-house-d/back.png",
+  "left": "renders/big-house-d/left.png",
+  "top": "renders/big-house-d/top.png",
+  "low": "renders/big-house-d/low.png",
+  "wire": "renders/big-house-d/wire.png"
+ },
+ "exported": {
+  "triangles": 2796,
+  "degenerate": 0
+ }
+}

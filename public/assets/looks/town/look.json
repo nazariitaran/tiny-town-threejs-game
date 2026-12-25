@@ -1,0 +1,340 @@
+{
+ "textureSize": 512,
+ "palette": {
+  "name": "tt-palette",
+  "cols": 16,
+  "rows": 32,
+  "map": "palette.png",
+  "ormMap": "palette-orm.png",
+  "emissiveMap": "palette-emissive.png",
+  "glow": {
+   "windows": [
+    [
+     0,
+     4
+    ]
+   ],
+   "shop": [
+    [
+     3,
+     4
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "lamp": [
+    [
+     0,
+     10
+    ]
+   ],
+   "traffic": [
+    [
+     1,
+     10
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     3,
+     10
+    ]
+   ],
+   "headlights": [
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     11,
+     10
+    ]
+   ],
+   "floodlight": [
+    [
+     6,
+     10
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "ember": [
+    [
+     15,
+     14
+    ]
+   ]
+  }
+ },
+ "materials": [
+  {
+   "name": "plaster",
+   "map": "plaster_albedo.webp",
+   "normalMap": "plaster_normal.webp",
+   "roughness": 0.92,
+   "metalness": 0
+  },
+  {
+   "name": "brick",
+   "map": "brick_albedo.webp",
+   "normalMap": "brick_normal.webp",
+   "roughness": 0.9,
+   "metalness": 0
+  },
+  {
+   "name": "brickBuff",
+   "map": "brickBuff_albedo.webp",
+   "normalMap": "brickBuff_normal.webp",
+   "roughness": 0.9,
+   "metalness": 0
+  },
+  {
+   "name": "brickDark",
+   "map": "brickDark_albedo.webp",
+   "normalMap": "brickDark_normal.webp",
+   "roughness": 0.9,
+   "metalness": 0
+  },
+  {
+   "name": "siding",
+   "map": "siding_albedo.webp",
+   "normalMap": "siding_normal.webp",
+   "roughness": 0.78,
+   "metalness": 0
+  },
+  {
+   "name": "planks",
+   "map": "planks_albedo.webp",
+   "normalMap": "planks_normal.webp",
+   "roughness": 0.82,
+   "metalness": 0
+  },
+  {
+   "name": "rooftile",
+   "map": "rooftile_albedo.webp",
+   "normalMap": "rooftile_normal.webp",
+   "roughness": 0.86,
+   "metalness": 0
+  },
+  {
+   "name": "slate",
+   "map": "slate_albedo.webp",
+   "normalMap": "slate_normal.webp",
+   "ormMap": "slate_orm.webp",
+   "roughness": 0.7,
+   "metalness": 0
+  },
+  {
+   "name": "stone",
+   "map": "stone_albedo.webp",
+   "normalMap": "stone_normal.webp",
+   "roughness": 0.9,
+   "metalness": 0
+  },
+  {
+   "name": "concrete",
+   "map": "concrete_albedo.webp",
+   "normalMap": "concrete_normal.webp",
+   "roughness": 0.88,
+   "metalness": 0
+  },
+  {
+   "name": "asphalt",
+   "map": "asphalt_albedo.webp",
+   "normalMap": "asphalt_normal.webp",
+   "ormMap": "asphalt_orm.webp",
+   "roughness": 0.9,
+   "metalness": 0
+  },
+  {
+   "name": "paving",
+   "map": "paving_albedo.webp",
+   "normalMap": "paving_normal.webp",
+   "roughness": 0.86,
+   "metalness": 0
+  },
+  {
+   "name": "tarmac",
+   "map": "tarmac_albedo.webp",
+   "normalMap": "tarmac_normal.webp",
+   "roughness": 0.93,
+   "metalness": 0
+  },
+  {
+   "name": "cobble",
+   "map": "cobble_albedo.webp",
+   "normalMap": "cobble_normal.webp",
+   "roughness": 0.82,
+   "metalness": 0
+  },
+  {
+   "name": "metal",
+   "map": "metal_albedo.webp",
+   "normalMap": "metal_normal.webp",
+   "ormMap": "metal_orm.webp",
+   "roughness": 0.42,
+   "metalness": 0.85
+  },
+  {
+   "name": "seam",
+   "map": "seam_albedo.webp",
+   "normalMap": "seam_normal.webp",
+   "ormMap": "seam_orm.webp",
+   "roughness": 0.5,
+   "metalness": 0.6
+  },
+  {
+   "name": "shingle",
+   "map": "shingle_albedo.webp",
+   "normalMap": "shingle_normal.webp",
+   "roughness": 0.92,
+   "metalness": 0
+  },
+  {
+   "name": "leaves",
+   "map": "leaves_albedo.webp",
+   "normalMap": "leaves_normal.webp",
+   "roughness": 0.8,
+   "metalness": 0
+  },
+  {
+   "name": "grass",
+   "map": "grass_albedo.webp",
+   "normalMap": "grass_normal.webp",
+   "roughness": 0.95,
+   "metalness": 0
+  },
+  {
+   "name": "bark",
+   "map": "bark_albedo.webp",
+   "normalMap": "bark_normal.webp",
+   "roughness": 0.95,
+   "metalness": 0
+  },
+  {
+   "name": "fabric",
+   "map": "fabric_albedo.webp",
+   "normalMap": "fabric_normal.webp",
+   "roughness": 0.95,
+   "metalness": 0
+  },
+  {
+   "name": "soil",
+   "map": "soil_albedo.webp",
+   "normalMap": "soil_normal.webp",
+   "roughness": 0.96,
+   "metalness": 0
+  },
+  {
+   "name": "gravel",
+   "map": "gravel_albedo.webp",
+   "normalMap": "gravel_normal.webp",
+   "roughness": 0.93,
+   "metalness": 0
+  },
+  {
+   "name": "sand",
+   "map": "sand_albedo.webp",
+   "normalMap": "sand_normal.webp",
+   "roughness": 0.95,
+   "metalness": 0
+  },
+  {
+   "name": "pooltile",
+   "map": "pooltile_albedo.webp",
+   "normalMap": "pooltile_normal.webp",
+   "ormMap": "pooltile_orm.webp",
+   "roughness": 0.25,
+   "metalness": 0
+  },
+  {
+   "name": "water",
+   "map": "water_albedo.webp",
+   "normalMap": "water_normal.webp",
+   "roughness": 0.07,
+   "metalness": 0
+  },
+  {
+   "name": "falls",
+   "map": "falls_albedo.webp",
+   "roughness": 0.15,
+   "metalness": 0,
+   "alphaTest": 0.4
+  },
+  {
+   "name": "feathers",
+   "map": "feathers_albedo.webp",
+   "normalMap": "feathers_normal.webp",
+   "roughness": 0.8,
+   "metalness": 0
+  },
+  {
+   "name": "leafcard",
+   "map": "leafcard_albedo.webp",
+   "roughness": 0.78,
+   "metalness": 0,
+   "alphaTest": 0.4
+  },
+  {
+   "name": "window",
+   "map": "window_albedo.webp",
+   "ormMap": "window_orm.webp",
+   "emissiveMap": "window_emissive.webp",
+   "roughness": 0.08,
+   "metalness": 0
+  }
+ ],
+ "anchors": {
+  "lamppost": {
+   "lamp": [
+    [
+     0,
+     0.5508,
+     0.13
+    ]
+   ]
+  },
+  "stadium": {
+   "floodlight": [
+    [
+     -3.1737,
+     2.6347,
+     -2.4364
+    ],
+    [
+     3.1737,
+     2.6347,
+     -2.4364
+    ],
+    [
+     -3.1755,
+     2.6347,
+     2.4341
+    ],
+    [
+     3.1755,
+     2.6347,
+     2.4341
+    ]
+   ]
+  }
+ }
+}

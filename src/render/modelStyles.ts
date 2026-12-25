@@ -10,6 +10,7 @@ export interface ModelStyle {
 export const MODEL_STYLES: Readonly<Partial<Record<ModelId, ModelStyle>>> = {
   // Doubling Y keeps the tile's top at the road kerb (y = 0.02).
   'pavement-tile': { warmAtlas: true, scale: [1, 2, 1] },
+  'pavement-slabs-tile': { warmAtlas: true },
   'road-straight': { warmAtlas: true },
   'road-corner': { warmAtlas: true },
   'road-tee': { warmAtlas: true },
@@ -31,6 +32,7 @@ export const MODEL_STYLES: Readonly<Partial<Record<ModelId, ModelStyle>>> = {
   // Same warm stone kerbs as the road pieces.
   roundabout: { warmAtlas: true },
   'roundabout-corner': { warmAtlas: true },
+  'roundabout-corner-slabs': { warmAtlas: true },
   'parking-small': { warmAtlas: true },
   'parking-medium': { warmAtlas: true },
   'parking-large': { warmAtlas: true },

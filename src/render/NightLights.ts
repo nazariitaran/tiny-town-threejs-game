@@ -21,7 +21,6 @@ import type { ModelLibrary } from './ModelLibrary';
 import { windStrength, windTime } from '../fx/windSway';
 import { Fireflies, FIREFLIES_FROM } from './fireflies';
 import { FLOOD_LAMPS, GLOW_CELLS, smoothstep } from './nightGlow';
-import { MODEL_STYLES } from './modelStyles';
 
 export interface NightLightsDiagnostics {
   lamps: number;
@@ -439,8 +438,10 @@ export class NightLights {
   /** Lamp face centre in lamppost model space: area centroid of its lamp-cell triangles, × style scale. */
   private measureHead(): void {
     const cell = GLOW_CELLS.lamp[0];
-    let found: (Vec3Like & { triangles: number }) | null = null;
-    if (this.library.has('lamppost')) {
+    const listed = this.library.named?.lights('lamppost', 'lamp')[0];
+    let found: Vec3Like | null = listed ? { x: listed[0], y: listed[1], z: listed[2] } : null;
+    let triangles = 0;
+    if (!found && this.library.has('lamppost')) {
       for (const part of this.library.get('lamppost').parts) {
         const position = part.geometry.getAttribute('position');
         const uv = part.geometry.getAttribute('uv');
@@ -453,12 +454,15 @@ export class NightLights {
           cell.col,
           cell.row,
         );
-        if (centroid && (!found || centroid.triangles > found.triangles)) found = centroid;
+        if (centroid && centroid.triangles > triangles) {
+          found = centroid;
+          triangles = centroid.triangles;
+        }
       }
     }
     if (!found) console.warn('[night] lamppost lamp face not found; using the measured fallback');
     const source = found ?? FALLBACK_HEAD;
-    const style = MODEL_STYLES.lamppost?.scale ?? [1, 1, 1];
+    const style = this.library.look.styles.lamppost?.scale ?? [1, 1, 1];
     this.head.x = source.x * style[0];
     this.head.y = source.y * style[1];
     this.head.z = source.z * style[2];
@@ -474,9 +478,15 @@ export class NightLights {
       const template = this.library.get('stadium');
       this.lot.x = (template.bounds.max.x - template.bounds.min.x) / 2;
       this.lot.z = (template.bounds.max.z - template.bounds.min.z) / 2;
+      const listed = this.library.named?.lights('stadium', 'floodlight') ?? [];
       for (let m = 0; m < FLOOD_LAMPS; m += 1) {
         const sx = m % 2 === 0 ? -1 : 1;
         const sz = m < 2 ? -1 : 1;
+        const at = listed[m];
+        if (at) {
+          this.masts.splice(m * 3, 3, ...at);
+          continue;
+        }
         let found: (Vec3Like & { triangles: number }) | null = null;
         for (const part of template.parts) {
           const position = part.geometry.getAttribute('position');

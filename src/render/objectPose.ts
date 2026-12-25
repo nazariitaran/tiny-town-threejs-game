@@ -6,11 +6,11 @@
  * Instance matrix = origin · S(pop-in) · style.
  */
 import * as THREE from 'three';
+import type { LookDef } from '../catalog/looks';
 import type { ModelId } from '../catalog/models';
 import { footprintOf, heightScale, type ObjectDef } from '../catalog/objects';
 import { edgeToWorld, footprintCentreWorld } from '../game/config';
 import type { Edge, PlacedObject, Rotation } from '../town/types';
-import { MODEL_STYLES } from './modelStyles';
 import { hash01 } from './tween';
 
 const QUARTER = Math.PI / 2;
@@ -63,11 +63,11 @@ export function edgeOrigin(edge: Edge, out: THREE.Matrix4): THREE.Matrix4 {
   return out.makeRotationY(world.alongX ? 0 : QUARTER).setPosition(world.x, 0, world.z);
 }
 
-export function styleScale(model: ModelId): readonly [number, number, number] {
-  return MODEL_STYLES[model]?.scale ?? NO_SCALE;
+export function styleScale(look: LookDef, model: ModelId): readonly [number, number, number] {
+  return look.styles[model]?.scale ?? NO_SCALE;
 }
 
-export function styleMatrix(model: ModelId, out: THREE.Matrix4): THREE.Matrix4 {
-  const [x, y, z] = styleScale(model);
+export function styleMatrix(look: LookDef, model: ModelId, out: THREE.Matrix4): THREE.Matrix4 {
+  const [x, y, z] = styleScale(look, model);
   return out.makeScale(x, y, z);
 }

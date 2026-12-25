@@ -4,17 +4,19 @@
  * The afternoon day sample (t 0.55) equals the constants below, which IconStudio uses directly.
  */
 import * as THREE from 'three';
+import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { DebugTools } from '../debug/DebugTools';
 import { plot, PLOT_CONTENT_HEIGHT } from '../game/config';
 import type { GraphicsProfile } from '../game/graphics';
 import type { MaterialMode } from '../render/materials';
 import type { ModelLibrary } from '../render/ModelLibrary';
-import { DAY_KEYFRAMES, DAY_TUNING, type DayKeyframe, type DaySample } from './dayCycle';
+import { AFTERNOON, DAY_KEYFRAMES, DAY_TUNING, type DayKeyframe, type DaySample } from './dayCycle';
 import { DecorRing } from './DecorRing';
 import { GRID_NIGHT, GridOverlay } from './GridOverlay';
 import { Sky, type SkyPalette } from './Sky';
-import { createOuterTerrain, createPlotBase, setFieldRaised } from './Terrain';
+import { createSkyEnvironment } from './skyEnvironment';
+import { createOuterTerrain, createPlotBase, setFieldRaised, texturePlotBase } from './Terrain';
 import { KERB_WIDTH, plotHalfX, plotHalfZ, SLAB_BOTTOM_Y } from './terrainShape';
 
 export const SKY_PALETTE: SkyPalette = {
@@ -24,6 +26,11 @@ export const SKY_PALETTE: SkyPalette = {
   sun: '#fff1d2',
 };
 
+/** In world units, for the shadow texels of the whole plot; a focused shadow has finer ones and needs less. */
+const NORMAL_BIAS = 0.022;
+const FOCUS_BIAS = 0.35;
+/** Half the width of the ground a focused shadow map covers. */
+const FOCUS_REACH = 8;
 /** Direction TOWARDS the sun: afternoon, ~42° up, from the build camera's left. */
 export const SUN_DIRECTION = new THREE.Vector3(-0.66, 0.74, 0.42).normalize();
 
@@ -58,11 +65,15 @@ export class Environment {
   readonly sun: THREE.DirectionalLight;
   /** Bumped whenever the sun's shadow must be redrawn: re-aimed, refitted or resized. */
   shadowVersion = 0;
+  private shadowFocused = false;
+  private readonly shadowSpot = new THREE.Vector3();
   private readonly root = new THREE.Group();
   private readonly hemi: THREE.HemisphereLight;
   private readonly sky: Sky;
-  private plotBase: THREE.Mesh;
-  private terrain: THREE.Mesh;
+  private plotBase!: THREE.Mesh;
+  private terrain!: THREE.Mesh;
+  /** The flat materials the ground meshes were made with; textured ones belong to the library. */
+  private readonly groundMaterials: THREE.Material[] = [];
   /** The plot the terrain, grid, decor and shadow are built for. */
   private plotWidth = plot.width;
   private plotDepth = plot.depth;
@@ -88,12 +99,13 @@ export class Environment {
   private readonly fitBox = new THREE.Box3();
   private readonly fitPoint = new THREE.Vector3();
 
-  /** `materialMode`: the terrain's lit material family, fixed at boot. */
+  /** `materialMode`, `look`: the terrain's lit material family and the look, fixed at boot. */
   constructor(
     private readonly scene: THREE.Scene,
     private readonly renderer: THREE.WebGLRenderer,
     debug?: DebugTools,
     materialMode: MaterialMode = 'standard',
+    private readonly look: LookDef = LOOKS[DEFAULT_LOOK],
   ) {
     this.root.name = 'environment';
     this.materialMode = materialMode;
@@ -112,19 +124,17 @@ export class Environment {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.00025;
-    this.sun.shadow.normalBias = 0.022;
-    this.sun.shadow.radius = 2.5;
+    this.sun.shadow.normalBias = NORMAL_BIAS;
+    this.sun.shadow.radius = look.lighting?.shadowRadius ?? 2.5;
     this.root.add(this.sun, this.sun.target);
     this.fitSunShadow();
 
     // On every preset, Lambert included, so every device sees the same colours.
-    this.envMap = this.createEnvMap();
+    this.envMap = look.lighting ? createSkyEnvironment(renderer, SUN_DIRECTION) : this.createEnvMap();
     scene.environment = this.envMap;
     scene.environmentIntensity = LIGHTING.envIntensity;
 
-    this.terrain = createOuterTerrain(materialMode);
-    this.plotBase = createPlotBase(materialMode);
-    this.root.add(this.terrain, this.plotBase);
+    this.buildGround();
 
     this.grid = new GridOverlay();
     this.root.add(this.grid.mesh);
@@ -136,6 +146,7 @@ export class Environment {
   /** Called once after models load. */
   populate(library: ModelLibrary): void {
     this.library = library;
+    this.textureGround();
     this.decor.populate(library);
     this.decor.setFraction(this.decorFraction);
   }
@@ -145,18 +156,36 @@ export class Environment {
     if (plot.width === this.plotWidth && plot.depth === this.plotDepth) return;
     this.plotWidth = plot.width;
     this.plotDepth = plot.depth;
-    const old = [this.terrain, this.plotBase];
-    this.terrain = createOuterTerrain(this.materialMode);
-    this.plotBase = createPlotBase(this.materialMode);
-    for (const mesh of old) {
-      this.root.remove(mesh);
-      mesh.geometry.dispose();
-      (mesh.material as THREE.Material).dispose();
-    }
-    this.root.add(this.terrain, this.plotBase);
+    this.disposeGround();
+    this.buildGround();
     this.grid.setPlotSize();
     if (this.library) this.populate(this.library);
     this.fitSunShadow();
+  }
+
+  private buildGround(): void {
+    this.terrain = createOuterTerrain(this.materialMode, this.look.ground?.meadow);
+    this.plotBase = createPlotBase(this.materialMode);
+    this.groundMaterials.push(this.terrain.material as THREE.Material, this.plotBase.material as THREE.Material);
+    this.root.add(this.terrain, this.plotBase);
+  }
+
+  /** Swaps the flat ground for the look's textured one, once its materials are loaded. */
+  private textureGround(): void {
+    const field = this.library?.named?.ground('field');
+    const meadow = this.library?.named?.ground('meadow');
+    if (!field || !meadow || Array.isArray(this.plotBase.material)) return;
+    this.terrain.material = meadow;
+    texturePlotBase(this.plotBase, field);
+  }
+
+  private disposeGround(): void {
+    for (const mesh of [this.terrain, this.plotBase]) {
+      this.root.remove(mesh);
+      mesh.geometry.dispose();
+    }
+    for (const material of this.groundMaterials) material.dispose();
+    this.groundMaterials.length = 0;
   }
 
   /** The live parts of a graphics preset; a cloud-octave change recompiles the sky once. */
@@ -211,8 +240,17 @@ export class Environment {
       this.fog.near += (Math.min(this.fog.near, DAYLIGHT_TUNING.rainFogNear) - this.fog.near) * this.rain;
       this.fog.far += (Math.min(this.fog.far, DAYLIGHT_TUNING.rainFogFar) - this.fog.far) * this.rain;
     }
-    this.hemi.intensity = s.hemiIntensity;
-    this.scene.environmentIntensity = s.envIntensity;
+    const { lighting } = this.look;
+    if (lighting) {
+      // The keyframes' room light says how far it is from night to afternoon.
+      const day = s.envIntensity / AFTERNOON.envIntensity;
+      // Squared: the hemisphere light stays up through dawn and dusk, where the sky's own light is still weak.
+      this.hemi.intensity = s.hemiIntensity * THREE.MathUtils.lerp(lighting.hemi[0], lighting.hemi[1], Math.min(1, day * day));
+      this.scene.environmentIntensity = THREE.MathUtils.lerp(lighting.env[0], lighting.env[1], day);
+    } else {
+      this.hemi.intensity = s.hemiIntensity;
+      this.scene.environmentIntensity = s.envIntensity;
+    }
 
     this.sky.applyDaylight(s);
     this.grid.setNight(s.night);
@@ -245,10 +283,7 @@ export class Environment {
     this.decor.dispose(); // shares GPU resources with ModelLibrary: never dispose those here
     this.sky.dispose();
     this.grid.dispose();
-    for (const mesh of [this.terrain, this.plotBase]) {
-      mesh.geometry.dispose();
-      (mesh.material as THREE.Material).dispose();
-    }
+    this.disposeGround();
     this.sun.shadow.map?.dispose();
     this.sun.dispose();
     this.hemi.dispose();
@@ -259,7 +294,16 @@ export class Environment {
     this.scene.remove(this.root);
   }
 
-  /** Aims the key light along `fittedDir` and fits its shadow camera tightly around the plot. */
+  /** Spends the shadow map on what lies near one spot, for a view from close up; null: the whole plot again. */
+  focusShadow(spot: Readonly<{ x: number; z: number }> | null): void {
+    if (!spot && !this.shadowFocused) return;
+    this.shadowFocused = spot !== null;
+    if (spot) this.shadowSpot.set(spot.x, 0, spot.z);
+    this.sun.shadow.normalBias = spot ? NORMAL_BIAS * FOCUS_BIAS : NORMAL_BIAS;
+    this.fitSunShadow();
+  }
+
+  /** Aims the key light along `fittedDir` and fits its shadow camera tightly around the plot, or around `shadowSpot`. */
   private fitSunShadow(): void {
     this.shadowVersion += 1;
     this.sun.target.position.set(0, 0, 0);
@@ -280,6 +324,15 @@ export class Environment {
     for (let i = 0; i < 8; i++) {
       p.set(i & 1 ? hx : -hx, i & 4 ? PLOT_CONTENT_HEIGHT : SLAB_BOTTOM_Y, i & 2 ? hz : -hz);
       box.expandByPoint(p.applyMatrix4(toLight));
+    }
+    if (this.shadowFocused) {
+      // In whole texels, or edges would shimmer as the spot moves.
+      const texel = (2 * FOCUS_REACH) / this.sun.shadow.mapSize.x;
+      p.copy(this.shadowSpot).applyMatrix4(toLight);
+      const x = Math.round(p.x / texel) * texel;
+      const y = Math.round(p.y / texel) * texel;
+      box.min.set(x - FOCUS_REACH, y - FOCUS_REACH, box.min.z);
+      box.max.set(x + FOCUS_REACH, y + FOCUS_REACH, box.max.z);
     }
     const cam = this.sun.shadow.camera;
     cam.left = box.min.x;

@@ -1,0 +1,57 @@
+{
+ "id": "family-home",
+ "title": "Family home",
+ "category": "homes",
+ "replaces": [
+  "family-home"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 40,
+ "notes": "A two-storey family house in blue-grey weatherboard with white corner boards under dark slate: a gabled two-storey bay with the attic window in its peak, a white porch with a bench and a red door, a shouldered brick chimney; the bins at the side, hydrangeas and a young tree in front, a swing, a sandpit and a patio behind a hedge.",
+ "source": "models/homes/family-home.js",
+ "stats": {
+  "tris": 2533,
+  "culled": 633,
+  "source": 2393,
+  "overlaps": 39,
+  "materials": [
+   "bark",
+   "brick",
+   "concrete",
+   "leafcard",
+   "leaves",
+   "paving",
+   "planks",
+   "sand",
+   "siding",
+   "slate",
+   "soil",
+   "tt-palette",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.903,
+  1.235,
+  1.94
+ ],
+ "renders": {
+  "hero": "renders/family-home/hero.png",
+  "front": "renders/family-home/front.png",
+  "right": "renders/family-home/right.png",
+  "back": "renders/family-home/back.png",
+  "left": "renders/family-home/left.png",
+  "top": "renders/family-home/top.png",
+  "low": "renders/family-home/low.png",
+  "wire": "renders/family-home/wire.png"
+ },
+ "exported": {
+  "triangles": 2533,
+  "degenerate": 0
+ }
+}

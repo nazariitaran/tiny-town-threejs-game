@@ -1,0 +1,38 @@
+{
+ "id": "pond-outer-b-lawn",
+ "title": "Corner, boulder (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-outer-b-lawn"
+ ],
+ "footprint": null,
+ "order": 45,
+ "notes": "The rounded corner with a boulder on the bank; its land keeps to the rim of the cell. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 69,
+  "culled": 0,
+  "source": 69
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.067,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/pond-outer-b-lawn/hero.png",
+  "front": "renders/pond-outer-b-lawn/front.png",
+  "right": "renders/pond-outer-b-lawn/right.png",
+  "back": "renders/pond-outer-b-lawn/back.png",
+  "left": "renders/pond-outer-b-lawn/left.png",
+  "top": "renders/pond-outer-b-lawn/top.png",
+  "low": "renders/pond-outer-b-lawn/low.png",
+  "wire": "renders/pond-outer-b-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 69,
+  "degenerate": 0
+ }
+}

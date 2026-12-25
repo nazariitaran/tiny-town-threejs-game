@@ -52,6 +52,12 @@ const memorySettings: SettingsPort = {
 
 const clamp01 = (value: number, fallback: number): number => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback);
 
+/** Where a system with sounds of its own plugs them in: under the master volume and mute. */
+export interface AudioOutput {
+  context: AudioContext;
+  node: AudioNode;
+}
+
 export class AudioManager {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -221,6 +227,11 @@ export class AudioManager {
       crowd: this.crowd.state,
       rain: this.rain.state,
     };
+  }
+
+  /** null until unlocked. */
+  get output(): AudioOutput | null {
+    return this.context && this.master ? { context: this.context, node: this.groups.get('sfx') ?? this.master } : null;
   }
 
   /** Resolves once every file has been decoded or has failed. */

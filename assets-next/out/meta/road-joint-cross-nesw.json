@@ -1,0 +1,44 @@
+{
+ "id": "road-joint-cross-nesw",
+ "title": "Car-park joint: cross NESW",
+ "category": "roads",
+ "replaces": [
+  "road-joint-cross-nesw"
+ ],
+ "footprint": null,
+ "order": 76,
+ "notes": "The cross without its centre line on the sides N, E, S, W, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 146,
+  "culled": 0,
+  "source": 146,
+  "overlaps": 0,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.01,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-cross-nesw/hero.png",
+  "front": "renders/road-joint-cross-nesw/front.png",
+  "right": "renders/road-joint-cross-nesw/right.png",
+  "back": "renders/road-joint-cross-nesw/back.png",
+  "left": "renders/road-joint-cross-nesw/left.png",
+  "top": "renders/road-joint-cross-nesw/top.png",
+  "low": "renders/road-joint-cross-nesw/low.png",
+  "wire": "renders/road-joint-cross-nesw/wire.png"
+ },
+ "exported": {
+  "triangles": 146,
+  "degenerate": 0
+ }
+}

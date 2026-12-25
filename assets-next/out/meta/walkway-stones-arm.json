@@ -1,0 +1,42 @@
+{
+ "id": "walkway-stones-arm",
+ "title": "Stepping stones: run",
+ "category": "roads",
+ "replaces": [
+  "walkway-stones-arm"
+ ],
+ "footprint": null,
+ "order": 93,
+ "notes": "Four irregular riven stepping stones along a 0.5 run.",
+ "source": "models/roads/paths.js",
+ "stats": {
+  "tris": 76,
+  "culled": 0,
+  "source": 76,
+  "overlaps": 0,
+  "materials": [
+   "concrete"
+  ]
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.143,
+  0.012,
+  0.458
+ ],
+ "renders": {
+  "hero": "renders/walkway-stones-arm/hero.png",
+  "front": "renders/walkway-stones-arm/front.png",
+  "right": "renders/walkway-stones-arm/right.png",
+  "back": "renders/walkway-stones-arm/back.png",
+  "left": "renders/walkway-stones-arm/left.png",
+  "top": "renders/walkway-stones-arm/top.png",
+  "low": "renders/walkway-stones-arm/low.png",
+  "wire": "renders/walkway-stones-arm/wire.png"
+ },
+ "exported": {
+  "triangles": 76,
+  "degenerate": 0
+ }
+}

@@ -1,20 +1,26 @@
 /**
- * Loads every GLB in MODELS once and exposes normalised templates: scaled to world units, front
+ * Loads every GLB of the look once and exposes normalised templates: scaled to world units, front
  * facing +z, footprint-centred at the origin with the base on y = 0.
  *  - Materials are shared by (atlas image + parameters), and each model is merged into one geometry
  *    per material, so part matrices are identity.
  *  - `sway` models get private wind-sway clones; `glow` models share one glow clone per
  *    (source material, glow kind), so houses with windows still share pools and draw calls.
+ *  - A look with a material table (LookDef.materials) names its materials, and a model's opaque parts
+ *    merge into one whatever they are made of (surfaceLayers.ts); the rest bring their own.
  *  - Under 'lambert' every shared GLTF material is converted before any clone or patch.
  */
 import * as THREE from 'three';
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MODELS, type GlowKind, type ModelId } from '../catalog/models';
+import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
+import type { GlowKind, ModelId, ModelSpec, RoadExtra } from '../catalog/models';
 import { assetUrl } from '../game/config';
 import { applyWindSway } from '../fx/windSway';
+import { LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
-import { GlowRegistry } from './nightGlow';
+import { createModelLoader } from './modelLoader';
+import { applyFloodlight, GlowRegistry } from './nightGlow';
+import { copySurfaceLayers } from './surfaceLayers';
 
 export interface ModelPart {
   geometry: THREE.BufferGeometry;
@@ -40,7 +46,10 @@ const POSTER_COLUMNS = 2;
 
 export class ModelLibrary {
   private readonly templates = new Map<ModelId, ModelTemplate>();
-  private readonly loader = new GLTFLoader();
+  private readonly ringTemplates = new Map<ModelId, ModelTemplate>();
+  private readonly roadExtras = new Map<RoadExtra, ModelTemplate>();
+  private henTemplate: ModelTemplate | undefined;
+  private readonly loader = createModelLoader();
   private readonly textureLoader = new THREE.TextureLoader();
   /** Shared materials keyed by texture source + parameters. */
   private readonly materials = new Map<string, THREE.Material>();
@@ -51,25 +60,54 @@ export class ModelLibrary {
   private readonly glowMaterials = new Map<string, THREE.Material>();
   /** Night glow masks, intensity and the window stagger uniforms. */
   readonly glow = new GlowRegistry();
+  /** The look's named materials; null when its GLBs bring their own. */
+  readonly named: LookMaterials | null;
 
-  /** Fixed at boot; TownRenderer and GhostPreview follow it. */
-  constructor(readonly materialMode: MaterialMode = 'standard') {}
+  /** Both are fixed at boot; everything that draws the library's models follows them. */
+  constructor(
+    readonly materialMode: MaterialMode = 'standard',
+    readonly look: LookDef = LOOKS[DEFAULT_LOOK],
+  ) {
+    this.named = look.materials ? new LookMaterials(look.materials, materialMode, look.ground, this.glow.uniforms) : null;
+  }
 
   async loadAll(onProgress?: (loaded: number, total: number, label: string) => void): Promise<void> {
-    const ids = Object.keys(MODELS) as ModelId[];
+    const ids = Object.keys(this.look.models) as ModelId[];
     let loaded = 0;
-    const results = await Promise.all(
+    const models = Promise.all(
       ids.map(async (id) => {
-        const url = assetUrl(MODELS[id].url);
+        const url = assetUrl(this.look.models[id].url);
         const gltf = await this.loader.loadAsync(url);
         loaded += 1;
         onProgress?.(loaded, ids.length, id);
         return { id, gltf, url };
       }),
     );
-    await Promise.all(ids.map((id) => this.loadPosterAtlas(id)));
+    const ring = Promise.all(
+      (Object.entries(this.look.ringModels ?? {}) as Array<[ModelId, ModelSpec]>).map(async ([id, spec]) => {
+        const url = assetUrl(spec.url);
+        return { id, spec, url, gltf: await this.loader.loadAsync(url) };
+      }),
+    );
+    const extras = Promise.all(
+      (Object.entries(this.look.roadExtras ?? {}) as Array<[RoadExtra, ModelSpec]>).map(async ([kind, spec]) => {
+        const url = assetUrl(spec.url);
+        return { kind, spec, url, gltf: await this.loader.loadAsync(url) };
+      }),
+    );
+    const henSpec = this.look.hen;
+    const hen = henSpec ? this.loader.loadAsync(assetUrl(henSpec.url)) : null;
+    const [results, ringResults, extraResults, henGltf] = await Promise.all([models, ring, extras, hen, this.named?.load(), ...ids.map((id) => this.loadPosterAtlas(id))]);
     // Normalise in catalog order (not network order) so the shared-material choice is deterministic.
-    for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, gltf, url));
+    for (const { id, gltf, url } of results) this.templates.set(id, this.normalise(id, this.look.models[id], gltf, url));
+    for (const { id, spec, gltf, url } of ringResults) this.ringTemplates.set(id, this.normalise(id, spec, gltf, url));
+    for (const { kind, spec, gltf, url } of extraResults) this.roadExtras.set(kind, this.normalise(kind === 'armEnd' ? 'roundabout' : 'road-corner', spec, gltf, url));
+    if (henSpec && henGltf) this.henTemplate = this.normalise('duck', henSpec, henGltf, assetUrl(henSpec.url));
+  }
+
+  /** Hands the look's array textures to `renderer`: after loadAll, and again when its context is restored. */
+  upload(renderer: THREE.WebGLRenderer): void {
+    this.named?.upload(renderer);
   }
 
   has(id: ModelId): boolean {
@@ -82,13 +120,28 @@ export class ModelLibrary {
     return template;
   }
 
+  /** What the background ring draws for `id`: the look's simpler model, else the catalog's. */
+  forRing(id: ModelId): ModelTemplate {
+    return this.ringTemplates.get(id) ?? this.get(id);
+  }
+
+  /** A piece that finishes off a road tile, or undefined in a look that adds none. */
+  roadExtra(kind: RoadExtra): ModelTemplate | undefined {
+    return this.roadExtras.get(kind);
+  }
+
+  /** The hen's own model, or undefined in a look that tints the duck. */
+  get hen(): ModelTemplate | undefined {
+    return this.henTemplate;
+  }
+
   /** Distinct materials in use (shared + sway clones + glow clones), for diagnostics. */
   get materialCount(): number {
-    return this.materials.size + this.swayMaterials.size + this.glowMaterials.size;
+    return (this.named?.size ?? 0) + this.materials.size + this.swayMaterials.size + this.glowMaterials.size;
   }
 
   get textureCount(): number {
-    return this.textures.size;
+    return (this.named?.textureCount ?? 0) + this.textures.size;
   }
 
   /** A plain (non-instanced) Object3D of the model; shares GPU resources. */
@@ -107,21 +160,24 @@ export class ModelLibrary {
   }
 
   dispose(): void {
-    for (const template of this.templates.values()) for (const part of template.parts) part.geometry.dispose();
+    for (const template of [...this.templates.values(), ...this.ringTemplates.values(), ...this.roadExtras.values(), ...(this.henTemplate ? [this.henTemplate] : [])]) for (const part of template.parts) part.geometry.dispose();
     for (const material of this.materials.values()) material.dispose();
     for (const material of this.swayMaterials) material.dispose();
     for (const material of this.glowMaterials.values()) material.dispose();
     this.glow.dispose();
     for (const texture of this.textures.values()) texture.dispose();
+    this.named?.dispose();
     this.templates.clear();
+    this.ringTemplates.clear();
+    this.roadExtras.clear();
+    this.henTemplate = undefined;
     this.materials.clear();
     this.swayMaterials.clear();
     this.glowMaterials.clear();
     this.textures.clear();
   }
 
-  private normalise(id: ModelId, gltf: GLTF, fileUrl: string): ModelTemplate {
-    const spec = MODELS[id];
+  private normalise(id: ModelId, spec: ModelSpec, gltf: GLTF, fileUrl: string): ModelTemplate {
     const scene = gltf.scene;
     // Scale and quarter-turn so the front faces +z, then put the base on y = 0 and the footprint
     // centre at the origin (plus the catalog offset).
@@ -146,9 +202,15 @@ export class ModelLibrary {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       if (materials.length > 1) console.warn(`[models] ${id}: multi-material mesh, using first material`);
       const slot = spec.posters ? spec.posters.slots.indexOf(materials[0].name) : -1;
-      const material = slot >= 0 ? this.posterMaterial(spec.posters!.url, materials[0]) : this.shareMaterial(materials[0], gltf, fileUrl);
       sourceGeometries.add(mesh.geometry);
       const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+      const merged = slot < 0 && this.named !== null && this.named.prepare(geometry, materials[0].name);
+      const material =
+        slot >= 0
+          ? this.posterMaterial(spec.posters!.url, materials[0])
+          : merged
+          ? this.named!.merged
+          : (this.named?.get(materials[0].name) ?? this.shareMaterial(materials[0], gltf, fileUrl));
       if (slot >= 0) remapToAtlasCell(geometry, slot);
       const list = byMaterial.get(material) ?? [];
       list.push(geometry);
@@ -164,10 +226,14 @@ export class ModelLibrary {
         // Foliage gets a private clone so the wind-sway shader patch never leaks onto shared materials.
         material = shared.clone();
         material.name = `${shared.name}:sway:${id}`;
+        copySurfaceLayers(shared, material);
         applyWindSway(material);
         this.swayMaterials.add(material);
       }
-      if (spec.glow) material = this.glowMaterial(material, spec.glow);
+      if (this.named) {
+        // Merged surfaces know their own lights; only what the floodlights shine on is a model's own.
+        if (spec.glow === 'floodlight' && shared === this.named.merged) material = this.floodlitMaterial(material);
+      } else if (spec.glow) material = this.glowMaterial(material, spec.glow);
       const geometry = mergeParts(id, geometries);
       geometry.computeBoundingBox();
       geometry.computeBoundingSphere();
@@ -179,7 +245,7 @@ export class ModelLibrary {
 
   /** Loads the poster atlas of a model that has one (once per URL; glTF UV convention, so no flip). */
   private async loadPosterAtlas(id: ModelId): Promise<void> {
-    const posters = MODELS[id].posters;
+    const posters = this.look.models[id].posters;
     if (!posters || this.textures.has(posters.url)) return;
     const texture = await this.textureLoader.loadAsync(assetUrl(posters.url));
     texture.flipY = false;
@@ -206,6 +272,20 @@ export class ModelLibrary {
     let material = this.glowMaterials.get(key);
     if (!material) {
       material = this.glow.createClone(source, kind);
+      this.glowMaterials.set(key, material);
+    }
+    return material;
+  }
+
+  /** The private clone of `source` that a stadium's floodlights shine on. */
+  private floodlitMaterial(source: THREE.Material): THREE.Material {
+    const key = `${source.uuid}|floodlit`;
+    let material = this.glowMaterials.get(key);
+    if (!material) {
+      material = source.clone();
+      material.name = `${source.name}:floodlit`;
+      copySurfaceLayers(source, material);
+      applyFloodlight(material, this.glow.flood);
       this.glowMaterials.set(key, material);
     }
     return material;

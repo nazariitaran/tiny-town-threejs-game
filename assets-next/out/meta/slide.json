@@ -1,0 +1,49 @@
+{
+ "id": "slide",
+ "title": "Slide",
+ "category": "garden",
+ "replaces": [
+  "slide"
+ ],
+ "footprint": [
+  2,
+  1
+ ],
+ "order": 51,
+ "notes": "A playground slide along x: a ladder with handrails up to a boarded tower with red infill panels and top rails, a stainless-steel chute on two trestles, all on rubber safety surfacing inside a concrete edging.",
+ "source": "models/garden/play.js",
+ "stats": {
+  "tris": 464,
+  "culled": 84,
+  "source": 496,
+  "overlaps": 0,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "metal",
+   "planks",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.86,
+  0.254,
+  0.32
+ ],
+ "renders": {
+  "hero": "renders/slide/hero.png",
+  "front": "renders/slide/front.png",
+  "right": "renders/slide/right.png",
+  "back": "renders/slide/back.png",
+  "left": "renders/slide/left.png",
+  "top": "renders/slide/top.png",
+  "low": "renders/slide/low.png",
+  "wire": "renders/slide/wire.png"
+ },
+ "exported": {
+  "triangles": 464,
+  "degenerate": 0
+ }
+}

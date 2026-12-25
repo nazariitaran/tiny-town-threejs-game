@@ -1,0 +1,45 @@
+{
+ "id": "postbox-ciiir",
+ "title": "Postbox (Charles III)",
+ "category": "street",
+ "replaces": [
+  "postbox-ciiir"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40.6,
+ "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of Charles III in raised iron, folded round the pillar.",
+ "source": "models/street/postbox.js",
+ "stats": {
+  "tris": 730,
+  "culled": 40,
+  "source": 770,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.066,
+  0.2,
+  0.08
+ ],
+ "renders": {
+  "hero": "renders/postbox-ciiir/hero.png",
+  "front": "renders/postbox-ciiir/front.png",
+  "right": "renders/postbox-ciiir/right.png",
+  "back": "renders/postbox-ciiir/back.png",
+  "left": "renders/postbox-ciiir/left.png",
+  "top": "renders/postbox-ciiir/top.png",
+  "low": "renders/postbox-ciiir/low.png",
+  "wire": "renders/postbox-ciiir/wire.png"
+ },
+ "exported": {
+  "triangles": 730,
+  "degenerate": 0
+ }
+}

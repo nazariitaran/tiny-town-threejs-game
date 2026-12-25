@@ -1,0 +1,41 @@
+{
+ "id": "bungalow",
+ "title": "Bungalow",
+ "category": "homes",
+ "replaces": [
+  "bungalow"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 30,
+ "notes": "Low white weatherboard bungalow under a teal hip roof: a full-width veranda on six posts with a balustrade, hanging baskets, a bench and a gablet over the steps; teal shutters, a post-and-rail fence and letterbox in front, washing on the line behind.",
+ "source": "models/homes/bungalow.js",
+ "stats": {
+  "tris": 2629,
+  "culled": 790,
+  "source": 2585
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.926,
+  1.094,
+  1.875
+ ],
+ "renders": {
+  "hero": "renders/bungalow/hero.png",
+  "front": "renders/bungalow/front.png",
+  "right": "renders/bungalow/right.png",
+  "back": "renders/bungalow/back.png",
+  "left": "renders/bungalow/left.png",
+  "top": "renders/bungalow/top.png",
+  "low": "renders/bungalow/low.png",
+  "wire": "renders/bungalow/wire.png"
+ },
+ "exported": {
+  "triangles": 2629,
+  "degenerate": 0
+ }
+}

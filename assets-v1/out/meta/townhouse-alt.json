@@ -1,0 +1,41 @@
+{
+ "id": "townhouse-alt",
+ "title": "Townhouse (rendered)",
+ "category": "homes",
+ "replaces": [
+  "townhouse-alt"
+ ],
+ "footprint": [
+  3,
+  4
+ ],
+ "order": 21,
+ "notes": "Gable-fronted town house in sage render with a charcoal roof: a canted bay whose roof is an iron-railed balcony with a flower trough, a yellow door under a tiled canopy, clipped hedges and a bay tree in front, a parasol table on the patio behind.",
+ "source": "models/homes/townhouse-alt.js",
+ "stats": {
+  "tris": 2623,
+  "culled": 751,
+  "source": 2462
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.41,
+  1.617,
+  1.952
+ ],
+ "renders": {
+  "hero": "renders/townhouse-alt/hero.png",
+  "front": "renders/townhouse-alt/front.png",
+  "right": "renders/townhouse-alt/right.png",
+  "back": "renders/townhouse-alt/back.png",
+  "left": "renders/townhouse-alt/left.png",
+  "top": "renders/townhouse-alt/top.png",
+  "low": "renders/townhouse-alt/low.png",
+  "wire": "renders/townhouse-alt/wire.png"
+ },
+ "exported": {
+  "triangles": 2623,
+  "degenerate": 0
+ }
+}

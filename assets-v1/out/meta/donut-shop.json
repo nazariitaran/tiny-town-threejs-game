@@ -1,0 +1,41 @@
+{
+ "id": "donut-shop",
+ "title": "Donut shop",
+ "category": "shops",
+ "replaces": [
+  "donut-shop"
+ ],
+ "footprint": [
+  3,
+  3
+ ],
+ "order": 20,
+ "notes": "Pastel bakery kiosk: sky-blue walls with a pink dado, a parapet of pink icing that drips down the walls, a giant iced doughnut with sprinkles on the roof, a serving window with doughnuts on the counter under a pink and white awning, a pink door, a menu board and a table for two on the terrace, the oven flue, a bin and bread crates at the back.",
+ "source": "models/shops/donut-shop.js",
+ "stats": {
+  "tris": 4275,
+  "culled": 1316,
+  "source": 4822
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.084,
+  1.306,
+  1.412
+ ],
+ "renders": {
+  "hero": "renders/donut-shop/hero.png",
+  "front": "renders/donut-shop/front.png",
+  "right": "renders/donut-shop/right.png",
+  "back": "renders/donut-shop/back.png",
+  "left": "renders/donut-shop/left.png",
+  "top": "renders/donut-shop/top.png",
+  "low": "renders/donut-shop/low.png",
+  "wire": "renders/donut-shop/wire.png"
+ },
+ "exported": {
+  "triangles": 4275,
+  "degenerate": 0
+ }
+}

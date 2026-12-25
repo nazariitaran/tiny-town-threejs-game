@@ -1,0 +1,44 @@
+{
+ "id": "pond-edge-b-lawn",
+ "title": "Bank, boulders (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-b-lawn"
+ ],
+ "footprint": null,
+ "order": 41,
+ "notes": "Two rounded boulders bedded in the wet sand at the waterline, and two pebbles. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 40,
+  "culled": 0,
+  "source": 40,
+  "overlaps": 0,
+  "materials": [
+   "sand",
+   "stone",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.026,
+  0.079
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-b-lawn/hero.png",
+  "front": "renders/pond-edge-b-lawn/front.png",
+  "right": "renders/pond-edge-b-lawn/right.png",
+  "back": "renders/pond-edge-b-lawn/back.png",
+  "left": "renders/pond-edge-b-lawn/left.png",
+  "top": "renders/pond-edge-b-lawn/top.png",
+  "low": "renders/pond-edge-b-lawn/low.png",
+  "wire": "renders/pond-edge-b-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 40,
+  "degenerate": 0
+ }
+}

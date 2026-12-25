@@ -1,0 +1,51 @@
+{
+ "id": "parking-small",
+ "title": "Car park: small",
+ "category": "roads",
+ "replaces": [
+  "parking-small"
+ ],
+ "footprint": [
+  4,
+  2
+ ],
+ "order": 50,
+ "notes": "Four nose-in asphalt bays open to the street, with wheel stops inside a concrete kerb; tarmac pavement behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.",
+ "source": "models/roads/parking.js",
+ "stats": {
+  "tris": 717,
+  "culled": 8,
+  "source": 725,
+  "overlaps": 0,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "leafcard",
+   "leaves",
+   "soil",
+   "tarmac",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  2,
+  0.319,
+  1
+ ],
+ "renders": {
+  "hero": "renders/parking-small/hero.png",
+  "front": "renders/parking-small/front.png",
+  "right": "renders/parking-small/right.png",
+  "back": "renders/parking-small/back.png",
+  "left": "renders/parking-small/left.png",
+  "top": "renders/parking-small/top.png",
+  "low": "renders/parking-small/low.png",
+  "wire": "renders/parking-small/wire.png"
+ },
+ "exported": {
+  "triangles": 717,
+  "degenerate": 0
+ }
+}

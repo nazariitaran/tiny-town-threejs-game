@@ -374,6 +374,23 @@ describe('traffic: roundabouts', () => {
     }
   });
 
+  it('turning round in an arm keeps the wheels off the kerb across its end', () => {
+    // The town look's arm-end kerb: its face is 0.4375 from the arm block's centre. Wheels: 0.15 ahead and behind, 0.1 to each side.
+    const sample = { x: 0, z: 0, hx: 0, hz: 0 };
+    for (let arm = 0; arm < 4; arm += 1) {
+      const turn = armPath(arm as Dir, arm as Dir, opposite(arm as Dir));
+      let reach = 0;
+      for (let s = 0; s <= turn.length; s += 0.01) {
+        samplePath(turn, s, sample);
+        const along = sample.x * DIR_X[arm] + sample.z * DIR_Z[arm];
+        const heading = sample.hx * DIR_X[arm] + sample.hz * DIR_Z[arm];
+        const across = sample.hx * DIR_Z[arm] - sample.hz * DIR_X[arm];
+        reach = Math.max(reach, along + Math.abs(heading) * 0.15 + Math.abs(across) * 0.1);
+      }
+      expect(reach).toBeLessThan(0.4375);
+    }
+  });
+
   it('cars drive through the roundabout on its centre and arms only, never its corners', () => {
     const town = roundaboutTown();
     const sim = new TrafficSim(town, createSeededRandom(2));

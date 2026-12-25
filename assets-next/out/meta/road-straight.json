@@ -1,0 +1,44 @@
+{
+ "id": "road-straight",
+ "title": "Road: straight",
+ "category": "roads",
+ "replaces": [
+  "road-straight"
+ ],
+ "footprint": null,
+ "order": 10,
+ "notes": "North-south road in asphalt: a darker strip along each concrete kerbstone and a dashed centre line (two dashes a tile, half a gap at each edge). The kerb ends at the tile's edge.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 46,
+  "culled": 0,
+  "source": 46,
+  "overlaps": 0,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-straight/hero.png",
+  "front": "renders/road-straight/front.png",
+  "right": "renders/road-straight/right.png",
+  "back": "renders/road-straight/back.png",
+  "left": "renders/road-straight/left.png",
+  "top": "renders/road-straight/top.png",
+  "low": "renders/road-straight/low.png",
+  "wire": "renders/road-straight/wire.png"
+ },
+ "exported": {
+  "triangles": 46,
+  "degenerate": 0
+ }
+}

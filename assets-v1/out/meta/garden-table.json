@@ -1,0 +1,41 @@
+{
+ "id": "garden-table",
+ "title": "Picnic table",
+ "category": "garden",
+ "replaces": [
+  "garden-table"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 32,
+ "notes": "An A-frame picnic table with its two benches, laid for lunch: a red checked cloth, a jug of lemonade, two beakers and a wicker basket with a loaf and apples.",
+ "source": "models/garden/furniture.js",
+ "stats": {
+  "tris": 489,
+  "culled": 55,
+  "source": 468
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.42,
+  0.236,
+  0.392
+ ],
+ "renders": {
+  "hero": "renders/garden-table/hero.png",
+  "front": "renders/garden-table/front.png",
+  "right": "renders/garden-table/right.png",
+  "back": "renders/garden-table/back.png",
+  "left": "renders/garden-table/left.png",
+  "top": "renders/garden-table/top.png",
+  "low": "renders/garden-table/low.png",
+  "wire": "renders/garden-table/wire.png"
+ },
+ "exported": {
+  "triangles": 489,
+  "degenerate": 0
+ }
+}

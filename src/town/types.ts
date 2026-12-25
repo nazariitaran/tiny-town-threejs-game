@@ -18,7 +18,10 @@
  *    stands between two pond cells.
  */
 
-export type GroundKind = 'field' | 'grass' | 'meadow' | 'road' | 'pavement' | 'walkway' | 'pond';
+export type GroundKind = 'field' | 'grass' | 'meadow' | 'road' | PavementKind | 'walkway' | 'pond';
+
+/** The styles of pavement (tarmac, slabs): one tool lays them, and every rule treats them alike. */
+export type PavementKind = 'pavement' | 'pavement-slabs';
 
 /** Placeable objects, grouped by dock category. Ids name the thing, not a model file. */
 export type ObjectKind =
@@ -164,8 +167,8 @@ export interface TownStateReader {
 export type TownSize = 'small' | 'large';
 
 /** Versioned save format. A format change bumps `version` and needs a SAVE_MIGRATIONS step in serialize.ts. */
-export interface SavedTownV5 {
-  version: 5;
+export interface SavedTownV6 {
+  version: 6;
   /** The town's size; the plot is `TOWN_PLOTS[size]`. Missing or unknown → 'small'. */
   size: TownSize;
   /** Dimensions of the ground grid below; parseSave always returns the size's plot. */
@@ -181,4 +184,4 @@ export interface SavedTownV5 {
   name?: string;
 }
 
-export type SavedTown = SavedTownV5;
+export type SavedTown = SavedTownV6;

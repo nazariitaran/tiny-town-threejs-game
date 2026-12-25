@@ -1,0 +1,40 @@
+{
+ "id": "road-corner-grass",
+ "title": "Road: corner fill, grass",
+ "category": "roads",
+ "replaces": [],
+ "footprint": null,
+ "order": 11.1,
+ "notes": "The outside corner a bend leaves open, as flat grass at ground level, no walls.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 10,
+  "culled": 0,
+  "source": 10,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-corner-grass/hero.png",
+  "front": "renders/road-corner-grass/front.png",
+  "right": "renders/road-corner-grass/right.png",
+  "back": "renders/road-corner-grass/back.png",
+  "left": "renders/road-corner-grass/left.png",
+  "top": "renders/road-corner-grass/top.png",
+  "low": "renders/road-corner-grass/low.png",
+  "wire": "renders/road-corner-grass/wire.png"
+ },
+ "exported": {
+  "triangles": 10,
+  "degenerate": 0
+ }
+}

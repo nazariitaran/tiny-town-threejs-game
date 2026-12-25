@@ -1,0 +1,41 @@
+{
+ "id": "lily-pads-c",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Lily pads, in flower",
+ "replaces": [
+  "lily-pads-c"
+ ],
+ "order": 62,
+ "notes": "Three pads and an open water lily floating between them: white petals in two whorls, a blush of pink round a yellow heart.",
+ "source": "models/pond/lily-pads.js",
+ "stats": {
+  "tris": 140,
+  "culled": 3,
+  "source": 143
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.311,
+  0.044,
+  0.31
+ ],
+ "renders": {
+  "hero": "renders/lily-pads-c/hero.png",
+  "front": "renders/lily-pads-c/front.png",
+  "right": "renders/lily-pads-c/right.png",
+  "back": "renders/lily-pads-c/back.png",
+  "left": "renders/lily-pads-c/left.png",
+  "top": "renders/lily-pads-c/top.png",
+  "low": "renders/lily-pads-c/low.png",
+  "wire": "renders/lily-pads-c/wire.png"
+ },
+ "exported": {
+  "triangles": 140,
+  "degenerate": 0
+ }
+}

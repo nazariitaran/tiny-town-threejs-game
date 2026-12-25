@@ -1,0 +1,45 @@
+{
+ "id": "lily-pads-c",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Lily pads, in flower",
+ "replaces": [
+  "lily-pads-c"
+ ],
+ "order": 62,
+ "notes": "Eleven pads with an open white water lily between them (three whorls of pointed petals round yellow stamens) and a bud coming up beside it.",
+ "source": "models/pond/lily-pads.js",
+ "stats": {
+  "tris": 202,
+  "culled": 6,
+  "source": 208,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.302,
+  0.028,
+  0.305
+ ],
+ "renders": {
+  "hero": "renders/lily-pads-c/hero.png",
+  "front": "renders/lily-pads-c/front.png",
+  "right": "renders/lily-pads-c/right.png",
+  "back": "renders/lily-pads-c/back.png",
+  "left": "renders/lily-pads-c/left.png",
+  "top": "renders/lily-pads-c/top.png",
+  "low": "renders/lily-pads-c/low.png",
+  "wire": "renders/lily-pads-c/wire.png"
+ },
+ "exported": {
+  "triangles": 202,
+  "degenerate": 0
+ }
+}

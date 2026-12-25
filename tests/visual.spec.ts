@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickStart } from './helpers';
+import { clickStart, gameUrl } from './helpers';
 import { PNG } from 'pngjs';
 
 type CanvasSample = {
@@ -53,7 +53,7 @@ test('loads, starts, and builds a road through real input', async ({ page }, tes
   });
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
-  await page.goto('/');
+  await page.goto(gameUrl());
   await expect(page.locator('#game-canvas')).toBeVisible();
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 15_000 });
 

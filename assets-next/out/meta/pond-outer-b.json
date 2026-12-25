@@ -1,0 +1,44 @@
+{
+ "id": "pond-outer-b",
+ "title": "Corner, boulder",
+ "category": "pond",
+ "replaces": [
+  "pond-outer-b"
+ ],
+ "footprint": null,
+ "order": 21,
+ "notes": "The rounded corner with a boulder bedded in the grass, a pebble and a few blades at its foot. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 69,
+  "culled": 2,
+  "source": 71,
+  "overlaps": 0,
+  "materials": [
+   "sand",
+   "stone",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.064,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/pond-outer-b/hero.png",
+  "front": "renders/pond-outer-b/front.png",
+  "right": "renders/pond-outer-b/right.png",
+  "back": "renders/pond-outer-b/back.png",
+  "left": "renders/pond-outer-b/left.png",
+  "top": "renders/pond-outer-b/top.png",
+  "low": "renders/pond-outer-b/low.png",
+  "wire": "renders/pond-outer-b/wire.png"
+ },
+ "exported": {
+  "triangles": 69,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "id": "pavement-slabs-tile",
+ "title": "Pavement tile: slabs",
+ "category": "roads",
+ "replaces": [
+  "pavement-slabs-tile"
+ ],
+ "footprint": null,
+ "order": 31,
+ "notes": "One 0.5 cell of pavement in stone slabs, one repeat of their bond, at the same level as the tarmac: the joints are in the texture alone.",
+ "source": "models/roads/paths.js",
+ "stats": {
+  "tris": 10,
+  "culled": 0,
+  "source": 10,
+  "overlaps": 0,
+  "materials": [
+   "paving"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.5,
+  0.02,
+  0.5
+ ],
+ "renders": {
+  "hero": "renders/pavement-slabs-tile/hero.png",
+  "front": "renders/pavement-slabs-tile/front.png",
+  "right": "renders/pavement-slabs-tile/right.png",
+  "back": "renders/pavement-slabs-tile/back.png",
+  "left": "renders/pavement-slabs-tile/left.png",
+  "top": "renders/pavement-slabs-tile/top.png",
+  "low": "renders/pavement-slabs-tile/low.png",
+  "wire": "renders/pavement-slabs-tile/wire.png"
+ },
+ "exported": {
+  "triangles": 10,
+  "degenerate": 0
+ }
+}

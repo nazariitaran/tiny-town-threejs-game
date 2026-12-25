@@ -1,0 +1,41 @@
+{
+ "id": "pine",
+ "title": "Pine",
+ "category": "trees",
+ "replaces": [
+  "pine"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 20,
+ "notes": "A tall conifer: six tiers of drooping boughs with ragged tips on a straight dark trunk, over a patch of fallen needles. Authored at its full 1.8 height, so it needs no vertical stretch in the game.",
+ "source": "models/trees/pine.js",
+ "stats": {
+  "tris": 451,
+  "culled": 109,
+  "source": 402
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.449,
+  1.8,
+  0.444
+ ],
+ "renders": {
+  "hero": "renders/pine/hero.png",
+  "front": "renders/pine/front.png",
+  "right": "renders/pine/right.png",
+  "back": "renders/pine/back.png",
+  "left": "renders/pine/left.png",
+  "top": "renders/pine/top.png",
+  "low": "renders/pine/low.png",
+  "wire": "renders/pine/wire.png"
+ },
+ "exported": {
+  "triangles": 451,
+  "degenerate": 0
+ }
+}

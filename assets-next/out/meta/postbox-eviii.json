@@ -1,0 +1,45 @@
+{
+ "id": "postbox-eviii",
+ "title": "Postbox (Edward VIII)",
+ "category": "street",
+ "replaces": [
+  "postbox-eviii"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 40.4,
+ "notes": "A British pillar box at true size (1.6 m tall, 0.46 m across): a red 16-sided pillar on a black base, a moulded cap with a shallow dome, a hooded posting slot and a white collection plate on the front (−y), and below it the cypher of Edward VIII in raised iron, folded round the pillar.",
+ "source": "models/street/postbox.js",
+ "stats": {
+  "tris": 772,
+  "culled": 34,
+  "source": 806,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.066,
+  0.2,
+  0.08
+ ],
+ "renders": {
+  "hero": "renders/postbox-eviii/hero.png",
+  "front": "renders/postbox-eviii/front.png",
+  "right": "renders/postbox-eviii/right.png",
+  "back": "renders/postbox-eviii/back.png",
+  "left": "renders/postbox-eviii/left.png",
+  "top": "renders/postbox-eviii/top.png",
+  "low": "renders/postbox-eviii/low.png",
+  "wire": "renders/postbox-eviii/wire.png"
+ },
+ "exported": {
+  "triangles": 772,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "id": "car-hatchback",
+ "title": "Hatchback",
+ "category": "vehicles",
+ "replaces": [],
+ "footprint": null,
+ "order": 10,
+ "notes": "A red supermini hatchback, 3.4 m long: a lofted body with a raked screen, flush glazing with black pillars, a roof spoiler, alloy wheels, lamp lenses wrapped round the corners. Replaces public/assets/models/cars/hatchback-sports.glb.",
+ "source": "models/vehicles/cars.js",
+ "stats": {
+  "tris": 1144,
+  "culled": 46,
+  "source": 1184,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.23,
+  0.19,
+  0.442
+ ],
+ "renders": {
+  "hero": "renders/car-hatchback/hero.png",
+  "front": "renders/car-hatchback/front.png",
+  "right": "renders/car-hatchback/right.png",
+  "back": "renders/car-hatchback/back.png",
+  "left": "renders/car-hatchback/left.png",
+  "top": "renders/car-hatchback/top.png",
+  "low": "renders/car-hatchback/low.png",
+  "wire": "renders/car-hatchback/wire.png"
+ },
+ "exported": {
+  "triangles": 1144,
+  "degenerate": 0
+ }
+}

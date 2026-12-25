@@ -1,0 +1,41 @@
+{
+ "id": "duck-hen",
+ "title": "Duck (hen)",
+ "category": "pond",
+ "replaces": [],
+ "footprint": null,
+ "order": 96,
+ "notes": "The mallard hen: mottled brown feathers with pale fringes, a dark crown and a dark stripe through the eye, a buff throat, an orange bill with a dark saddle, and the same blue wing patch.",
+ "source": "models/pond/duck.js",
+ "stats": {
+  "tris": 687,
+  "culled": 48,
+  "source": 735,
+  "overlaps": 0,
+  "materials": [
+   "feathers",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.064,
+  0.087,
+  0.153
+ ],
+ "renders": {
+  "hero": "renders/duck-hen/hero.png",
+  "front": "renders/duck-hen/front.png",
+  "right": "renders/duck-hen/right.png",
+  "back": "renders/duck-hen/back.png",
+  "left": "renders/duck-hen/left.png",
+  "top": "renders/duck-hen/top.png",
+  "low": "renders/duck-hen/low.png",
+  "wire": "renders/duck-hen/wire.png"
+ },
+ "exported": {
+  "triangles": 687,
+  "degenerate": 0
+ }
+}

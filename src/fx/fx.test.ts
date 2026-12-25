@@ -128,6 +128,7 @@ describe('fx recipes', () => {
     expect(classify('hedge')).toBe('fence');
     // Kinds without a dock tool.
     expect(classify('walkway')).toBe('path');
+    expect(classify('pavement-slabs')).toBe('path');
     expect(classify('fountain')).toBe('building');
     expect(classify('toString')).toBe('prop');
     expect(classify('castle')).toBe('prop');

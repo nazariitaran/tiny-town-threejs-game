@@ -1,0 +1,38 @@
+{
+ "id": "pond-outer-c",
+ "title": "Corner, wide",
+ "category": "pond",
+ "replaces": [
+  "pond-outer-c"
+ ],
+ "footprint": null,
+ "order": 22,
+ "notes": "A wider cut across the corner with sedge on the bank and a pebble at the waterline. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 66,
+  "culled": 0,
+  "source": 66
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.092,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/pond-outer-c/hero.png",
+  "front": "renders/pond-outer-c/front.png",
+  "right": "renders/pond-outer-c/right.png",
+  "back": "renders/pond-outer-c/back.png",
+  "left": "renders/pond-outer-c/left.png",
+  "top": "renders/pond-outer-c/top.png",
+  "low": "renders/pond-outer-c/low.png",
+  "wire": "renders/pond-outer-c/wire.png"
+ },
+ "exported": {
+  "triangles": 66,
+  "degenerate": 0
+ }
+}

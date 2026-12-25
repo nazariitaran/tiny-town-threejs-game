@@ -1,0 +1,42 @@
+{
+ "id": "roundabout-corner",
+ "title": "Roundabout: corner pavement",
+ "category": "roads",
+ "replaces": [
+  "roundabout-corner"
+ ],
+ "footprint": null,
+ "order": 42,
+ "notes": "The pavement wedge of the north-west corner block in footway tarmac, cut to the roundabout's kerb.",
+ "source": "models/roads/roundabout.js",
+ "stats": {
+  "tris": 46,
+  "culled": 0,
+  "source": 46,
+  "overlaps": 0,
+  "materials": [
+   "tarmac"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/roundabout-corner/hero.png",
+  "front": "renders/roundabout-corner/front.png",
+  "right": "renders/roundabout-corner/right.png",
+  "back": "renders/roundabout-corner/back.png",
+  "left": "renders/roundabout-corner/left.png",
+  "top": "renders/roundabout-corner/top.png",
+  "low": "renders/roundabout-corner/low.png",
+  "wire": "renders/roundabout-corner/wire.png"
+ },
+ "exported": {
+  "triangles": 46,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "id": "townhouse",
+ "title": "Townhouse",
+ "category": "homes",
+ "replaces": [
+  "townhouse"
+ ],
+ "footprint": [
+  3,
+  4
+ ],
+ "order": 20,
+ "notes": "Tall red-brick town house on a stone basement: slate roof between two parapet gables with ridge stacks, a white dormer, sash windows with stone lintels and geranium boxes, a navy door up three railed steps, a walled front yard with a bike, an outhouse and bins at the back.",
+ "source": "models/homes/townhouse.js",
+ "stats": {
+  "tris": 2655,
+  "culled": 980,
+  "source": 2716
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.427,
+  1.694,
+  1.929
+ ],
+ "renders": {
+  "hero": "renders/townhouse/hero.png",
+  "front": "renders/townhouse/front.png",
+  "right": "renders/townhouse/right.png",
+  "back": "renders/townhouse/back.png",
+  "left": "renders/townhouse/left.png",
+  "top": "renders/townhouse/top.png",
+  "low": "renders/townhouse/low.png",
+  "wire": "renders/townhouse/wire.png"
+ },
+ "exported": {
+  "triangles": 2655,
+  "degenerate": 0
+ }
+}

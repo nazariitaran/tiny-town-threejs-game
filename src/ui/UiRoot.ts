@@ -3,8 +3,8 @@
  * Owns the active dock category and the digit shortcuts. Playwright selects by the ids in UI_TEST_IDS.
  */
 // Styles are imported from src/styles.css, not here, so this module has no CSS side effects.
-import { objectDef, pickableVariants } from '../catalog/objects';
-import { TOOL_CATEGORIES, toolDef, toolsInCategory, variantIcon, type ToolCategory, type ToolDef, type ToolId } from '../catalog/tools';
+import { isLookId, LOOK_CHOICES, lookIcon, type LookDef, type LookId } from '../catalog/looks';
+import { pickableStyles, TOOL_CATEGORIES, toolDef, toolsInCategory, variantIcon, type ToolCategory, type ToolId } from '../catalog/tools';
 import { assetUrl, DEFAULT_TOWN_SIZE, isTownSize, TOWN_SIZES } from '../game/config';
 import type { GameBus, GameEvents, GamePhase } from '../game/events';
 import { DEFAULT_GRAPHICS, GRAPHICS_PRESETS, GRAPHICS_UI, isGraphicsPreset, type GraphicsPreset } from '../game/graphics';
@@ -28,6 +28,8 @@ const HINT_MAX_USES = 3;
 /** The counter's text until the first reading. */
 const FPS_PENDING = '-- FPS';
 const HINT_MS = 3500;
+const NOTICE_MS = 10_000;
+const LOOK_NOTICE = 'Your town has a new look · the old one is in Menu → Graphics → Style';
 const PICK_HINT_MOUSE = 'Pick something below, then click the map to build';
 const PICK_HINT_TOUCH = 'Pick an item below · two fingers move the view';
 /** Move tool while carrying; the FIXED ones are for trees and plants, which can't be turned. */
@@ -35,15 +37,13 @@ const CARRY_HINT_MOUSE = 'Click where it goes · R to rotate · Esc to cancel';
 const CARRY_HINT_MOUSE_FIXED = 'Click where it goes · Esc to cancel';
 const CARRY_HINT_TOUCH = 'Tap where it goes · tap Rotate to turn it';
 const CARRY_HINT_TOUCH_FIXED = 'Tap where it goes';
+const ROBOT_NO_ROOM = 'No room for the robot: leave some open ground';
+const ROBOT_FAILED = 'The robot could not be fetched. Try again.';
 const CARRY_HINTS: ReadonlySet<string> = new Set([CARRY_HINT_MOUSE, CARRY_HINT_MOUSE_FIXED, CARRY_HINT_TOUCH, CARRY_HINT_TOUCH_FIXED]);
-/** Appended to a multi-model tool's mouse hint. */
+/** Appended to the mouse hint of a tool with styles to pick from. */
 const VARIANT_HINT = ' · V for style';
 /** Gap between tray cards (ui.css .ui-tray gap). */
 const TRAY_GAP_PX = 6;
-
-function modelCount(tool: ToolDef): number {
-  return tool.layer === 'object' ? pickableVariants(objectDef(tool.id as Parameters<typeof objectDef>[0])) : 1;
-}
 
 /** Opens in a new tab, so the game keeps running. */
 function link(href: string, text: string): string {
@@ -138,6 +138,8 @@ export class UiRoot {
   private pendingView: ModalView | null = null;
   private readonly toolUses = new Map<ToolId, number>();
   private hintTimer = 0;
+  /** The hint pill shows a one-time notice, which tool hints must not replace. */
+  private noticeUp = false;
   private tooltipTimer = 0;
   private hoverReason: string | null = null;
   private flashReason: string | null = null;
@@ -155,14 +157,17 @@ export class UiRoot {
   private menuTab: MenuTab = 'town';
   private menuReturnFocus: HTMLElement | null = null;
   private graphics: { preset: GraphicsPreset; reloadRequired: boolean } = { preset: DEFAULT_GRAPHICS, reloadRequired: false };
+  private look: { id: LookId; reloadRequired: boolean };
 
-  /** `suggestTownName(avoid)` returns a random suggestion, never `avoid` when there is another choice. */
+  /** `suggestTownName(avoid)` returns a random suggestion, never `avoid` when there is another choice. `drawnLook`: the one the page booted in. */
   constructor(
     host: HTMLElement,
     private readonly bus: GameBus,
     private readonly hasSave: () => boolean,
     private readonly suggestTownName: (avoid?: string) => string,
+    private readonly drawnLook: LookDef,
   ) {
+    this.look = { id: drawnLook.id, reloadRequired: false };
     this.root = host;
     this.root.innerHTML = this.template();
 
@@ -237,6 +242,13 @@ export class UiRoot {
         this.rainMode = mode;
         this.renderRainMode();
       }),
+      bus.on('robot:status', ({ state }) => this.renderRobotStatus(state)),
+      bus.on('robot:boost', ({ fuel, state }) => {
+        const meter = this.el(UI_TEST_IDS.robotBoost);
+        meter.dataset.state = state;
+        meter.setAttribute('aria-valuenow', String(Math.round(fuel * 100)));
+        meter.style.setProperty('--fuel', fuel.toFixed(2));
+      }),
       bus.on('photo:ready', (photo) => this.showPhoto(photo)),
       bus.on('photo:error', () => this.renderPhotoState('error', "The photo didn't come out. Close this and try again.")),
       // Answered in the same click as intent:export-town.
@@ -255,6 +267,11 @@ export class UiRoot {
         this.graphics = { preset, reloadRequired };
         this.renderGraphics();
       }),
+      bus.on('look:changed', ({ look, reloadRequired }) => {
+        this.look = { id: look, reloadRequired };
+        this.renderGraphics();
+      }),
+      bus.on('look:introduced', () => this.showNotice(LOOK_NOTICE)),
     );
     this.renderTownName();
     this.renderTray();
@@ -316,23 +333,29 @@ export class UiRoot {
         <p class="ui-version ui-title-version">${VERSION_LABEL}</p>
       </section>
 
-      <header class="ui-topbar ui-hud" data-phase="building menu">
-        <button id="${id.townName}" type="button" class="ui-brand ui-pill"><span class="ui-mark"><span class="ui-mark-house">${GLYPHS.homes}</span><span class="ui-mark-text ui-town-name"></span></span></button>
+      <header class="ui-topbar ui-hud" data-phase="building robot menu">
+        <button id="${id.townName}" type="button" data-phase="building menu" class="ui-brand ui-pill"><span class="ui-mark"><span class="ui-mark-house">${GLYPHS.homes}</span><span class="ui-mark-text ui-town-name"></span></span></button>
         <div class="ui-actions ui-pill" role="group" aria-label="Game controls">
-          <button id="${id.undo}" type="button" class="ui-icon-btn" disabled aria-label="Undo" title="Undo (Ctrl+Z)">${GLYPHS.undo}</button>
-          <button id="${id.redo}" type="button" class="ui-icon-btn" disabled aria-label="Redo" title="Redo (Ctrl+Shift+Z)">${GLYPHS.redo}</button>
-          <span class="ui-sep" aria-hidden="true"></span>
-          <button id="${id.townFile}" type="button" class="ui-icon-btn ui-town-file-btn" aria-label="Town file: download or open a town" title="Town file: download or open a town">${GLYPHS.folder}</button>
-          <button id="${id.photo}" type="button" class="ui-icon-btn" aria-label="Take a photo" aria-keyshortcuts="P" title="Take a photo (P)">${GLYPHS.photo}</button>
+          <button id="${id.undo}" type="button" data-phase="building menu" class="ui-icon-btn" disabled aria-label="Undo" title="Undo (Ctrl+Z)">${GLYPHS.undo}</button>
+          <button id="${id.redo}" type="button" data-phase="building menu" class="ui-icon-btn" disabled aria-label="Redo" title="Redo (Ctrl+Shift+Z)">${GLYPHS.redo}</button>
+          <span data-phase="building menu" class="ui-sep" aria-hidden="true"></span>
+          <button id="${id.townFile}" type="button" data-phase="building menu" class="ui-icon-btn ui-town-file-btn" aria-label="Town file: download or open a town" title="Town file: download or open a town">${GLYPHS.folder}</button>
+          <button id="${id.photo}" type="button" data-phase="building menu" class="ui-icon-btn" aria-label="Take a photo" aria-keyshortcuts="P" title="Take a photo (P)">${GLYPHS.photo}</button>
+          <button id="${id.robot}" type="button" data-phase="building menu" class="ui-icon-btn ui-robot-btn" aria-label="Drive the robot" title="Drive the robot">${GLYPHS.robot}</button>
           <button id="${id.timeMode}" type="button" class="ui-icon-btn ui-time-btn" aria-keyshortcuts="T"></button>
           <button id="${id.rainMode}" type="button" class="ui-icon-btn ui-rain-btn"></button>
           <button id="${id.mute}" type="button" class="ui-icon-btn" aria-label="Mute sound" aria-pressed="false"></button>
-          <button id="${id.menu}" type="button" class="ui-icon-btn" aria-label="Menu" title="Menu (Esc)">${GLYPHS.menu}</button>
+          <button id="${id.menu}" type="button" data-phase="building menu" class="ui-icon-btn" aria-label="Menu" title="Menu (Esc)">${GLYPHS.menu}</button>
+          <button id="${id.robotLeave}" type="button" data-phase="robot" class="ui-btn ui-btn-primary ui-robot-leave" title="Back to building (Esc)">${GLYPHS.homes}<span>Back to building</span></button>
         </div>
       </header>
 
-      <p class="ui-fps ui-hud" id="${id.fpsCounter}" data-phase="building menu" aria-hidden="true">${FPS_PENDING}</p>
+      <p class="ui-fps ui-hud" id="${id.fpsCounter}" data-phase="building robot menu" aria-hidden="true">${FPS_PENDING}</p>
       <p class="ui-hint ui-hud" id="${id.hint}" data-phase="building" aria-live="polite"></p>
+      <div class="ui-robot-hud ui-hud ui-pill" data-phase="robot">
+        <span class="ui-robot-boost" id="${id.robotBoost}" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-state="ready"><span>Boost</span><span class="ui-robot-tank"><i></i></span></span>
+        <span class="ui-robot-keys"><kbd>W A S D</kbd> or arrows to drive<kbd>Space</kbd> jump<kbd>Shift</kbd> boost</span>
+      </div>
       <div class="ui-dock-wrap ui-hud" data-phase="building menu">
         <div class="ui-variants" id="${id.variants}" role="group" aria-label="Styles" hidden></div>
         <nav class="ui-dock" id="${id.dock}" aria-label="Build tools">
@@ -397,6 +420,12 @@ export class UiRoot {
               </div>
             </div>
             <div class="ui-menu-page" role="tabpanel" id="${id.menuTabPanel('graphics')}" aria-labelledby="${id.menuTab('graphics')}" hidden>
+              <div class="ui-field ui-seg-field">
+                <span class="ui-seg-label" id="ui-look-label">${GLYPHS.look}<span>Style</span></span>
+                <div class="ui-seg" id="${id.lookGroup}" role="radiogroup" aria-labelledby="ui-look-label">
+                  ${LOOK_CHOICES.map(({ id: look, label }) => `<label class="ui-seg-opt"><input type="radio" name="look" id="${id.lookOption(look)}" value="${look}" /><span>${label}</span></label>`).join('')}
+                </div>
+              </div>
               <div class="ui-field ui-seg-field">
                 <span class="ui-seg-label" id="ui-graphics-label">${GLYPHS.graphics}<span>Quality</span></span>
                 <div class="ui-seg" id="${id.graphicsGroup}" role="radiogroup" aria-labelledby="ui-graphics-label" aria-describedby="ui-graphics-desc">
@@ -500,6 +529,14 @@ export class UiRoot {
                 <dt>Esc</dt><dd>Put the tool away · menu</dd>
                 <dt>?</dt><dd>This help</dd>
               </dl>
+              <h3>Robot</h3>
+              <dl>
+                <dt>WASD · arrows</dt><dd>Drive</dd>
+                <dt>Space</dt><dd>Jump: hold for a higher one</dd>
+                <dt>Shift</dt><dd>Boost</dd>
+                <dt>Drag · wheel</dt><dd>Look around · zoom</dd>
+                <dt>Esc</dt><dd>Back to building</dd>
+              </dl>
             </div>
             <div>
               <h3>Touch</h3>
@@ -556,7 +593,8 @@ export class UiRoot {
           <h2 id="ui-credits-h">Credits</h2>
           <section aria-labelledby="ui-credits-models">
             <h3 id="ui-credits-models">3D models</h3>
-            <p>Most models and the item icons: ${link('https://kenney.nl/assets', 'Kenney')} city, nature, platformer, fantasy town, holiday and car kits, ${CC0}.</p>
+            <p>The New style: models, textures and icons made for Tiny Town, ${CC0}.</p>
+            <p>The Classic style, most models and the item icons: ${link('https://kenney.nl/assets', 'Kenney')} city, nature, platformer, fantasy town, holiday and car kits, ${CC0}.</p>
             <p>From ${link('https://poly.pizza', 'Poly Pizza')}, scaled and recoloured for Tiny Town:</p>
             <ul class="ui-credits-list">
               <li>${link('https://poly.pizza/m/0Oe72PEPCK6', 'Church')}, ${link('https://poly.pizza/m/e-IJdcqZH4p', 'Swing set')} and ${link('https://poly.pizza/m/7AydBrjR2Ss', 'Fountain')} by Poly by Google, ${CC_BY}</li>
@@ -630,6 +668,8 @@ export class UiRoot {
     else if (target.id === id.timeMode) this.bus.emit('intent:cycle-time-mode');
     else if (target.id === id.rainMode) this.bus.emit('intent:cycle-rain-mode');
     else if (target.id === id.photo) this.takePhoto();
+    else if (target.id === id.robot) this.bus.emit('intent:enter-robot');
+    else if (target.id === id.robotLeave) this.bus.emit('intent:leave-robot');
     else if (target.id === id.photoDownload) this.downloadPhoto();
     else if (target.id === id.mute) this.bus.emit('intent:set-muted', { muted: !this.muted });
     else if (target.id === id.menu) this.bus.emit('intent:open-menu');
@@ -687,6 +727,10 @@ export class UiRoot {
       this.bus.emit('intent:set-graphics', { preset: target.value });
       // The radios show the last fact: Game answers the intent with graphics:changed (synchronously),
       // so this keeps the new choice; without an answer the old one comes back.
+      this.renderGraphics();
+    } else if (target.name === 'look' && event.type === 'change' && target.checked && isLookId(target.value)) {
+      this.sfx('ui-click');
+      this.bus.emit('intent:set-look', { look: target.value });
       this.renderGraphics();
     }
   };
@@ -1039,6 +1083,16 @@ export class UiRoot {
     this.renderVariants();
   }
 
+  private renderRobotStatus(state: GameEvents['robot:status']['state']): void {
+    const button = this.button(UI_TEST_IDS.robot);
+    button.disabled = state === 'loading';
+    button.classList.toggle('is-loading', state === 'loading');
+    if (state === 'no-room') this.showHint(ROBOT_NO_ROOM);
+    else if (state === 'failed') this.showHint(ROBOT_FAILED);
+    // Space jumps: it must not also press the button that was clicked.
+    else if (state === 'driving' && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }
+
   private startPhotoView(): void {
     const flash = this.root.querySelector<HTMLElement>('.ui-flash')!;
     flash.classList.remove('is-on');
@@ -1134,7 +1188,7 @@ export class UiRoot {
         .map(
           // Digits 1–9 reach the first nine tools; later ones have no badge and no shortcut.
           (tool, i) => `<button type="button" class="ui-card" id="${UI_TEST_IDS.tool(tool.id)}" data-tool="${tool.id}" aria-pressed="false" aria-label="${tool.label}" title="${i < 9 ? `${tool.label} (${i + 1})` : tool.label}">
-          <img src="${assetUrl(tool.icon)}" alt="" width="64" height="64" draggable="false" onerror="this.style.visibility='hidden'" /><span class="ui-card-label">${tool.label}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${variantBadge(modelCount(tool))}</button>`,
+          <img src="${this.iconUrl(tool.icon)}" alt="" width="64" height="64" draggable="false" onerror="this.style.visibility='hidden'" /><span class="ui-card-label">${tool.label}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${variantBadge(pickableStyles(tool.id))}</button>`,
         )
         .join('');
       tray.scrollLeft = 0;
@@ -1145,7 +1199,7 @@ export class UiRoot {
       if (pressed && !same) card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       // The selected card shows the model it builds (every other card: the tool's own icon).
       const tool = toolDef(card.dataset.tool as ToolId);
-      const src = assetUrl(pressed && this.variant ? variantIcon(tool.id, this.variant.choice) : tool.icon);
+      const src = this.iconUrl(pressed && this.variant ? variantIcon(tool.id, this.variant.choice) : tool.icon);
       const img = card.querySelector('img');
       if (img && img.getAttribute('src') !== src) img.setAttribute('src', src);
     }
@@ -1183,7 +1237,7 @@ export class UiRoot {
       strip.innerHTML = Array.from(
         { length: variant.count },
         (_, n) =>
-          `<button type="button" class="ui-chip" id="${UI_TEST_IDS.variant(n)}" data-variant="${n}" aria-pressed="false" aria-label="${label}, style ${n + 1} of ${variant.count}" title="Style ${n + 1} (V)"><img src="${assetUrl(variantIcon(tool, n))}" alt="" width="64" height="64" draggable="false" /></button>`,
+          `<button type="button" class="ui-chip" id="${UI_TEST_IDS.variant(n)}" data-variant="${n}" aria-pressed="false" aria-label="${label}, style ${n + 1} of ${variant.count}" title="Style ${n + 1} (V)"><img src="${this.iconUrl(variantIcon(tool, n))}" alt="" width="64" height="64" draggable="false" /></button>`,
       ).join('');
       strip.hidden = false;
       strip.classList.remove('is-entering');
@@ -1316,22 +1370,39 @@ export class UiRoot {
     }
   }
 
-  private renderGraphics(): void {
-    const { preset, reloadRequired } = this.graphics;
-    for (const p of GRAPHICS_PRESETS) this.el<HTMLInputElement>(UI_TEST_IDS.graphicsOption(p)).checked = p === preset;
-    this.el('ui-graphics-desc').textContent = GRAPHICS_UI[preset].description;
-    this.root.querySelector<HTMLElement>('.ui-graphics-reload')!.hidden = !reloadRequired;
+  private iconUrl(path: string): string {
+    return assetUrl(lookIcon(this.drawnLook, path));
   }
 
-  private showHint(text: string): void {
+  private renderGraphics(): void {
+    const { preset } = this.graphics;
+    for (const { id } of LOOK_CHOICES) this.el<HTMLInputElement>(UI_TEST_IDS.lookOption(id)).checked = id === this.look.id;
+    for (const p of GRAPHICS_PRESETS) this.el<HTMLInputElement>(UI_TEST_IDS.graphicsOption(p)).checked = p === preset;
+    this.el('ui-graphics-desc').textContent = GRAPHICS_UI[preset].description;
+    this.root.querySelector<HTMLElement>('.ui-graphics-reload')!.hidden = !(this.graphics.reloadRequired || this.look.reloadRequired);
+  }
+
+  private showNotice(text: string): void {
+    this.clearHint();
+    this.showHint(text, NOTICE_MS);
+    this.noticeUp = true;
+  }
+
+  private showHint(text: string, ms = HINT_MS): void {
+    if (this.noticeUp) return;
     const hint = this.el(UI_TEST_IDS.hint);
     hint.textContent = text;
     hint.classList.add('is-visible');
     window.clearTimeout(this.hintTimer);
-    this.hintTimer = window.setTimeout(() => this.hideHint(), HINT_MS);
+    this.hintTimer = window.setTimeout(() => this.clearHint(), ms);
   }
 
   private hideHint(): void {
+    if (!this.noticeUp) this.clearHint();
+  }
+
+  private clearHint(): void {
+    this.noticeUp = false;
     window.clearTimeout(this.hintTimer);
     this.el(UI_TEST_IDS.hint).classList.remove('is-visible');
   }
@@ -1402,7 +1473,7 @@ export class UiRoot {
   }
 
   private hideTransient(): void {
-    this.hideHint();
+    this.clearHint();
     this.clearTooltip();
   }
 

@@ -1,0 +1,47 @@
+{
+ "id": "bird-house",
+ "title": "Duck house",
+ "category": "pond",
+ "replaces": [
+  "bird-house"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 90,
+ "notes": "A floating duck house: weathered deck boards on bearers across four blue plastic barrels, a boarded timber house at the back left under a felt-shingle roof with barge boards and a lead ridge; a doorway with bedding straw inside, a vent in the gable, a hinged nest hatch on the side; a cleated ramp into the water and a mooring line from a corner post. Drawn at 0.85 in the game.",
+ "source": "models/pond/bird-house.js",
+ "stats": {
+  "tris": 449,
+  "culled": 87,
+  "source": 466,
+  "overlaps": 3,
+  "materials": [
+   "planks",
+   "shingle",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.372,
+  0.2,
+  0.431
+ ],
+ "renders": {
+  "hero": "renders/bird-house/hero.png",
+  "front": "renders/bird-house/front.png",
+  "right": "renders/bird-house/right.png",
+  "back": "renders/bird-house/back.png",
+  "left": "renders/bird-house/left.png",
+  "top": "renders/bird-house/top.png",
+  "low": "renders/bird-house/low.png",
+  "wire": "renders/bird-house/wire.png"
+ },
+ "exported": {
+  "triangles": 449,
+  "degenerate": 0
+ }
+}

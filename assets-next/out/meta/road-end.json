@@ -1,0 +1,44 @@
+{
+ "id": "road-end",
+ "title": "Road: dead end",
+ "category": "roads",
+ "replaces": [
+  "road-end"
+ ],
+ "footprint": null,
+ "order": 14,
+ "notes": "Cul-de-sac open to the south with a round end to turn in and a trench reinstated in fresh asphalt.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 119,
+  "culled": 0,
+  "source": 119,
+  "overlaps": 0,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-end/hero.png",
+  "front": "renders/road-end/front.png",
+  "right": "renders/road-end/right.png",
+  "back": "renders/road-end/back.png",
+  "left": "renders/road-end/left.png",
+  "top": "renders/road-end/top.png",
+  "low": "renders/road-end/low.png",
+  "wire": "renders/road-end/wire.png"
+ },
+ "exported": {
+  "triangles": 119,
+  "degenerate": 0
+ }
+}

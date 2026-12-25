@@ -1,0 +1,36 @@
+{
+ "id": "car-sedan",
+ "title": "Saloon",
+ "category": "vehicles",
+ "replaces": [],
+ "footprint": null,
+ "order": 11,
+ "notes": "A family saloon in blue: four doors, a sunroof, a chrome grille, bumpers and sill strips. Replaces public/assets/models/cars/sedan.glb.",
+ "source": "models/vehicles/cars.js",
+ "stats": {
+  "tris": 936,
+  "culled": 62,
+  "source": 992
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.242,
+  0.191,
+  0.471
+ ],
+ "renders": {
+  "hero": "renders/car-sedan/hero.png",
+  "front": "renders/car-sedan/front.png",
+  "right": "renders/car-sedan/right.png",
+  "back": "renders/car-sedan/back.png",
+  "left": "renders/car-sedan/left.png",
+  "top": "renders/car-sedan/top.png",
+  "low": "renders/car-sedan/low.png",
+  "wire": "renders/car-sedan/wire.png"
+ },
+ "exported": {
+  "triangles": 936,
+  "degenerate": 0
+ }
+}

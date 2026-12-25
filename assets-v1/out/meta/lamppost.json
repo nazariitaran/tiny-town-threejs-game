@@ -1,0 +1,41 @@
+{
+ "id": "lamppost",
+ "title": "Lamppost",
+ "category": "street",
+ "replaces": [
+  "lamppost"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 20,
+ "notes": "A cast-iron street lamp: a tapered pole on a turned base with brass collars, a swan-neck arm with a scroll curving toward −y, a hanging lantern (lampGlass) and a flower basket on a bracket behind.",
+ "source": "models/street/lamppost.js",
+ "stats": {
+  "tris": 404,
+  "culled": 43,
+  "source": 435
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.1,
+  0.674,
+  0.333
+ ],
+ "renders": {
+  "hero": "renders/lamppost/hero.png",
+  "front": "renders/lamppost/front.png",
+  "right": "renders/lamppost/right.png",
+  "back": "renders/lamppost/back.png",
+  "left": "renders/lamppost/left.png",
+  "top": "renders/lamppost/top.png",
+  "low": "renders/lamppost/low.png",
+  "wire": "renders/lamppost/wire.png"
+ },
+ "exported": {
+  "triangles": 404,
+  "degenerate": 0
+ }
+}

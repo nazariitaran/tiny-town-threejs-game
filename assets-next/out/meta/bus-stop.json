@@ -1,0 +1,47 @@
+{
+ "id": "bus-stop",
+ "title": "Bus stop",
+ "category": "street",
+ "replaces": [
+  "bus-stop"
+ ],
+ "footprint": [
+  2,
+  1
+ ],
+ "order": 30,
+ "notes": "A modern glazed bus shelter open to the road (−y), 2.6 m tall: a tinted glass roof on cantilevered rafters over three slim anthracite posts, a glazed back, a double-sided advertising end screen, a timber perch bench with a forgotten newspaper, a timetable case, a route flag on a pole (a bus pictogram over routes 7 and 41) and a litter bin.",
+ "source": "models/street/bus-stop.js",
+ "stats": {
+  "tris": 468,
+  "culled": 86,
+  "source": 418,
+  "overlaps": 0,
+  "materials": [
+   "metal",
+   "planks",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.815,
+  0.37,
+  0.345
+ ],
+ "renders": {
+  "hero": "renders/bus-stop/hero.png",
+  "front": "renders/bus-stop/front.png",
+  "right": "renders/bus-stop/right.png",
+  "back": "renders/bus-stop/back.png",
+  "left": "renders/bus-stop/left.png",
+  "top": "renders/bus-stop/top.png",
+  "low": "renders/bus-stop/low.png",
+  "wire": "renders/bus-stop/wire.png"
+ },
+ "exported": {
+  "triangles": 468,
+  "degenerate": 0
+ }
+}

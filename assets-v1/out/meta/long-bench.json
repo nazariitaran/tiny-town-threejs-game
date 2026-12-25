@@ -1,0 +1,41 @@
+{
+ "id": "long-bench",
+ "title": "Picnic bench",
+ "category": "garden",
+ "replaces": [
+  "long-bench"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 31,
+ "notes": "A backless trestle bench along x: three planks on braced legs with a stretcher, a straw sun hat, a book and an apple on it.",
+ "source": "models/garden/furniture.js",
+ "stats": {
+  "tris": 308,
+  "culled": 52,
+  "source": 326
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.45,
+  0.121,
+  0.146
+ ],
+ "renders": {
+  "hero": "renders/long-bench/hero.png",
+  "front": "renders/long-bench/front.png",
+  "right": "renders/long-bench/right.png",
+  "back": "renders/long-bench/back.png",
+  "left": "renders/long-bench/left.png",
+  "top": "renders/long-bench/top.png",
+  "low": "renders/long-bench/low.png",
+  "wire": "renders/long-bench/wire.png"
+ },
+ "exported": {
+  "triangles": 308,
+  "degenerate": 0
+ }
+}

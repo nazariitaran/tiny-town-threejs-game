@@ -1,0 +1,45 @@
+{
+ "id": "meadow-flowers",
+ "title": "Meadow flowers",
+ "category": "plants",
+ "replaces": [
+  "meadow-flowers"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 31,
+ "notes": "A low clump of wildflowers for meadow cells, about 30 cm tall: two daisies, two buttercups and a poppy on thin stems among a few blades of grass.",
+ "source": "models/plants/scatter.js",
+ "stats": {
+  "tris": 47,
+  "culled": 0,
+  "source": 47,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.082,
+  0.06,
+  0.067
+ ],
+ "renders": {
+  "hero": "renders/meadow-flowers/hero.png",
+  "front": "renders/meadow-flowers/front.png",
+  "right": "renders/meadow-flowers/right.png",
+  "back": "renders/meadow-flowers/back.png",
+  "left": "renders/meadow-flowers/left.png",
+  "top": "renders/meadow-flowers/top.png",
+  "low": "renders/meadow-flowers/low.png",
+  "wire": "renders/meadow-flowers/wire.png"
+ },
+ "exported": {
+  "triangles": 47,
+  "degenerate": 0
+ }
+}

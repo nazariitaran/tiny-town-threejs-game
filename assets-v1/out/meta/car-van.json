@@ -1,0 +1,36 @@
+{
+ "id": "car-van",
+ "title": "Delivery van",
+ "category": "vehicles",
+ "replaces": [],
+ "footprint": null,
+ "order": 13,
+ "notes": "A white delivery van with a teal and orange livery band, a roundel on the load bay, roof bars with a ladder and glazed rear doors. Replaces public/assets/models/cars/van.glb.",
+ "source": "models/vehicles/cars.js",
+ "stats": {
+  "tris": 1032,
+  "culled": 96,
+  "source": 1112
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.254,
+  0.26,
+  0.485
+ ],
+ "renders": {
+  "hero": "renders/car-van/hero.png",
+  "front": "renders/car-van/front.png",
+  "right": "renders/car-van/right.png",
+  "back": "renders/car-van/back.png",
+  "left": "renders/car-van/left.png",
+  "top": "renders/car-van/top.png",
+  "low": "renders/car-van/low.png",
+  "wire": "renders/car-van/wire.png"
+ },
+ "exported": {
+  "triangles": 1032,
+  "degenerate": 0
+ }
+}

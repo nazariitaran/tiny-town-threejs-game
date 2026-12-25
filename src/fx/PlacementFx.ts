@@ -8,6 +8,7 @@ import type { GameBus } from '../game/events';
 import { DUST_ALPHA_ATTRIBUTE, createDustGeometry, createDustMaterial } from './dustMaterial';
 import { emitPlaced, emitRemoved, type FxPools } from './fxRecipes';
 import { ParticlePool } from './particlePool';
+import { updateWater } from '../render/movingWater';
 import { setWindStrength, updateWindSway, windStrength, windTime } from './windSway';
 
 /** Pool sizes: a 30-tile drag at ~3 puffs/tile with 0.6 s lives peaks well under this. */
@@ -116,6 +117,7 @@ export class PlacementFx {
     const step = Math.min(delta, MAX_WIND_STEP);
     this.wind += step;
     updateWindSway(this.wind);
+    updateWater(this.wind);
     if (this.windLevel < 1) {
       this.windLevel = Math.min(1, this.windLevel + step / WIND_EASE_IN);
       // Smoothstep so the breeze fades in rather than snapping.
@@ -175,6 +177,7 @@ export class PlacementFx {
       this.windLevel = 0;
       this.wind = 0;
       updateWindSway(0);
+      updateWater(0);
       setWindStrength(0);
     }
   }

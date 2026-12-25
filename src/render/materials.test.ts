@@ -96,7 +96,7 @@ describe('toLambert (Low preset)', () => {
     patchShader(shader);
     expect(shader.vertexShader).toContain('uWindTime');
     patchWindowShader(shader, { uLightsOn: { value: 0 }, uLightsOff: { value: 0 } });
-    expect(shader.vertexShader).toContain('vGlowSeed = glowHash12');
+    expect(shader.vertexShader).toContain('vGlowSeed = glowSeedAt');
     expect(shader.fragmentShader).toContain('totalEmissiveRadiance *= step(vGlowSeed, uLightsOn)');
     // The ghost rim reads vViewPosition and normal in the fragment stage; birds hook <common>/<begin_vertex>.
     expect(lambert.fragmentShader).toContain('#include <opaque_fragment>');

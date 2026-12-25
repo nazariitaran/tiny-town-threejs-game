@@ -1,0 +1,41 @@
+{
+ "id": "parking-small",
+ "title": "Car park: small",
+ "category": "roads",
+ "replaces": [
+  "parking-small"
+ ],
+ "footprint": [
+  4,
+  2
+ ],
+ "order": 50,
+ "notes": "Four nose-in bays open to the street with wheel stops, a kerbed pavement behind with a hedge planter and flowers, the blue P sign at one end and a pay station at the other.",
+ "source": "models/roads/parking.js",
+ "stats": {
+  "tris": 654,
+  "culled": 34,
+  "source": 688
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  2,
+  0.37,
+  1
+ ],
+ "renders": {
+  "hero": "renders/parking-small/hero.png",
+  "front": "renders/parking-small/front.png",
+  "right": "renders/parking-small/right.png",
+  "back": "renders/parking-small/back.png",
+  "left": "renders/parking-small/left.png",
+  "top": "renders/parking-small/top.png",
+  "low": "renders/parking-small/low.png",
+  "wire": "renders/parking-small/wire.png"
+ },
+ "exported": {
+  "triangles": 654,
+  "degenerate": 0
+ }
+}

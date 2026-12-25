@@ -1,0 +1,41 @@
+{
+ "id": "bird-house",
+ "title": "Duck house",
+ "category": "pond",
+ "replaces": [
+  "bird-house"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 90,
+ "notes": "A floating duck house: six planks lashed across two logs, a white boarded house at the back left with slate courses, an arched doorway, a vent and perch in the gable, a side window, a nest hatch at the back and a red pennant; a cleated ramp runs from the deck into the water. Drawn at 0.85 in the game.",
+ "source": "models/pond/bird-house.js",
+ "stats": {
+  "tris": 192,
+  "culled": 19,
+  "source": 191
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.377,
+  0.238,
+  0.432
+ ],
+ "renders": {
+  "hero": "renders/bird-house/hero.png",
+  "front": "renders/bird-house/front.png",
+  "right": "renders/bird-house/right.png",
+  "back": "renders/bird-house/back.png",
+  "left": "renders/bird-house/left.png",
+  "top": "renders/bird-house/top.png",
+  "low": "renders/bird-house/low.png",
+  "wire": "renders/bird-house/wire.png"
+ },
+ "exported": {
+  "triangles": 192,
+  "degenerate": 0
+ }
+}

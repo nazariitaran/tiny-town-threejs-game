@@ -1,0 +1,38 @@
+{
+ "id": "road-corner",
+ "title": "Road: corner",
+ "category": "roads",
+ "replaces": [
+  "road-corner"
+ ],
+ "footprint": null,
+ "order": 11,
+ "notes": "East-south bend on a true quarter circle about the inside corner: curved kerbs, gutters and centre line, a drain grate, and a paved apron in the outside corner.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 136,
+  "culled": 0,
+  "source": 136
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-corner/hero.png",
+  "front": "renders/road-corner/front.png",
+  "right": "renders/road-corner/right.png",
+  "back": "renders/road-corner/back.png",
+  "left": "renders/road-corner/left.png",
+  "top": "renders/road-corner/top.png",
+  "low": "renders/road-corner/low.png",
+  "wire": "renders/road-corner/wire.png"
+ },
+ "exported": {
+  "triangles": 136,
+  "degenerate": 0
+ }
+}

@@ -17,6 +17,7 @@ import { CELL_SIZE, GROUND_Y } from '../game/config';
 import { createLitMaterial, type LitMaterial } from '../render/materials';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { objectPose, styleScale } from '../render/objectPose';
+import { copySurfaceLayers } from '../render/surfaceLayers';
 import type { Rotation } from '../town/types';
 import { shortestAngle } from './strokeMath';
 
@@ -120,6 +121,8 @@ export class GhostPreview {
   private readonly pool = new Map<ModelId, THREE.Group[]>();
   private readonly active: THREE.Group[] = [];
   private readonly ghostMaterials = new Map<THREE.Material, LitMaterial>();
+  /** Depth-only materials of merged models: still, and swaying in the wind. */
+  private readonly depthMaterials = new Map<boolean, THREE.MeshBasicMaterial>();
   private readonly baseColors = new Map<LitMaterial, THREE.Color>();
   private readonly tint = new THREE.Color();
   private modelState: GhostState | null = null;
@@ -270,6 +273,8 @@ export class GhostPreview {
     this.glow.material.dispose();
     for (const material of this.ghostMaterials.values()) material.dispose();
     this.ghostMaterials.clear();
+    for (const material of this.depthMaterials.values()) material.dispose();
+    this.depthMaterials.clear();
     this.pool.clear();
   }
 
@@ -298,7 +303,7 @@ export class GhostPreview {
       group.position.set(part.x ?? 0, part.y ?? 0, part.z ?? 0);
       group.rotation.y = part.yaw ?? ((part.quarterTurns ?? 0) * Math.PI) / 2;
       const size = part.scale ?? 1;
-      const [sx, sy, sz] = styleScale(part.model);
+      const [sx, sy, sz] = styleScale(this.library.look, part.model);
       group.scale.set(size * sx, size * (part.scaleY ?? 1) * sy, size * sz);
       this.active.push(group);
     }
@@ -322,19 +327,46 @@ export class GhostPreview {
     while (list.length <= index) {
       const group = this.library.createObject(id);
       group.name = `ghost:${id}`;
-      group.traverse((object) => {
+      for (const object of [...group.children]) {
         const mesh = object as THREE.Mesh;
-        if (!mesh.isMesh) return;
+        if (!mesh.isMesh) continue;
+        // Water would be a solid tent under the ghost's own material.
+        if ((mesh.material as THREE.Material).transparent) {
+          group.remove(mesh);
+          continue;
+        }
+        if (mesh.geometry.getAttribute('surface')) group.add(this.depthMesh(mesh));
         mesh.castShadow = false;
         mesh.receiveShadow = false;
-        mesh.renderOrder = 11;
+        // Ghosts write no depth, so leaf cards go last or the foliage they cover would hide them.
+        mesh.renderOrder = isCutOut(mesh.material as THREE.Material) ? 12 : 11;
         mesh.material = this.ghostMaterial(mesh.material as THREE.Material);
-      });
+      }
       group.visible = false;
       this.modelHolder.add(group);
       list.push(group);
     }
     return list[index];
+  }
+
+  /**
+   * A merged model is one mesh, so nothing sorts its walls against its roof: its depth goes in first and
+   * only the nearest surfaces are coloured. Drawn with the transparent things, or it would cut the town behind it.
+   */
+  private depthMesh(source: THREE.Mesh): THREE.Mesh {
+    const sways = Boolean((source.material as THREE.Material).userData.windSway);
+    let material = this.depthMaterials.get(sways);
+    if (!material) {
+      material = new THREE.MeshBasicMaterial({ transparent: true, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      material.name = 'ghost:depth';
+      if (sways) applyWindSway(material);
+      this.depthMaterials.set(sways, material);
+    }
+    const mesh = new THREE.Mesh(source.geometry, material);
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix.copy(source.matrix);
+    mesh.renderOrder = 10.5;
+    return mesh;
   }
 
   private ghostMaterial(source: THREE.Material): LitMaterial {
@@ -346,6 +378,7 @@ export class GhostPreview {
       map: standard.map ?? null,
       color: standard.color ? standard.color.clone() : new THREE.Color('#ffffff'),
       vertexColors: standard.vertexColors ?? false,
+      side: isCutOut(source) ? THREE.DoubleSide : THREE.FrontSide,
       roughness: 0.8,
       metalness: 0,
       transparent: true,
@@ -370,6 +403,7 @@ export class GhostPreview {
         );
     };
     ghost.customProgramCacheKey = () => 'tiny-town-ghost-rim';
+    copySurfaceLayers(source, ghost, false);
     // Foliage sways like the town's copy, so a remove ghost stays on its tree. Chains after the rim patch.
     if (source.userData.windSway) applyWindSway(ghost);
     this.baseColors.set(ghost, ghost.color.clone());
@@ -405,6 +439,9 @@ export class GhostPreview {
     material.polygonOffsetUnits = offset ? -4 : 0;
   }
 }
+
+/** Leaf cards: seen from both sides, with holes. */
+const isCutOut = (material: THREE.Material): boolean => material.alphaTest > 0;
 
 /** A flat (y = 0) rectangular ring: 8 vertices (outer corners 0–3, inner 4–7), 8 triangles. */
 function rectRingGeometry(): THREE.BufferGeometry {

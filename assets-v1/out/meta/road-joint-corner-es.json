@@ -1,0 +1,38 @@
+{
+ "id": "road-joint-corner-es",
+ "title": "Car-park joint: corner ES",
+ "category": "roads",
+ "replaces": [
+  "road-joint-corner-es"
+ ],
+ "footprint": null,
+ "order": 64,
+ "notes": "The corner without its centre line on the sides E, S, where it joins a car park.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 112,
+  "culled": 0,
+  "source": 112
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-joint-corner-es/hero.png",
+  "front": "renders/road-joint-corner-es/front.png",
+  "right": "renders/road-joint-corner-es/right.png",
+  "back": "renders/road-joint-corner-es/back.png",
+  "left": "renders/road-joint-corner-es/left.png",
+  "top": "renders/road-joint-corner-es/top.png",
+  "low": "renders/road-joint-corner-es/low.png",
+  "wire": "renders/road-joint-corner-es/wire.png"
+ },
+ "exported": {
+  "triangles": 112,
+  "degenerate": 0
+ }
+}

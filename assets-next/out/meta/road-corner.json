@@ -1,0 +1,44 @@
+{
+ "id": "road-corner",
+ "title": "Road: corner",
+ "category": "roads",
+ "replaces": [
+  "road-corner"
+ ],
+ "footprint": null,
+ "order": 11,
+ "notes": "East-south bend on a true quarter circle about the inside corner: curved kerbs, gutters and centre line. The outside corner is left open for one of the two fills.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 124,
+  "culled": 0,
+  "source": 124,
+  "overlaps": 0,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-corner/hero.png",
+  "front": "renders/road-corner/front.png",
+  "right": "renders/road-corner/right.png",
+  "back": "renders/road-corner/back.png",
+  "left": "renders/road-corner/left.png",
+  "top": "renders/road-corner/top.png",
+  "low": "renders/road-corner/low.png",
+  "wire": "renders/road-corner/wire.png"
+ },
+ "exported": {
+  "triangles": 124,
+  "degenerate": 0
+ }
+}

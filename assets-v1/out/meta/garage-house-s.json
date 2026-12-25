@@ -1,0 +1,41 @@
+{
+ "id": "garage-house-s",
+ "title": "Suburban C",
+ "category": "homes",
+ "replaces": [
+  "garage-house-s"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 52,
+ "notes": "Sunny yellow house under a green tiled roof: green carriage doors on a garage that carries the bedroom balcony, flower boxes on the railing, a red front door under a gabled hood, a picket fence and two-track driveway in front, and a swing, a sandpit and a kennel at the back.",
+ "source": "models/homes/garage-house-s.js",
+ "stats": {
+  "tris": 2790,
+  "culled": 977,
+  "source": 2510
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.85,
+  1.622,
+  1.91
+ ],
+ "renders": {
+  "hero": "renders/garage-house-s/hero.png",
+  "front": "renders/garage-house-s/front.png",
+  "right": "renders/garage-house-s/right.png",
+  "back": "renders/garage-house-s/back.png",
+  "left": "renders/garage-house-s/left.png",
+  "top": "renders/garage-house-s/top.png",
+  "low": "renders/garage-house-s/low.png",
+  "wire": "renders/garage-house-s/wire.png"
+ },
+ "exported": {
+  "triangles": 2790,
+  "degenerate": 0
+ }
+}

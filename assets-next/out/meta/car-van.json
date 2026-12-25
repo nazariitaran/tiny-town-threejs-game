@@ -1,0 +1,40 @@
+{
+ "id": "car-van",
+ "title": "Delivery van",
+ "category": "vehicles",
+ "replaces": [],
+ "footprint": null,
+ "order": 13,
+ "notes": "A white panel van, 2.1 m tall: a short sloping bonnet under a big raked screen, a load bay with a teal and orange livery stripe and TINY POST lettering, twin glazed rear doors, grey bumpers, steel wheels. Replaces public/assets/models/cars/van.glb.",
+ "source": "models/vehicles/cars.js",
+ "stats": {
+  "tris": 1224,
+  "culled": 40,
+  "source": 1244,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.255,
+  0.263,
+  0.49
+ ],
+ "renders": {
+  "hero": "renders/car-van/hero.png",
+  "front": "renders/car-van/front.png",
+  "right": "renders/car-van/right.png",
+  "back": "renders/car-van/back.png",
+  "left": "renders/car-van/left.png",
+  "top": "renders/car-van/top.png",
+  "low": "renders/car-van/low.png",
+  "wire": "renders/car-van/wire.png"
+ },
+ "exported": {
+  "triangles": 1224,
+  "degenerate": 0
+ }
+}

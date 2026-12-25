@@ -5,7 +5,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { ModelSpec } from '../catalog/models';
 
 export const PUBLIC_DIR = path.resolve(__dirname, '../../public');
 
@@ -34,11 +36,31 @@ function installShims(): void {
 /** A loader for public asset URLs (`/assets/...`), in native model space. */
 export async function createGlbLoader(): Promise<(url: string) => Promise<GLTF>> {
   installShims();
-  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  const loader = new GLTFLoader();
+  const { createModelLoader } = await import('../render/modelLoader');
+  const loader = createModelLoader();
   return (url) => {
     const file = publicPath(url);
     const data = fs.readFileSync(file);
     return loader.parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), `file://${path.dirname(file)}/`);
   };
+}
+
+/** The model as ModelLibrary normalises it: scaled, turned, and centred with its base on y = 0 unless it keeps its native origin; then offset. */
+export async function loadNormalised(load: (url: string) => Promise<GLTF>, spec: ModelSpec): Promise<THREE.Group> {
+  const { scene } = await load(spec.url);
+  const root = new THREE.Group();
+  root.add(scene);
+  scene.scale.setScalar(spec.scale);
+  scene.rotation.y = (spec.rotationOffset * Math.PI) / 2;
+  root.updateMatrixWorld(true);
+  const [ox, oy, oz] = spec.offset ?? [0, 0, 0];
+  if (spec.nativeOrigin) {
+    scene.position.set(ox, oy, oz);
+  } else {
+    const bounds = new THREE.Box3().setFromObject(root);
+    const centre = bounds.getCenter(new THREE.Vector3());
+    scene.position.set(-centre.x + ox, -bounds.min.y + oy, -centre.z + oz);
+  }
+  root.updateMatrixWorld(true);
+  return root;
 }

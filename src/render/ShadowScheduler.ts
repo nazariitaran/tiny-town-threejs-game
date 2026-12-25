@@ -19,6 +19,8 @@ export interface ShadowFrame {
   cars: boolean;
   /** Birds are drawn and flying. */
   birds: boolean;
+  /** The robot is being driven: followed this closely, its shadow must not trail behind it. */
+  robot?: boolean;
 }
 
 /** Frame-time jitter tolerance when comparing against a refresh period (seconds). */
@@ -38,7 +40,7 @@ export class ShadowScheduler {
   /** Advance by `delta` seconds; true when this frame must redraw the shadow map. */
   step(delta: number, frame: Readonly<ShadowFrame>): boolean {
     this.sinceRedraw += Math.max(delta, 0);
-    let redraw = this.dirty || frame.settling;
+    let redraw = this.dirty || frame.settling || frame.robot === true;
     if (!redraw) {
       // The faster of the two rates, so neither caster's shadow lags.
       const hz = Math.max(frame.birds ? this.tuning.birdHz : 0, frame.cars ? this.tuning.carHz : 0);

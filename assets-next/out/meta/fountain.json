@@ -1,0 +1,49 @@
+{
+ "id": "fountain",
+ "title": "Garden fountain",
+ "category": "garden",
+ "replaces": [
+  "fountain"
+ ],
+ "footprint": [
+  2,
+  2
+ ],
+ "order": 60,
+ "notes": "A round garden fountain 4.8 m across: a rubble-stone basin under a moulded cast-stone coping, water with a lily in flower set well below the rim, and a baluster carrying a shallow bowl whose jet spills over the lip.",
+ "source": "models/garden/water.js",
+ "stats": {
+  "tris": 653,
+  "culled": 55,
+  "source": 708,
+  "overlaps": 0,
+  "materials": [
+   "concrete",
+   "falls",
+   "stone",
+   "tt-palette",
+   "water"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.588,
+  0.264,
+  0.588
+ ],
+ "renders": {
+  "hero": "renders/fountain/hero.png",
+  "front": "renders/fountain/front.png",
+  "right": "renders/fountain/right.png",
+  "back": "renders/fountain/back.png",
+  "left": "renders/fountain/left.png",
+  "top": "renders/fountain/top.png",
+  "low": "renders/fountain/low.png",
+  "wire": "renders/fountain/wire.png"
+ },
+ "exported": {
+  "triangles": 653,
+  "degenerate": 0
+ }
+}

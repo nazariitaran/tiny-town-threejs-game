@@ -1,0 +1,51 @@
+{
+ "id": "parking-large",
+ "title": "Car park: large",
+ "category": "roads",
+ "replaces": [
+  "parking-large"
+ ],
+ "footprint": [
+  4,
+  6
+ ],
+ "order": 52,
+ "notes": "Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.",
+ "source": "models/roads/parking.js",
+ "stats": {
+  "tris": 796,
+  "culled": 43,
+  "source": 839,
+  "overlaps": 8,
+  "materials": [
+   "asphalt",
+   "concrete",
+   "leafcard",
+   "leaves",
+   "soil",
+   "tarmac",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  2,
+  0.31,
+  3
+ ],
+ "renders": {
+  "hero": "renders/parking-large/hero.png",
+  "front": "renders/parking-large/front.png",
+  "right": "renders/parking-large/right.png",
+  "back": "renders/parking-large/back.png",
+  "left": "renders/parking-large/left.png",
+  "top": "renders/parking-large/top.png",
+  "low": "renders/parking-large/low.png",
+  "wire": "renders/parking-large/wire.png"
+ },
+ "exported": {
+  "triangles": 796,
+  "degenerate": 0
+ }
+}

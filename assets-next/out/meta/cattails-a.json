@@ -1,0 +1,45 @@
+{
+ "id": "cattails-a",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Cattails",
+ "replaces": [
+  "cattails-a"
+ ],
+ "order": 80,
+ "notes": "Four cattail stalks with slim brown seed heads and bare spikes among long upright blades, one blade kinked over; a dragonfly rests on one spike.",
+ "source": "models/pond/reeds.js",
+ "stats": {
+  "tris": 222,
+  "culled": 16,
+  "source": 238,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.232,
+  0.245,
+  0.253
+ ],
+ "renders": {
+  "hero": "renders/cattails-a/hero.png",
+  "front": "renders/cattails-a/front.png",
+  "right": "renders/cattails-a/right.png",
+  "back": "renders/cattails-a/back.png",
+  "left": "renders/cattails-a/left.png",
+  "top": "renders/cattails-a/top.png",
+  "low": "renders/cattails-a/low.png",
+  "wire": "renders/cattails-a/wire.png"
+ },
+ "exported": {
+  "triangles": 222,
+  "degenerate": 0
+ }
+}

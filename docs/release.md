@@ -18,6 +18,7 @@ npm run preview         # serves dist/ on PORT − 1000 (default 4188): test thi
 - **Chunks.** three.js is its own vendor chunk; `PhotoFrame` is a lazy chunk. `chunkSizeWarningLimit` is 900 kB.
 - **Sourcemaps.** `sourcemap: 'hidden'`: `.map` files are written, but the JS has no `sourceMappingURL`. Don't deploy them.
 - **CSS.** Minified by lightningcss, which drops `translate:` when the same rule also sets `transform:`. Never combine the two in one rule; run the visual baselines against the preview after CSS changes.
+- **Robot.** `RobotMode` is a lazy chunk, and `assets/robot/` is fetched with it on the first drive.
 - **Stadium crowd.** `assets/audio/stadium-crowd.mp3` (277 kB) is not part of the initial download either: it is fetched the first time a match is audible.
 - **Music.** `assets/music/foundation-of-gold.mp3` (4.68 MB) is not part of the initial download: an `<audio>` element streams it once Start or Continue sets its `src`. Hosts must serve `.mp3` as `audio/mpeg` (the common default).
 - **Static extras.** `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.jpg`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `.assetsignore`, `data/default_town_names.json` and `licenses.txt` (the shipped libraries' licence texts, linked from Credits) come from `public/`. After a dependency change run `npm run gen:licenses`; `verify` fails while it is stale.
@@ -77,8 +78,18 @@ Full 64 × 64 town (`stress-town`), production preview, Medium preset, headless 
 | DPR cap | Low 1, Medium 1.5, High 2 | per preset |
 | CPU per rendered frame | ≤ 8 ms | stress 1.39 ms building / 1.94 ms idle; sample town 1.68 / 2.88 ms |
 | Frame cap | 60 active / 30 idle (Low 30 / 30) | held |
-| Download before the title (JS, CSS, font, models, SFX, icons, name list) | ≤ 8 MB | 5.09 MB (what the production preview serves up to the title, plus the sounds fetched on Start); `dist/` without maps or music 6.20 MB |
-| Main JS chunk | < 900 kB | 408 kB (129 kB gzip) + three.js 642 kB (162 kB gzip) |
+| Download before the title (JS, CSS, font, models, SFX, icons, name list) | ≤ 8 MB | classic look 5.26 MB, town look 5.00 MB, 4.39 MB on Low (what the production preview serves up to the title, plus the sounds fetched on Start); `dist/` without maps or music 10.50 MB, both looks included |
+| Main JS chunk | < 900 kB | 460 kB (144 kB gzip) + three.js 651 kB (165 kB gzip) |
+
+The table is the classic look's, except where it names both. **The town look**, same runs and machine (stress and Large stress towns, 1280 × 720, Medium):
+
+| Metric | Classic | Town |
+| --- | --- | --- |
+| Draw calls: stress / Large / sample | 35 / 35 / 115 | 45 / 45 / 118 |
+| Triangles: stress / Large / sample | 331k / 529k / 186k | 764k / 1,317k / 262k (stress and Large are above the classic targets) |
+| Textures: stress / sample | 15 / 30 | 13 / 14 (three are arrays) |
+| CPU per frame, stress: active / idle | 1.6 / 2.5 ms | 1.6 / 2.7 ms |
+| GPU busy, active, 1512 × 982 at DPR 2: stress / Large | 42 / 47 % | 48 / 49 % (Low 15 / 19 %) |
 
 **Large towns** (84 × 84): the same stress layout built on a Large plot (1,323 objects against 675), loaded with `loadTown`, production preview, Medium, desktop 1280 × 720: 33 draw calls, 528.9k triangles, 15 textures (the small stress town in the same run: 33, 331.1k, 15). A Large town has its own desktop triangle target, 600k, and a full one is inside it. CPU per frame was not re-measured.
 

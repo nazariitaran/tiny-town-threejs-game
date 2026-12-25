@@ -1,0 +1,43 @@
+{
+ "id": "pond-edge-a-lawn",
+ "title": "Bank, plain (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-a-lawn"
+ ],
+ "footprint": null,
+ "order": 40,
+ "notes": "The plain straight bank: flat grass, a slope of pale sand and a darker wet strip that runs under the water. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 8,
+  "culled": 0,
+  "source": 8,
+  "overlaps": 0,
+  "materials": [
+   "sand",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.02,
+  0.066
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-a-lawn/hero.png",
+  "front": "renders/pond-edge-a-lawn/front.png",
+  "right": "renders/pond-edge-a-lawn/right.png",
+  "back": "renders/pond-edge-a-lawn/back.png",
+  "left": "renders/pond-edge-a-lawn/left.png",
+  "top": "renders/pond-edge-a-lawn/top.png",
+  "low": "renders/pond-edge-a-lawn/low.png",
+  "wire": "renders/pond-edge-a-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 8,
+  "degenerate": 0
+ }
+}

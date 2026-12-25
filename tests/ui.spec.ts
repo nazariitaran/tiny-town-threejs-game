@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TOOL_CATEGORIES, toolsInCategory } from '../src/catalog/tools';
 import { PLOT_DEPTH, PLOT_WIDTH } from '../src/game/config';
 import { UI_TEST_IDS } from '../src/ui/testIds';
-import { clickFootprint, clickStart, openMenuTab, trackErrors } from './helpers';
+import { clickFootprint, clickStart, gameUrl, openMenuTab, trackErrors } from './helpers';
 
 // UI_RUN_ID picks the evidence folder, e.g. UI_RUN_ID=ui-retry → artifacts/ui-retry.
 const OUT = `artifacts/${process.env.UI_RUN_ID ?? 'ui'}`;
@@ -12,7 +12,7 @@ const id = (x: string) => `#${x}`;
 const diag = (page: Page) => page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__!);
 
 async function boot(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto(gameUrl());
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 20_000 });
   await page.evaluate(() => document.fonts.ready);
 }

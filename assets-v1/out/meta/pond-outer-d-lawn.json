@@ -1,0 +1,38 @@
+{
+ "id": "pond-outer-d-lawn",
+ "title": "Corner, beach (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-outer-d-lawn"
+ ],
+ "footprint": null,
+ "order": 47,
+ "notes": "A lobe of land with a flat crescent of pale dry sand, two pebbles and a stick of driftwood. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 69,
+  "culled": 0,
+  "source": 69
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.03,
+  0.25
+ ],
+ "renders": {
+  "hero": "renders/pond-outer-d-lawn/hero.png",
+  "front": "renders/pond-outer-d-lawn/front.png",
+  "right": "renders/pond-outer-d-lawn/right.png",
+  "back": "renders/pond-outer-d-lawn/back.png",
+  "left": "renders/pond-outer-d-lawn/left.png",
+  "top": "renders/pond-outer-d-lawn/top.png",
+  "low": "renders/pond-outer-d-lawn/low.png",
+  "wire": "renders/pond-outer-d-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 69,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "id": "garage-house-c",
+ "title": "Suburban A",
+ "category": "homes",
+ "replaces": [
+  "garage-house-c"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 50,
+ "notes": "A two-storey rendered house in a warm terracotta wash under brown clay tiles: a front gable with an oculus, shuttered bedroom windows, a tiled porch, and a set-back single garage with its own low gable. A basketball hoop, planted bed, hedge and a young tree in front; a patio with a parasol and a barbecue, a washing line and bins behind.",
+ "source": "models/homes/garage-house-c.js",
+ "stats": {
+  "tris": 2319,
+  "culled": 600,
+  "source": 2412,
+  "overlaps": 37,
+  "materials": [
+   "bark",
+   "brick",
+   "concrete",
+   "fabric",
+   "leafcard",
+   "leaves",
+   "paving",
+   "plaster",
+   "rooftile",
+   "soil",
+   "tt-palette",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.875,
+  1.237,
+  1.939
+ ],
+ "renders": {
+  "hero": "renders/garage-house-c/hero.png",
+  "front": "renders/garage-house-c/front.png",
+  "right": "renders/garage-house-c/right.png",
+  "back": "renders/garage-house-c/back.png",
+  "left": "renders/garage-house-c/left.png",
+  "top": "renders/garage-house-c/top.png",
+  "low": "renders/garage-house-c/low.png",
+  "wire": "renders/garage-house-c/wire.png"
+ },
+ "exported": {
+  "triangles": 2319,
+  "degenerate": 0
+ }
+}

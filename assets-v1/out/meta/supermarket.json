@@ -1,0 +1,41 @@
+{
+ "id": "supermarket",
+ "title": "Supermarket",
+ "category": "shops",
+ "replaces": [
+  "supermarket"
+ ],
+ "footprint": [
+  5,
+  4
+ ],
+ "order": 30,
+ "notes": "Modern low supermarket: a white hall with an orange band and a charcoal entrance pavilion carrying TINY MART in raised letters over sliding doors and a deep canopy; shop windows, a cash machine, a trolley bay with nested trolleys between hoop rails, bollards and a totem sign out front; rooflights, air units on a duct and vents on the roof; a loading dock with a roller shutter, a staff door, trade bins and pallets in the yard behind.",
+ "source": "models/shops/supermarket.js",
+ "stats": {
+  "tris": 4981,
+  "culled": 1853,
+  "source": 5018
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  2.4,
+  1.1,
+  1.93
+ ],
+ "renders": {
+  "hero": "renders/supermarket/hero.png",
+  "front": "renders/supermarket/front.png",
+  "right": "renders/supermarket/right.png",
+  "back": "renders/supermarket/back.png",
+  "left": "renders/supermarket/left.png",
+  "top": "renders/supermarket/top.png",
+  "low": "renders/supermarket/low.png",
+  "wire": "renders/supermarket/wire.png"
+ },
+ "exported": {
+  "triangles": 4981,
+  "degenerate": 0
+ }
+}

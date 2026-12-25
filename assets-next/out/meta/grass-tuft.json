@@ -1,0 +1,45 @@
+{
+ "id": "grass-tuft",
+ "title": "Grass tuft",
+ "category": "plants",
+ "replaces": [
+  "grass-tuft"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 30,
+ "notes": "One clump of sixteen fine grass blades up to 40 cm tall, the long ones arching over, in several greens and a few dry ones: scattered on every lawn cell.",
+ "source": "models/plants/scatter.js",
+ "stats": {
+  "tris": 40,
+  "culled": 0,
+  "source": 40,
+  "overlaps": 0,
+  "materials": [
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.069,
+  0.062,
+  0.061
+ ],
+ "renders": {
+  "hero": "renders/grass-tuft/hero.png",
+  "front": "renders/grass-tuft/front.png",
+  "right": "renders/grass-tuft/right.png",
+  "back": "renders/grass-tuft/back.png",
+  "left": "renders/grass-tuft/left.png",
+  "top": "renders/grass-tuft/top.png",
+  "low": "renders/grass-tuft/low.png",
+  "wire": "renders/grass-tuft/wire.png"
+ },
+ "exported": {
+  "triangles": 40,
+  "degenerate": 0
+ }
+}

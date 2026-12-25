@@ -1,0 +1,54 @@
+{
+ "id": "swimming-pool",
+ "title": "Swimming pool",
+ "category": "garden",
+ "replaces": [
+  "swimming-pool"
+ ],
+ "footprint": [
+  4,
+  3
+ ],
+ "order": 70,
+ "notes": "A garden pool on a sandstone terrace that fills its lot: a bullnosed coping and a band of blue tile round water that deepens towards the diving board, submerged steps with grab rails, a chrome ladder, a floating ring; two teak loungers under a canvas parasol, a table and two chairs, a ball, a clipped hedge along the back and potted shrubs.",
+ "source": "models/garden/water.js",
+ "stats": {
+  "tris": 1288,
+  "culled": 230,
+  "source": 1443,
+  "overlaps": 23,
+  "materials": [
+   "concrete",
+   "fabric",
+   "leafcard",
+   "leaves",
+   "paving",
+   "planks",
+   "pooltile",
+   "soil",
+   "tt-palette",
+   "water"
+  ]
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  2,
+  0.324,
+  1.5
+ ],
+ "renders": {
+  "hero": "renders/swimming-pool/hero.png",
+  "front": "renders/swimming-pool/front.png",
+  "right": "renders/swimming-pool/right.png",
+  "back": "renders/swimming-pool/back.png",
+  "left": "renders/swimming-pool/left.png",
+  "top": "renders/swimming-pool/top.png",
+  "low": "renders/swimming-pool/low.png",
+  "wire": "renders/swimming-pool/wire.png"
+ },
+ "exported": {
+  "triangles": 1288,
+  "degenerate": 0
+ }
+}

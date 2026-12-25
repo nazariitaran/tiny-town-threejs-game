@@ -1,0 +1,38 @@
+{
+ "id": "roundabout-corner-grass",
+ "title": "Roundabout: corner grass",
+ "category": "roads",
+ "replaces": [
+  "roundabout-corner-grass"
+ ],
+ "footprint": null,
+ "order": 43,
+ "notes": "The same wedge as flat grass at ground level, no walls.",
+ "source": "models/roads/roundabout.js",
+ "stats": {
+  "tris": 12,
+  "culled": 0,
+  "source": 12
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0,
+  1
+ ],
+ "renders": {
+  "hero": "renders/roundabout-corner-grass/hero.png",
+  "front": "renders/roundabout-corner-grass/front.png",
+  "right": "renders/roundabout-corner-grass/right.png",
+  "back": "renders/roundabout-corner-grass/back.png",
+  "left": "renders/roundabout-corner-grass/left.png",
+  "top": "renders/roundabout-corner-grass/top.png",
+  "low": "renders/roundabout-corner-grass/low.png",
+  "wire": "renders/roundabout-corner-grass/wire.png"
+ },
+ "exported": {
+  "triangles": 12,
+  "degenerate": 0
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "id": "pond-inner-lawn",
+ "title": "Inner notch (lawn)",
+ "category": "pond",
+ "replaces": [
+  "pond-inner-lawn"
+ ],
+ "footprint": null,
+ "order": 48,
+ "notes": "The concave notch round a corner point of land. Lawn colourway: the same piece with its grass in the lawn green. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 25,
+  "culled": 0,
+  "source": 25,
+  "overlaps": 0,
+  "materials": [
+   "sand",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.066,
+  0.02,
+  0.066
+ ],
+ "renders": {
+  "hero": "renders/pond-inner-lawn/hero.png",
+  "front": "renders/pond-inner-lawn/front.png",
+  "right": "renders/pond-inner-lawn/right.png",
+  "back": "renders/pond-inner-lawn/back.png",
+  "left": "renders/pond-inner-lawn/left.png",
+  "top": "renders/pond-inner-lawn/top.png",
+  "low": "renders/pond-inner-lawn/low.png",
+  "wire": "renders/pond-inner-lawn/wire.png"
+ },
+ "exported": {
+  "triangles": 25,
+  "degenerate": 0
+ }
+}

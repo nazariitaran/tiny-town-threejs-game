@@ -1,0 +1,43 @@
+{
+ "id": "hedge",
+ "title": "Hedge",
+ "category": "garden",
+ "replaces": [
+  "hedge"
+ ],
+ "footprint": null,
+ "order": 10,
+ "notes": "A clipped hedge section, one cell edge (4 m) long and 1.35 m tall: a dense leafy mass with slightly uneven faces, small sprays of new growth breaking the top edges, flat ends that close up in runs and at corners.",
+ "source": "models/garden/edges.js",
+ "stats": {
+  "tris": 104,
+  "culled": 0,
+  "source": 104,
+  "overlaps": 0,
+  "materials": [
+   "leafcard",
+   "leaves"
+  ]
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.5,
+  0.176,
+  0.118
+ ],
+ "renders": {
+  "hero": "renders/hedge/hero.png",
+  "front": "renders/hedge/front.png",
+  "right": "renders/hedge/right.png",
+  "back": "renders/hedge/back.png",
+  "left": "renders/hedge/left.png",
+  "top": "renders/hedge/top.png",
+  "low": "renders/hedge/low.png",
+  "wire": "renders/hedge/wire.png"
+ },
+ "exported": {
+  "triangles": 104,
+  "degenerate": 0
+ }
+}

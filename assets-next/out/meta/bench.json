@@ -1,0 +1,46 @@
+{
+ "id": "bench",
+ "title": "Park bench",
+ "category": "garden",
+ "replaces": [
+  "bench"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 30,
+ "notes": "A park bench facing the front, seat at 44 cm: black cast-iron ends with curved legs and scrolled arms, teak seat and back slats, a brass plaque, and a newspaper and a coffee left on the seat.",
+ "source": "models/garden/furniture.js",
+ "stats": {
+  "tris": 397,
+  "culled": 45,
+  "source": 440,
+  "overlaps": 0,
+  "materials": [
+   "planks",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.22,
+  0.105,
+  0.084
+ ],
+ "renders": {
+  "hero": "renders/bench/hero.png",
+  "front": "renders/bench/front.png",
+  "right": "renders/bench/right.png",
+  "back": "renders/bench/back.png",
+  "left": "renders/bench/left.png",
+  "top": "renders/bench/top.png",
+  "low": "renders/bench/low.png",
+  "wire": "renders/bench/wire.png"
+ },
+ "exported": {
+  "triangles": 397,
+  "degenerate": 0
+ }
+}

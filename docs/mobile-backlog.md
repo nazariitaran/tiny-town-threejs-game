@@ -16,5 +16,12 @@ Full phone support is not a priority; the existing phone infrastructure is left 
 - **Town size**: the Small / Large control sits in the name dialog under the name field, which on a phone shares the screen with the keyboard; check it stays reachable. A Large town is fitted like a Small one (`SAFE_INSETS.narrow`), so at the phone start pose it is about 4 × the screen width and its cells about 8 px; decide whether phones should start closer in or on Small only.
 - **Ponds and ducks**: pond plants are 1 × 1 and small; at the phone start pose (a cell ≈ 10.6 px) lily pads and ducks are a few pixels and need a pinch-zoom. Check the pond ghost and shore read at that size.
 
+## Looks
+- **The town look on a phone** is the default there too, and unmeasured. A full town has more than twice the classic look's triangles (764k against 331k; the phone target is 320k). Measure a real phone GPU on Low, and thin the trees or start phones in Classic if it is too slow. There are no phone baselines in this look.
+- **The Style choice** (Menu → Graphics) has only been checked at desktop size: check that its two options are easy to tap and that Reload now stays on screen.
+
 ## Rain
 - **The top bar's Rain button is hidden at phone width** (≤ 440 px, like Town file); the menu's Town tab carries the Auto / On / Off control. Rain's cost on a phone GPU is unmeasured.
+
+## Robot
+- **Robot mode has no touch controls**, so its button is hidden on touch screens and at ≤ 440 px. It would need a stick to drive, buttons to jump and boost, a one-finger drag to look and a pinch to zoom, and its cost on a phone GPU is unmeasured.

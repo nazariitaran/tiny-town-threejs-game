@@ -1,0 +1,46 @@
+{
+ "id": "traffic-light-hanging",
+ "title": "Traffic light (mast arm)",
+ "category": "street",
+ "replaces": [
+  "traffic-light-hanging"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 11,
+ "notes": "A mast-arm signal: a tapered galvanised mast on a square base, an arm sweeping out toward −x with a gusset, the three-aspect head with a yellow-bordered backplate hung from its end facing −y, a green street-name blade (MILL LN) and a push-button unit.",
+ "source": "models/street/traffic-light.js",
+ "stats": {
+  "tris": 435,
+  "culled": 37,
+  "source": 470,
+  "overlaps": 0,
+  "materials": [
+   "metal",
+   "tt-palette"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.372,
+  0.582,
+  0.072
+ ],
+ "renders": {
+  "hero": "renders/traffic-light-hanging/hero.png",
+  "front": "renders/traffic-light-hanging/front.png",
+  "right": "renders/traffic-light-hanging/right.png",
+  "back": "renders/traffic-light-hanging/back.png",
+  "left": "renders/traffic-light-hanging/left.png",
+  "top": "renders/traffic-light-hanging/top.png",
+  "low": "renders/traffic-light-hanging/low.png",
+  "wire": "renders/traffic-light-hanging/wire.png"
+ },
+ "exported": {
+  "triangles": 435,
+  "degenerate": 0
+ }
+}

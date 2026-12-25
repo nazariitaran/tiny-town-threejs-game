@@ -1,7 +1,7 @@
 /**
  * Car-park layout and routes against the real parking GLBs: the stalls sit on the painted bays, and a car box
  * swept along every route stays off the planters, the sign, the kerbs and the cars parked in the other stalls.
- * Obstacles are read from the models' faces (atlas texel + height), not from the layout formula.
+ * Obstacles are read from the models' faces (surface + height), not from the layout formula. Every look's lots are checked.
  *
  * Set PARKING_REPORT=1 to print each route's length, time and tightest clearances.
  */
@@ -9,11 +9,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MODELS } from '../catalog/models';
+import { LOOKS, type LookDef } from '../catalog/looks';
 import { OBJECTS } from '../catalog/objects';
 import { worldToCell } from '../game/config';
 import { objectOrigin } from '../render/objectPose';
-import { createGlbLoader } from '../testing/gltfNode';
+import { createGlbLoader, loadNormalised } from '../testing/gltfNode';
+import { townLotSurface } from '../testing/lookSurfaces';
 import { NEIGHBOURS, ROAD_BLOCK } from '../town/grid';
 import { isFeatureArm } from '../town/roadTiles';
 import type { PlacedObject, Rotation } from '../town/types';
@@ -59,6 +60,10 @@ const HALF_W = CAR_W / 2 + INFLATE;
 /** A flat kerb may reach this far under the swept box. */
 const KERB_TOLERANCE = 0.06;
 const STEP = 0.01;
+/** A body overhangs what stays this low (a wheel stop), as it does a kerb. */
+const BUMPER_H = 0.025;
+/** How far a planted island's round end draws back from the stall beside it. */
+const ROUNDING = 0.04;
 const MAX_YAW_RATE = 1.2;
 const LANE_IN = 0.68;
 const LANE_OUT = 0.32;
@@ -101,11 +106,14 @@ interface Lot {
   paint: Face[];
   /** Flat kerb tops. */
   kerbs: Face[];
-  /** Everything standing above kerb height: planter boxes, bushes, the sign. */
+  /** Wheel stops: above the kerbs, below the bumpers. */
+  stops: Face[];
+  /** Everything that stands taller: planter boxes, bushes, the sign. */
   solids: Face[];
 }
 
-const lots: Lot[] = [];
+const LOT_LOOKS: readonly LookDef[] = Object.values(LOOKS);
+const lotsOf = new Map<LookDef, Lot[]>();
 
 function texelOf(u: number, v: number): string {
   for (const [name, [tu, tv]] of TEXELS) if (Math.abs(u - tu) < 0.004 && Math.abs(1 - v - tv) < 0.004) return name;
@@ -114,55 +122,48 @@ function texelOf(u: number, v: number): string {
 
 beforeAll(async () => {
   const load = await createGlbLoader();
-  for (const style of STYLES) {
-    const id = OBJECTS.parking.models[style];
-    const spec = MODELS[id];
-    const gltf = await load(spec.url);
-    // The renderer's normalisation (ModelLibrary): scale, quarter turns, footprint centre on the origin.
-    const root = new THREE.Group();
-    root.add(gltf.scene);
-    gltf.scene.scale.setScalar(spec.scale);
-    gltf.scene.rotation.y = (spec.rotationOffset * Math.PI) / 2;
-    root.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(root);
-    const centre = bounds.getCenter(new THREE.Vector3());
-    gltf.scene.position.set(-centre.x, -bounds.min.y, -centre.z);
-    root.updateMatrixWorld(true);
-    const depth = LOT_SPECS[style].depth;
-    const faces: Face[] = [];
-    root.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const position = mesh.geometry.getAttribute('position');
-      const uv = mesh.geometry.getAttribute('uv');
-      const index = mesh.geometry.getIndex();
-      const count = index ? index.count : position.count;
-      for (let i = 0; i < count; i += 3) {
-        const at = (n: number) => (index ? index.getX(i + n) : i + n);
-        const model = [0, 1, 2].map((n) => new THREE.Vector3().fromBufferAttribute(position, at(n)).applyMatrix4(mesh.matrixWorld)) as Face['model'];
-        const normal = new THREE.Vector3().subVectors(model[1], model[0]).cross(new THREE.Vector3().subVectors(model[2], model[0])).normalize();
-        faces.push({
-          model,
-          lot: poly(model.flatMap((p) => [p.x + LOT_W / 2, depth / 2 - p.z])),
-          texel: texelOf(uv.getX(at(0)), uv.getY(at(0))),
-          up: normal.y > 0.5,
-          minH: Math.min(...model.map((p) => p.y)),
-          maxH: Math.max(...model.map((p) => p.y)),
-        });
-      }
-    });
-    const flatAt = (face: Face, height: number) => face.up && Math.abs(face.minH - height) < 1e-3 && Math.abs(face.maxH - height) < 1e-3;
-    lots.push({
-      style,
-      depth,
-      faces,
-      bays: faces.filter((face) => (face.texel === 'bay' || face.texel === 'paint') && flatAt(face, ASPHALT_Z)),
-      paint: faces.filter((face) => face.texel === 'paint' && flatAt(face, ASPHALT_Z)),
-      kerbs: faces.filter((face) => face.texel === 'walk_top' && flatAt(face, KERB_Z)),
-      solids: faces.filter((face) => face.maxH > KERB_Z + 1e-3),
-    });
-  }
+  for (const look of LOT_LOOKS) lotsOf.set(look, await Promise.all(STYLES.map((style) => loadLot(load, look, style))));
 });
+
+async function loadLot(load: Awaited<ReturnType<typeof createGlbLoader>>, look: LookDef, style: LotStyle): Promise<Lot> {
+  const root = await loadNormalised(load, look.models[OBJECTS.parking.models[style]]);
+  const depth = LOT_SPECS[style].depth;
+  const faces: Face[] = [];
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const position = mesh.geometry.getAttribute('position');
+    const uv = mesh.geometry.getAttribute('uv');
+    const index = mesh.geometry.getIndex();
+    const count = index ? index.count : position.count;
+    for (let i = 0; i < count; i += 3) {
+      const at = (n: number) => (index ? index.getX(i + n) : i + n);
+      const model = [0, 1, 2].map((n) => new THREE.Vector3().fromBufferAttribute(position, at(n)).applyMatrix4(mesh.matrixWorld)) as Face['model'];
+      const normal = new THREE.Vector3().subVectors(model[1], model[0]).cross(new THREE.Vector3().subVectors(model[2], model[0])).normalize();
+      faces.push({
+        model,
+        lot: poly(model.flatMap((p) => [p.x + LOT_W / 2, depth / 2 - p.z])),
+        texel: look.id === 'town' ? townLotSurface(mesh, at(0)) : texelOf(uv.getX(at(0)), uv.getY(at(0))),
+        up: normal.y > 0.5,
+        minH: Math.min(...model.map((p) => p.y)),
+        maxH: Math.max(...model.map((p) => p.y)),
+      });
+    }
+  });
+  const flatAt = (face: Face, height: number) => face.up && Math.abs(face.minH - height) < 1e-3 && Math.abs(face.maxH - height) < 1e-3;
+  // Arrows are painted on the aisle, between the columns of stalls.
+  const inColumn = (face: Face) => LOT_SPECS[style].kind === 'bays' || Math.min(Math.abs(face.lot.minX - LOT_W / 2), Math.abs(face.lot.maxX - LOT_W / 2)) > AISLE_W / 2 - 1e-6;
+  return {
+    style,
+    depth,
+    faces,
+    bays: faces.filter((face) => (face.texel === 'bay' || (face.texel === 'paint' && inColumn(face))) && flatAt(face, ASPHALT_Z)),
+    paint: faces.filter((face) => face.texel === 'paint' && inColumn(face) && flatAt(face, ASPHALT_Z)),
+    kerbs: faces.filter((face) => face.texel === 'walk_top' && flatAt(face, KERB_Z)),
+    stops: faces.filter((face) => face.maxH > KERB_Z + 1e-3 && face.maxH <= BUMPER_H),
+    solids: faces.filter((face) => face.maxH > BUMPER_H),
+  };
+}
 
 // --- 2D geometry ------------------------------------------------------------------------------------
 
@@ -383,8 +384,8 @@ interface Obstacles {
   front: Poly[];
 }
 
-function obstaclesFor(c: Case): Obstacles {
-  const lot = lots[c.style];
+function obstaclesFor(look: LookDef, c: Case): Obstacles {
+  const lot = lotsOf.get(look)![c.style];
   const parked: Poly[] = [];
   for (let stall = 0; stall < stallCount(c.style); stall += 1) if (stall !== c.stall) parked.push(parkedBox(c.style, stall));
   const r = rightHanded(c);
@@ -393,15 +394,15 @@ function obstaclesFor(c: Case): Obstacles {
     parked,
     solids: lot.solids.map((face) => face.lot),
     outside: outside(lot.depth),
-    kerbs: lot.kerbs.map((face) => face.lot),
+    kerbs: [...lot.kerbs, ...lot.stops].map((face) => face.lot),
     front: frontKerbs(c.gate, lane, 1),
   };
 }
 
 /** Sweeps one route; returns what it touches (empty when clean). */
-function violations(c: Case): string[] {
+function violations(look: LookDef, c: Case): string[] {
   const route = c.route!;
-  const o = obstaclesFor(c);
+  const o = obstaclesFor(look, c);
   const out = new Set<string>();
   const at = (step: Step) => `leg ${step.leg} s ${step.s.toFixed(2)} (${step.sample.x.toFixed(3)}, ${step.sample.y.toFixed(3)})`;
   for (const step of sweep(route)) {
@@ -436,8 +437,8 @@ describe('model sync', () => {
     expect(LOT_W - 2 * KERB_W - 2 * STALL_D).toBeCloseTo(AISLE_W, 9);
   });
 
-  it('reads every upward face of the models as a known atlas texel', () => {
-    for (const lot of lots) {
+  it('reads every upward face of the classic models as a known atlas texel', () => {
+    for (const lot of lotsOf.get(LOOKS.classic)!) {
       expect(lot.faces.filter((face) => face.up && face.texel === '?').length, STYLE_NAMES[lot.style]).toBe(0);
       const solid = new Set(lot.solids.map((face) => face.texel));
       for (const texel of ['grass', 'leaf_lo', 'leaf_hi', 'pole', 'sign_blue']) {
@@ -445,6 +446,13 @@ describe('model sync', () => {
         if (texel.startsWith('leaf') && lot.style === 1) continue;
         expect(solid.has(texel), `${STYLE_NAMES[lot.style]} ${texel}`).toBe(true);
       }
+    }
+  });
+});
+
+describe.each(LOT_LOOKS)('stalls of the $id look', (look) => {
+  it('fill the lot, inside kerbs', () => {
+    for (const lot of lotsOf.get(look)!) {
       expect(lot.kerbs.length, STYLE_NAMES[lot.style]).toBeGreaterThan(0);
       const box = new THREE.Box3();
       for (const face of lot.faces) for (const p of face.model) box.expandByPoint(p);
@@ -454,7 +462,7 @@ describe('model sync', () => {
   });
 
   it('has as many painted stalls as stallCount', () => {
-    for (const lot of lots) {
+    for (const lot of lotsOf.get(look)!) {
       let area = 0;
       for (const { lot: p } of lot.bays) area += Math.abs((p.pts[2] - p.pts[0]) * (p.pts[5] - p.pts[1]) - (p.pts[4] - p.pts[0]) * (p.pts[3] - p.pts[1])) / 2;
       expect(area / (STALL_W * STALL_D), STYLE_NAMES[lot.style]).toBeCloseTo(stallCount(lot.style), 3);
@@ -462,10 +470,11 @@ describe('model sync', () => {
     }
   });
 
-  it('every stall pose is the middle of a painted bay, with dividers on both long sides', () => {
-    for (const lot of lots) {
+  it('every stall pose is the middle of a painted bay, with a painted line or a kerb along both long sides', () => {
+    for (const lot of lotsOf.get(look)!) {
       const bays = lot.bays.map((face) => face.lot.pts);
       const paint = lot.paint.map((face) => face.lot.pts);
+      const kerbs = lot.kerbs.map((face) => face.lot.pts);
       for (let stall = 0; stall < stallCount(lot.style); stall += 1) {
         const pose = stallPose(lot.style, stall, { x: 0, y: 0, hx: 0, hy: 0 });
         expect(Math.hypot(pose.hx, pose.hy)).toBeCloseTo(1, 9);
@@ -477,10 +486,10 @@ describe('model sync', () => {
         }
         for (let i = 0; i <= 8; i += 1) {
           const along = (i / 8 - 0.5) * STALL_D * 0.8;
-          for (const side of [-1, 1]) expect(covered(...at(along, side * (STALL_W / 2 - 0.005)), paint), `${what} divider`).toBe(true);
+          for (const side of [-1, 1]) expect(covered(...at(along, side * (STALL_W / 2 - 0.005)), paint) || covered(...at(along, side * (STALL_W / 2 + ROUNDING)), kerbs), `${what} divider`).toBe(true);
         }
         // Past the nose is kerb; behind the tail is not a bay.
-        expect(covered(...at(STALL_D / 2 + 0.02, 0), lot.kerbs.map((face) => face.lot.pts)), `${what} nose`).toBe(true);
+        expect(covered(...at(STALL_D / 2 + 0.02, 0), kerbs), `${what} nose`).toBe(true);
         expect(covered(...at(-STALL_D / 2 - 0.02, 0), bays), `${what} tail`).toBe(false);
       }
     }
@@ -524,8 +533,8 @@ describe('routes', () => {
       }
     });
 
-    it(`${STYLE_NAMES[style]}: the swept car touches nothing`, () => {
-      for (const c of distinct(style)) expect(violations(c), c.name).toEqual([]);
+    it.each(LOT_LOOKS)(`${STYLE_NAMES[style]}: the swept car touches nothing in the $id look`, (look) => {
+      for (const c of distinct(style)) expect(violations(look, c), c.name).toEqual([]);
     });
 
     it(`${STYLE_NAMES[style]}: hold and clear points`, () => {
@@ -588,14 +597,14 @@ describe('routes', () => {
     expect(exitRoute(2, 99, 1, 2)).toBeNull();
   });
 
-  it.runIf(process.env.PARKING_REPORT)('report: lengths, times and tightest clearances', () => {
+  it.runIf(process.env.PARKING_REPORT).each(LOT_LOOKS)('report for the $id look: lengths, times and tightest clearances', (look) => {
     const rows: Record<string, unknown>[] = [];
     let routes = 0;
     let points = 0;
     for (const style of STYLES) {
       for (const c of distinct(style)) {
         const route = c.route!;
-        const o = obstaclesFor(c);
+        const o = obstaclesFor(look, c);
         const least = { parked: 1, solids: 1, kerbs: 1, front: 1 };
         for (const { sample } of sweep(route)) {
           for (const p of o.parked) least.parked = Math.min(least.parked, gap(p, sample, HALF_L, HALF_W, least.parked));
@@ -626,12 +635,12 @@ describe('routes', () => {
 describe('lot to world', () => {
   const anchor = { x: 20, z: 28 };
 
-  it('puts every stall on the drawn model at every rotation, nose away from the street', () => {
+  it.each(LOT_LOOKS)('puts every stall on the drawn $id model at every rotation, nose away from the street', (look) => {
     const matrix = new THREE.Matrix4();
     const frame: LotFrame = { x: 0, z: 0, rotation: 0, style: 0, depth: 0 };
     const world = { x: 0, z: 0, hx: 0, hz: 0 };
     const v = new THREE.Vector3();
-    for (const lot of lots) {
+    for (const lot of lotsOf.get(look)!) {
       for (const rotation of [0, 1, 2, 3] as Rotation[]) {
         const placed: PlacedObject = { id: 7, kind: 'parking', anchor, rotation, variant: lot.style };
         objectOrigin(placed, OBJECTS.parking, matrix);
@@ -659,7 +668,7 @@ describe('lot to world', () => {
           for (let i = 0; i <= 6; i += 1) {
             const along = (i / 6 - 0.5) * (STALL_D - 0.004);
             for (let j = 0; j <= 4; j += 1) expect(covered(...at(along, (j / 4 - 0.5) * (STALL_W - 0.004)), bays), `${what} stall ${stall} bay`).toBe(true);
-            for (const side of [-1, 1]) expect(covered(...at(along * 0.8, side * (STALL_W / 2 - 0.005)), paint), `${what} stall ${stall} divider`).toBe(true);
+            for (const side of [-1, 1]) expect(covered(...at(along * 0.8, side * (STALL_W / 2 - 0.005)), paint) || covered(...at(along * 0.8, side * (STALL_W / 2 + ROUNDING)), kerbs), `${what} stall ${stall} divider`).toBe(true);
           }
           expect(covered(...at(STALL_D / 2 + 0.02, 0), kerbs), `${what} stall ${stall} nose`).toBe(true);
           expect(covered(...at(-STALL_D / 2 - 0.02, 0), bays), `${what} stall ${stall} tail`).toBe(false);

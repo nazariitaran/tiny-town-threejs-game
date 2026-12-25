@@ -1,0 +1,42 @@
+{
+ "id": "roundabout-corner-slabs",
+ "title": "Roundabout: corner pavement, slabs",
+ "category": "roads",
+ "replaces": [
+  "roundabout-corner-slabs"
+ ],
+ "footprint": null,
+ "order": 42.5,
+ "notes": "The same wedge in stone slabs.",
+ "source": "models/roads/roundabout.js",
+ "stats": {
+  "tris": 46,
+  "culled": 0,
+  "source": 46,
+  "overlaps": 0,
+  "materials": [
+   "paving"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0.02,
+  1
+ ],
+ "renders": {
+  "hero": "renders/roundabout-corner-slabs/hero.png",
+  "front": "renders/roundabout-corner-slabs/front.png",
+  "right": "renders/roundabout-corner-slabs/right.png",
+  "back": "renders/roundabout-corner-slabs/back.png",
+  "left": "renders/roundabout-corner-slabs/left.png",
+  "top": "renders/roundabout-corner-slabs/top.png",
+  "low": "renders/roundabout-corner-slabs/low.png",
+  "wire": "renders/roundabout-corner-slabs/wire.png"
+ },
+ "exported": {
+  "triangles": 46,
+  "degenerate": 0
+ }
+}

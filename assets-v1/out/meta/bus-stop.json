@@ -1,0 +1,41 @@
+{
+ "id": "bus-stop",
+ "title": "Bus stop",
+ "category": "street",
+ "replaces": [
+  "bus-stop"
+ ],
+ "footprint": [
+  2,
+  1
+ ],
+ "order": 30,
+ "notes": "A glazed bus shelter open to the road (−y): an arched blue roof on cantilever posts, glass back and end screens, a slatted bench with a forgotten newspaper, a timetable case, a poster on the back, a route flag on a pole at the kerb and a litter bin, all on a paved pad.",
+ "source": "models/street/bus-stop.js",
+ "stats": {
+  "tris": 492,
+  "culled": 88,
+  "source": 406
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.93,
+  0.545,
+  0.43
+ ],
+ "renders": {
+  "hero": "renders/bus-stop/hero.png",
+  "front": "renders/bus-stop/front.png",
+  "right": "renders/bus-stop/right.png",
+  "back": "renders/bus-stop/back.png",
+  "left": "renders/bus-stop/left.png",
+  "top": "renders/bus-stop/top.png",
+  "low": "renders/bus-stop/low.png",
+  "wire": "renders/bus-stop/wire.png"
+ },
+ "exported": {
+  "triangles": 492,
+  "degenerate": 0
+ }
+}

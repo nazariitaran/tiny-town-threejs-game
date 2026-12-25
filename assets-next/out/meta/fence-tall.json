@@ -1,0 +1,43 @@
+{
+ "id": "fence-tall",
+ "title": "Close-board fence",
+ "category": "garden",
+ "replaces": [
+  "fence-tall"
+ ],
+ "footprint": null,
+ "order": 12,
+ "notes": "A 1.75 m close-boarded timber fence section: vertical boards on a concrete gravel board under a capping rail; three arris rails on the back, and a capped post that shows on both faces.",
+ "source": "models/garden/edges.js",
+ "stats": {
+  "tris": 88,
+  "culled": 13,
+  "source": 97,
+  "overlaps": 0,
+  "materials": [
+   "concrete",
+   "planks"
+  ]
+ },
+ "fits": null,
+ "ground": true,
+ "size": [
+  0.5,
+  0.225,
+  0.018
+ ],
+ "renders": {
+  "hero": "renders/fence-tall/hero.png",
+  "front": "renders/fence-tall/front.png",
+  "right": "renders/fence-tall/right.png",
+  "back": "renders/fence-tall/back.png",
+  "left": "renders/fence-tall/left.png",
+  "top": "renders/fence-tall/top.png",
+  "low": "renders/fence-tall/low.png",
+  "wire": "renders/fence-tall/wire.png"
+ },
+ "exported": {
+  "triangles": 88,
+  "degenerate": 0
+ }
+}

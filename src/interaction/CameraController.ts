@@ -157,6 +157,8 @@ export class CameraController {
   private orbitTween: ScalarTween | null = null;
   private zoomTween: ScalarTween | null = null;
   private poseTween: PoseTween | null = null;
+  /** The pose to come back to while something else moves the camera. */
+  private heldPose: CameraPose | null = null;
 
   private readonly touchPoints = new Map<number, { x: number; y: number }>();
   private twistAngle: number | null = null;
@@ -296,6 +298,7 @@ export class CameraController {
   }
 
   getPose(): CameraPose {
+    if (this.heldPose) return { ...this.heldPose };
     const spherical = this.readSpherical();
     return {
       targetX: this.controls.target.x,
@@ -306,7 +309,25 @@ export class CameraController {
     };
   }
 
+  /** Leaves the camera to something else until `release()`; `getPose` keeps giving the pose it had. */
+  hold(): void {
+    if (this.heldPose) return;
+    this.cancelScriptedMoves();
+    this.clearHeldInput();
+    this.heldPose = this.getPose();
+    this.syncEnabled();
+  }
+
+  release(): void {
+    const pose = this.heldPose;
+    if (!pose) return;
+    this.heldPose = null;
+    this.syncEnabled();
+    this.setPose(pose);
+  }
+
   update(delta: number): void {
+    if (this.heldPose) return;
     if (this.mode === 'title') {
       this.setAzimuth(this.readSpherical().theta + delta * this.tuning.titleOrbitSpeed);
     } else {
@@ -331,7 +352,7 @@ export class CameraController {
   }
 
   private get acceptsInput(): boolean {
-    return this.mode === 'build' && this.inputEnabled;
+    return this.mode === 'build' && this.inputEnabled && !this.heldPose;
   }
 
   private syncEnabled(): void {

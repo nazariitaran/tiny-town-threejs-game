@@ -1,0 +1,38 @@
+{
+ "id": "pond-edge-b",
+ "title": "Bank, stones",
+ "category": "pond",
+ "replaces": [
+  "pond-edge-b"
+ ],
+ "footprint": null,
+ "order": 11,
+ "notes": "Two water-worn stones and two pebbles at the waterline. Shore piece for the north-west quarter of a pond cell.",
+ "source": "models/pond/shore.js",
+ "stats": {
+  "tris": 39,
+  "culled": 0,
+  "source": 39
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.25,
+  0.025,
+  0.075
+ ],
+ "renders": {
+  "hero": "renders/pond-edge-b/hero.png",
+  "front": "renders/pond-edge-b/front.png",
+  "right": "renders/pond-edge-b/right.png",
+  "back": "renders/pond-edge-b/back.png",
+  "left": "renders/pond-edge-b/left.png",
+  "top": "renders/pond-edge-b/top.png",
+  "low": "renders/pond-edge-b/low.png",
+  "wire": "renders/pond-edge-b/wire.png"
+ },
+ "exported": {
+  "triangles": 39,
+  "degenerate": 0
+ }
+}

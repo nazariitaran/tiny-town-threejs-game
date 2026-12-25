@@ -1,0 +1,45 @@
+{
+ "id": "oak-far",
+ "title": "Oak, far",
+ "category": "trees",
+ "replaces": [],
+ "footprint": [
+  2,
+  2
+ ],
+ "order": 11,
+ "notes": "The oak of the background ring and its hedgerows: the same outline at about a third of the triangles.",
+ "source": "models/trees/oak.js",
+ "stats": {
+  "tris": 520,
+  "culled": 10,
+  "source": 306,
+  "overlaps": 0,
+  "materials": [
+   "bark",
+   "leafcard",
+   "leaves"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.954,
+  1.623,
+  0.964
+ ],
+ "renders": {
+  "hero": "renders/oak-far/hero.png",
+  "front": "renders/oak-far/front.png",
+  "right": "renders/oak-far/right.png",
+  "back": "renders/oak-far/back.png",
+  "left": "renders/oak-far/left.png",
+  "top": "renders/oak-far/top.png",
+  "low": "renders/oak-far/low.png",
+  "wire": "renders/oak-far/wire.png"
+ },
+ "exported": {
+  "triangles": 520,
+  "degenerate": 0
+ }
+}

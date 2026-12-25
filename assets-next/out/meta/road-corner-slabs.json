@@ -1,0 +1,40 @@
+{
+ "id": "road-corner-slabs",
+ "title": "Road: corner fill, slabs",
+ "category": "roads",
+ "replaces": [],
+ "footprint": null,
+ "order": 11.3,
+ "notes": "The same corner in stone slabs, for a bend with slab pavement along its outside.",
+ "source": "models/roads/tiles.js",
+ "stats": {
+  "tris": 10,
+  "culled": 0,
+  "source": 10,
+  "overlaps": 0,
+  "materials": [
+   "paving"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  1,
+  0,
+  1
+ ],
+ "renders": {
+  "hero": "renders/road-corner-slabs/hero.png",
+  "front": "renders/road-corner-slabs/front.png",
+  "right": "renders/road-corner-slabs/right.png",
+  "back": "renders/road-corner-slabs/back.png",
+  "left": "renders/road-corner-slabs/left.png",
+  "top": "renders/road-corner-slabs/top.png",
+  "low": "renders/road-corner-slabs/low.png",
+  "wire": "renders/road-corner-slabs/wire.png"
+ },
+ "exported": {
+  "triangles": 10,
+  "degenerate": 0
+ }
+}

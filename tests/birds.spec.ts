@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import type { BirdDiagnostics } from '../src/life/BirdSystem';
 import { ALTITUDE } from '../src/life/FlockSim';
-import { applyState, attachJson, clickStart, gotoTitle, trackErrors, waitFrames } from './helpers';
+import { applyState, attachJson, clickStart, gameUrl, gotoTitle, trackErrors, waitFrames } from './helpers';
 
 const ARTIFACTS = resolve(dirname(fileURLToPath(import.meta.url)), '../artifacts/birds');
 
@@ -73,7 +73,7 @@ test('a flock crosses the sample town: in the band, moving, +1 draw call, then g
 
 test('test states never launch a flock by themselves', async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto('/?debug&flock=1');
+  await page.goto(gameUrl('?debug&flock=1'));
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 15_000 });
   await applyState(page, 'sample-town');
   const after = await birds(page);
@@ -87,7 +87,7 @@ test('test states never launch a flock by themselves', async ({ page }) => {
 test('flocks come by themselves over the title and the town (?debug&flock=3)', async ({ page }) => {
   test.setTimeout(45_000);
   const errors = trackErrors(page);
-  await page.goto('/?debug&flock=3');
+  await page.goto(gameUrl('?debug&flock=3'));
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 15_000 });
   expect((await birds(page)).auto).toBe(true);
   await expect.poll(async () => (await birds(page)).spawned, { timeout: 10_000, message: 'a flock over the title' }).toBeGreaterThanOrEqual(1);
@@ -101,7 +101,7 @@ test('flocks come by themselves over the title and the town (?debug&flock=3)', a
 test('no new flock at night; one comes once it is day again', async ({ page }) => {
   test.setTimeout(45_000);
   const errors = trackErrors(page);
-  await page.goto('/?debug&flock=2');
+  await page.goto(gameUrl('?debug&flock=2'));
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 15_000 });
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setTimeOfDay(0.82));
   const atNight = (await birds(page)).spawned;

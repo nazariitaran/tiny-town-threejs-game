@@ -1,0 +1,41 @@
+{
+ "id": "traffic-light",
+ "title": "Traffic light",
+ "category": "street",
+ "replaces": [
+  "traffic-light"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 10,
+ "notes": "A pole signal: a dark three-lens head under round visors on a white-edged backboard, a cast base with a plate, and a yellow pedestrian push-button box on the road side.",
+ "source": "models/street/traffic-light.js",
+ "stats": {
+  "tris": 420,
+  "culled": 72,
+  "source": 474
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.112,
+  0.518,
+  0.155
+ ],
+ "renders": {
+  "hero": "renders/traffic-light/hero.png",
+  "front": "renders/traffic-light/front.png",
+  "right": "renders/traffic-light/right.png",
+  "back": "renders/traffic-light/back.png",
+  "left": "renders/traffic-light/left.png",
+  "top": "renders/traffic-light/top.png",
+  "low": "renders/traffic-light/low.png",
+  "wire": "renders/traffic-light/wire.png"
+ },
+ "exported": {
+  "triangles": 420,
+  "degenerate": 0
+ }
+}

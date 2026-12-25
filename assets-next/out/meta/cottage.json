@@ -1,0 +1,54 @@
+{
+ "id": "cottage",
+ "title": "Cottage",
+ "category": "homes",
+ "replaces": [
+  "cottage"
+ ],
+ "footprint": [
+  4,
+  4
+ ],
+ "order": 10,
+ "notes": "A rendered one-and-a-half-storey cottage at true scale (1 unit = 8 m): cream plaster on a stone plinth, clay tiles, windows and doors set into the wall, a tiled porch canopy, a brick stack, gutters and downpipes and a planted bed.",
+ "source": "models/homes/cottage.js",
+ "stats": {
+  "tris": 1528,
+  "culled": 296,
+  "source": 1500,
+  "overlaps": 16,
+  "materials": [
+   "brick",
+   "concrete",
+   "leafcard",
+   "leaves",
+   "plaster",
+   "rooftile",
+   "soil",
+   "stone",
+   "tt-palette",
+   "window"
+  ]
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  1.284,
+  0.888,
+  1.018
+ ],
+ "renders": {
+  "hero": "renders/cottage/hero.png",
+  "front": "renders/cottage/front.png",
+  "right": "renders/cottage/right.png",
+  "back": "renders/cottage/back.png",
+  "left": "renders/cottage/left.png",
+  "top": "renders/cottage/top.png",
+  "low": "renders/cottage/low.png",
+  "wire": "renders/cottage/wire.png"
+ },
+ "exported": {
+  "triangles": 1528,
+  "degenerate": 0
+ }
+}

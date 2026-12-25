@@ -1,0 +1,43 @@
+{
+ "id": "duck",
+ "title": "Duck (drake)",
+ "category": "pond",
+ "replaces": [
+  "duck"
+ ],
+ "footprint": null,
+ "order": 95,
+ "notes": "A mallard drake afloat, bill to the front: a glossy green head, white collar, chestnut breast, pale grey flanks and brown-grey back in small overlapping feathers, folded wings with a blue patch between white bars, long flight feathers crossed over a black rump with curled feathers, and a fan of pale tail feathers.",
+ "source": "models/pond/duck.js",
+ "stats": {
+  "tris": 703,
+  "culled": 48,
+  "source": 751,
+  "overlaps": 0,
+  "materials": [
+   "feathers",
+   "tt-palette"
+  ]
+ },
+ "fits": null,
+ "ground": false,
+ "size": [
+  0.064,
+  0.087,
+  0.153
+ ],
+ "renders": {
+  "hero": "renders/duck/hero.png",
+  "front": "renders/duck/front.png",
+  "right": "renders/duck/right.png",
+  "back": "renders/duck/back.png",
+  "left": "renders/duck/left.png",
+  "top": "renders/duck/top.png",
+  "low": "renders/duck/low.png",
+  "wire": "renders/duck/wire.png"
+ },
+ "exported": {
+  "triangles": 703,
+  "degenerate": 0
+ }
+}

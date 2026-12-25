@@ -1,0 +1,41 @@
+{
+ "id": "tulips-a",
+ "title": "Tulips: red and yellow",
+ "category": "plants",
+ "replaces": [
+  "tulips-a"
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "order": 20,
+ "notes": "Three classic cup tulips, two red and one yellow, each on a stem with two folded strap leaves.",
+ "source": "models/plants/tulips.js",
+ "stats": {
+  "tris": 108,
+  "culled": 0,
+  "source": 108
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.233,
+  0.201,
+  0.237
+ ],
+ "renders": {
+  "hero": "renders/tulips-a/hero.png",
+  "front": "renders/tulips-a/front.png",
+  "right": "renders/tulips-a/right.png",
+  "back": "renders/tulips-a/back.png",
+  "left": "renders/tulips-a/left.png",
+  "top": "renders/tulips-a/top.png",
+  "low": "renders/tulips-a/low.png",
+  "wire": "renders/tulips-a/wire.png"
+ },
+ "exported": {
+  "triangles": 108,
+  "degenerate": 0
+ }
+}

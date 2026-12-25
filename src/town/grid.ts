@@ -1,4 +1,6 @@
-import type { Cell, Edge, Rotation } from './types';
+import type { Cell, Edge, GroundKind, PavementKind, Rotation } from './types';
+
+export const isPavement = (kind: GroundKind): kind is PavementKind => kind === 'pavement' || kind === 'pavement-slabs';
 
 export const cellKey = (cell: Cell): string => `${cell.x},${cell.z}`;
 

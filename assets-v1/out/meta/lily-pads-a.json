@@ -1,0 +1,41 @@
+{
+ "id": "lily-pads-a",
+ "category": "pond",
+ "footprint": [
+  1,
+  1
+ ],
+ "title": "Lily pads, three",
+ "replaces": [
+  "lily-pads-a"
+ ],
+ "order": 60,
+ "notes": "Three notched pads in two greens, paler at the heart, with a small frog sunning itself on the biggest. Floats: 0.005 thick, underside at z = 0.",
+ "source": "models/pond/lily-pads.js",
+ "stats": {
+  "tris": 129,
+  "culled": 4,
+  "source": 133
+ },
+ "fits": true,
+ "ground": false,
+ "size": [
+  0.311,
+  0.026,
+  0.301
+ ],
+ "renders": {
+  "hero": "renders/lily-pads-a/hero.png",
+  "front": "renders/lily-pads-a/front.png",
+  "right": "renders/lily-pads-a/right.png",
+  "back": "renders/lily-pads-a/back.png",
+  "left": "renders/lily-pads-a/left.png",
+  "top": "renders/lily-pads-a/top.png",
+  "low": "renders/lily-pads-a/low.png",
+  "wire": "renders/lily-pads-a/wire.png"
+ },
+ "exported": {
+  "triangles": 129,
+  "degenerate": 0
+ }
+}

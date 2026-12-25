@@ -7,7 +7,7 @@ import { CELL_SIZE, PLOT_DEPTH, PLOT_WIDTH } from '../src/game/config';
 import { RING_RADIUS } from '../src/life/lanePaths';
 import type { LifeDiagnostics } from '../src/life/LifeSystem';
 import { demoOffset } from '../src/town/sampleTown';
-import { applyState, attachJson, clickCell, diagnostics, gotoTitle, selectTool, trackErrors, waitFrames } from './helpers';
+import { applyState, attachJson, clickCell, diagnostics, gameUrl, gotoTitle, selectTool, trackErrors, waitFrames } from './helpers';
 
 const ARTIFACTS = resolve(dirname(fileURLToPath(import.meta.url)), '../artifacts/life');
 const NOT_WIRED = 'LifeSystem diagnostics are not available';
@@ -173,7 +173,7 @@ test('bulldozing the road under a car removes that car cleanly', async ({ page }
 
 test('cars add at most 6 draw calls', async ({ page }, testInfo) => {
   const errors = trackErrors(page);
-  await page.goto('/?debug');
+  await page.goto(gameUrl('?debug'));
   await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__?.phase === 'title', undefined, { timeout: 15_000 });
   await requireLife(page);
   await applyState(page, 'sample-town');

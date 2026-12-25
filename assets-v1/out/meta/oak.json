@@ -1,0 +1,41 @@
+{
+ "id": "oak",
+ "title": "Oak",
+ "category": "trees",
+ "replaces": [
+  "oak"
+ ],
+ "footprint": [
+  2,
+  2
+ ],
+ "order": 10,
+ "notes": "The big tree of the town: a thick trunk with spreading roots and a knot hole, forking into three limbs under a wide layered crown that runs from deep green in its shade to light green on top. A toadstool grows between the roots.",
+ "source": "models/trees/oak.js",
+ "stats": {
+  "tris": 697,
+  "culled": 152,
+  "source": 742
+ },
+ "fits": true,
+ "ground": true,
+ "size": [
+  0.985,
+  1.538,
+  0.952
+ ],
+ "renders": {
+  "hero": "renders/oak/hero.png",
+  "front": "renders/oak/front.png",
+  "right": "renders/oak/right.png",
+  "back": "renders/oak/back.png",
+  "left": "renders/oak/left.png",
+  "top": "renders/oak/top.png",
+  "low": "renders/oak/low.png",
+  "wire": "renders/oak/wire.png"
+ },
+ "exported": {
+  "triangles": 697,
+  "degenerate": 0
+ }
+}
