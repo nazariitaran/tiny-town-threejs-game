@@ -15,10 +15,8 @@ const FINE = 3;
 /** Trunks of the trees, half their width in metres: the crowns are not solid. */
 const TRUNKS = { oak: 0.42, pine: 0.3, birch: 0.2 };
 const TRUNK_HEIGHT = 4;
-/** Soft things the robot drives through, and those that stand in water. */
-const SOFT = new Set(['tulips', 'lily-pads', 'reeds', 'cattails', 'zebra-crossing']);
 /** One box round the whole model: their relief is too fine to matter. */
-const PLAIN = new Set(['bush', 'hedge', 'fence-low', 'fence-tall', 'postbox', 'mailbox', 'planter']);
+const PLAIN = new Set(['hedge', 'fence-low', 'fence-tall', 'postbox', 'mailbox', 'planter']);
 /** Thin posts with things hanging off them: only the post is solid. */
 const POSTS = new Set(['lamppost', 'traffic-light', 'bird-house']);
 /** Relief lower than this, in metres, is flat ground. */
@@ -32,6 +30,7 @@ const vite = await createServer({ server: { middlewareMode: true }, appType: 'cu
 const { LOOKS } = await vite.ssrLoadModule('/src/catalog/looks.ts');
 const { OBJECTS } = await vite.ssrLoadModule('/src/catalog/objects.ts');
 const models = await vite.ssrLoadModule('/src/catalog/models.ts');
+const { SOFT } = await vite.ssrLoadModule('/src/robot/spawn.ts');
 const { GROUND_Y } = await vite.ssrLoadModule('/src/game/config.ts');
 const manager = new THREE.LoadingManager();
 manager.setURLModifier(() => 'data:image/png;base64,iVBORw0KGgo=');

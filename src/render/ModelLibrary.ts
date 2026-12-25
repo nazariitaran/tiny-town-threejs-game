@@ -22,6 +22,9 @@ import { createModelLoader } from './modelLoader';
 import { applyFloodlight, GlowRegistry } from './nightGlow';
 import { copySurfaceLayers } from './surfaceLayers';
 
+/** Foliage the robot drives through. */
+const PARTING: ReadonlySet<ModelId> = new Set<ModelId>(['bush']);
+
 export interface ModelPart {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
@@ -227,7 +230,7 @@ export class ModelLibrary {
         material = shared.clone();
         material.name = `${shared.name}:sway:${id}`;
         copySurfaceLayers(shared, material);
-        applyWindSway(material);
+        applyWindSway(material, PARTING.has(id));
         this.swayMaterials.add(material);
       }
       if (this.named) {

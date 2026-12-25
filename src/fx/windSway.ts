@@ -5,8 +5,11 @@
  * The offset is computed in world space, so every tree leans the same way whatever its rotation, then
  * mapped back to object space with Mᵀ / s² (rotation × uniform scale). Shadows use three's depth
  * material and don't sway; the motion is a few cm, so the mismatch is invisible.
+ *
+ * Bushes also part: the robot presses down what stands over its tracks and pushes it aside.
  */
-import type * as THREE from 'three';
+import * as THREE from 'three';
+import { GROUND_Y } from '../game/config';
 
 export const WIND_SWAY_CACHE_KEY = 'tiny-town:wind-sway:v1';
 
@@ -17,10 +20,21 @@ const WIND_DIR_Z = 0.51;
 const BEND_LINEAR = 0.045;
 const BEND_QUADRATIC = 0.035;
 
+/** Nothing is pressed by something this high. */
+const FAR_UP = 1e3;
+/** World units: what is this near is pressed all the way, and this far not at all. */
+const PART_NEAR = 0.1;
+const PART_FAR = 0.3;
+/** How far it is pushed aside, and the share of its height that is left. */
+const PART_ASIDE = 0.07;
+const PART_LEFT = 0.25;
+
 /** Shared by every patched program: one write per frame animates all foliage. */
 const uniforms = {
   uWindTime: { value: 0 },
   uWindStrength: { value: 1 },
+  uPartAt: { value: new THREE.Vector3(0, FAR_UP, 0) },
+  uPartShake: { value: 0 },
 };
 
 const VERTEX_PARS = /* glsl */ `uniform float uWindTime;
@@ -49,30 +63,69 @@ const VERTEX_SWAY = /* glsl */ `#include <begin_vertex>
 }
 `;
 
+const PART_PARS = /* glsl */ `uniform vec3 uPartAt;
+uniform float uPartShake;
+`;
+
+const VERTEX_PART = /* glsl */ `#include <begin_vertex>
+{
+  mat4 partModel = modelMatrix;
+  #ifdef USE_INSTANCING
+    partModel = modelMatrix * instanceMatrix;
+  #endif
+  vec3 partFrom = (partModel * vec4(position, 1.0)).xyz;
+  float partH = max(partFrom.y - ${GROUND_Y.toFixed(4)}, 0.0);
+  vec2 partWay = partFrom.xz - uPartAt.xz;
+  float partAway = length(partWay);
+  float partDown = max(partH - max(uPartAt.y - ${GROUND_Y.toFixed(4)} + 0.03, partH * ${PART_LEFT.toFixed(2)}), 0.0) * (1.0 - smoothstep(${PART_NEAR.toFixed(2)}, ${PART_FAR.toFixed(2)}, partAway));
+  vec3 partMove = vec3(0.0, -partDown, 0.0);
+  partMove.xz = partWay / max(partAway, 1e-4) * ${PART_ASIDE.toFixed(2)} * partDown / max(partH, 1e-4);
+  float partNear = uPartShake * partH * (1.0 - smoothstep(0.15, 0.6, partAway));
+  partMove.xz += partNear * 0.09 * vec2(sin(uWindTime * 41.0 + position.y * 30.0), cos(uWindTime * 35.0 + position.x * 24.0));
+  // A bush may be squashed: each axis has a scale of its own.
+  mat3 partTurn = mat3(partModel);
+  transformed += (transpose(partTurn) * partMove) / vec3(dot(partTurn[0], partTurn[0]), dot(partTurn[1], partTurn[1]), dot(partTurn[2], partTurn[2]));
+}
+`;
+
 interface ShaderLike {
   uniforms: Record<string, { value: unknown }>;
   vertexShader: string;
 }
 
-/** Makes a private foliage material sway. Idempotent. */
-export function applyWindSway(material: THREE.Material): void {
+/** Makes a private foliage material sway, and with `parts` make way for the robot. Idempotent. */
+export function applyWindSway(material: THREE.Material, parts = false): void {
   if (material.userData.windSway) return;
   material.userData.windSway = true;
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
-    patchShader(shader);
+    patchShader(shader, parts);
   };
   const previousKey = material.customProgramCacheKey;
-  material.customProgramCacheKey = () => `${previousKey.call(material)}|${WIND_SWAY_CACHE_KEY}`;
+  material.customProgramCacheKey = () => `${previousKey.call(material)}|${WIND_SWAY_CACHE_KEY}${parts ? ':parts' : ''}`;
   material.needsUpdate = true;
 }
 
-export function patchShader(shader: ShaderLike): void {
+export function patchShader(shader: ShaderLike, parts = false): void {
   if (!shader.vertexShader.includes('#include <begin_vertex>')) return;
   shader.uniforms.uWindTime = uniforms.uWindTime;
   shader.uniforms.uWindStrength = uniforms.uWindStrength;
   shader.vertexShader = VERTEX_PARS + shader.vertexShader.replace('#include <begin_vertex>', VERTEX_SWAY);
+  if (!parts) return;
+  shader.uniforms.uPartAt = uniforms.uPartAt;
+  shader.uniforms.uPartShake = uniforms.uPartShake;
+  shader.vertexShader = PART_PARS + shader.vertexShader.replace('#include <begin_vertex>', VERTEX_PART);
+}
+
+/** The underside of what bushes make way for, in world units, and how hard it shakes them, 0 to 1. */
+export function partFoliage(x: number, y: number, z: number, shake: number): void {
+  uniforms.uPartAt.value.set(x, y, z);
+  uniforms.uPartShake.value = shake;
+}
+
+export function closeFoliage(): void {
+  partFoliage(0, FAR_UP, 0, 0);
 }
 
 /** `elapsed`: seconds of accumulated animation time. */

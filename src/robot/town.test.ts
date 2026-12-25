@@ -12,7 +12,7 @@ import { createSeededRandom } from '../utils/random';
 import { createDriver, METRES } from './driver';
 import type { RobotInput } from './physics';
 import { carSolids, createTownWorld, placeCar, type SolidTable } from './solids';
-import { findSpawn, ROOM } from './spawn';
+import { findSpawn, ROOM, SOFT } from './spawn';
 
 const table = (look: LookId): SolidTable => JSON.parse(readFileSync(`public/assets/robot/solids-${look}.json`, 'utf8')) as SolidTable;
 const IDLE: RobotInput = { drive: 0, turn: 0, jump: false, boost: false };
@@ -49,12 +49,12 @@ function drive(state: TownState, from: Cell, heading: number, seconds: number, i
 describe('robot in town', () => {
   it.each(['town', 'classic'] as const)('has boxes for every model that is not soft (%s)', (look) => {
     const { models, cars } = table(look);
-    const soft = new Set(['tulips', 'lily-pads', 'reeds', 'cattails', 'zebra-crossing']);
     const { state, editor } = town();
     buildSampleTown(editor);
     for (const { kind, variant } of state.objects()) {
-      if (!soft.has(kind)) expect(models[objectDef(kind).models[variant]]?.length, kind).toBeGreaterThan(0);
+      if (!SOFT.has(kind)) expect(models[objectDef(kind).models[variant]]?.length, kind).toBeGreaterThan(0);
     }
+    expect(models.bush).toBeUndefined();
     expect(cars).toHaveLength(LOOKS[look].cars.urls.length);
   });
 
@@ -65,6 +65,24 @@ describe('robot in town', () => {
     expect(open.z - cellToWorld(start).z).toBeGreaterThan(2.5);
     expect(house.z).toBeLessThan(cellToWorld({ x: 0, z: 25 }).z);
     expect(house.bumps).toBeGreaterThan(0);
+  });
+
+  it.each(['town', 'classic'] as const)('drives through a row of bushes as over open ground (%s)', (look) => {
+    const start = { x: 30, z: 20 };
+    const { state } = town(...[23, 24, 25].map((z): BuildAction => ({ type: 'place-object', kind: 'bush', cell: { x: 30, z }, rotation: 0 })));
+    const through = drive(state, start, 0, 4, AHEAD, look);
+    expect(through.bumps).toBe(0);
+    expect(through.z).toBeCloseTo(drive(town().state, start, 0, 4, AHEAD, look).z, 5);
+  });
+
+  it('knows when it is among the leaves of a bush', () => {
+    const { state } = town({ type: 'place-object', kind: 'bush', cell: { x: 30, z: 24 }, rotation: 0 });
+    const { inBush } = createTownWorld(state, LOOKS.town, table('town'));
+    const { x, z } = cellToWorld({ x: 30, z: 24 });
+    expect(inBush(x * METRES, z * METRES, 0)).toBe(true);
+    expect(inBush(x * METRES, z * METRES + 1.8, 0)).toBe(true);
+    expect(inBush(x * METRES, z * METRES + 2.2, 0)).toBe(false);
+    expect(inBush(x * METRES, z * METRES, 1.6)).toBe(false);
   });
 
   it('stops at a hedge and at the edge of the plot', () => {

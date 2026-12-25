@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import type { AudioOutput } from '../audio/AudioManager';
+import { closeFoliage, partFoliage } from '../fx/windSway';
 import { assetUrl, cellToWorld, GROUND_Y } from '../game/config';
 import type { GameBus } from '../game/events';
 import type { GraphicsPreset } from '../game/graphics';
@@ -37,6 +38,8 @@ export interface RobotDiagnostics {
   bumps: number;
   /** Falls into water in this drive. */
   splashes: number;
+  /** Times it brushed the leaves of a bush in this drive. */
+  rustles: number;
   /** Real blades are drawn. */
   grass: boolean;
 }
@@ -60,6 +63,11 @@ const SHORE = 1.6;
 const CAR_ROOM = 1;
 /** In metres: above this it is over the cars, which then drive on under it. */
 const OVER_CARS = 1;
+/** World units driven through a bush between two rustles, and the speed that makes the loudest. */
+const RUSTLE_EVERY = 0.16;
+const RUSTLE_FAST = 0.9;
+/** Seconds for a shaken bush to come to rest. */
+const SETTLE = 0.25;
 const IDLE: Readonly<RobotInput> = { drive: 0, turn: 0, jump: false, boost: false };
 
 interface Drive {
@@ -80,6 +88,10 @@ export class RobotMode {
   private readonly obstacle = { x: 0, z: 0 };
   private sinking = 0;
   private splashes = 0;
+  private rustles = 0;
+  /** World units since the last rustle. */
+  private brushed = RUSTLE_EVERY;
+  private shake = 0;
   private shownFuel = -1;
   private shownState = '';
 
@@ -119,7 +131,8 @@ export class RobotMode {
     };
     this.keys.attach();
     this.shownFuel = -1;
-    this.splashes = 0;
+    this.splashes = this.rustles = this.shake = 0;
+    this.brushed = RUSTLE_EVERY;
     this.put(at.x, at.z, Math.atan2(way.x, way.z));
     this.update(0, 0, true);
     return true;
@@ -135,6 +148,7 @@ export class RobotMode {
     lawn?.dispose();
     this.model.root.removeFromParent();
     this.host.life.sim.obstacle = null;
+    closeFoliage();
     this.cars.clear();
     this.drive = null;
   }
@@ -147,6 +161,7 @@ export class RobotMode {
     driver.update(dt, this.sinking > 0 ? IDLE : this.keys.input);
     this.watchWater(driver.state(), dt);
     const state = driver.state();
+    this.brushBushes(state, dt, calm);
     this.model.apply(driver.pose(), state, GROUND_Y);
     boosters.update(state, GROUND_Y, night, dt);
     if (dt > 0) sound?.update(state, dt);
@@ -166,7 +181,7 @@ export class RobotMode {
     const { state } = this;
     if (!state) return null;
     const { x, y, z, heading, vx, vz, phase, fuel, burn, bumps } = state;
-    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, grass: this.drive?.lawn?.hasBlades === true };
+    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, rustles: this.rustles, grass: this.drive?.lawn?.hasBlades === true };
   }
 
   /** Puts the driven robot somewhere, for tests. */
@@ -210,6 +225,26 @@ export class RobotMode {
     this.dry.x = state.x;
     this.dry.z = state.z;
     this.dry.heading = state.heading;
+  }
+
+  private brushBushes(state: Readonly<RobotState>, dt: number, calm: boolean): void {
+    const { town, boosters, sound } = this.drive!;
+    const { x, y, z, vx, vz } = state;
+    const speed = Math.hypot(vx, vz);
+    const hard = Math.min(1, speed / RUSTLE_FAST);
+    this.shake *= Math.exp(-dt / SETTLE);
+    if (!town.inBush(x * METRES, z * METRES, y * METRES)) this.brushed = RUSTLE_EVERY;
+    else if (hard > 0.05) {
+      this.shake = Math.max(this.shake, hard);
+      this.brushed += speed * dt;
+      if (this.brushed >= RUSTLE_EVERY) {
+        this.brushed = 0;
+        this.rustles += 1;
+        boosters.leaves(x, GROUND_Y, z, vx, vz, this.host.library.look.id === 'town');
+        sound?.rustle(0.35 + 0.65 * hard);
+      }
+    }
+    partFoliage(x, GROUND_Y + y, z, calm ? 0 : this.shake);
   }
 
   private placeCars({ world }: TownWorld): void {

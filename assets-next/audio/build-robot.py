@@ -167,6 +167,24 @@ def splash():
     return x
 
 
+def rustle(i):
+    """Through a bush: many small dry leaves brushed one after another, over a soft swish."""
+    length = 0.42 + 0.05 * i
+    t = seconds(length)
+    swell = np.sin(np.pi * (t / length) ** 0.6) ** 1.5
+    swish = band(rng.normal(size=len(t)), 1300, 4200)
+    x = 0.4 * swish / np.std(swish) * swell
+    for _ in range(46):
+        at = length * rng.beta(1.7, 2.4) * 0.9
+        d = seconds(rng.uniform(0.008, 0.03))
+        lo = rng.uniform(1200, 3200)
+        leaf = band(rng.normal(size=len(d)), lo, lo * 1.9, 1) * np.sin(np.pi * np.arange(len(d)) / len(d))
+        k = int(at * SR)
+        leaf = leaf[: len(x) - k]
+        x[k:k + len(leaf)] += rng.uniform(0.6, 2.2) * leaf / np.std(leaf)
+    return x
+
+
 # ---- files ------------------------------------------------------------------------------------
 
 def measure(path):
@@ -211,6 +229,7 @@ if __name__ == '__main__':
     loops['boost'] = {'file': write('boost', boost(), -29, True), 'start': PAD, 'length': 2}
     shots |= {'ignite': [write('ignite', ignite(), -27, False)], 'splutter': [write('splutter', splutter(), -30, False)]}
     shots |= {'splash': [write('splash', splash(), -25, False)]}
+    shots |= {'rustle': [write(f'rustle-{i + 1}', rustle(i), -29, False) for i in range(3)]}
     with open(os.path.join(OUT, 'sounds.json'), 'w') as f:
         json.dump({'loops': loops, 'shots': shots}, f, indent=2)
         f.write('\n')

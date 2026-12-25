@@ -10,8 +10,9 @@ const PUFFS = 420;
 /** Puffs from each nozzle: a second at full thrust, and more for each unit driven, or a fast trail breaks up. */
 const RATE = 20;
 const PER_UNIT = 55;
-/** Drops in a splash. */
+/** Drops in a splash, and leaves knocked off a bush at a time. */
 const DROPS = 170;
+const LEAVES = 9;
 /** Seconds for a hot nozzle to lose most of its glow. */
 const COOL = 0.55;
 const SHINE = 0.5;
@@ -54,7 +55,7 @@ const SMOKE_VERTEX = /* glsl */ `
     a *= smoothstep(0.15, 0.7, gl_Position.w);
     gl_PointSize = size * scale * projectionMatrix[1][1] / gl_Position.w;
   }`;
-/** shade: up to 1 is grey smoke, 2 a blue spark, 3 water. */
+/** shade: up to 1 is grey smoke, 2 a blue spark, 3 water, 4 to 5 a leaf and 6 a petal. */
 const SMOKE_FRAGMENT = /* glsl */ `
   uniform float daylight;
   varying float a, s;
@@ -66,7 +67,16 @@ const SMOKE_FRAGMENT = /* glsl */ `
     vec3 grey = mix(vec3(0.62, 0.61, 0.62), vec3(0.93, 0.92, 0.90), light) * min(s, 1.0) * daylight;
     vec3 colour = mix(grey, vec3(0.25, 0.80, 1.0), step(1.5, s));
     colour = mix(colour, vec3(0.80, 0.92, 0.97) * daylight, step(2.5, s));
-    gl_FragColor = vec4(colour, a * (1.0 - smoothstep(0.0, 1.0, d)));
+    float soft = 1.0 - smoothstep(0.0, 1.0, d);
+    if (s > 3.5) {
+      // A leaf: narrow, its slant its own.
+      float slant = s * 40.0;
+      vec2 q = mat2(cos(slant), sin(slant), -sin(slant), cos(slant)) * p;
+      if (abs(q.y) > 0.5 * (1.0 - q.x * q.x)) discard;
+      colour = (s > 5.5 ? vec3(0.93, 0.56, 0.68) : mix(vec3(0.20, 0.34, 0.12), vec3(0.42, 0.55, 0.22), s - 4.0)) * daylight;
+      soft = 1.0;
+    }
+    gl_FragColor = vec4(colour, a * soft);
   }`;
 const SHINE_FRAGMENT = /* glsl */ `
   uniform float strength;
@@ -261,6 +271,25 @@ export class Boosters {
       p.alpha = 1;
       p.shade = 3;
       p.fall = 2.6;
+    }
+  }
+
+  /** Leaves knocked off a bush, and petals if it is in flower; `y`: ground level. */
+  leaves(x: number, y: number, z: number, vx: number, vz: number, flowers: boolean): void {
+    const { random } = this;
+    for (let i = 0; i < LEAVES; i += 1) {
+      const p = this.fresh();
+      const turn = random() * Math.PI * 2;
+      const from = 0.09 + 0.08 * random();
+      p.at.set(x + Math.cos(turn) * from, y + 0.06 + 0.14 * random(), z + Math.sin(turn) * from);
+      const out = 0.08 + 0.2 * random();
+      p.v.set(Math.cos(turn) * out + 0.3 * vx, 0.12 + 0.3 * random(), Math.sin(turn) * out + 0.3 * vz);
+      p.life = 0.7 + 0.5 * random();
+      p.from = 0.007 + 0.006 * random();
+      p.to = p.from;
+      p.alpha = 1;
+      p.shade = flowers && random() < 0.35 ? 6 + random() : 4 + random();
+      p.fall = 0.9;
     }
   }
 
