@@ -11,7 +11,7 @@ import { rasterSplashSurface, SPLASH_POND, SPLASH_SURFACE_STRIDE, SPLASH_TEXELS_
 import { METRES } from './driver';
 import { solid, World, type Box, type Solid } from './world';
 
-/** `public/assets/robot/solids-<look>.json`: each model's boxes [x, z, w, d, height, bottom?] over ground level, in its own frame, and the road's height. */
+/** `public/assets/robot/solids-<look>.json`: each model's boxes [x, z, w, d, height, bottom?, h0?, turn?] (a ramp rises from h0 at its −z end) over ground level, in its own frame, and the road's height. */
 export interface SolidTable {
   road: number;
   models: Readonly<Record<string, ReadonlyArray<readonly number[]>>>;
@@ -48,15 +48,16 @@ export function townBoxes(town: TownStateReader, look: LookDef, table: SolidTabl
   const place = (out: Box[], from: ReadonlyArray<readonly number[]> = [], x: number, z: number, yaw: number, scale: number): void => {
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
-    for (const [bx, bz, w, d, h = 0, bottom = 0] of from) {
+    for (const [bx, bz, w, d, h = 0, bottom = 0, h0 = h, turn = 0] of from) {
       out.push({
         x: x * METRES + (bx * c + bz * s) * scale,
         z: z * METRES + (bz * c - bx * s) * scale,
         w: w * scale,
         d: d * scale,
         h: h * scale,
+        h0: h0 * scale,
         bottom: bottom * scale,
-        turn: yaw,
+        turn: yaw + turn,
       });
     }
   };

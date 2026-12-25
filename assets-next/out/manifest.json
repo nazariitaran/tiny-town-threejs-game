@@ -3802,7 +3802,7 @@
     4
    ],
    "order": 20,
-   "notes": "A 1930s art-deco picture house: a stepped, symmetrical foyer front in cream render with oxblood speed lines over a black plinth, a sign tower with CINEMA in neon lettering, a round-cornered canopy with a neon tube, a lamp row and a NOW SHOWING board over six glazed brass doors in a recess, two pay-box windows, terrazzo steps and a red carpet between rope stanchions, slot windows and planters on the wings, portholes on the returns; behind it the taller brick auditorium with piers, a rendered frieze, fire exits, a steel escape stair, stage doors, bins, a boiler flue, and on its felt roof a stair head, condensers, ducts, cowls, a roof light and an aerial. Windows are dark glass; only the sign, the canopy lamps and the small exit and picture lights glow. Poster slots: four flat quads 0.48 wide x 0.64 tall, 0.02 back in recesses cut into the wall, facing -y; centres (x, z) left to right: (-1.10, 1.00) at y -0.53 in awnOrange, (-0.46, 1.00) at y -0.57 in wallTeal, (0.46, 1.00) at y -0.57 in awnPink, (1.10, 1.00) at y -0.53 in awnNavy. Each swatch is used nowhere else on the model.",
+   "notes": "A 1930s art-deco picture house: a stepped, symmetrical foyer front in cream render with oxblood speed lines over a black plinth, a sign tower with CINEMA in neon lettering, a round-cornered canopy with a neon tube, a lamp row and a NOW SHOWING board over six glazed brass doors in a recess, two pay-box windows, terrazzo steps and a red carpet between rope stanchions, slot windows and planters on the wings, portholes on the returns; behind it the taller brick auditorium with piers, a rendered frieze, fire exits, a labelled stage door, a louvred boiler room and a flue; along its back wall a wide steel escape stair climbs 4.5 m in one straight flight to a landing at a double exit door, railed on the outside only, its far end an open loading edge with hazard stripes and the yellow gate swung back against the wall (the robot can drive up it and jump off, so the stair, the landing and the ground at its foot stay clear); on its felt roof a stair head, condensers, ducts, cowls, a roof light and an aerial. Windows are dark glass; only the sign, the canopy lamps and the small exit and picture lights glow. Poster slots: four flat quads 0.48 wide x 0.64 tall, 0.02 back in recesses cut into the wall, facing -y; centres (x, z) left to right: (-1.10, 1.00) at y -0.53 in awnOrange, (-0.46, 1.00) at y -0.57 in wallTeal, (0.46, 1.00) at y -0.57 in awnPink, (1.10, 1.00) at y -0.53 in awnNavy. Each swatch is used nowhere else on the model.",
    "peekViews": [
     [
      "hero",
@@ -3820,6 +3820,16 @@
      22
     ],
     [
+     "stair",
+     146,
+     34
+    ],
+    [
+     "yard",
+     208,
+     24
+    ],
+    [
      "top",
      0,
      89
@@ -3827,10 +3837,10 @@
    ],
    "source": "models/civic/cinema.js",
    "stats": {
-    "tris": 5297,
-    "culled": 2478,
-    "source": 4974,
-    "overlaps": 132,
+    "tris": 6060,
+    "culled": 2724,
+    "source": 5681,
+    "overlaps": 141,
     "materials": [
      "asphalt",
      "brick",
@@ -3847,8 +3857,8 @@
    "ground": true,
    "size": [
     2.864,
-    2.057,
-    1.89
+    2.055,
+    1.943
    ],
    "renders": {
     "hero": "renders/cinema/hero.png",
@@ -3861,13 +3871,13 @@
     "wire": "renders/cinema/wire.png"
    },
    "exported": {
-    "triangles": 5297,
+    "triangles": 6060,
     "degenerate": 0
    },
    "glb": "out/cinema.glb",
-   "triangles": 5297,
-   "vertices": 7910,
-   "bytes": 327800,
+   "triangles": 6060,
+   "vertices": 9052,
+   "bytes": 373480,
    "materials": [
     "asphalt",
     "brick",
@@ -3881,8 +3891,8 @@
    ],
    "min": [
     -1.432,
-    -0.0016,
-    -0.9196
+    0,
+    -0.973
    ],
    "max": [
     1.432,

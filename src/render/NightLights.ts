@@ -1,6 +1,6 @@
 /**
- * Night light sources, faked with additive instanced quads (no real PointLights): lamp pools on the
- * ground, lamp halos, headlight beams and fireflies, one draw call each; window / lamp / lens glow
+ * Night light sources without real PointLights: the street lamps light what stands under them through a map
+ * (lampLight.ts); lamp halos, headlight beams and fireflies are additive instanced quads, one draw call each; window / lamp / lens glow
  * masks are driven through `library.glow`. On a match night the stadium's floodlights add a spill
  * pool around each lot and a halo per mast, and light the stadium itself through its material
  * (`nightGlow.applyFloodlight`). All are hidden while night < VISIBLE_FROM, so daytime draw calls and
@@ -17,6 +17,7 @@ import { MAX_CARS } from '../life/TrafficSim';
 import type { TownStateReader } from '../town/types';
 import type { DaySample } from '../world/dayCycle';
 import { LampRegistry, measureCellCentroid, objectPointToWorld, type Vec3Like } from './lampRegistry';
+import { disposeLampLight, layLampLight, setLampLight, type LampSpot } from './lampLight';
 import type { ModelLibrary } from './ModelLibrary';
 import { windStrength, windTime } from '../fx/windSway';
 import { Fireflies, FIREFLIES_FROM } from './fireflies';
@@ -35,7 +36,7 @@ export interface NightLightsDiagnostics {
 export const VISIBLE_FROM = 0.05;
 /** Lamp face centre in lamppost model space if the geometry can't be measured. */
 const FALLBACK_HEAD: Vec3Like = { x: 0, y: 0.653, z: 0.154 };
-/** Pools sit just above the tallest flat ground (road / pavement tops at 0.02). */
+/** The floodlights' spill sits just above the tallest flat ground (road / pavement tops at 0.02). */
 const POOL_Y = 0.028;
 const BEAM_Y = 0.026;
 const INITIAL_LAMP_CAPACITY = 32;
@@ -44,15 +45,16 @@ const INITIAL_STADIUM_CAPACITY = 2;
 const FALLBACK_MASTS: readonly number[] = [-3.1, 2.7, -2.35, 3.1, 2.7, -2.35, -3.1, 2.7, 2.35, 3.1, 2.7, 2.35];
 /** Half the stadium lot in model space (x, z) if the model isn't loaded. */
 const FALLBACK_LOT = { x: 3.45, z: 2.72 };
-/** Pool / halo brightness at night = 0 relative to full night. */
+/** Lamp and halo brightness at night = 0 relative to full night. */
 const DUSK_POOL_LEVEL = 0.55;
 
 export interface NightLightsTuning {
-  /** Model-space distance the light sits out from the lamp face's centre, along the arm (towards its tip). */
+  /** Model-space distance the light sits out from the measured lamp face's centre, along the arm (towards its tip). */
   lampOutset: number;
-  poolRadius: number;
-  poolStrength: number;
-  poolColor: string;
+  /** How far a lamp's light reaches along the ground, and its strength and colour (linear light). */
+  lampReach: number;
+  lampStrength: number;
+  lampColor: string;
   haloSize: number;
   haloStrength: number;
   haloColor: string;
@@ -72,9 +74,9 @@ export interface NightLightsTuning {
 export const DEFAULT_NIGHT_LIGHTS_TUNING: Readonly<NightLightsTuning> = {
   // The lamp face runs 0.11–0.23 along the arm (centre 0.17), so the light sits about three quarters out.
   lampOutset: 0.03,
-  poolRadius: 1.05,
-  poolStrength: 0.8,
-  poolColor: '#ffcc66',
+  lampReach: 1.9,
+  lampStrength: 3.2,
+  lampColor: '#ffc480',
   haloSize: 0.34,
   haloStrength: 0.9,
   haloColor: '#ffe2b0',
@@ -90,7 +92,7 @@ export const DEFAULT_NIGHT_LIGHTS_TUNING: Readonly<NightLightsTuning> = {
   floodHaloColor: '#fff6e2',
 };
 
-type LayerKind = 'pool' | 'halo' | 'beam' | 'floodPool' | 'floodHalo';
+type LayerKind = 'halo' | 'beam' | 'floodPool' | 'floodHalo';
 
 interface Layer {
   mesh: THREE.InstancedMesh;
@@ -111,7 +113,10 @@ export class NightLights {
   private readonly layers = new Map<LayerKind, Layer>();
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly head: Vec3Like = { ...FALLBACK_HEAD };
-  /** `head` moved `lampOutset` along the arm: where the pool and halo are centred. */
+  /** The look says where the bulb is; else `head` is the middle of the lit faces. */
+  private headListed = false;
+  private readonly lampColor = new THREE.Color();
+  /** `head` moved `lampOutset` along the arm: where the light and halo are centred. */
   private readonly light: Vec3Like = { ...FALLBACK_HEAD };
   /** Mast lamp centres in stadium model space (x, y, z per mast) and half its lot. */
   private readonly masts: number[] = [...FALLBACK_MASTS];
@@ -169,7 +174,6 @@ export class NightLights {
   populate(): void {
     if (this.populated) return;
     this.measureHead();
-    this.buildLayer('pool');
     this.buildLayer('halo');
     this.buildLayer('beam');
     this.measureMasts();
@@ -198,7 +202,8 @@ export class NightLights {
     // Lamps are fully on from night ≈ 0.42, but the sky is still bright then: the ground pools and
     // halos grow into full night so they don't blow out over the lighter dusk / dawn pavement.
     const dark = DUSK_POOL_LEVEL + (1 - DUSK_POOL_LEVEL) * this.night;
-    this.setLevel('pool', this.lampLevel * dark);
+    const lit = this.populated && this.registry.count > 0;
+    setLampLight(this.lampColor, lit ? this.tuning.lampStrength * this.lampLevel * dark : 0, this.head.y);
     this.setLevel('halo', this.lampLevel * dark);
     this.setLevel('beam', this.night);
     this.setLevel('floodPool', this.matchLevel * dark);
@@ -236,6 +241,7 @@ export class NightLights {
       layer.material.dispose();
     }
     this.layers.clear();
+    disposeLampLight();
     this.fireflies?.dispose();
     this.fireflies = null;
     for (const geometry of this.geometries) geometry.dispose();
@@ -259,7 +265,7 @@ export class NightLights {
     let calls = 0;
     if (this.shown) {
       if (this.matchLevel > 0 && this.stadiums.count > 0) calls += this.lampHalos ? 2 : 1;
-      if (this.lampLevel > 0 && this.registry.count > 0) calls += this.lampHalos && this.layers.has('halo') ? 2 : 1;
+      if (this.lampLevel > 0 && this.registry.count > 0) calls += this.lampHalos ? 1 : 0;
       if (this.drawnCars() > 0) calls += 1;
       if (this.fireflyLevel > 0 && (this.fireflies?.count ?? 0) > 0) calls += 1;
     }
@@ -297,12 +303,10 @@ export class NightLights {
       return;
     }
     const shown = this.shown;
-    const pools = this.layers.get('pool')!;
-    const halos = this.layers.get('halo');
+    const halos = this.layers.get('halo')!;
     const lampsOn = shown && this.lampLevel > 0;
     if (lampsOn && this.builtVersion !== this.registry.version) this.writeLamps();
-    pools.mesh.visible = lampsOn && pools.mesh.count > 0;
-    if (halos) halos.mesh.visible = this.lampHalos && lampsOn && halos.mesh.count > 0;
+    halos.mesh.visible = this.lampHalos && lampsOn && halos.mesh.count > 0;
     const beams = this.layers.get('beam')!;
     beams.mesh.visible = shown && this.writeBeams(beams) > 0;
     const floodPools = this.layers.get('floodPool')!;
@@ -317,8 +321,7 @@ export class NightLights {
     }
     // What this render really draws (update()'s estimate can lag while paused: cars settle after it).
     this.diag.drawCalls =
-      (pools.mesh.visible ? 1 : 0) +
-      (halos?.mesh.visible ? 1 : 0) +
+      (halos.mesh.visible ? 1 : 0) +
       (beams.mesh.visible ? 1 : 0) +
       (floodPools.mesh.visible ? 1 : 0) +
       (floodHalos.mesh.visible ? 1 : 0) +
@@ -365,32 +368,26 @@ export class NightLights {
   }
 
   private writeLamps(): void {
-    const pools = this.layers.get('pool')!;
-    const halos = this.layers.get('halo');
-    this.ensureCapacity(pools, this.registry.count);
-    if (halos) this.ensureCapacity(halos, this.registry.count);
+    const halos = this.layers.get('halo')!;
+    this.ensureCapacity(halos, this.registry.count);
     const t = this.tuning;
+    const spots: LampSpot[] = [];
     let i = 0;
     const arm = Math.hypot(this.head.x, this.head.z) || 1;
-    this.light.x = this.head.x + (this.head.x / arm) * t.lampOutset;
-    this.light.y = this.head.y;
-    this.light.z = this.head.z + (this.head.z / arm) * t.lampOutset;
+    const outset = this.headListed ? 0 : t.lampOutset;
+    this.light.x = this.head.x + (this.head.x / arm) * outset;
+    this.light.y = this.head.y - (this.headListed ? 0 : 0.015);
+    this.light.z = this.head.z + (this.head.z / arm) * outset;
     for (const lamp of this.registry.values()) {
       objectPointToWorld(lamp, this.light, this.world);
-      this.matrix.makeScale(t.poolRadius * 2, 1, t.poolRadius * 2).setPosition(this.world.x, POOL_Y, this.world.z);
-      pools.mesh.setMatrixAt(i, this.matrix);
-      if (halos) {
-        this.matrix.makeScale(t.haloSize, t.haloSize, t.haloSize).setPosition(this.world.x, this.world.y - 0.015, this.world.z);
-        halos.mesh.setMatrixAt(i, this.matrix);
-      }
+      spots.push({ ...this.world });
+      this.matrix.makeScale(t.haloSize, t.haloSize, t.haloSize).setPosition(this.world.x, this.world.y, this.world.z);
+      halos.mesh.setMatrixAt(i, this.matrix);
       i += 1;
     }
-    pools.mesh.count = i;
-    pools.mesh.instanceMatrix.needsUpdate = true;
-    if (halos) {
-      halos.mesh.count = i;
-      halos.mesh.instanceMatrix.needsUpdate = true;
-    }
+    halos.mesh.count = i;
+    halos.mesh.instanceMatrix.needsUpdate = true;
+    layLampLight(spots, this.head.y, t.lampReach);
     this.builtVersion = this.registry.version;
   }
 
@@ -460,6 +457,7 @@ export class NightLights {
         }
       }
     }
+    this.headListed = listed !== undefined;
     if (!found) console.warn('[night] lamppost lamp face not found; using the measured fallback');
     const source = found ?? FALLBACK_HEAD;
     const style = this.library.look.styles.lamppost?.scale ?? [1, 1, 1];
@@ -526,7 +524,7 @@ export class NightLights {
   }
 
   private buildLayer(kind: LayerKind): void {
-    const flat = kind === 'pool' || kind === 'floodPool';
+    const flat = kind === 'floodPool';
     const billboard = kind === 'halo' || kind === 'floodHalo';
     const geometry = kind === 'beam' ? beamGeometry() : flat ? groundQuad() : new THREE.PlaneGeometry(1, 1);
     geometry.name = `night:${kind}`;
@@ -574,7 +572,7 @@ export class NightLights {
       const layer = this.layers.get(kind);
       if (layer) (layer.material.uniforms.uColor.value as THREE.Color).set(color).multiplyScalar(strength);
     };
-    set('pool', t.poolColor, t.poolStrength);
+    this.lampColor.set(t.lampColor);
     set('halo', t.haloColor, t.haloStrength);
     set('beam', t.beamColor, t.beamStrength);
     set('floodPool', t.floodPoolColor, t.floodPoolStrength);
@@ -598,9 +596,9 @@ export class NightLights {
       this.applyColors();
     };
     folder.add(this.tuning, 'lampOutset', -0.1, 0.1, 0.005).name('lamp light outset').onChange(relayout);
-    folder.add(this.tuning, 'poolRadius', 0.3, 2.5, 0.05).name('pool radius').onChange(relayout);
-    folder.add(this.tuning, 'poolStrength', 0, 1.5, 0.01).name('pool strength').onChange(relayout);
-    folder.addColor(this.tuning, 'poolColor').name('pool colour').onChange(relayout);
+    folder.add(this.tuning, 'lampReach', 0.5, 4, 0.05).name('lamp reach').onChange(relayout);
+    folder.add(this.tuning, 'lampStrength', 0, 8, 0.05).name('lamp strength');
+    folder.addColor(this.tuning, 'lampColor').name('lamp colour').onChange(relayout);
     folder.add(this.tuning, 'haloSize', 0.05, 1, 0.01).name('halo size').onChange(relayout);
     folder.add(this.tuning, 'haloStrength', 0, 2, 0.01).name('halo strength').onChange(relayout);
     folder.add(this.tuning, 'beamLength', 0.2, 1.5, 0.01).name('beam length').onChange(relayout);
@@ -656,8 +654,11 @@ void main() {
   vec4 mv = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   float s = length(instanceMatrix[0].xyz);
   mv.xy += position.xy * s;
-  mv.z += uPush * step(1e-6, s); // towards the camera, so the lamp's own arm doesn't clip the halo
   gl_Position = projectionMatrix * mv;
+  // Nearer in depth only, so the lamp's own arm doesn't clip the halo and it stays on the bulb.
+  mv.z += min(uPush, -0.5 * mv.z);
+  vec4 nearer = projectionMatrix * mv;
+  gl_Position.z = nearer.z / nearer.w * gl_Position.w;
 }
 `;
 
@@ -668,15 +669,6 @@ varying vec2 vUv;
 // ±0.5/255 interleaved-gradient noise where there is light: breaks up banding of the soft gradients.
 float glowDither(float lit) {
   return step(0.002, lit) * (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
-}
-`;
-
-const POOL_FRAGMENT = /* glsl */ `
-void main() {
-  float d = length(vUv * 2.0 - 1.0);
-  float a = 1.0 - smoothstep(0.0, 1.0, d);
-  a = a * (0.35 + 0.65 * a) * uLevel;
-  gl_FragColor = vec4(max(uColor * a + glowDither(a), 0.0), 1.0);
 }
 `;
 
@@ -731,7 +723,6 @@ void main() {
 `;
 
 const FRAGMENTS: Readonly<Record<LayerKind, string>> = {
-  pool: POOL_FRAGMENT,
   halo: HALO_FRAGMENT,
   beam: BEAM_FRAGMENT,
   floodPool: FLOOD_POOL_FRAGMENT,

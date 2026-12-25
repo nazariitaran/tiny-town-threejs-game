@@ -14,7 +14,7 @@ const EASE = 0.03;
 const PACE = 0.5;
 const TOP_RATE = 1.5;
 
-type Shot = 'crouch' | 'plant' | 'launch' | 'land' | 'bump' | 'ignite' | 'splutter' | 'splash' | 'rustle';
+type Shot = 'crouch' | 'plant' | 'launch' | 'land' | 'bump' | 'ignite' | 'splutter' | 'splash' | 'rustle' | 'swing';
 interface LoopSpec {
   file: string;
   start: number;
@@ -84,6 +84,11 @@ export class RobotSound {
   /** Leaves brushed or shaken; `rate`: higher for a smaller plant; `loud`: 0 to 1. */
   rustle(rate: number, loud: number): void {
     this.shoot('rustle', rate, loud);
+  }
+
+  /** A swing's chains; `loud`: 0 to 1. */
+  swing(rate: number, loud: number): void {
+    this.shoot('swing', rate, loud);
   }
 
   dispose(): void {

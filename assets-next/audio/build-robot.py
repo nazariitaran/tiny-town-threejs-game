@@ -185,6 +185,24 @@ def rustle(i):
     return x
 
 
+def swing(i):
+    """A knocked swing: its chains rattle, link on link, and its hooks give a small dry creak as it goes up."""
+    length = 0.75 + 0.1 * i
+    t = seconds(length)
+    x = np.zeros(len(t))
+    for _ in range(26):
+        at = length * rng.beta(1.1, 3.2) * 0.85
+        d = seconds(0.09)
+        k = int(at * SR)
+        link = sum(rng.uniform(0.4, 1) * np.sin(2 * np.pi * f * d + rng.uniform(0, 6)) * np.exp(-d / rng.uniform(0.008, 0.028)) for f in rng.uniform(1500, 5200, 4))
+        link = link[: len(x) - k]
+        x[k:k + len(link)] += rng.uniform(0.3, 1) * (1 - 0.6 * at / length) * link
+    creak = np.sin(2 * np.pi * np.cumsum(420 + 130 * np.sin(np.pi * t / length)) / SR)
+    grain = band(rng.normal(size=len(t)), 20, 60, 1)
+    swell = np.sin(np.pi * np.clip((t - 0.12) / (length - 0.15), 0, 1)) ** 2
+    return x + 0.35 * creak * np.clip(grain / np.std(grain), 0, 2) * swell
+
+
 # ---- files ------------------------------------------------------------------------------------
 
 def measure(path):
@@ -230,6 +248,7 @@ if __name__ == '__main__':
     shots |= {'ignite': [write('ignite', ignite(), -27, False)], 'splutter': [write('splutter', splutter(), -30, False)]}
     shots |= {'splash': [write('splash', splash(), -25, False)]}
     shots |= {'rustle': [write(f'rustle-{i + 1}', rustle(i), -29, False) for i in range(3)]}
+    shots |= {'swing': [write(f'swing-{i + 1}', swing(i), -28, False) for i in range(2)]}
     with open(os.path.join(OUT, 'sounds.json'), 'w') as f:
         json.dump({'loops': loops, 'shots': shots}, f, indent=2)
         f.write('\n')

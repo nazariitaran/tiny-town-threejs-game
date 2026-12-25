@@ -190,7 +190,7 @@ A road block in front of a car park's entrance draws its usual Kenney piece with
 ### Robot
 `public/assets/robot/`, fetched on the first drive; the same robot in both looks.
 - `robot.glb`, `tex/`, `sounds/`: `node scripts/build-robot.mjs`, from `assets-next/out/robot.glb` (built from `assets-next/models/robots/`) and the sounds above.
-- `solids-town.json`, `solids-classic.json`: what the robot can bump into and stand on, as boxes measured from each look's GLBs, plus the flat paving where no blades grow and the cars. Rebuild with `node scripts/build-robot-solids.mjs` after adding or changing a model, or the robot will drive through it.
+- `solids-town.json`, `solids-classic.json`: what the robot can bump into and stand on, as boxes measured from each look's GLBs, plus the flat paving where no blades grow and the cars. Rebuild with `node scripts/build-robot-solids.mjs` after adding or changing a model, or the robot will drive through it. A change to the town look's cinema stairs also needs its numbers in `STAIRS` there.
 
 ### Ground colours
 Grass and wildflower ground share one lawn colour, walkways their own; both are flat procedural sheets (a top face, no sides) in `GROUND_MODELS` (`src/catalog/models.ts`), with an instanced tuft or flower scatter on the lawn. Pavement is the kit's `tile-low` with the warm atlas; its slab style is `pavement-slabs.glb`. Pond water is a flat sheet too (§Pond).
@@ -231,7 +231,7 @@ Which tool plays which placement event: `sfx` in `src/catalog/tools.ts`. `duck-q
 Loudness is **one-shot LUFS**: the highest EBU R128 momentary (400 ms) loudness, measured with 0.6 s of silence padded on. Targets: UI −29 to −32 (`invalid` −26), placements −21 to −25, `remove` −24, `rotate` −28. Kenney impacts are a single transient and the build allows at most 4 dB of limiting, so several placements land a few LU under target. Per-event runtime gain (`suggestedVolume`): UI 0.35–0.6, SFX 0.6–1.0; a building (1.0) is the loudest thing the player does, the bulldozer (0.75) sits under it. Measured numbers per file: `scripts/data/audio.json`.
 
 ### Robot sounds
-A plastic toy's sounds: loops for the tracks and the boosters, and one-shots for the crouch, foot, launch, landing, bumps, splash, the rustle of a bush, and the boosters lighting and running dry. All synthesised by `assets-next/audio/build-robot.py` into `assets-next/out/audio/robot/`; no recordings or packs. `scripts/build-robot.mjs` copies them into the game (§Robot).
+A plastic toy's sounds: loops for the tracks and the boosters, and one-shots for the crouch, foot, launch, landing, bumps, splash, the rustle of a bush, the chains of a swing, and the boosters lighting and running dry. All synthesised by `assets-next/audio/build-robot.py` into `assets-next/out/audio/robot/`; no recordings or packs. `scripts/build-robot.mjs` copies them into the game (§Robot).
 
 ### Rebuilding the SFX
 `scripts/build-audio.py` builds every MP3 and writes `scripts/data/audio.json`; `npm run gen:sfx` turns that JSON into `src/audio/sfxTable.ts` (generated, never edited by hand). Edit the `PLAN` list at the top of the script to change sources, layers, targets or runtime gains. It needs Python 3 with numpy and scipy, plus ffmpeg.

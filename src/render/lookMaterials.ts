@@ -62,6 +62,8 @@ const GROUND: Readonly<Record<GroundSurface, { from: string; repeat: number }>> 
   meadow: { from: 'grass', repeat: 4 },
 };
 
+export const GROUND_SURFACES = Object.keys(GROUND) as readonly GroundSurface[];
+
 /** What the kit calls its water, level and falling. */
 const WATER = 'water';
 const FALLING_WATER = 'falls';
@@ -277,7 +279,7 @@ export class LookMaterials {
 
   /** Models name `ground-field` and `ground-lawn` for the flat grass they bring. */
   private addGround(colours: GroundColours, base: LitMaterial, tiled: readonly NamedMaterialSpec[], arrays: SurfaceArrays): void {
-    for (const surface of Object.keys(GROUND) as GroundSurface[]) {
+    for (const surface of GROUND_SURFACES) {
       const { from, repeat } = GROUND[surface];
       const place = this.surfaces.get(from);
       if (!place) throw new Error(`Ground texture not in the look: ${from}`);

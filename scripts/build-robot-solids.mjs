@@ -19,6 +19,26 @@ const TRUNK_HEIGHT = 4;
 const PLAIN = new Set(['hedge', 'fence-low', 'fence-tall', 'postbox', 'mailbox', 'planter']);
 /** Thin posts with things hanging off them: only the post is solid. */
 const POSTS = new Set(['lamppost', 'traffic-light', 'bird-house']);
+/** Stairs to drive up: measured boxes are too coarse for them. What lies in `clear` (x0 to x1, from z back) is left out for `boxes`; world units, heights from the model's origin. */
+const cinemaStair = () => {
+  const foot = -0.95, head = 0.2, end = 0.65, low = 0.02, deck = 0.58, inner = -0.616, outer = -0.96;
+  // Under the upper part there is room to drive.
+  const middle = -0.36, half = low + ((deck - low) * (middle - foot)) / (head - foot);
+  const rail = 0.144, thick = 0.013, wall = -0.58;
+  const along = (x0, x1, z0, z1, h, bottom) => [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h, bottom];
+  const up = (x0, x1, z0, z1, h0, h, bottom) => [(x0 + x1) / 2, (z0 + z1) / 2, z1 - z0, x1 - x0, h, bottom, h0, Math.PI / 2];
+  return [
+    up(foot, middle, outer, inner, low, half),
+    up(middle, head, outer, inner, half, deck, half - 0.046),
+    along(head, end, outer, inner, deck, 0.544),
+    up(foot, middle, outer - thick, outer, low + rail, half + rail),
+    up(middle, head, outer - thick, outer, half + rail, deck + rail, half - 0.046),
+    along(head, end, outer - thick, outer, deck + rail, 0.544),
+    along(foot, 1, inner, wall, 1.1),
+    along(0.205, 0.643, outer - 0.008, outer + 0.006, 0.54),
+  ];
+};
+const STAIRS = { town: { cinema: { clear: [-0.99, 1, -0.578], boxes: cinemaStair() } } };
 /** Relief lower than this, in metres, is flat ground. */
 const FLAT = 0.06;
 /** ... and from here up it covers the grass. */
@@ -30,6 +50,7 @@ const vite = await createServer({ server: { middlewareMode: true }, appType: 'cu
 const { LOOKS } = await vite.ssrLoadModule('/src/catalog/looks.ts');
 const { OBJECTS } = await vite.ssrLoadModule('/src/catalog/objects.ts');
 const models = await vite.ssrLoadModule('/src/catalog/models.ts');
+const { SEATS, onSeat } = await vite.ssrLoadModule('/src/fx/swingSeats.ts');
 const { SOFT } = await vite.ssrLoadModule('/src/robot/spawn.ts');
 const { GROUND_Y } = await vite.ssrLoadModule('/src/game/config.ts');
 const manager = new THREE.LoadingManager();
@@ -182,8 +203,22 @@ function post(tris) {
 for (const look of Object.values(LOOKS)) {
   const table = {}, paved = {};
   const add = async (key, spec, scale, floor, kind) => {
-    const tris = triangles(await load(spec), scale);
+    let tris = triangles(await load(spec), scale);
+    // The seats give way.
+    if (kind === 'swing') tris = tris.filter((t) => ![0, 3, 6].every((k) => onSeat(SEATS[look.id], t[k] / METRES, t[k + 1] / METRES + GROUND_Y)));
+    const stairs = STAIRS[look.id]?.[key];
+    if (stairs) {
+      const [x0, x1, z1] = stairs.clear.map((v) => v * METRES);
+      tris = tris.filter((t) => ![0, 3, 6].every((k) => t[k] > x0 && t[k] < x1 && t[k + 2] < z1));
+    }
     table[key] = PLAIN.has(kind) ? wrapped(tris) : POSTS.has(kind) ? post(tris) : solids(tris, floor, 0, floor === 0 ? (paved[key] = []) : null);
+    if (stairs) {
+      const height = (y) => (y - GROUND_Y) * METRES;
+      for (const [x, z, w, d, h, bottom, h0, turn] of stairs.boxes) {
+        const box = [x * METRES, z * METRES, w * METRES, d * METRES, height(h), bottom ? height(bottom) : 0];
+        table[key].push([...box, ...(turn ? [height(h0), turn] : [])].map((v) => +v.toFixed(3)));
+      }
+    }
     if (!paved[key]?.length) delete paved[key];
   };
   const road = -(GROUND_Y - look.splash.surfaces[1].top) * METRES;

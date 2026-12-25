@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LOOKS, type LookId } from '../catalog/looks';
-import { cellToWorld, CELL_SIZE, PLOT_DEPTH, PLOT_WIDTH, worldToCell } from '../game/config';
+import { cellToWorld, CELL_SIZE, footprintCentreWorld, PLOT_DEPTH, PLOT_WIDTH, worldToCell } from '../game/config';
 import { createGameBus } from '../game/events';
-import { objectDef } from '../catalog/objects';
+import { footprintOf, objectDef } from '../catalog/objects';
 import { buildSampleTown, buildStressTown } from '../town/sampleTown';
 import { TownEditor } from '../town/TownEditor';
 import { TownState } from '../town/TownState';
@@ -49,6 +49,32 @@ function drive(state: TownState, from: Cell, heading: number, seconds: number, i
 }
 
 describe('robot in town', () => {
+  it('drives up the stairs behind the cinema and leaps off the open end', () => {
+    for (const rotation of [0, 1, 2, 3] as const) {
+      const { state } = town({ type: 'place-object', kind: 'cinema', cell: { x: 30, z: 30 }, rotation });
+      const { anchor } = [...state.objects()][0];
+      const at = { x: 0, z: 0 };
+      footprintCentreWorld(anchor, footprintOf(objectDef('cinema'), 0), rotation, at);
+      const yaw = (rotation * Math.PI) / 2;
+      const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+      const driver = createDriver(createTownWorld(state, LOOKS.town, table('town')).world);
+      driver.place(at.x - 1.25 * c - 0.788 * s, at.z - 0.788 * c + 1.25 * s, yaw + Math.PI / 2);
+      let top = 0;
+      let flew = 0;
+      for (let t = 0; t < 8 && flew < 1.6; t += 1 / 60) {
+        driver.update(1 / 60, AHEAD);
+        const now = driver.state();
+        if (now.phase === 'ground') top = Math.max(top, now.y);
+        const x = (now.x - at.x) * c - (now.z - at.z) * s;
+        if (now.phase === 'ground' && x > 0.8) flew = x;
+        if (flew) break;
+      }
+      expect(top, `rotation ${rotation}`).toBeGreaterThan(0.5);
+      expect(flew, `rotation ${rotation}`).toBeGreaterThan(0.8);
+      expect(driver.state().bumps).toBe(0);
+    }
+  });
+
   it.each(['town', 'classic'] as const)('has boxes for every model that is not soft (%s)', (look) => {
     const { models, cars } = table(look);
     const { state, editor } = town();

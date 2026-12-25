@@ -17,6 +17,7 @@ import type { GameBus } from '../game/events';
 import { cellKey, edgeKey, footprintCells, isPavement, NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from '../town/grid';
 import type { Cell, GroundKind, PlacedEdge, PlacedObject, Rotation, TownChange, TownStateReader } from '../town/types';
 import { InstancePool, type PoolSlot } from './InstancePool';
+import { applyLampLight } from './lampLight';
 import { createLitMaterial, type LitMaterial } from './materials';
 import type { GroundSurface } from './lookMaterials';
 import { meadowScatterModel, meadowScatterOffset } from './meadowScatter';
@@ -841,6 +842,7 @@ export class TownRenderer {
             material.map = null;
             material.color.set(style.color!);
             material.name = `${part.material.name}:style:${id}`;
+            applyLampLight(material);
             material.needsUpdate = true;
             this.ownedMaterials.push(material);
             // clone() keeps a glow clone's emissiveMap (the lamppost's lamp face; its UVs remain
@@ -912,7 +914,7 @@ export class TownRenderer {
   }
 
   private flatMaterial(key: string, color: string, decal: boolean): LitMaterial {
-    const material = createLitMaterial({ color, roughness: 1 }, this.library.materialMode);
+    const material = applyLampLight(createLitMaterial({ color, roughness: 1 }, this.library.materialMode));
     material.name = `slab:${key}`;
     if (decal) {
       material.polygonOffset = true;
@@ -963,7 +965,7 @@ export class TownRenderer {
     texture.magFilter = source.magFilter;
     texture.minFilter = source.minFilter;
     this.ownedTextures.push(texture);
-    const material = base.clone() as LitMaterial;
+    const material = applyLampLight(base.clone() as LitMaterial);
     material.map = texture;
     material.name = `${base.name}:warm`;
     this.ownedMaterials.push(material);

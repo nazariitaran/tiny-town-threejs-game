@@ -15,8 +15,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
 import type { GlowKind, ModelId, ModelSpec, RoadExtra } from '../catalog/models';
 import { assetUrl } from '../game/config';
+import { SEATS, swingMaterial } from '../fx/swingSeats';
 import { applyWindSway, type Touch } from '../fx/windSway';
-import { LookMaterials } from './lookMaterials';
+import { applyLampLight } from './lampLight';
+import { GROUND_SURFACES, LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
 import { createModelLoader } from './modelLoader';
 import { applyFloodlight, GlowRegistry } from './nightGlow';
@@ -110,6 +112,11 @@ export class ModelLibrary {
     for (const { id, spec, gltf, url } of ringResults) this.ringTemplates.set(id, this.normalise(id, spec, gltf, url));
     for (const { kind, spec, gltf, url } of extraResults) this.roadExtras.set(kind, this.normalise(kind === 'armEnd' ? 'roundabout' : 'road-corner', spec, gltf, url));
     if (henSpec && henGltf) this.henTemplate = this.normalise('duck', henSpec, henGltf, assetUrl(henSpec.url));
+    for (const template of [...this.templates.values(), ...this.ringTemplates.values(), ...this.roadExtras.values(), ...(this.henTemplate ? [this.henTemplate] : [])]) for (const part of template.parts) applyLampLight(part.material);
+    for (const surface of GROUND_SURFACES) {
+      const ground = this.named?.ground(surface);
+      if (ground) applyLampLight(ground);
+    }
   }
 
   /** Hands the look's array textures to `renderer`: after loadAll, and again when its context is restored. */
@@ -235,6 +242,9 @@ export class ModelLibrary {
         material.name = `${shared.name}:sway:${id}`;
         copySurfaceLayers(shared, material);
         applyWindSway(material, TOUCH[id]);
+        this.swayMaterials.add(material);
+      } else if (id === 'swing') {
+        material = swingMaterial(shared, SEATS[this.look.id]);
         this.swayMaterials.add(material);
       }
       if (this.named) {

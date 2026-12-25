@@ -446,8 +446,26 @@
   padding: 0 4px;
 }
 
+.ui-robot-btn,
 .ui-actions {
   margin-left: auto;
+}
+
+/* On its own beside the other controls: it leaves for another way to play. */
+.ui-robot-btn {
+  flex: none;
+  justify-content: center;
+  width: var(--topbar-h);
+  height: var(--topbar-h);
+  background: var(--sun);
+}
+
+.ui-robot-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sun) 88%, #000);
+}
+
+.ui-robot-btn:not([hidden]) + .ui-actions {
+  margin-left: 0;
 }
 
 .ui-robot-btn.is-loading {
@@ -457,7 +475,7 @@
 @keyframes ui-robot-loading {
   to {
     opacity: 0.9;
-    color: var(--blue);
+    color: var(--brick-dark);
   }
 }
 

@@ -82,6 +82,24 @@ test('drives through bushes and flowers, and shakes the tree it runs into', asyn
   errors.expectNone();
 });
 
+test('drives through a swing and sends its seats flying', async ({ page }) => {
+  const errors = trackErrors(page);
+  await gotoTitle(page);
+  await page.evaluate(() =>
+    window.__THREE_GAME_TEST_HOOKS__!.loadTown({
+      version: 6, size: 'small', width: 64, depth: 64, ground: [['field', 64 * 64]], edges: [], nextObjectId: 2,
+      objects: [{ id: 1, kind: 'swing', anchor: { x: 31, z: 31 }, rotation: 0, variant: 0 }],
+    }),
+  );
+  await drive(page);
+  await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.placeRobot(0, -1.8, 0));
+  await hold(page, ['KeyW'], async () => (await robot(page)).z > 0.3);
+  const { bumps, swung } = await robot(page);
+  expect(swung).toBeGreaterThan(0);
+  expect(bumps).toBe(0);
+  errors.expectNone();
+});
+
 test('comes back out of the water, and the button goes back to building', async ({ page }) => {
   const errors = trackErrors(page);
   await gotoTitle(page);

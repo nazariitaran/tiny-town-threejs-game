@@ -23,6 +23,7 @@ import { RobotModel } from './RobotModel';
 import { RobotSound } from './RobotSound';
 import { carSolids, createTownWorld, placeCar, type SolidTable, type TownWorld } from './solids';
 import { findSpawn } from './spawn';
+import { SwingRides } from './SwingRides';
 import { TreeKnocks } from './TreeKnocks';
 import type { Solid } from './world';
 
@@ -43,6 +44,8 @@ export interface RobotDiagnostics {
   /** Times it brushed a bush or flowers in this drive, and ran into a tree. */
   rustles: number;
   shaken: number;
+  /** Swing seats it has knocked in this drive. */
+  swung: number;
   /** Real blades are drawn. */
   grass: boolean;
 }
@@ -85,6 +88,7 @@ interface Drive {
   sound: RobotSound | null;
   lawn: Lawn | null;
   knocks: TreeKnocks;
+  swings: SwingRides;
 }
 
 export class RobotMode {
@@ -140,6 +144,7 @@ export class RobotMode {
       sound: audio ? new RobotSound(audio.context, audio.node) : null,
       lawn: field && lawn && preset !== 'low' ? new Lawn(scene, renderer, town, world, field, lawn, preset, library.materialMode) : null,
       knocks: new TreeKnocks(),
+      swings: new SwingRides(town, library.look.id),
     };
     this.keys.attach();
     this.shownFuel = -1;
@@ -152,7 +157,7 @@ export class RobotMode {
 
   leave(): void {
     if (!this.drive) return;
-    const { camera, boosters, sound, lawn, knocks } = this.drive;
+    const { camera, boosters, sound, lawn, knocks, swings } = this.drive;
     this.keys.detach();
     camera.dispose();
     boosters.dispose();
@@ -162,6 +167,7 @@ export class RobotMode {
     this.host.life.sim.obstacle = null;
     closeFoliage();
     knocks.clear();
+    swings.clear();
     this.cars.clear();
     this.drive = null;
   }
@@ -176,6 +182,7 @@ export class RobotMode {
     const state = driver.state();
     this.brushPlants(state, dt, calm);
     this.shakeTrees(state, dt, calm);
+    this.pushSwings(state, dt, calm);
     this.model.apply(driver.pose(), state, GROUND_Y);
     boosters.update(state, GROUND_Y, night, dt);
     if (dt > 0) sound?.update(state, dt);
@@ -195,7 +202,7 @@ export class RobotMode {
     const { state } = this;
     if (!state) return null;
     const { x, y, z, heading, vx, vz, phase, fuel, burn, bumps } = state;
-    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, rustles: this.rustles, shaken: this.shaken, grass: this.drive?.lawn?.hasBlades === true };
+    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, rustles: this.rustles, shaken: this.shaken, swung: this.drive?.swings.struck ?? 0, grass: this.drive?.lawn?.hasBlades === true };
   }
 
   /** Puts the driven robot somewhere, for tests. */
@@ -285,6 +292,13 @@ export class RobotMode {
     }
     this.bumped = state.bumps;
     knocks.update(dt);
+  }
+
+  private pushSwings(state: Readonly<RobotState>, dt: number, calm: boolean): void {
+    const { swings, sound } = this.drive!;
+    const before = swings.struck;
+    swings.update(state, dt, calm);
+    if (swings.struck > before) sound?.swing(0.92 + 0.2 * swings.hard, 0.4 + 0.6 * swings.hard);
   }
 
   private placeCars({ world }: TownWorld): void {

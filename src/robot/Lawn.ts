@@ -8,6 +8,7 @@ import { CELL_SIZE, GROUND_Y, plot } from '../game/config';
 import type { GraphicsPreset } from '../game/graphics';
 import { objectDef } from '../catalog/objects';
 import { groundMappingOf, PATCH_SCALE, PATCH_STRENGTH, setGroundCloseUp, type GroundCloseUp } from '../render/groundMaterial';
+import { applyLampLight } from '../render/lampLight';
 import { createLitMaterial, type LitMaterial, type MaterialMode } from '../render/materials';
 import type { Cell, TownStateReader } from '../town/types';
 import { createSeededRandom } from '../utils/random';
@@ -195,7 +196,9 @@ function patchBlades(shader: THREE.WebGLProgramParametersWithUniforms): void {
       bool inside = all(greaterThanEqual(tile, ivec2(0))) && all(lessThan(tile, tiles));
       vec4 lawn = inside ? texelFetch(uTiles, tile, 0) : vec4(0.0);
       vec2 press = lawnPressed(at);
-      float edge = 1.0 - smoothstep(0.62, 0.98, distance(at, uMiddle) / uReach);
+      // Each clump comes in at a distance of its own, and in the colour of the ground, so none is seen to arrive.
+      float away = distance(at, uMiddle) / uReach, late = 0.45 + 0.4 * clump.w;
+      float edge = 1.0 - smoothstep(late, late + 0.14, away), fine = 1.0 - smoothstep(0.3, 0.75, away);
       float tall = ${TALL.toFixed(5)} * shape.x * (0.75 + 0.5 * clump.w) * edge * (1.0 - smoothstep(0.25, 0.6, press.g)) * lawn.a;
       float face = root.z + clump.z;
       vec2 side = vec2(cos(face), sin(face)), lean = vec2(-side.y, side.x) * shape.y;
@@ -217,7 +220,7 @@ function patchBlades(shader: THREE.WebGLProgramParametersWithUniforms): void {
       vec3 mean = max(textureLod(uGroundColour, vec3(0.5, 0.5, uGroundLook.y), 16.0).rgb, vec3(0.01));
       vec3 patched = textureLod(uGroundColour, vec3(at * uGroundLook.x * ${PATCH_SCALE.toFixed(3)} + 0.37, uGroundLook.y), 3.0).rgb / mean;
       // Dark at the root and pale at the tip, which is what tells one blade from the next.
-      vBlade = lawn.rgb * mix(vec3(1.0), patched, ${PATCH_STRENGTH.toFixed(2)}) * mix(0.55, 1.42 + 0.3 * (clump.w - 0.5), up) * mix(vec3(1.0), vec3(1.1, 1.02, 0.8), up * shape.y) * (1.0 - 0.35 * press.r);`,
+      vBlade = lawn.rgb * mix(vec3(1.0), patched, ${PATCH_STRENGTH.toFixed(2)}) * mix(vec3(1.0), mix(0.55, 1.42 + 0.3 * (clump.w - 0.5), up) * mix(vec3(1.0), vec3(1.1, 1.02, 0.8), up * shape.y), fine) * (1.0 - 0.35 * press.r);`,
     );
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vBlade;')
@@ -415,6 +418,8 @@ export class Lawn {
       });
       patchBlades(shader);
     };
+    material.customProgramCacheKey = () => 'tiny-town:robot-lawn:v1';
+    applyLampLight(material);
     this.blades = new THREE.Mesh(clumpGeometry(plan.clumps, this.reach), material);
     this.blades.name = 'robot-lawn';
     this.blades.position.y = GROUND_Y;

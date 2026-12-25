@@ -13,7 +13,14 @@ const TERRAZZO = { c: 'concrete', tint: '#c9c2b4' };
 // The foyer block: two wings and a centre bay that steps forward, in front of the brick auditorium.
 const HW = 1.42, BAY = 0.78, FY = -0.55, CY = -0.59, FB = -0.1;
 const WING = 1.46, CEN = 1.6, PAR = 0.07, FLOOR = 0.06;
-const AX = 1.3, AY1 = 0.78, AH = 1.74;
+const AX = 1.3, AY1 = 0.58, AH = 1.74;
+
+// The escape stair, in the back wall's frame (x along the wall, −y out of it). The game's robot drives up it and off
+// the open end, so nothing may stand between YI and YO, over the treads or on the ground beyond FOOT.
+// Its pitch line runs from the ground at FOOT to the landing at TOP; the landing ends, open, at END.
+const FOOT = 0.95, TOP = -0.2, END = -0.65, DECK = 0.58, GROUND = 0.02;
+const YI = -0.036, YO = -0.38, STEPS = 24, RAIL = 0.1375;
+const EXIT = -0.425;
 
 // Poster slots: flat, 0.48 × 0.64, 0.02 back in a recess, each in a swatch nothing else on the model uses.
 const PW = 0.48, PH = 0.64, PZ = 0.68, RECESS = 0.02;
@@ -138,36 +145,90 @@ function condenser(m, at, rz = 0) {
   });
 }
 
-function fireStair(m) {
-  // In the back wall's frame: a landing at the balcony exit and one steel flight down to the yard.
-  const X0 = -0.62, N = 18, run = 0.04, Z = 0.62, rise = (Z - 0.02) / N, y1 = -0.02, y0 = -0.13;
-  const steel = { c: 'metalDark' };
-  m.box(0.22, y1 - y0, 0.008, { c: 'metalMid', at: [X0 - 0.11, (y0 + y1) / 2, Z - 0.008] });
-  // The ground is the last step.
-  for (let i = 1; i < N; i++) {
-    const x = X0 + (i - 0.5) * run, z = Z - i * rise;
-    m.quad([x - run / 2, y0, z], [x + run / 2, y0, z], [x + run / 2, y1, z], [x - run / 2, y1, z], { c: 'metalMid' });
-    m.quad([x - run / 2, y0, z - 0.006], [x + run / 2, y0, z - 0.006], [x + run / 2, y0, z], [x - run / 2, y0, z], steel);
+/** Black and yellow diagonals over an a × b rectangle, cut as neighbouring faces; `at(u, v)` places its points. */
+function hazard(m, a, b, n, at) {
+  const p = b / n;
+  const clip = (pts, side) => pts.flatMap((q, i) => {
+    const r = pts[(i + 1) % pts.length], dq = side(q), dr = side(r);
+    const cross = (dq > 0 && dr < 0) || (dq < 0 && dr > 0);
+    const t = dq / (dq - dr);
+    return [...(dq >= 0 ? [q] : []), ...(cross ? [[q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]] : [])];
+  });
+  for (let k = 0; k * p < a + b; k++) {
+    let pts = [[0, 0], [a, 0], [a, b], [0, b]];
+    pts = clip(pts, ([u, v]) => u + v - k * p);
+    pts = clip(pts, ([u, v]) => (k + 1) * p - u - v);
+    if (pts.length > 2) m.poly(pts.map(([u, v]) => at(u, v)), { c: k % 2 ? 'black' : 'signYellow', g: 1 });
   }
-  const xe = X0 + N * run;
-  for (const y of [y0, y1]) m.bar([X0, y, Z - 0.02], [xe, y, 0.01], 0.006, { ...steel, d: 0.03 });
-  const rail = [[xe, y0, 0.14], [X0, y0, Z + 0.12], [X0 - 0.22, y0, Z + 0.12], [X0 - 0.22, y1 + 0.016, Z + 0.12]];
-  m.pipe(rail, 0.005, { ...steel, sides: 5 });
-  m.pipe(rail.map(([x, y, z]) => [x, y, z - 0.06]), 0.003, { ...steel, sides: 4 });
-  for (const t of [0, 0.34, 0.67]) m.rod([xe + (X0 - xe) * t, y0 + 0.004, 0.02 + (Z - 0.02) * t], [xe + (X0 - xe) * t, y0 + 0.004, 0.14 + (Z - 0.02) * t], 0.004, { ...steel, sides: 4 });
-  for (const x of [X0 - 0.01, X0 - 0.21]) {
-    m.box(0.012, 0.012, Z - 0.008, { ...steel, at: [x, y0 + 0.006, 0] });
-    m.rod([x, y0 + 0.004, Z], [x, y0 + 0.004, Z + 0.12], 0.004, { ...steel, sides: 4 });
-  }
-  m.bar([X0 - 0.21, y0 + 0.006, 0.3], [X0 - 0.21, -0.004, Z - 0.02], 0.008, steel);
 }
 
-function bin(m, at, rz, c) {
-  m.group({ at, rz }, () => {
-    m.box(0.07, 0.085, 0.1, { c, at: [0, 0, 0.012], open: 'b' });
-    m.box(0.08, 0.097, 0.01, { c, at: [0, 0.002, 0.112], rx: 3, tint: '#cfcfcf' });
-    for (const x of [-0.03, 0.03]) m.cyl(0.012, 0.01, { c: 'rubber', sides: 8, at: [x, 0.04, 0.012], ry: 90 });
-  });
+function fireStair(m) {
+  const run = (FOOT - TOP) / STEPS, rise = (DECK - GROUND) / STEPS, k = rise / run;
+  const pitch = (x) => GROUND + (FOOT - x) * k;
+  const steel = { c: 'metalDark' }, plate = { c: 'greyMid', g: 1 }, rail = { c: 'metalLight' }, yellow = { c: 'signYellow' };
+
+  // Treads, and the ground is the first of them.
+  for (let i = 1; i < STEPS; i++) {
+    const x1 = FOOT - i * run, x0 = x1 - run - 0.004, z = GROUND + i * rise, a = YO - 0.002, b = YI + 0.002;
+    m.quad([x0, a, z], [x1, a, z], [x1, b, z], [x0, b, z], plate);
+    m.quad([x1, a, z - 0.009], [x1, b, z - 0.009], [x1, b, z], [x1, a, z], steel);
+  }
+
+  // The landing reaches the wall; its open end is a striped loading edge.
+  const edge = 0.05, a = YO - 0.002;
+  m.quad([END + edge, a, DECK], [TOP, a, DECK], [TOP, 0, DECK], [END + edge, 0, DECK], plate);
+  m.quad([TOP, a, DECK - 0.009], [TOP, 0, DECK - 0.009], [TOP, 0, DECK], [TOP, a, DECK], steel);
+  hazard(m, edge, -a, 9, (u, v) => [END + u, a + v, DECK]);
+  hazard(m, 0.036, -a, 9, (u, v) => [END, a + v, DECK - 0.036 + u]);
+
+  // Stringers: one plate each side of the flight, carried on along the landing.
+  const low = 0.036, under = (z) => FOOT - (z + 0.046 - GROUND) / k;
+  const stringer = (y, lip) => m.sweep([
+    [END + 0.002, DECK - low], [under(DECK - low), DECK - low], [under(0), 0], [FOOT + 0.012, 0], [FOOT + 0.012, pitch(FOOT + 0.012) + 0.012],
+    [TOP, DECK + 0.006], ...(lip ? [[END + 0.002, DECK + 0.006]] : [[TOP, DECK - 0.012], [END + 0.002, DECK - 0.012]]),
+  ], 0.01, { ...steel, at: [0, y, 0] });
+  stringer(YO - 0.005, true);
+  stringer(YI + 0.005, false);
+
+  // Trestles under the landing and halfway up the flight, braced.
+  const yo = YO - 0.001, yi = YI + 0.003;
+  const trestle = (x, top) => {
+    for (const y of [yo, yi]) {
+      m.box(0.014, 0.014, top, { ...steel, at: [x, y, 0] });
+      m.box(0.03, 0.024, 0.03, { ...STONE, at: [x, y, 0], open: 'b' });
+    }
+    m.box(0.01, yi - yo, 0.02, { ...steel, at: [x, (yo + yi) / 2, top - 0.034] });
+  };
+  const X = [END + 0.014, TOP - 0.012], mid = 0.4;
+  X.forEach((x) => trestle(x, DECK - low + 0.004));
+  trestle(mid, pitch(mid) - 0.036);
+  m.bar([X[0], yo - 0.003, 0.09], [X[1], yo - 0.003, DECK - 0.07], 0.006, steel);
+  m.bar([X[1], yo + 0.003, 0.09], [X[0], yo + 0.003, DECK - 0.07], 0.006, steel);
+  m.bar([X[1], yo, 0.3], [TOP + 0.13, yo, pitch(TOP + 0.13) - 0.036], 0.008, steel);
+
+  // The outer railing, up the flight and along the landing to a yellow post at the open end.
+  const yr = YO - 0.005, line = (h) => [[FOOT - 0.01, yr, pitch(FOOT - 0.01) + h], [TOP, yr, DECK + h], [END + 0.008, yr, DECK + h]];
+  m.pipe([[FOOT + 0.02, yr, GROUND + RAIL - 0.035], ...line(RAIL)], 0.006, { ...rail, sides: 6 });
+  for (const h of [0.05, 0.094]) m.pipe(line(h), 0.0032, { ...rail, sides: 4 });
+  for (let i = 0; i <= 6; i++) {
+    const x = FOOT - 0.01 + (TOP - FOOT + 0.01) * (i / 6);
+    m.rod([x, yr, pitch(x) - 0.004], [x, yr, pitch(x) + RAIL], 0.0045, { ...rail, sides: 5 });
+  }
+  m.rod([(TOP + END) / 2, yr, DECK], [(TOP + END) / 2, yr, DECK + RAIL], 0.0045, { ...rail, sides: 5 });
+  m.box(0.015, 0.014, RAIL + 0.012, { ...yellow, at: [END + 0.008, yr + 0.002, DECK + 0.002] });
+
+  // A handrail on the wall side.
+  const yw = -0.021, hold = (x) => pitch(Math.max(x, TOP)) + 0.115;
+  m.pipe([[FOOT - 0.02, yw, hold(FOOT - 0.02)], [TOP, yw, hold(TOP)], [EXIT + 0.13, yw, hold(TOP)]], 0.005, { ...rail, sides: 5 });
+  for (const x of [0.88, 0.62, 0.36, 0.1, -0.16]) m.rod([x, 0.002, hold(x) - 0.02], [x, yw, hold(x) - 0.002], 0.003, { ...rail, sides: 4 });
+
+  // The loading gate, swung right back and hooked to the wall past the open end.
+  const g0 = END - 0.012, g1 = g0 - 0.335, z0 = DECK + 0.012, z1 = DECK + RAIL;
+  m.box(0.015, 0.014, RAIL + 0.012, { ...yellow, at: [END + 0.008, -0.019, DECK + 0.002] });
+  m.pipe([[g0, yw, z0], [g1, yw, z0], [g1, yw, z1], [g0, yw, z1], [g0, yw, z0]], 0.0055, { ...yellow, sides: 5 });
+  for (let i = 1; i < 5; i++) m.rod([g0 + (g1 - g0) * i / 5, yw, z0], [g0 + (g1 - g0) * i / 5, yw, z1], 0.0032, { ...yellow, sides: 4 });
+  for (const z of [z0 + 0.02, z1 - 0.02]) m.box(0.016, 0.008, 0.01, { ...steel, at: [END - 0.0065, yw, z - 0.005] });
+  m.box(0.01, 0.026, 0.01, { ...steel, at: [g1 + 0.03, -0.012, z1 - 0.004] });
 }
 
 function auditorium(m) {
@@ -183,43 +244,49 @@ function auditorium(m) {
     m.box(W + 0.016, D + 0.016, 0.05, { ...BRICK, tint: '#b9aea6', open: 'b' });
     m.side('s', W, D, () => wallA(m, W, WH, [], BRICK));
     m.side('e', W, D, () => {
-      wallA(m, D, WH, [exitOp(0.2)], BRICK);
-      exit(0.2);
-      m.box(0.26, 0.07, 0.012, { ...TERRAZZO, at: [0.2, -0.035, 0.018] });
-      piers([-D / 2 + 0.035, -0.08, D / 2 - 0.035]);
-      downpipe(m, -0.3, 0.02, WH, { c: 'metalBlack' });
-      m.box(0.1, 0.01, 0.07, { c: 'metalMid', at: [-0.19, -0.005, 1.25], g: [0, 0.6] });
+      wallA(m, D, WH, [exitOp(0.13)], BRICK);
+      exit(0.13);
+      m.box(0.24, 0.07, 0.012, { ...TERRAZZO, at: [0.13, -0.035, 0.018] });
+      piers([-D / 2 + 0.035, -0.06, D / 2 - 0.035]);
+      downpipe(m, -0.235, 0.02, WH, { c: 'metalBlack' });
+      m.box(0.1, 0.01, 0.07, { c: 'metalMid', at: [-0.165, -0.005, 1.25], g: [0, 0.6] });
     });
     m.side('w', W, D, () => {
-      wallA(m, D, WH, [exitOp(-0.2)], BRICK);
-      exit(-0.2);
-      m.box(0.26, 0.07, 0.012, { ...TERRAZZO, at: [-0.2, -0.035, 0.018] });
-      piers([-D / 2 + 0.035, 0.08, D / 2 - 0.035]);
-      downpipe(m, 0.3, 0.02, WH, { c: 'metalBlack' });
-      m.box(0.07, 0.03, 0.1, { c: 'metalLight', at: [0.2, -0.015, 0.16] });
-      m.box(0.1, 0.01, 0.07, { c: 'metalMid', at: [0.19, -0.005, 1.25], g: [0, 0.6] });
+      wallA(m, D, WH, [exitOp(-0.13)], BRICK);
+      exit(-0.13);
+      m.box(0.24, 0.07, 0.012, { ...TERRAZZO, at: [-0.13, -0.035, 0.018] });
+      piers([-D / 2 + 0.035, 0.06, D / 2 - 0.035]);
+      downpipe(m, 0.235, 0.02, WH, { c: 'metalBlack' });
+      m.box(0.07, 0.03, 0.1, { c: 'metalLight', at: [0.165, -0.015, 0.16] });
+      m.box(0.1, 0.01, 0.07, { c: 'metalMid', at: [0.165, -0.005, 1.25], g: [0, 0.6] });
     });
     m.side('n', W, D, () => {
-      const stage = { x: 0.78, z: 0.03, w: 0.26, h: 0.3 }, bal = { x: -0.73, z: 0.62, w: 0.1, h: 0.27 };
+      const stage = { x: -0.98, z: 0.03, w: 0.26, h: 0.3 }, bal = { x: EXIT, z: DECK, w: 0.2, h: 0.27 };
+      const COURSE = 0.98, corner = W / 2 - 0.035;
       wallA(m, W, WH, [stage, bal], BRICK);
-      for (const s of [-1, 1]) door(m, 0.78 + s * 0.065, 0.03, 0.13, 0.3, { c: 'garageGrey', frame: 'metalDark', light: null, handle: 'metalDark', panels: [1, 3], step: null, fw: 0.008 });
-      m.box(0.34, 0.07, 0.012, { ...TERRAZZO, at: [0.78, -0.035, 0.018] });
-      m.box(0.02, 0.014, 0.014, { c: 'lampGlass', at: [0.78, -0.008, 0.38] });
-      door(m, -0.73, 0.62, 0.1, 0.27, { c: 'doorRed', frame: 'metalDark', light: null, handle: 'metalLight', panels: [1, 2], step: null, fw: 0.008 });
-      m.box(0.07, 0.008, 0.022, { c: 'signGreen', at: [-0.73, -0.004, 0.92] });
-      piers([-W / 2 + 0.035, -0.26, 0.42, W / 2 - 0.035]);
+      for (const s of [-1, 1]) door(m, stage.x + s * 0.065, 0.03, 0.13, 0.3, { c: 'garageGrey', frame: 'metalDark', light: null, handle: 'metalDark', panels: [1, 3], step: null, fw: 0.008 });
+      m.box(0.32, 0.07, 0.012, { ...TERRAZZO, at: [stage.x, -0.035, 0.018] });
+      m.box(0.02, 0.014, 0.014, { c: 'lampGlass', at: [stage.x, -0.008, 0.4] });
+      m.box(0.17, 0.006, 0.03, { c: 'trimDark', at: [stage.x, -0.003, 0.35] });
+      text(m, 'STAGE DOOR', { h: 0.016, c: 'chalk', at: [stage.x, -0.006, 0.357] });
+      exit(EXIT, DECK);
       fireStair(m);
-      for (const x of [-0.5, 0.1, 0.62]) m.box(0.12, 0.01, 0.07, { c: 'metalMid', at: [x, -0.005, 1.3], g: [0, 0.6] });
-      downpipe(m, 1.12, 0.02, WH, { c: 'metalBlack' });
-      // The boiler flue climbs the back wall.
-      m.cyl(0.014, WH + 0.2, { c: 'metal', tint: '#aab0b6', sides: 8, at: [0.55, -0.024, 0.02] });
-      for (const z of [0.5, 1.1, 1.6]) m.box(0.04, 0.024, 0.008, { c: 'metalDark', at: [0.55, -0.012, z] });
-      m.cyl(0.02, 0.012, { c: 'metalDark', sides: 8, at: [0.55, -0.024, WH + 0.21] });
-      bin(m, [0.36, -0.09, 0.01], 4, 'metalGreen');
-      bin(m, [0.46, -0.085, 0.01], -6, 'metalBlue');
-      // Film transit cases by the stage door.
-      m.box(0.07, 0.07, 0.03, { c: 'metalMid', at: [1.02, -0.07, 0.02], rz: 8 });
-      m.box(0.07, 0.07, 0.03, { c: 'metalLight', at: [1.025, -0.072, 0.05], rz: -5 });
+      // The corner piers run full height. The others start on a stone course, clear of the stair.
+      piers([-corner, corner]);
+      m.box(2 * corner - 0.09, 0.02, 0.03, { ...STONE, at: [0, -0.01, COURSE] });
+      for (const x of [-0.42, 0.42]) m.box(0.09, 0.016, WH - 0.1 - COURSE - 0.03, { ...BRICK, at: [x, -0.008, COURSE + 0.03] });
+      for (const x of [-0.82, 0, 0.82]) m.box(0.12, 0.01, 0.07, { c: 'metalMid', at: [x, -0.005, 1.3], g: [0, 0.6] });
+      // The boiler room breathes through a louvre under the landing.
+      m.box(0.2, 0.01, 0.16, { c: 'metalMid', at: [EXIT, -0.005, 0.16], g: [0, 0.6] });
+      for (let i = 0; i < 5; i++) m.box(0.18, 0.006, 0.008, { c: 'metalDark', at: [EXIT, -0.013, 0.178 + i * 0.028] });
+      downpipe(m, -1.19, 0.02, WH, { c: 'metalBlack' });
+      // The boiler flue leaves the wall over the course and climbs past the parapet.
+      const fx = 0.58, fz = 1.08;
+      m.box(0.05, 0.008, 0.05, { c: 'metalDark', at: [fx, -0.004, fz - 0.007] });
+      m.rod([fx, 0, fz + 0.018], [fx, -0.024, fz + 0.018], 0.012, { c: 'metal', tint: '#aab0b6', sides: 8 });
+      m.cyl(0.014, WH + 0.22 - fz, { c: 'metal', tint: '#aab0b6', sides: 8, at: [fx, -0.024, fz] });
+      for (const z of [1.25, 1.52]) m.box(0.04, 0.024, 0.008, { c: 'metalDark', at: [fx, -0.012, z] });
+      m.cyl(0.02, 0.012, { c: 'metalDark', sides: 8, at: [fx, -0.024, WH + 0.21] });
     });
     // A rendered frieze under the parapet ties the brick box to the front.
     m.box(W + 0.008, D + 0.008, 0.1, { ...RENDER, at: [0, 0, WH - 0.1], open: 'b' });
@@ -324,10 +391,10 @@ export const models = [
     footprint: [6, 4],
     order: 20,
     notes:
-      'A 1930s art-deco picture house: a stepped, symmetrical foyer front in cream render with oxblood speed lines over a black plinth, a sign tower with CINEMA in neon lettering, a round-cornered canopy with a neon tube, a lamp row and a NOW SHOWING board over six glazed brass doors in a recess, two pay-box windows, terrazzo steps and a red carpet between rope stanchions, slot windows and planters on the wings, portholes on the returns; behind it the taller brick auditorium with piers, a rendered frieze, fire exits, a steel escape stair, stage doors, bins, a boiler flue, and on its felt roof a stair head, condensers, ducts, cowls, a roof light and an aerial. Windows are dark glass; only the sign, the canopy lamps and the small exit and picture lights glow. ' +
+      'A 1930s art-deco picture house: a stepped, symmetrical foyer front in cream render with oxblood speed lines over a black plinth, a sign tower with CINEMA in neon lettering, a round-cornered canopy with a neon tube, a lamp row and a NOW SHOWING board over six glazed brass doors in a recess, two pay-box windows, terrazzo steps and a red carpet between rope stanchions, slot windows and planters on the wings, portholes on the returns; behind it the taller brick auditorium with piers, a rendered frieze, fire exits, a labelled stage door, a louvred boiler room and a flue; along its back wall a wide steel escape stair climbs 4.5 m in one straight flight to a landing at a double exit door, railed on the outside only, its far end an open loading edge with hazard stripes and the yellow gate swung back against the wall (the robot can drive up it and jump off, so the stair, the landing and the ground at its foot stay clear); on its felt roof a stair head, condensers, ducts, cowls, a roof light and an aerial. Windows are dark glass; only the sign, the canopy lamps and the small exit and picture lights glow. ' +
       'Poster slots: four flat quads 0.48 wide x 0.64 tall, 0.02 back in recesses cut into the wall, facing -y; centres (x, z) left to right: (-1.10, 1.00) at y -0.53 in awnOrange, (-0.46, 1.00) at y -0.57 in wallTeal, (0.46, 1.00) at y -0.57 in awnPink, (1.10, 1.00) at y -0.53 in awnNavy. Each swatch is used nowhere else on the model.',
     ground: true,
-    peekViews: [['hero', 38, 30], ['low', -32, 14], ['back', 180, 22], ['top', 0, 89]],
+    peekViews: [['hero', 38, 30], ['low', -32, 14], ['back', 180, 22], ['stair', 146, 34], ['yard', 208, 24], ['top', 0, 89]],
     build: cinema,
   },
 ];

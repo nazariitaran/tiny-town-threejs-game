@@ -1180,6 +1180,64 @@ a.pager-link:hover {
   height: clamp(460px, calc(100vh - 300px), 980px);
 }
 
+.stage-ground {
+  height: clamp(460px, calc(100vh - 330px), 980px);
+}
+
+.ground-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.ground-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.ground-option:hover:not([aria-pressed='true']) {
+  border-color: var(--ink-2);
+}
+
+.ground-option[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.ground-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+}
+
+.ground-option kbd {
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.ground-line {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+.ground-line strong {
+  margin-right: 4px;
+  color: var(--ink);
+}
+
 .stage-probe {
   aspect-ratio: 16 / 9;
   max-height: 62vh;
