@@ -46,14 +46,14 @@ function disposeLines(group) {
 
 /**
  * Mounts the viewer in `host`. Options are switched with set(name, value):
- * clip (a clip's name, 'drive' or 'rest'), playing, speed (jointed models),
+ * clip (a clip's name, 'drive' or 'rest'), playing, speed, sound (jointed models),
  * compare, night, ground ('studio' | 'grass' | 'textured'), lighting ('game' | 'proposed'), wire, footprint, rotate.
  */
 export function createViewer(host, model, { onState, onTime } = {}) {
   const renderer = getRenderer();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.05, 2000);
-  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1 };
+  const state = { compare: false, night: false, ground: getPref('viewerGround'), lighting: getPref('lighting'), wire: false, footprint: true, rotate: false, clip: 'rest', playing: true, speed: 1, sound: true };
   let motion = null;
   const rig = createRig(scene, { shadowSize: 2048, lighting: state.lighting });
   const planeY = model.ground ? GAME.groundY : -0.002;
@@ -214,6 +214,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       }
     }
     motion?.setWire(state.wire, wireMaterial);
+    motion?.setSound(state.sound);
     controls.autoRotate = state.rotate;
     onState?.({ ...state });
   }
@@ -283,7 +284,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
       if (destroyed) return;
       const item = addItem(template, 'new', 'Rebuilt', model.footprint, rigged);
       if (rigged) {
-        motion = createMotion(item.group, rigged, model.clips, planeY, { driver: driver && (() => driver.createDriver(model)), host });
+        motion = createMotion(item.group, rigged, model.clips, planeY, { driver: driver && (() => driver.createDriver(model)), host, soundsUrl: `${ROOT}out/audio/${model.id}/` });
         state.clip = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rest' : model.clips[0].name;
         motion.play(state.clip);
       }
@@ -337,6 +338,7 @@ export function createViewer(host, model, { onState, onTime } = {}) {
     },
     /** For checks: where a driven model is and what it is doing. */
     driven: () => motion?.driven(),
+    heard: () => motion?.heard(),
     /** For checks: look from `yaw` / `polar` degrees at `zoom` times the usual size, `rise` above the usual target. */
     look(yaw, polar, zoom = 1, rise = 0) {
       viewer.reset();

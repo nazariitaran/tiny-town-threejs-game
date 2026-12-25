@@ -1,6 +1,7 @@
 // Lets the arrow keys and the space bar drive a jointed model around the viewer's floor.
 import { THREE } from './stage.js';
 import { isTyping } from './dom.js';
+import { createDriveSound } from './drive-sound.js';
 
 const KEYS = { ArrowUp: 'ahead', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', ' ': 'jump' };
 /** Seconds to ease from the clip's pose into the live one. */
@@ -34,7 +35,7 @@ function floorGrid(y) {
 }
 
 /** `make` builds a fresh driver: update(dt, input), pose(), state(). */
-export function createDrive(group, rigged, make, floor, host) {
+export function createDrive(group, rigged, make, floor, host, soundsUrl) {
   const { scene } = rigged;
   const grid = floorGrid(floor);
   group.add(grid);
@@ -42,6 +43,7 @@ export function createDrive(group, rigged, make, floor, host) {
   scene.traverse((object) => object.isBone && bones.set(object.name, object));
   const belts = ['track_L', 'track_R'].map((name) => scene.getObjectByName(name));
   const held = new Set();
+  const sound = createDriveSound(soundsUrl);
   const place = new THREE.Vector3();
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
   let driver = null;
@@ -115,7 +117,11 @@ export function createDrive(group, rigged, make, floor, host) {
       blend = 0;
       driver = make();
       grid.visible = true;
+      sound.start();
     },
+    setSound: (on) => sound.setOn(on),
+    /** For checks: the loudness going out now, and what has been played. */
+    heard: () => sound.heard(),
     stop() {
       if (!driver) return;
       for (const [bone, was] of before.bones) {
@@ -125,6 +131,7 @@ export function createDrive(group, rigged, make, floor, host) {
       }
       belts.forEach((mesh, i) => before.belts[i].forEach((w, k) => (mesh.morphTargetInfluences[k] = w)));
       driver = null;
+      sound.stop();
       release();
       place.set(0, 0, 0);
       scene.position.set(0, 0, 0);
@@ -134,10 +141,12 @@ export function createDrive(group, rigged, make, floor, host) {
     update(dt, real) {
       blend = Math.min(1, blend + real / FADE);
       if (dt) driver.update(dt, { drive: axis('ahead', 'back'), turn: axis('left', 'right'), jump: held.has('jump') });
+      sound.update(driver.state(), dt, real);
       apply();
     },
     dispose() {
       this.stop();
+      sound.dispose();
       removeEventListener('keydown', onKey, true);
       removeEventListener('keyup', onKey, true);
       removeEventListener('blur', release);

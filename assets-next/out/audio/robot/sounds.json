@@ -1,0 +1,38 @@
+{
+  "loops": {
+    "motor": {
+      "file": "motor.mp3",
+      "start": 0.1,
+      "length": 2
+    },
+    "tracks": {
+      "file": "tracks.mp3",
+      "start": 0.1,
+      "length": 2,
+      "links": 32
+    },
+    "scrub": {
+      "file": "scrub.mp3",
+      "start": 0.1,
+      "length": 2
+    }
+  },
+  "shots": {
+    "crouch": [
+      "crouch.mp3"
+    ],
+    "plant": [
+      "plant-1.mp3",
+      "plant-2.mp3"
+    ],
+    "launch": [
+      "launch-1.mp3",
+      "launch-2.mp3"
+    ],
+    "land": [
+      "land-1.mp3",
+      "land-2.mp3",
+      "land-3.mp3"
+    ]
+  }
+}

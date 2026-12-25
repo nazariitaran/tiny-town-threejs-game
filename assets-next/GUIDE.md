@@ -341,7 +341,8 @@ An entry may also name a `drive` module that poses the model live, for moves who
 braking, jumping on the move). It exports `createDriver({ linkPitch })`, which returns `update(dt, { drive, turn, jump })`,
 `pose()` (each joint's translation, rotation and scale in glTF axes, plus the two belts' places) and `state()` (where the
 model stands). It uses the clips' own linkages and has no three.js, so a game can use it as it is; its speeds are in
-`TUNING`. The sheet's Drive button plays it. `kit/joints.js` holds the change of axes it shares with the packer.
+`TUNING`. The sheet's Drive button plays it, with the sounds in `out/audio/<id>/` (`sounds.json` lists the loops and the
+one-shots; `python3 assets-next/audio/build-robot.py` from the repo root makes the robot's, all synthesised). `kit/joints.js` holds the change of axes it shares with the packer.
 
 `publish` writes a skinned GLB through `kit/pack-rig.mjs`; a clip's ground speed, jump height and event times are in
 its `extras` and in the manifest. The sheet plays the clips. `kit/pack-game.mjs` leaves jointed models out: the game's

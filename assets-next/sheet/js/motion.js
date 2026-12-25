@@ -27,7 +27,7 @@ function groundMarks(y) {
  * specs: the manifest's clips. `floor` is the height of the ground under the model. `driver`, if the model has one,
  * adds 'drive' to the clips: the keys move the model and the driver poses it.
  */
-export function createMotion(group, rigged, specs, floor, { driver, host } = {}) {
+export function createMotion(group, rigged, specs, floor, { driver, host, soundsUrl } = {}) {
   const mixer = new THREE.AnimationMixer(rigged.scene);
   const lanes = specs.map((spec) => {
     const action = mixer.clipAction(rigged.clips.find((clip) => clip.name === spec.name));
@@ -38,7 +38,7 @@ export function createMotion(group, rigged, specs, floor, { driver, host } = {})
   });
   const marks = groundMarks(floor);
   group.add(marks);
-  const drive = driver ? createDrive(group, rigged, driver, floor, host) : null;
+  const drive = driver ? createDrive(group, rigged, driver, floor, host, soundsUrl) : null;
   let current = null;
   let travelled = 0;
   let wires = [];
@@ -93,6 +93,8 @@ export function createMotion(group, rigged, specs, floor, { driver, host } = {})
     /** How far the model has driven from where it stands. */
     offset: () => drive?.offset() || ORIGIN,
     driven: () => drive?.state(),
+    heard: () => drive?.heard(),
+    setSound: (on) => drive?.setSound(on),
     apex: (name) => (name === 'drive' ? Math.max(0, ...specs.map((spec) => spec.apex || 0)) : specs.find((spec) => spec.name === name)?.apex || 0),
     setWire(on, material) {
       if (on === wires.length > 0) return;

@@ -214,7 +214,8 @@ export function createDriver({ linkPitch }) {
     state: () => ({
       x: at[0] * unit, z: -at[1] * unit, heading: facing,
       speed: v * unit, turn: w,
-      tracks: links.map((n) => n * linkPitch),
+      /** Ground run over by each belt, and one link of it. */
+      tracks: links.map((n) => n * linkPitch), link: linkPitch,
       lift: jump ? jump.plan.controls(jump.t).lift * unit : 0,
       phase: planted() ? 'push' : airborne() ? 'air' : jump && jump.t < jump.plan.times.plant ? 'crouch' : 'ground',
     }),

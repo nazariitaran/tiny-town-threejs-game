@@ -1668,6 +1668,10 @@ dialog {
   accent-color: var(--ink);
 }
 
+.tool[hidden] {
+  display: none;
+}
+
 .drive-hint {
   margin: 0 0 10px;
   color: var(--ink-2);

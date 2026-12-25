@@ -79,6 +79,8 @@ The favicon (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) is the
 
 ## Sound Effects
 
+The robot's sounds in `assets-next/out/audio/robot/` (not in the game) are original work made in this project, synthesised by `assets-next/audio/build-robot.py`, CC0.
+
 All sound effects in `public/assets/audio/` except the stadium crowd and the duck quacks are derived from **Kenney** audio packs (www.kenney.nl), licensed **CC0 1.0 Universal** (public domain, http://creativecommons.org/publicdomain/zero/1.0/). Attribution is not required; credited with thanks. Files were trimmed, mixed to mono, loudness-matched and transcoded to MP3 (see `docs/assets.md`).
 
 | Pack | URL | Files used |

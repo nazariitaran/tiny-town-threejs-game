@@ -264,6 +264,7 @@ export function mountModel(root, ctx, id) {
   );
   const scrub = h('input.scrub', { type: 'range', min: 0, max: 1, step: 0.001, value: 0, 'aria-label': 'Position in the clip', oninput: () => viewer?.seek(Number(scrub.value)) });
   const clock = h('span.scrub-time', { 'aria-hidden': 'true' });
+  const soundButton = model.drive ? toggle('sound', 'Sound', { title: 'Motor, tracks and jump, while driving' }) : null;
   const motionBar = model.clips.length
     ? h(
         'div.toolbar.motion',
@@ -271,6 +272,7 @@ export function mountModel(root, ctx, id) {
         segment('clip', [...model.clips.map((c) => [c.name, c.name.charAt(0).toUpperCase() + c.name.slice(1)]), ['rest', 'Rest pose'], ...(model.drive ? [['drive', 'Drive']] : [])], 'Clip'),
         segment('playing', [[true, 'Play'], [false, 'Pause']], 'Playback'),
         segment('speed', [[0.25, '¼ speed'], [0.5, '½ speed'], [1, 'Full speed']], 'Speed'),
+        soundButton,
         scrub,
         clock,
       )
@@ -288,6 +290,7 @@ export function mountModel(root, ctx, id) {
   };
   const syncTools = (state) => {
     driveHint.hidden = state.clip !== 'drive';
+    if (soundButton) soundButton.hidden = state.clip !== 'drive';
     for (const [name, entry] of Object.entries(toggles)) {
       if (entry.button) entry.button.setAttribute('aria-pressed', String(state[name] === entry.on));
       else for (const button of entry.buttons) button.setAttribute('aria-pressed', String(String(state[name]) === button.dataset.value));
