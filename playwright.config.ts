@@ -34,7 +34,7 @@ export default defineConfig({
       // Only what depends on how a look draws the town: its screenshots, lights, rain, water and cars.
       name: 'desktop-chrome-town',
       metadata: { look: 'town' },
-      testMatch: /(visual-regression|daynight|stadium-match|weather|pond|parking-cars)\.spec\.ts$/,
+      testMatch: /(visual-regression|daynight|stadium-match|weather|pond|parking-cars|robot)\.spec\.ts$/,
       use: desktop,
     },
     // Full phone support is not a priority right now, so the phone project is off.

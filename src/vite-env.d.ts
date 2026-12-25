@@ -108,6 +108,8 @@ interface ThreeGameDiagnostics {
     developing: boolean;
     last: { width: number; height: number; bytes: number; pixelRatio: number; ms: number } | null;
   };
+  /** The driven robot; null while nobody drives it. */
+  robot?: import('./robot/RobotMode').RobotDiagnostics | null;
   /**
    * targetFps: the loop's cap this frame (0 = display rate); idle: no input, camera glide or tween for
    * FrameBudget.idleAfterS; shadowRenders: sun shadow-map redraws since boot (only when a caster changed).
@@ -153,6 +155,8 @@ interface ThreeGameTestHooks {
    * paused for a screenshot. null releases the pin (Auto/Day/Night resume). Test states pin too.
    */
   setTimeOfDay(t: number | null): void;
+  /** Puts the driven robot at a world position, facing `heading` (0 = +z); throws unless it is being driven. */
+  placeRobot(x: number, z: number, heading: number): void;
   /**
    * Launches a flock of birds now, any time of day: 'pigeon' | 'starling' | 'goose' | 'gull',
    * or a species picked by the flock stream. Returns the number of birds (0 when the sky is full).

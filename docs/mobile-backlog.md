@@ -22,3 +22,6 @@ Full phone support is not a priority; the existing phone infrastructure is left 
 
 ## Rain
 - **The top bar's Rain button is hidden at phone width** (≤ 440 px, like Town file); the menu's Town tab carries the Auto / On / Off control. Rain's cost on a phone GPU is unmeasured.
+
+## Robot
+- **Robot mode has no touch controls**, so its button is hidden on touch screens and at ≤ 440 px. It would need a stick to drive, buttons to jump and boost, a one-finger drag to look and a pinch to zoom, and its cost on a phone GPU is unmeasured.

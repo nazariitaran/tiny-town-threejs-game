@@ -1,0 +1,174 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { LOOKS, type LookId } from '../catalog/looks';
+import { cellToWorld, CELL_SIZE, PLOT_DEPTH, PLOT_WIDTH, worldToCell } from '../game/config';
+import { createGameBus } from '../game/events';
+import { objectDef } from '../catalog/objects';
+import { buildSampleTown, buildStressTown } from '../town/sampleTown';
+import { TownEditor } from '../town/TownEditor';
+import { TownState } from '../town/TownState';
+import type { BuildAction, Cell, GroundKind } from '../town/types';
+import { createSeededRandom } from '../utils/random';
+import { createDriver, METRES } from './driver';
+import type { RobotInput } from './physics';
+import { carSolids, createTownWorld, placeCar, type SolidTable } from './solids';
+import { findSpawn, ROOM } from './spawn';
+
+const table = (look: LookId): SolidTable => JSON.parse(readFileSync(`public/assets/robot/solids-${look}.json`, 'utf8')) as SolidTable;
+const IDLE: RobotInput = { drive: 0, turn: 0, jump: false, boost: false };
+const AHEAD: RobotInput = { ...IDLE, drive: 1 };
+
+function town(...actions: BuildAction[]): { state: TownState; editor: TownEditor } {
+  const state = new TownState(PLOT_WIDTH, PLOT_DEPTH);
+  const editor = new TownEditor(state, createGameBus(), createSeededRandom(1));
+  for (const action of actions) expect(editor.apply(action, 'move').ok, JSON.stringify(action)).toBe(true);
+  return { state, editor };
+}
+const ground = (state: TownState, kind: GroundKind, cells: Cell[]): void =>
+  state.applyChanges(cells.map((cell) => ({ layer: 'ground', cell, before: state.getGround(cell), after: kind })));
+const block = (x0: number, z0: number, x1: number, z1: number): Cell[] => {
+  const cells: Cell[] = [];
+  for (let z = z0; z <= z1; z += 1) for (let x = x0; x <= x1; x += 1) cells.push({ x, z });
+  return cells;
+};
+
+function drive(state: TownState, from: Cell, heading: number, seconds: number, input: RobotInput, look: LookId = 'town') {
+  const world = createTownWorld(state, LOOKS[look], table(look));
+  const driver = createDriver(world.world);
+  const at = cellToWorld(from);
+  driver.place(at.x, at.z, heading);
+  let wet = false;
+  for (let t = 0; t < seconds; t += 1 / 60) {
+    driver.update(1 / 60, input);
+    const s = driver.state();
+    wet ||= world.inWater(s.x * METRES, s.z * METRES, s.y * METRES);
+  }
+  return { ...driver.state(), wet };
+}
+
+describe('robot in town', () => {
+  it.each(['town', 'classic'] as const)('has boxes for every model that is not soft (%s)', (look) => {
+    const { models, cars } = table(look);
+    const soft = new Set(['tulips', 'lily-pads', 'reeds', 'cattails', 'zebra-crossing']);
+    const { state, editor } = town();
+    buildSampleTown(editor);
+    for (const { kind, variant } of state.objects()) {
+      if (!soft.has(kind)) expect(models[objectDef(kind).models[variant]]?.length, kind).toBeGreaterThan(0);
+    }
+    expect(cars).toHaveLength(LOOKS[look].cars.urls.length);
+  });
+
+  it.each(['town', 'classic'] as const)('drives over open ground and stops at a house (%s)', (look) => {
+    const start = { x: 30, z: 20 };
+    const open = drive(town().state, start, 0, 4, AHEAD, look);
+    const house = drive(town({ type: 'place-object', kind: 'cottage', cell: { x: 28, z: 24 }, rotation: 0 }).state, start, 0, 4, AHEAD, look);
+    expect(open.z - cellToWorld(start).z).toBeGreaterThan(2.5);
+    expect(house.z).toBeLessThan(cellToWorld({ x: 0, z: 25 }).z);
+    expect(house.bumps).toBeGreaterThan(0);
+  });
+
+  it('stops at a hedge and at the edge of the plot', () => {
+    const { state } = town(...[29, 30, 31].map((x): BuildAction => ({ type: 'place-edge', kind: 'hedge', edge: { x, z: 24, side: 'n' } })));
+    expect(drive(state, { x: 30, z: 20 }, 0, 4, AHEAD).z).toBeLessThan(cellToWorld({ x: 0, z: 24 }).z - CELL_SIZE / 2);
+    const edge = drive(town().state, { x: 30, z: 2 }, Math.PI, 5, { ...AHEAD, boost: true });
+    expect(worldToCell(edge.x, edge.z).z).toBeGreaterThanOrEqual(0);
+  });
+
+  it.each(['bench', 'garden-table', 'planter'] as const)('can jump on top of a %s', (kind) => {
+    const { state } = town({ type: 'place-object', kind, cell: { x: 30, z: 26 }, rotation: 0 });
+    const { world } = createTownWorld(state, LOOKS.town, table('town'));
+    const from = cellToWorld({ x: 30, z: 24 });
+    const stop = cellToWorld({ x: 30, z: 26 }).z;
+    let high = 0;
+    for (let at = 0.9; at <= 1.35; at += 0.1) {
+      for (const short of [0.05, 0.1]) {
+        const driver = createDriver(world);
+        driver.place(from.x, from.z, 0);
+        for (let t = 0; t < 3.2; t += 1 / 60) {
+          const { z, phase } = driver.state();
+          const drive = z < stop - short ? 1 : phase === 'ground' ? 0 : -1;
+          driver.update(1 / 60, { ...IDLE, drive, jump: t > at && t < at + 0.5 });
+        }
+        const { phase, y } = driver.state();
+        if (phase === 'ground') high = Math.max(high, y * METRES);
+      }
+    }
+    expect(high).toBeGreaterThan(0.25);
+  });
+
+  it('rolls down the kerb to the road and up again on the other side', () => {
+    const { state } = town();
+    ground(state, 'road', block(10, 24, 50, 25));
+    const on = drive(state, { x: 30, z: 24 }, Math.PI / 2, 1, IDLE);
+    expect(on.y * METRES).toBeCloseTo(-0.08, 1);
+    const across = drive(state, { x: 30, z: 20 }, 0, 5, AHEAD);
+    expect(across.z).toBeGreaterThan(cellToWorld({ x: 0, z: 27 }).z);
+    expect(across.y * METRES).toBeCloseTo(0, 1);
+  });
+
+  it('gets wet in a pond, a pool and nowhere else', () => {
+    const { state } = town();
+    ground(state, 'pond', block(26, 24, 34, 32));
+    expect(drive(state, { x: 30, z: 20 }, 0, 3, AHEAD).wet).toBe(true);
+    expect(drive(state, { x: 30, z: 22 }, Math.PI, 3, AHEAD).wet).toBe(false);
+    const pool = town({ type: 'place-object', kind: 'swimming-pool', cell: { x: 28, z: 28 }, rotation: 0 }).state;
+    const { inWater } = createTownWorld(pool, LOOKS.town, table('town'));
+    const middle = { x: cellToWorld({ x: 30, z: 0 }).x - 0.25, z: cellToWorld({ x: 0, z: 29 }).z };
+    expect(inWater(middle.x * METRES, (middle.z - 0.16) * METRES, 0)).toBe(true);
+    expect(inWater((middle.x + 0.9) * METRES, middle.z * METRES, 0)).toBe(false);
+  });
+
+  it('carries the boxes of a car along with it', () => {
+    const boxes = table('town').cars[0];
+    const solids = carSolids(boxes);
+    placeCar(solids, boxes, 3, -2, Math.PI / 2);
+    const long = solids.reduce((far, b) => Math.max(far, Math.abs(b.x - 24)), 0);
+    const wide = solids.reduce((far, b) => Math.max(far, Math.abs(b.z + 16)), 0);
+    expect(long).toBeGreaterThan(wide);
+  });
+});
+
+describe('robot spawn', () => {
+  const built = (build: (editor: TownEditor) => void): TownState => {
+    const { state, editor } = town();
+    build(editor);
+    return state;
+  };
+
+  it.each([['sample', buildSampleTown], ['stress', buildStressTown]] as const)('is dry, free and clear of walls in the %s town', (_name, build) => {
+    const state = built(build);
+    const rand = createSeededRandom(9);
+    const { world, inWater } = createTownWorld(state, LOOKS.town, table('town'));
+    for (let i = 0; i < 60; i += 1) {
+      const spawn = findSpawn(state, rand)!;
+      const { x, z } = cellToWorld(spawn.cell);
+      expect(state.getObjectAt(spawn.cell)).toBeUndefined();
+      expect(state.getGround(spawn.cell)).not.toBe('pond');
+      expect(inWater(x * METRES, z * METRES, 0)).toBe(false);
+      const heading = [Math.PI, Math.PI / 2, 0, -Math.PI / 2][spawn.side];
+      const driver = createDriver(world);
+      driver.place(x, z, heading);
+      for (let t = 0; t < 60; t += 1) driver.update(1 / 60, IDLE);
+      expect(Math.hypot(driver.state().x - x, driver.state().z - z), JSON.stringify(spawn)).toBeLessThan(0.15);
+      expect(driver.state().phase).toBe('ground');
+    }
+  });
+
+  it('never picks a small walled yard, nor a cell a car is on', () => {
+    const { state } = town();
+    ground(state, 'pond', block(0, 0, PLOT_WIDTH - 1, PLOT_DEPTH - 1));
+    ground(state, 'grass', block(4, 4, 6, 6));
+    expect(ROOM).toBeGreaterThan(9);
+    expect(findSpawn(state, createSeededRandom(1))).toBeNull();
+    ground(state, 'grass', block(20, 20, 29, 29));
+    for (let i = 0; i < 40; i += 1) expect(findSpawn(state, createSeededRandom(i))!.cell.x).toBeGreaterThanOrEqual(20);
+    expect(findSpawn(state, createSeededRandom(1), () => true)).toBeNull();
+  });
+
+  it('faces the longest free way', () => {
+    const { state } = town();
+    ground(state, 'pond', block(0, 0, PLOT_WIDTH - 1, PLOT_DEPTH - 1));
+    ground(state, 'walkway', block(10, 10, 40, 10));
+    for (let i = 0; i < 20; i += 1) expect(findSpawn(state, createSeededRandom(i))!.side % 2).toBe(1);
+  });
+});

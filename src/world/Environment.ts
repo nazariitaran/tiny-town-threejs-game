@@ -26,6 +26,11 @@ export const SKY_PALETTE: SkyPalette = {
   sun: '#fff1d2',
 };
 
+/** In world units, for the shadow texels of the whole plot; a focused shadow has finer ones and needs less. */
+const NORMAL_BIAS = 0.022;
+const FOCUS_BIAS = 0.35;
+/** Half the width of the ground a focused shadow map covers. */
+const FOCUS_REACH = 8;
 /** Direction TOWARDS the sun: afternoon, ~42° up, from the build camera's left. */
 export const SUN_DIRECTION = new THREE.Vector3(-0.66, 0.74, 0.42).normalize();
 
@@ -60,6 +65,8 @@ export class Environment {
   readonly sun: THREE.DirectionalLight;
   /** Bumped whenever the sun's shadow must be redrawn: re-aimed, refitted or resized. */
   shadowVersion = 0;
+  private shadowFocused = false;
+  private readonly shadowSpot = new THREE.Vector3();
   private readonly root = new THREE.Group();
   private readonly hemi: THREE.HemisphereLight;
   private readonly sky: Sky;
@@ -117,7 +124,7 @@ export class Environment {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.00025;
-    this.sun.shadow.normalBias = 0.022;
+    this.sun.shadow.normalBias = NORMAL_BIAS;
     this.sun.shadow.radius = look.lighting?.shadowRadius ?? 2.5;
     this.root.add(this.sun, this.sun.target);
     this.fitSunShadow();
@@ -287,7 +294,16 @@ export class Environment {
     this.scene.remove(this.root);
   }
 
-  /** Aims the key light along `fittedDir` and fits its shadow camera tightly around the plot. */
+  /** Spends the shadow map on what lies near one spot, for a view from close up; null: the whole plot again. */
+  focusShadow(spot: Readonly<{ x: number; z: number }> | null): void {
+    if (!spot && !this.shadowFocused) return;
+    this.shadowFocused = spot !== null;
+    if (spot) this.shadowSpot.set(spot.x, 0, spot.z);
+    this.sun.shadow.normalBias = spot ? NORMAL_BIAS * FOCUS_BIAS : NORMAL_BIAS;
+    this.fitSunShadow();
+  }
+
+  /** Aims the key light along `fittedDir` and fits its shadow camera tightly around the plot, or around `shadowSpot`. */
   private fitSunShadow(): void {
     this.shadowVersion += 1;
     this.sun.target.position.set(0, 0, 0);
@@ -308,6 +324,15 @@ export class Environment {
     for (let i = 0; i < 8; i++) {
       p.set(i & 1 ? hx : -hx, i & 4 ? PLOT_CONTENT_HEIGHT : SLAB_BOTTOM_Y, i & 2 ? hz : -hz);
       box.expandByPoint(p.applyMatrix4(toLight));
+    }
+    if (this.shadowFocused) {
+      // In whole texels, or edges would shimmer as the spot moves.
+      const texel = (2 * FOCUS_REACH) / this.sun.shadow.mapSize.x;
+      p.copy(this.shadowSpot).applyMatrix4(toLight);
+      const x = Math.round(p.x / texel) * texel;
+      const y = Math.round(p.y / texel) * texel;
+      box.min.set(x - FOCUS_REACH, y - FOCUS_REACH, box.min.z);
+      box.max.set(x + FOCUS_REACH, y + FOCUS_REACH, box.max.z);
     }
     const cam = this.sun.shadow.camera;
     cam.left = box.min.x;

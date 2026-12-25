@@ -12,7 +12,7 @@ import type { Cell, Edge, ObjectKind, Rotation, SavedTown, TownChange, TownSize 
 import type { DayPhase, TimeMode } from '../world/dayCycle';
 import type { RainMode } from '../weather/weatherSchedule';
 
-export type GamePhase = 'loading' | 'title' | 'building' | 'menu' | 'error';
+export type GamePhase = 'loading' | 'title' | 'building' | 'robot' | 'menu' | 'error';
 
 export type GameEvents = {
   /** `name` and `size` (default small) start a 'new' town; 'continue' takes both from the save. */
@@ -54,6 +54,10 @@ export type GameEvents = {
   'intent:cycle-rain-mode': void;
   /** Building phase only; opens the photo preview. */
   'intent:take-photo': void;
+  /** Building phase only: puts the robot somewhere free and hands the player its controls. Answered by `robot:status`. */
+  'intent:enter-robot': void;
+  /** Robot phase only: back to building, with the camera where it was. */
+  'intent:leave-robot': void;
   /** Saved; the live parts apply at once. */
   'intent:set-graphics': { preset: GraphicsPreset };
   /** Saved; the page keeps the look it booted with until it reloads. */
@@ -118,6 +122,10 @@ export type GameEvents = {
   /** `blob` stays valid until the next photo; the UI owns any object URL it makes from it. */
   'photo:ready': { blob: Blob; width: number; height: number; fileName: string };
   'photo:error': { message: string };
+  /** loading: its files are on their way; idle: they came, but the player has moved on; no-room: nowhere in town is free. */
+  'robot:status': { state: 'loading' | 'idle' | 'driving' | 'no-room' | 'failed' };
+  /** On entering and when it changes by a hundredth. fuel: 0..1; empty: it must fill up before it lights again. */
+  'robot:boost': { fuel: number; state: 'ready' | 'burning' | 'empty' };
   /** Emitted synchronously from `intent:export-town`, so the UI downloads it within the same click. */
   'town-file:ready': { blob: Blob; fileName: string };
 

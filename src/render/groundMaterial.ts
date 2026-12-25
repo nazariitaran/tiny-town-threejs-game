@@ -11,8 +11,8 @@ export const GROUND_CACHE_KEY = 'tiny-town:ground:v2';
 export const WATER_CACHE_KEY = 'tiny-town:ground-water:v1';
 
 /** Size of the large, faint patches against one repeat of the texture; they hide that it repeats. */
-const PATCH_SCALE = 0.113;
-const PATCH_STRENGTH = 0.55;
+export const PATCH_SCALE = 0.113;
+export const PATCH_STRENGTH = 0.55;
 
 const VERTEX_UV = /* glsl */ `#include <uv_vertex>
 {
@@ -35,7 +35,13 @@ const FRAGMENT_MAP = /* glsl */ `#ifdef USE_MAP
 {
   vec3 groundMean = max(texture(uGroundColour, vec3(vMapUv, uGroundLayers.x), 16.0).rgb, vec3(0.01));
   vec3 groundPatch = texture(uGroundColour, vec3(vMapUv * ${PATCH_SCALE.toFixed(3)} + 0.37, uGroundLayers.x), 1.0).rgb / groundMean;
-  diffuseColor.rgb *= texture(uGroundColour, vec3(vMapUv, uGroundLayers.x)).rgb / groundMean * mix(vec3(1.0), groundPatch, ${PATCH_STRENGTH.toFixed(2)});
+  vec3 groundDetail = texture(uGroundColour, vec3(vMapUv, uGroundLayers.x)).rgb / groundMean;
+  #ifdef GROUND_CLOSE_UP
+    vec2 groundAt = vMapUv / uGroundRepeat;
+    float groundNear = 1.0 - smoothstep(1.5, 7.0, length(vViewPosition));
+    groundDetail = mix(groundDetail, mix(vec3(1.0), groundDetail, 0.3) * closeUpShade(groundAt), groundNear) * (1.0 - 0.4 * lawnPressed(groundAt).r);
+  #endif
+  diffuseColor.rgb *= groundDetail * mix(vec3(1.0), groundPatch, ${PATCH_STRENGTH.toFixed(2)});
 }
 #endif
 `;
@@ -97,9 +103,39 @@ export function patchGroundShader(shader: ShaderLike, repeat: number, texture: G
   shader.fragmentShader = pars + shader.fragmentShader.replace('#include <map_fragment>', map).replace('#include <normal_fragment_maps>', normal);
 }
 
+const laid = new WeakMap<THREE.Material, { repeat: number; texture: GroundTexture; closeUp: GroundCloseUp | null }>();
+
+/** What a material of `applyGroundMapping` is laid with. */
+export function groundMappingOf(material: THREE.Material): { repeat: number; texture: GroundTexture } | undefined {
+  return laid.get(material);
+}
+
+/** Detail for ground seen from its own height; `pars` declares `float closeUpShade(vec2)` and `vec2 lawnPressed(vec2)` of a world point. */
+export interface GroundCloseUp {
+  pars: string;
+  uniforms: Record<string, { value: unknown }>;
+}
+
+/** Turns the close-up detail on, or off with null. Recompiles the material. */
+export function setGroundCloseUp(material: THREE.Material, closeUp: GroundCloseUp | null): void {
+  const mapping = laid.get(material);
+  if (!mapping || mapping.closeUp === closeUp) return;
+  mapping.closeUp = closeUp;
+  const { GROUND_CLOSE_UP: _off, ...defines } = material.defines ?? {};
+  material.defines = closeUp ? { ...defines, GROUND_CLOSE_UP: '' } : defines;
+  material.needsUpdate = true;
+}
+
 /** Lays a (private) material on the world; it needs some `map`, and some `normalMap` to have relief, for their UVs. One repeat of its texture covers `repeat` world units. */
 export function applyGroundMapping(material: THREE.Material, repeat: number, texture: GroundTexture): void {
-  material.onBeforeCompile = (shader) => patchGroundShader(shader, repeat, texture);
+  const mapping = { repeat, texture, closeUp: null as GroundCloseUp | null };
+  laid.set(material, mapping);
+  material.onBeforeCompile = (shader) => {
+    patchGroundShader(shader, repeat, texture);
+    if (!mapping.closeUp) return;
+    Object.assign(shader.uniforms, mapping.closeUp.uniforms);
+    shader.fragmentShader = `uniform float uGroundRepeat;\n${mapping.closeUp.pars}\n${shader.fragmentShader}`;
+  };
   material.customProgramCacheKey = () => (texture.water ? WATER_CACHE_KEY : GROUND_CACHE_KEY);
   material.needsUpdate = true;
 }

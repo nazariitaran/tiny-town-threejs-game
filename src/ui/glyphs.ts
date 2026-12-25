@@ -24,6 +24,7 @@ export const GLYPHS = {
   plus: svg('<path d="M12 5v14"/><path d="M5 12h14"/>'),
   retry: svg('<path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/>'),
   photo: svg('<path d="M3 9a2 2 0 0 1 2-2h2.2l1.6-2.5h6.4L16.8 7H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13.2" r="3.6"/>'),
+  robot: svg('<rect x="4.5" y="8" width="15" height="11.5" rx="3"/><path d="M12 8V4.5"/><path d="M12 3.6v.1"/><path d="M2 12.5v3"/><path d="M22 12.5v3"/><path d="M9 12.4v.6"/><path d="M15 12.4v.6"/><path d="M9.7 16.3h4.6"/>'),
   download: svg('<path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/>'),
   folder: svg('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 10.5h18"/>'),
   upload: svg('<path d="M12 16V5"/><path d="m7 9.5 5-5 5 5"/><path d="M5 20h14"/>'),

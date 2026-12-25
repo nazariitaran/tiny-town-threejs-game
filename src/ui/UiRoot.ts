@@ -37,6 +37,8 @@ const CARRY_HINT_MOUSE = 'Click where it goes · R to rotate · Esc to cancel';
 const CARRY_HINT_MOUSE_FIXED = 'Click where it goes · Esc to cancel';
 const CARRY_HINT_TOUCH = 'Tap where it goes · tap Rotate to turn it';
 const CARRY_HINT_TOUCH_FIXED = 'Tap where it goes';
+const ROBOT_NO_ROOM = 'No room for the robot: leave some open ground';
+const ROBOT_FAILED = 'The robot could not be fetched. Try again.';
 const CARRY_HINTS: ReadonlySet<string> = new Set([CARRY_HINT_MOUSE, CARRY_HINT_MOUSE_FIXED, CARRY_HINT_TOUCH, CARRY_HINT_TOUCH_FIXED]);
 /** Appended to the mouse hint of a tool with styles to pick from. */
 const VARIANT_HINT = ' · V for style';
@@ -240,6 +242,13 @@ export class UiRoot {
         this.rainMode = mode;
         this.renderRainMode();
       }),
+      bus.on('robot:status', ({ state }) => this.renderRobotStatus(state)),
+      bus.on('robot:boost', ({ fuel, state }) => {
+        const meter = this.el(UI_TEST_IDS.robotBoost);
+        meter.dataset.state = state;
+        meter.setAttribute('aria-valuenow', String(Math.round(fuel * 100)));
+        meter.style.setProperty('--fuel', fuel.toFixed(2));
+      }),
       bus.on('photo:ready', (photo) => this.showPhoto(photo)),
       bus.on('photo:error', () => this.renderPhotoState('error', "The photo didn't come out. Close this and try again.")),
       // Answered in the same click as intent:export-town.
@@ -324,23 +333,29 @@ export class UiRoot {
         <p class="ui-version ui-title-version">${VERSION_LABEL}</p>
       </section>
 
-      <header class="ui-topbar ui-hud" data-phase="building menu">
-        <button id="${id.townName}" type="button" class="ui-brand ui-pill"><span class="ui-mark"><span class="ui-mark-house">${GLYPHS.homes}</span><span class="ui-mark-text ui-town-name"></span></span></button>
+      <header class="ui-topbar ui-hud" data-phase="building robot menu">
+        <button id="${id.townName}" type="button" data-phase="building menu" class="ui-brand ui-pill"><span class="ui-mark"><span class="ui-mark-house">${GLYPHS.homes}</span><span class="ui-mark-text ui-town-name"></span></span></button>
         <div class="ui-actions ui-pill" role="group" aria-label="Game controls">
-          <button id="${id.undo}" type="button" class="ui-icon-btn" disabled aria-label="Undo" title="Undo (Ctrl+Z)">${GLYPHS.undo}</button>
-          <button id="${id.redo}" type="button" class="ui-icon-btn" disabled aria-label="Redo" title="Redo (Ctrl+Shift+Z)">${GLYPHS.redo}</button>
-          <span class="ui-sep" aria-hidden="true"></span>
-          <button id="${id.townFile}" type="button" class="ui-icon-btn ui-town-file-btn" aria-label="Town file: download or open a town" title="Town file: download or open a town">${GLYPHS.folder}</button>
-          <button id="${id.photo}" type="button" class="ui-icon-btn" aria-label="Take a photo" aria-keyshortcuts="P" title="Take a photo (P)">${GLYPHS.photo}</button>
+          <button id="${id.undo}" type="button" data-phase="building menu" class="ui-icon-btn" disabled aria-label="Undo" title="Undo (Ctrl+Z)">${GLYPHS.undo}</button>
+          <button id="${id.redo}" type="button" data-phase="building menu" class="ui-icon-btn" disabled aria-label="Redo" title="Redo (Ctrl+Shift+Z)">${GLYPHS.redo}</button>
+          <span data-phase="building menu" class="ui-sep" aria-hidden="true"></span>
+          <button id="${id.townFile}" type="button" data-phase="building menu" class="ui-icon-btn ui-town-file-btn" aria-label="Town file: download or open a town" title="Town file: download or open a town">${GLYPHS.folder}</button>
+          <button id="${id.photo}" type="button" data-phase="building menu" class="ui-icon-btn" aria-label="Take a photo" aria-keyshortcuts="P" title="Take a photo (P)">${GLYPHS.photo}</button>
+          <button id="${id.robot}" type="button" data-phase="building menu" class="ui-icon-btn ui-robot-btn" aria-label="Drive the robot" title="Drive the robot">${GLYPHS.robot}</button>
           <button id="${id.timeMode}" type="button" class="ui-icon-btn ui-time-btn" aria-keyshortcuts="T"></button>
           <button id="${id.rainMode}" type="button" class="ui-icon-btn ui-rain-btn"></button>
           <button id="${id.mute}" type="button" class="ui-icon-btn" aria-label="Mute sound" aria-pressed="false"></button>
-          <button id="${id.menu}" type="button" class="ui-icon-btn" aria-label="Menu" title="Menu (Esc)">${GLYPHS.menu}</button>
+          <button id="${id.menu}" type="button" data-phase="building menu" class="ui-icon-btn" aria-label="Menu" title="Menu (Esc)">${GLYPHS.menu}</button>
+          <button id="${id.robotLeave}" type="button" data-phase="robot" class="ui-btn ui-btn-primary ui-robot-leave" title="Back to building (Esc)">${GLYPHS.homes}<span>Back to building</span></button>
         </div>
       </header>
 
-      <p class="ui-fps ui-hud" id="${id.fpsCounter}" data-phase="building menu" aria-hidden="true">${FPS_PENDING}</p>
+      <p class="ui-fps ui-hud" id="${id.fpsCounter}" data-phase="building robot menu" aria-hidden="true">${FPS_PENDING}</p>
       <p class="ui-hint ui-hud" id="${id.hint}" data-phase="building" aria-live="polite"></p>
+      <div class="ui-robot-hud ui-hud ui-pill" data-phase="robot">
+        <span class="ui-robot-boost" id="${id.robotBoost}" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-state="ready"><span>Boost</span><span class="ui-robot-tank"><i></i></span></span>
+        <span class="ui-robot-keys"><kbd>W A S D</kbd> or arrows to drive<kbd>Space</kbd> jump<kbd>Shift</kbd> boost</span>
+      </div>
       <div class="ui-dock-wrap ui-hud" data-phase="building menu">
         <div class="ui-variants" id="${id.variants}" role="group" aria-label="Styles" hidden></div>
         <nav class="ui-dock" id="${id.dock}" aria-label="Build tools">
@@ -514,6 +529,14 @@ export class UiRoot {
                 <dt>Esc</dt><dd>Put the tool away · menu</dd>
                 <dt>?</dt><dd>This help</dd>
               </dl>
+              <h3>Robot</h3>
+              <dl>
+                <dt>WASD · arrows</dt><dd>Drive</dd>
+                <dt>Space</dt><dd>Jump: hold for a higher one</dd>
+                <dt>Shift</dt><dd>Boost</dd>
+                <dt>Drag · wheel</dt><dd>Look around · zoom</dd>
+                <dt>Esc</dt><dd>Back to building</dd>
+              </dl>
             </div>
             <div>
               <h3>Touch</h3>
@@ -645,6 +668,8 @@ export class UiRoot {
     else if (target.id === id.timeMode) this.bus.emit('intent:cycle-time-mode');
     else if (target.id === id.rainMode) this.bus.emit('intent:cycle-rain-mode');
     else if (target.id === id.photo) this.takePhoto();
+    else if (target.id === id.robot) this.bus.emit('intent:enter-robot');
+    else if (target.id === id.robotLeave) this.bus.emit('intent:leave-robot');
     else if (target.id === id.photoDownload) this.downloadPhoto();
     else if (target.id === id.mute) this.bus.emit('intent:set-muted', { muted: !this.muted });
     else if (target.id === id.menu) this.bus.emit('intent:open-menu');
@@ -1056,6 +1081,16 @@ export class UiRoot {
     // The tray had no width while the dock was hidden.
     this.updateTrayCue();
     this.renderVariants();
+  }
+
+  private renderRobotStatus(state: GameEvents['robot:status']['state']): void {
+    const button = this.button(UI_TEST_IDS.robot);
+    button.disabled = state === 'loading';
+    button.classList.toggle('is-loading', state === 'loading');
+    if (state === 'no-room') this.showHint(ROBOT_NO_ROOM);
+    else if (state === 'failed') this.showHint(ROBOT_FAILED);
+    // Space jumps: it must not also press the button that was clicked.
+    else if (state === 'driving' && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
 
   private startPhotoView(): void {

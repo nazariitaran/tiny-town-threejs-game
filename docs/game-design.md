@@ -105,11 +105,13 @@ Letter and digit keys use `event.code`, so layouts and Shift don't change the ma
 | P | Take a photo (building only; no modifiers, so Ctrl/Cmd+P still prints) | `UiRoot` |
 | ? | Controls help | `UiRoot` |
 
+While driving the robot only these work: WASD / arrows (drive and turn), Space (jump: hold it for a higher one), Shift (boost), Esc (back to building).
+
 ## Screen
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [🏡 Puddleton]                       [↶][↷] │ [🗂][📷][☀][🔊][☰]  │  top bar: town name pill · action pill
+│ [🏡 Puddleton]                       [↶][↷] │ [🗂][📷][🤖][☀][🔊][☰] │  top bar: town name pill · action pill
 │        "Drag to lay a straight road — it joins up automatically"     │  hint pill (fades)
 │                                                                      │
 │                          3D  TOWN  VIEW                              │
@@ -123,7 +125,7 @@ Letter and digit keys use `event.code`, so layouts and Shift don't change the ma
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Top bar:** one row, 48 px (52 px on phones). Left: the **town name pill** (house badge + name, ellipsised; a button that renames). Right: Undo, Redo, **Town file**, **Photo**, **Time of day** (sun + moon / sun / moon glyph, rendered from `daytime:changed`), **Rain** (cloud glyph for Auto / On / Off, rendered from `rain:changed`; a click moves to the next mode), mute and Menu. Volume and music live in the menu.
+- **Top bar:** one row, 48 px (52 px on phones). Left: the **town name pill** (house badge + name, ellipsised; a button that renames). Right: Undo, Redo, **Town file**, **Photo**, **Robot**, **Time of day** (sun + moon / sun / moon glyph, rendered from `daytime:changed`), **Rain** (cloud glyph for Auto / On / Off, rendered from `rain:changed`; a click moves to the next mode), mute and Menu. Volume and music live in the menu.
 - **Dock** (bottom centre, ≤ 150 px tall on desktop): the active category's item tray above one centred row of category tabs and mode buttons. The build starts on Streets. An item card is a 44 px icon, a short label and a digit badge; the selected card is raised with an accent outline. A multi-model card has one dot per model and shows the chosen model's icon. The style strip floats above the dock with a caret at its card, outside the scrolling tray.
 - **Mode buttons:** Rotate (touch only, shows the current rotation), Move (sky blue when active), Bulldoze (brick when active).
 - **Hint line:** a one-liner for the active tool's gesture, 10 px under the top bar. A player whose town dates from before the New style gets one notice there, once, for 10 s: the town has a new look, and the old one is in Menu → Graphics → Style. Tool hints wait until it is gone; opening the menu closes it. It fades after 3.5 s and stops after a tool's third use. While carrying: "Click where it goes · R to rotate · Esc to cancel" / "Tap where it goes · tap Rotate to turn it".
@@ -134,6 +136,7 @@ Letter and digit keys use `event.code`, so layouts and Shift don't change the ma
 ### Phones (≤ 760 px wide or a coarse pointer)
 - The dock is full width (safe-area padded); the tray scrolls sideways with scroll-snap. Cards are 80 × 78 px with 50 px icons; at ≤ 380 px they shrink to 64 px and lose their labels.
 - Tabs and modes fit one row from 390 px up; below that the categories take one row and the modes a second. Every target is ≥ 44 px.
+- The Robot button is not shown on a touch screen or at ≤ 440 px: it is driven with keys.
 - At ≤ 440 px the Town file and Rain buttons leave the top bar (Menu → Town tab has a Town file row instead) and the name gets smaller; below 400 px the pill is the icon-only badge. The menu heading always shows the full name.
 - One finger builds; two fingers move the camera. With no tool, one finger pans.
 
@@ -147,6 +150,7 @@ Letter and digit keys use `event.code`, so layouts and Shift don't change the ma
 | Building | Top bar, dock, hint line | Main state |
 | Menu | Headed by the town's name; **Resume**; tabs Town · Graphics · Sound · Help. The scene keeps rendering, the music ducks −3 dB, the day clock pauses | ☰, or Esc with no tool |
 | Photo | A white flash (none under reduced motion), then a tilted Polaroid with washi tape: "Developing…" on a warm grey print, then the picture fades up from pale sepia. **Download** and **Back to town** | Camera button or `P` while building; Esc / Back returns with the tool still selected |
+| Robot | The robot, followed from behind. The dock, grid, town name, Undo, Redo and the build buttons go; time of day, rain and sound stay, next to **Back to building**. A pill at the bottom has the boost meter and the keys | The robot button while building; Esc or Back to building returns with the camera where it was. With no free spot, or if the robot can't be fetched, the hint line says so and nothing else changes |
 | Town file | **Download this town** (`<slug>-YYYY-MM-DD-HHMM.tinytown.json`), **Open a town file…** (`.json`, ≤ 2 MB), a status line (saved as …, or why a file can't open), Back | The top-bar folder, or Menu → Town file on phones; the title link opens the file picker directly |
 | Town file confirm | "Open Bumbleford?", the date it was saved, then "Puddleton will be replaced. Download it first if you want to keep it." (in game) or "Your saved town will be replaced." (title). **Cancel** (focused) and **Replace town**, or **Open town** when nothing is replaced; in game a **Download Puddleton first** link. The file's town, name and camera replace the current ones and are saved at once (not undoable) | After a valid file is picked; Cancel / Esc return to the panel |
 | Confirm | "Start a new town? Your current town will be cleared." Cancel / Clear (Clear opens Name your town) | Menu → New town, or the title's New town |

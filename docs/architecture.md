@@ -74,6 +74,7 @@ src/
   weather/splashSurface.ts    where splash rings land: surface table, model shapes, the plot's surface map (pure)
   weather/RainLayer.ts        streaks and splashes: two InstancedBufferGeometry meshes, animated in the vertex shader
   fx/**                       placement VFX, wind sway (and the weather's gust)
+  robot/**                    robot mode, a lazy chunk (§Robot mode); world, physics, rig, joints, driver, solids and spawn are pure
   photo/**                    town photo: capture, Polaroid frame; photoLayout.ts is pure
   debug/DebugTools.ts         lil-gui panels (?debug)
   utils/random.ts, download.ts   seeded RNG + entropy seed; file download
@@ -299,6 +300,18 @@ Ambient, like match nights and birds: nothing is saved but the player's setting,
 - **Closing:** Esc or "Back to town" → `intent:close-menu`, tool still selected. A second photo is ignored while one develops.
 - **Cost:** 60–90 ms per photo on an M-series laptop; 0.2–0.4 MB JPEG.
 
+## Robot mode
+- **Flow:** the top-bar robot → `intent:enter-robot` → `Game.enterRobot()` imports `robot/RobotMode.ts` (a lazy chunk) and fetches `public/assets/robot/` once, then enters the **robot** phase. `robot:status` reports loading, driving, no free spot, a failed fetch, or idle when the player moved on meanwhile. Esc or the button → `intent:leave-robot`. Tools, grid, history and the build camera are off meanwhile; `CameraController.hold()` keeps the building pose and `release()` puts it back. Nothing is saved, and nothing in `src/robot` writes to the town.
+- **Physics** (`robot/physics.ts`, in metres; `driver.ts` speaks world units): a sprung body on two tracks against boxes with a height, at a fixed step. Every speed, spring and fuel number is in `TUNING`. `rig.ts` and `joints.ts` turn its state into joint poses.
+- **What is solid** (`robot/solids.ts`): boxes measured from the look's real models, in `solids-<look>.json` (§Robot in `docs/assets.md`), placed for every object and edge when the mode starts. Only the trunk of a tree is solid; flowers and tall grass are not. Roads lie 8 cm lower. The plot's edge is a wall. Water sends the robot back to its last dry spot, facing away.
+- **Spawn** (`robot/spawn.ts`): a random free cell of field, grass, path, pavement or road with room to drive off. `Game.robotRng` picks it, reseeded by `seed(n)`.
+- **Cars** (`TrafficSim.obstacle`): cars brake for the robot, queue behind each other, and are not cleared away as stuck while held up. To the robot they are moving boxes.
+- **Camera** (`robot/ChaseCamera.ts`): follows behind, comes closer or climbs when something solid is in its way. The near plane is 0.03 while driving.
+- **Shadows** (`Environment.focusShadow`): the shadow map covers 16 × 16 units round the robot instead of the plot, and is redrawn as it moves.
+- **Grass** (`robot/Lawn.ts`, town look above Low): instanced blades round the robot, only on field and grass and never inside a model's own paving, plus a pressed map that keeps its tracks for three minutes. The ground shader adds close-up detail (`GROUND_CLOSE_UP` in `render/groundMaterial.ts`). A material keeps the uniforms of its last compile, so those uniforms are shared by every drive.
+- **Sound** (`robot/RobotSound.ts`): its own loops and one-shots through `AudioManager.output`, so volume and mute apply.
+- **Cost** (`stress-town`, 1440 × 900 at DPR 2, M-series laptop, frame incl. GPU, median): High 5.9 ms building → 6.3 ms driving, Medium 5.1 → 6.5, Low 1.7 → 4.3. +6 draw calls and up to 125k triangles. The first entry takes 0.3–0.4 s from a local server, later ones 0.1 s.
+
 ## Budgets
 Targets and the latest measurements: `docs/release.md` §Budgets. The `stress-town` state is the gate.
 
@@ -313,6 +326,7 @@ Targets and the latest measurements: `docs/release.md` §Budgets. The `stress-to
 - `setTimeOfDay(t | null)`: pins the time of day and applies it at once, even while paused; `null` releases;
 - `spawnFlock(species?)`: launches a flock now; returns its bird count (0 when the sky is full);
 - `setMatchNight(on | null)`: `true` holds a stadium match at full level (lights and crowd, once it is dark), `false` holds none, `null` returns to the schedule. Applies at once, even while paused;
+- `placeRobot(x, z, heading)`: puts the robot there, in world units and radians (0 faces +z); only while driving;
 - `setWeather(kind | null)`: `'light' | 'rain' | 'storm'` holds that rain, `'clear'` holds dry skies, `null` returns to the schedule (and the player's setting no longer applies until it is changed). Applies at once with no fade, even while paused. Unknown kinds throw.
 
 Demo towns (`sampleTown.ts`, zero rejections, tested):
@@ -329,12 +343,13 @@ Demo towns (`sampleTown.ts`, zero rejections, tested):
 - `render`: what TownRenderer draws (objects, ground tiles, edges, instances, pools, call and triangle estimates, animating, dying, materials, `roadJoints`: road tiles drawn as a car-park joint);
 - `quality` (the preset) and `graphics` `{preset, booted, reloadRequired, antialias, material, maxDpr, renderScale, shadowMapSize, decorFraction, decorInstances, skyOctaves, activeFps, idleFps, lampHalos}`; `antialias` is read from the context, `material` measured over the scene after load and every test state (`standard | lambert | mixed | none`);
 - `ducks` `{auto, ponds, ducks, wanted, drawCalls, positions}`;
+- `robot`: `null` unless driving, else its position, speed, phase, fuel, bumps, splashes and whether blades are drawn;
 - `audio` (incl. `music` and `crowd` `{level, gain, requested, loaded, playing, ducked, starts}`), `match` `{night, matchNight, playing, forced, level, stadiums, distance}`, `weather` `{kind, rain, overcast, flash, flashX, flashZ, wind, phase, remaining, forced, showers, strikes, streaks, splashes, instances, octave, octaveMix, drawCalls}` (audio carries `rain` `{level, gain, playing, thunders}`), `save` `{available, pending, lastError}`, `fx`, `life` (cars, target, `parked`, `manoeuvring`, per car `carCells` with its cell, position, `phase`, `lot`, `stall`), `birds`, `daytime` `{mode, t, phase, pinned, night, lightsOn, lamps, drawCalls, stadiums, floodlights}`, `photo` `{taken, developing, last}`, `perf` `{targetFps, idle, shadowRenders}`;
 - `renderer` (three.js calls, triangles, geometries, textures) and `canvas` (sizes, effective DPR); the canvas inspector reads these.
 
 There are no other diagnostics globals.
 
 ## Browser tests
-- Playwright projects: `desktop-chrome` (1280 × 720) runs every spec in the classic look; `desktop-chrome-town` runs the specs that depend on how a look draws the town (visual baselines, day and night, match nights, weather, ponds, cars in car parks) in the new one. The look is the project's `metadata.look`, whatever `DEFAULT_LOOK` is: open the game with `gotoTitle` or `gameUrl` (`tests/helpers.ts`), never a bare `/`. `mobile-chrome` (Pixel 7 emulation, touch) is commented out in `playwright.config.ts` while phone support is not a priority; full Chromium (`channel: 'chromium'`) on the real GPU. The config sets no worker count: pass `--workers=N` (6 on a normal machine, 1–2 in a limited cloud environment). The canvas inspector's `--mobile` is 390 × 844.
+- Playwright projects: `desktop-chrome` (1280 × 720) runs every spec in the classic look; `desktop-chrome-town` runs the specs that depend on how a look draws the town (visual baselines, day and night, match nights, weather, ponds, cars in car parks, the robot) in the new one. The look is the project's `metadata.look`, whatever `DEFAULT_LOOK` is: open the game with `gotoTitle` or `gameUrl` (`tests/helpers.ts`), never a bare `/`. `mobile-chrome` (Pixel 7 emulation, touch) is commented out in `playwright.config.ts` while phone support is not a priority; full Chromium (`channel: 'chromium'`) on the real GPU. The config sets no worker count: pass `--workers=N` (6 on a normal machine, 1–2 in a limited cloud environment). The canvas inspector's `--mobile` is 390 × 844.
 - Stable DOM ids: `UI_TEST_IDS` and `MENU_TABS` in `src/ui/testIds.ts` (side-effect free; specs import it). A tool button exists only while its category is active; a menu control is visible only while its tab is selected (`tests/helpers.ts` `openMenuTab`). The tray's scroll arrows (`trayPrev`, `trayNext`) are hidden unless there are cards that way.
 - Visual baselines: `tests/visual-regression.spec.ts-snapshots/`, 12 PNGs (title, sample-town, asset-gallery, night-town × desktop classic, desktop town, mobile). Darwin only: there a missing baseline fails; on other platforms the spec is skipped.
