@@ -87,6 +87,10 @@ test('the splash surface follows the town', async ({ page }) => {
   await page.evaluate(() =>
     window.__THREE_GAME_TEST_HOOKS__!.setCameraPose({ targetX: 6, targetZ: -5, azimuth: Math.PI / 4, polar: (52 * Math.PI) / 180, distance: 12 }),
   );
+  // The lamps' own map is made when they first light, and stays.
+  await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setTimeOfDay(0.82));
+  await waitFrames(page, 2);
+  await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setTimeOfDay(0.55));
   await waitFrames(page, 2);
   // Dry: no map is built and none is on the GPU.
   const dryTextures = (await diagnostics(page)).renderer.textures;

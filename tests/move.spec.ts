@@ -8,6 +8,7 @@ import { SAVE_STORAGE_KEY } from '../src/game/config';
 import type { Cell, ObjectKind, Rotation, SavedTown } from '../src/town/types';
 import {
   byId,
+  clickCell,
   clickFootprint,
   clickStart,
   diagnostics,
@@ -190,5 +191,25 @@ test('put back with Esc and right-click; trees move but do not turn; the roundab
   const after = await diagnostics(page);
   expect(after.selection).toBeNull();
   expect(after.invalidCount).toBe(before.invalidCount);
+  errors.expectNone();
+});
+
+test('bushes and tulips go under an oak, and the bulldozer takes them before the tree', async ({ page }) => {
+  const errors = trackErrors(page);
+  await gotoTitle(page);
+  await startBuilding(page);
+  const kinds = async () => (await savedTown(page)).objects.map((o) => o.kind);
+  await selectTool(page, 'oak');
+  await clickFootprint(page, 'oak', { x: 30, z: 30 });
+  await selectTool(page, 'bush');
+  await clickCell(page, 30, 31);
+  await selectTool(page, 'tulips');
+  await clickCell(page, 31, 31);
+  expect(await kinds()).toEqual(['oak', 'bush', 'tulips']);
+  await selectTool(page, 'bulldoze');
+  await clickCell(page, 31, 31);
+  expect(await kinds()).toEqual(['oak', 'bush']);
+  await clickCell(page, 31, 31);
+  expect(await kinds()).toEqual(['bush']);
   errors.expectNone();
 });

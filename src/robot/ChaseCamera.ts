@@ -37,6 +37,8 @@ const RUSH = 8;
 const RATTLE = 0.0005;
 /** Seconds to close half the way to the height of the ground it drives on. */
 const FOLLOW = 0.3;
+/** How far over it a long fall may leave the camera, or the robot drops out of the picture. */
+const BEHIND = 0.2;
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -87,6 +89,7 @@ export class ChaseCamera {
     // A jump leaves it where it is; a fall takes it along.
     if (phase === 'ground' || phase === 'crouch' || state.y < this.footing) this.footing = state.y;
     this.ground += (this.footing - this.ground) * (1 - 2 ** (-dt / FOLLOW));
+    this.ground = Math.min(this.ground, this.footing + BEHIND);
     // A robot on its side points anywhere: the camera waits for it to get up.
     if (phase !== 'down' && phase !== 'rise') {
       const slide = wrap(Math.atan2(vx, vz) - heading);

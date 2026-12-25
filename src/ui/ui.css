@@ -446,8 +446,26 @@
   padding: 0 4px;
 }
 
+.ui-mode-btn,
 .ui-actions {
   margin-left: auto;
+}
+
+/* On its own beside the other controls: it switches between building and driving. */
+.ui-mode-btn {
+  flex: none;
+  justify-content: center;
+  width: var(--topbar-h);
+  height: var(--topbar-h);
+  background: var(--sun);
+}
+
+.ui-mode-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sun) 88%, #000);
+}
+
+.ui-mode-btn:not([hidden]) ~ .ui-actions {
+  margin-left: 0;
 }
 
 .ui-robot-btn.is-loading {
@@ -457,16 +475,8 @@
 @keyframes ui-robot-loading {
   to {
     opacity: 0.9;
-    color: var(--blue);
+    color: var(--brick-dark);
   }
-}
-
-.ui-robot-leave {
-  min-height: 38px;
-  margin-left: 4px;
-  padding: 0 14px 0 10px;
-  border-radius: 999px;
-  font-size: 0.95rem;
 }
 
 .ui-robot-hud {

@@ -32,6 +32,8 @@ export interface NamedMaterialSpec {
   ormMap?: string;
   /** What lights up at night. */
   emissiveMap?: string;
+  /** Bare ground from the robot's height; only robot mode loads it. */
+  closeMap?: string;
   roughness?: number;
   metalness?: number;
   alphaTest?: number;
@@ -55,16 +57,19 @@ export type GroundSurface = 'field' | 'lawn' | 'path' | 'water' | 'meadow';
 
 /** The texture each ground surface takes and the world units one repeat of it covers. */
 const GROUND: Readonly<Record<GroundSurface, { from: string; repeat: number }>> = {
-  field: { from: 'grass', repeat: 2 },
+  field: { from: 'earth', repeat: 2 },
   lawn: { from: 'grass', repeat: 2 },
   path: { from: 'gravel', repeat: 0.8 },
   water: { from: 'water', repeat: 1.8 },
   meadow: { from: 'grass', repeat: 4 },
 };
 
+export const GROUND_SURFACES = Object.keys(GROUND) as readonly GroundSurface[];
+
 /** What the kit calls its water, level and falling. */
 const WATER = 'water';
 const FALLING_WATER = 'falls';
+const SOIL = 'earth';
 
 const ANISOTROPY = 8;
 
@@ -123,6 +128,7 @@ export class LookMaterials {
   private readonly textures: THREE.Texture[] = [];
   private readonly layers: TextureLayers[] = [];
   private surfaces: ReadonlyMap<string, Surface> = new Map();
+  private closeUp: string | null = null;
   private anchors: NonNullable<LookFile['anchors']> = {};
   private shared: LitMaterial | null = null;
   private glowMap: THREE.Texture | null = null;
@@ -184,6 +190,11 @@ export class LookMaterials {
     return this.materials.get(`ground-${surface}`) ?? null;
   }
 
+  /** URL of the bare field's close-up picture, or null in a look without one. */
+  get fieldCloseUp(): string | null {
+    return this.closeUp;
+  }
+
   get size(): number {
     return this.materials.size + (this.shared ? 1 : 0);
   }
@@ -209,6 +220,8 @@ export class LookMaterials {
     const table = (await response.json()) as LookFile;
     this.anchors = table.anchors ?? {};
     const folder = assetUrl(`${this.url.slice(0, this.url.lastIndexOf('/'))}/tex`);
+    const close = table.materials.find((spec) => spec.name === GROUND.field.from)?.closeMap;
+    this.closeUp = close ? `${folder}/${close}` : null;
     const own: Array<Promise<unknown>> = [];
     const texture = (file: string, colour: boolean): THREE.Texture => {
       let done!: () => void;
@@ -277,7 +290,7 @@ export class LookMaterials {
 
   /** Models name `ground-field` and `ground-lawn` for the flat grass they bring. */
   private addGround(colours: GroundColours, base: LitMaterial, tiled: readonly NamedMaterialSpec[], arrays: SurfaceArrays): void {
-    for (const surface of Object.keys(GROUND) as GroundSurface[]) {
+    for (const surface of GROUND_SURFACES) {
       const { from, repeat } = GROUND[surface];
       const place = this.surfaces.get(from);
       if (!place) throw new Error(`Ground texture not in the look: ${from}`);
@@ -297,7 +310,7 @@ export class LookMaterials {
         material.polygonOffset = true;
         material.polygonOffsetFactor = material.polygonOffsetUnits = -2;
       }
-      applyGroundMapping(material, repeat, { arrays, colour: place[0] - 1, normal: place[1] - 1, water: from === WATER });
+      applyGroundMapping(material, repeat, { arrays, colour: place[0] - 1, normal: place[1] - 1, water: from === WATER, soil: from === SOIL });
       this.materials.set(material.name, material);
     }
   }

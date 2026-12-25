@@ -55,6 +55,21 @@ describe('robot physics', () => {
     expect(x).toBeGreaterThan(0.3);
   });
 
+  it('turns in a small circle without tipping, boosted or not', () => {
+    for (const [boost, across] of [[false, 11], [true, 20]] as const) {
+      const driver = createDriver(open);
+      driver.place(0, 0, 0);
+      let wide = 0;
+      for (let t = 0; t < 6; t += 1 / 60) {
+        driver.update(1 / 60, { ...IDLE, drive: 1, boost, turn: t < 2 ? 0 : 1 });
+        const { x, phase } = driver.state();
+        wide = Math.max(wide, x * METRES);
+        expect(phase).toBe('ground');
+      }
+      expect(wide).toBeLessThan(across);
+    }
+  });
+
   it('hops for a tap, leaps for a long press, and lands', () => {
     const tap = run(open, 2.5, (t) => ({ jump: t < 0.05 }));
     const press = run(open, 2.5, (t) => ({ jump: t < 0.8 }));

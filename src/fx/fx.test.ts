@@ -264,6 +264,17 @@ describe('windSway', () => {
     expect(a.uniforms.uWindTime.value).toBe(4.5);
   });
 
+  it('parts a hedge without the wind moving it', () => {
+    const [hedge, bush] = [0, 1].map(() => new THREE.MeshStandardMaterial());
+    applyWindSway(hedge, 'parts', true);
+    applyWindSway(bush, 'parts');
+    const shader = fakeShader();
+    hedge.onBeforeCompile(shader as never, {} as never);
+    expect(shader.vertexShader).toContain('uPartAt');
+    expect(shader.vertexShader).not.toContain('swayWorld');
+    expect(hedge.customProgramCacheKey()).not.toBe(bush.customProgramCacheKey());
+  });
+
   it('sets a program cache key, chains onBeforeCompile and is idempotent', () => {
     const material = new THREE.MeshStandardMaterial();
     const before = vi.fn();

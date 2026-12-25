@@ -110,8 +110,8 @@ function suburbanC() {
   m.box(0.22, 0.1, 0.03, { c: 'concrete', tint: '#cfc9bc', at: [DX, FY - 0.05, 0], open: 'b' });
 
   // Front: a picket fence open from the door to the garage and a planted bed.
-  picket(m, -0.95, DX - 0.09, -0.955);
-  picket(m, BX + 0.21, 0.95, -0.955);
+  picket(m, -0.99, DX - 0.09, -0.996);
+  picket(m, BX + 0.21, 0.99, -0.996);
   pad(m, -0.55, -0.22, -0.2, -0.115, { c: 'soil', tint: '#8a6a50' }, -0.004);
   for (const [x, r, cell, seed] of [[-0.5, 0.05, 3, 1], [-0.38, 0.055, 0, 2], [-0.26, 0.048, 3, 3]]) shrub(m, x, -0.165, r, { cell, seed });
   shrub(m, -0.7, -0.7, 0.085, { cell: 3, seed: 6, cards: 12, dark: '#7a9a68' });

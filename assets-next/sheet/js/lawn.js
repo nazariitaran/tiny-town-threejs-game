@@ -12,7 +12,7 @@ export const BLADES = { off: null, medium: { clumps: 2000, reach: 7.5 }, high: {
 const PER_CLUMP = 7, CLUMP = m(0.2);
 const TALL = m(0.17), WIDE = m(0.021);
 /** One repeat of the fine texture. */
-const FINE = m(1.7);
+export const FINE = m(1.7);
 /** Seconds for pressed grass to stand up again. Any length costs the same. */
 const RECOVER = 180;
 /** The map of when grass was pressed: cells across, a power of two, and the size of one. It is a window that moves with
@@ -26,7 +26,7 @@ function sequence(seed) {
 }
 
 /** Blades seen from above, as brightness around 1; it repeats. */
-function fineTexture() {
+export function fineTexture() {
   const size = 512, random = sequence(77);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -150,6 +150,8 @@ function bladeMaterial(uniforms) {
         attribute vec4 clump;
         uniform vec2 middle, jet, jetWay;
         uniform float reach, time, wind, blast;
+        uniform sampler2D grown;
+        uniform float grownCell;
         varying vec3 lawnTint;
         ${PATCHES}${PRESSED}`,
       )
@@ -160,9 +162,16 @@ function bladeMaterial(uniforms) {
         vec2 home = middle + mod(clump.xy - middle + reach, 2.0 * reach) - reach;
         float c = cos(clump.z), s = sin(clump.z), up = position.y;
         vec2 at = home + mat2(c, s, -s, c) * root.xy * (0.8 + 0.5 * clump.w);
+        vec4 kind = vec4(vec3(1.0), 1.0);
+        if (grownCell > 0.0) {
+          ivec2 cells = textureSize(grown, 0), cell = ivec2(floor(at / grownCell + 0.5 * vec2(cells)));
+          bool inside = all(greaterThanEqual(cell, ivec2(0))) && all(lessThan(cell, cells));
+          kind = inside ? texelFetch(grown, cell, 0) : vec4(0.0);
+          kind.rgb /= vec3(${GREEN.join(', ')});
+        }
         vec2 press = lawnPressed(at);
         float edge = 1.0 - smoothstep(0.62, 0.98, distance(at, middle) / reach);
-        float tall = ${TALL.toFixed(5)} * shape.x * (0.75 + 0.5 * clump.w) * edge * (1.0 - smoothstep(0.25, 0.6, press.g));
+        float tall = ${TALL.toFixed(5)} * shape.x * (0.75 + 0.5 * clump.w) * edge * (1.0 - smoothstep(0.25, 0.6, press.g)) * step(clump.w + 0.001, kind.a);
         float face = root.z + clump.z;
         vec2 side = vec2(cos(face), sin(face)), lean = vec2(-side.y, side.x) * shape.y;
         float gust = sin(time * 1.7 + dot(at, vec2(5.1, 3.3))) + 0.5 * sin(time * 4.3 + dot(at, vec2(13.0, -9.0)) + clump.w * 6.0);
@@ -180,7 +189,7 @@ function bladeMaterial(uniforms) {
         transformed.xz += side * position.x * wide * 0.5 + lean * up * up * tall * stand;
         transformed.y += up * tall * stand;
         // Dark at the root and pale at the tip, which is what tells one blade from the next.
-        lawnTint = lawnColour(at) * mix(0.55, 1.42 + 0.3 * (clump.w - 0.5), up) * mix(vec3(1.0), vec3(1.1, 1.02, 0.8), up * shape.y) * (1.0 - 0.35 * press.r);`,
+        lawnTint = lawnColour(at) * kind.rgb * mix(0.55, 1.42 + 0.3 * (clump.w - 0.5), up) * mix(vec3(1.0), vec3(1.1, 1.02, 0.8), up * shape.y) * (1.0 - 0.35 * press.r);`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 lawnTint;')
@@ -288,6 +297,7 @@ export function createLawn(scene, floor) {
   const uniforms = {
     pressed: { value: map.texture }, window: { value: map.middle }, clock: map.clock, middle: { value: new THREE.Vector2() }, reach: { value: 1 },
     time: { value: 0 }, wind: { value: 1 }, blast: { value: 0 }, jet: { value: new THREE.Vector2() }, jetWay: { value: new THREE.Vector2(0, -1) },
+    grown: { value: null }, grownCell: { value: 0 },
   };
   const ground = closeGround(uniforms, fine);
   const geometry = clump(), material = bladeMaterial(uniforms);
@@ -315,6 +325,11 @@ export function createLawn(scene, floor) {
       geometry.setAttribute('clump', new THREE.InstancedBufferAttribute(places, 4));
       geometry.instanceCount = side * side;
       uniforms.reach.value = reach;
+    },
+    /** Where grass grows, on a square grid round the origin: linear colour, and in alpha the share of clumps that stand. Without it, everywhere. */
+    setGrown(texture, cell) {
+      uniforms.grown.value = texture;
+      uniforms.grownCell.value = texture ? cell : 0;
     },
     setVisible: (on) => (blades.visible = on && !!BLADES[kind]),
     reset: (obstacles) => map.reset(obstacles),

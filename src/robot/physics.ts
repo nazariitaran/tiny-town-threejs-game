@@ -57,8 +57,12 @@ export const TUNING = {
   /** Motor pull and brake per kilogram of robot. */
   pull: 6.5, brake: 5,
   grip: 1,
-  /** The side pull it steers for at speed, in m/s²: from about 8 up the inner track lifts, and held there it goes over. */
-  corner: 7.5,
+  /** The side pull it steers for at speed, in m/s², and how much more its tracks hold sideways than along. */
+  corner: 12, edge: 1.9,
+  /** The share of a side pull that leans it, so that a tight turn does not tip it over. */
+  rolls: 0.47,
+  /** The share of the boosters' top speed that a full turn costs. */
+  slow: 0.25,
   /** Springs, in cycles a second and share of critical damping: heave, pitch, roll. */
   bounce: 1.6, sway: 1.25, damping: 0.4,
   /** How far the tracks clear the ground after a tap and after a long press. */
@@ -496,8 +500,9 @@ export function createPhysics(world: World, tuning: Partial<Tuning> = {}) {
       if (far > SHEAR) for (const k of [0, 1]) c.shear[k] *= SHEAR / far;
       const damp = 1.2 * Math.sqrt((grip * G) / SHEAR) / G;
       const held = load * useful;
-      let F = -held * ((grip / SHEAR) * c.shear[0] + damp * slideF), L = -held * ((grip / SHEAR) * c.shear[1] + damp * slideL);
-      const over = Math.hypot(F, L) / (grip * held || 1);
+      const hold = c.side < 0 ? 1 : p.edge;
+      let F = -held * ((grip / SHEAR) * c.shear[0] + damp * slideF), L = -held * hold * ((grip / SHEAR) * c.shear[1] + damp * slideL);
+      const over = Math.hypot(F, L / hold) / (grip * held || 1);
       if (over > 1) {
         F /= over;
         L /= over;
@@ -553,7 +558,8 @@ export function createPhysics(world: World, tuning: Partial<Tuning> = {}) {
       ax += slide * (sideways ? fz : fx);
       az += slide * (sideways ? -fx : fz);
     }
-    const speed = Math.hypot(ahead, aside), spent = 1 - clamp((p.boostSpeed - speed) / 1.2, 0, 1);
+    const fastestLit = p.boostSpeed * (1 - p.slow * Math.abs(s.vector));
+    const speed = Math.hypot(ahead, aside), spent = clamp(1 - (fastestLit - speed) / 1.2, 0, 1.6);
     const thrust = p.boost * s.burn;
     // At full speed the air takes away what would make it faster still; pushing across its way only bends that.
     const lost = speed > 0 ? (thrust * spent * Math.max(0, ahead)) / speed ** 2 : 0;
@@ -656,10 +662,10 @@ export function createPhysics(world: World, tuning: Partial<Tuning> = {}) {
       jolt[i] -= stayed;
       const [inertia, k, c] = swayK[i];
       const spring = k * (s.lean[i] - s.tilt[i]) + c * (s.leanV[i] - s.tiltV[i]);
-      const shove = BODY * gain[i];
+      const shove = BODY * gain[i] * (i ? p.rolls : 1);
       const topple = aloft ? 0 : BODY * G * TOPPLE * Math.sin(s.lean[i]);
       const kick = i ? 0 : -0.25 * (pushX * fx + pushZ * fz);
-      const ground = i ? rollT + drift * PLATE_UP : pitchT + pull * PLATE_UP;
+      const ground = i ? rollT + drift * PLATE_UP * p.rolls : pitchT + pull * PLATE_UP;
       s.leanV[i] += (h * (-spring + topple + kick + (aloft ? 0 : shove * BODY_UP))) / inertia + (0.45 * BODY * BODY_UP * jolt[i]) / inertia;
       s.tiltV[i] += (h * (spring + ground + (aloft ? 0 : shove * PIVOT_UP))) / PLATE_INERTIA[i];
       // Nothing real keeps it level in the air; without help an uneven take-off lands on its side.

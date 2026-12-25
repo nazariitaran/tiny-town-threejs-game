@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import type { GroundColours } from '../catalog/looks';
 import { CELL_SIZE, plot } from '../game/config';
+import { applyLampLight } from '../render/lampLight';
 import { createLitMaterial, type MaterialMode } from '../render/materials';
 import {
   FIELD_Y,
@@ -155,7 +156,7 @@ export function createPlotBase(mode: MaterialMode = 'standard'): THREE.Mesh {
   }
 
   const geometry = g.build();
-  const mesh = new THREE.Mesh(geometry, createLitMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }, mode));
+  const mesh = new THREE.Mesh(geometry, applyLampLight(createLitMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }, mode)));
   mesh.name = 'plot-field';
   mesh.receiveShadow = true;
   mesh.userData.plotDepth = plot.depth; // setFieldRaised indexes the quads by the slab's own plot
@@ -228,7 +229,7 @@ export function createOuterTerrain(mode: MaterialMode = 'standard', palette: Gro
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
 
-  const mesh = new THREE.Mesh(geometry, createLitMaterial({ vertexColors: true, roughness: 1, metalness: 0 }, mode));
+  const mesh = new THREE.Mesh(geometry, applyLampLight(createLitMaterial({ vertexColors: true, roughness: 1, metalness: 0 }, mode)));
   mesh.name = 'terrain-outer';
   mesh.receiveShadow = true;
   return mesh;

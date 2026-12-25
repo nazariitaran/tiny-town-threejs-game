@@ -8,7 +8,7 @@ import { createGameBus } from '../game/events';
 import { createSeededRandom } from '../utils/random';
 import { rotatedFootprint } from './grid';
 import { planAction, RULE_MESSAGES, type PlanContext } from './rules';
-import { serializeTown } from './serialize';
+import { parseSave, serializeTown } from './serialize';
 import { TownEditor } from './TownEditor';
 import { TownState } from './TownState';
 import type { BuildAction, Cell, Edge, EdgeKind, GroundKind, ObjectKind, PlanResult, Rotation, TownChange } from './types';
@@ -981,6 +981,49 @@ describe('row 7 — bulldoze: object > picked fence edge > non-field ground', ()
     const state = makeState();
     expectFail(plan(state, bulldoze(-1, 3)), 'nothing-here');
     expectFail(plan(state, bulldoze(W, D)), 'nothing-here');
+  });
+});
+
+describe('plants under an oak', () => {
+  const place = (kind: ObjectKind, x: number, z: number): BuildAction => ({ type: 'place-object', kind, cell: { x, z }, rotation: 0 });
+
+  it('valid: bushes and tulips on any of its cells, one to a cell, and the oak over what already grows there', () => {
+    for (const oakFirst of [true, false]) {
+      const state = makeState();
+      const oak = place('oak', 2, 2);
+      const plants = [place('bush', 2, 2), place('tulips', 3, 2), place('tulips', 2, 3), place('bush', 3, 3)];
+      let id = 0;
+      for (const action of oakFirst ? [oak, ...plants] : [...plants, oak]) {
+        state.applyChanges(expectOk(plan(state, action, { nextId: () => (id += 1), rng: () => 0 })));
+      }
+      expect(state.getObjectAt({ x: 3, z: 2 })?.kind).toBe('tulips');
+      expect(state.getCanopyAt({ x: 3, z: 2 })?.kind).toBe('oak');
+      expectFail(plan(state, place('bush', 3, 2)), 'occupied', RULE_MESSAGES.occupied);
+      const loaded = parseSave(JSON.stringify(serializeTown(state)), { width: W, depth: D });
+      expect(loaded).toMatchObject({ objects: { length: 5 } });
+    }
+  });
+
+  it('invalid: anything else under an oak, two oaks, or a plant under another tree', () => {
+    const state = makeState();
+    object(state, 'oak', 2, 2);
+    object(state, 'pine', 6, 6);
+    for (const kind of ['bench', 'pine', 'oak'] as const) expectFail(plan(state, place(kind, 3, 3)), 'occupied', RULE_MESSAGES.occupied);
+    expectFail(plan(state, place('bush', 6, 6)), 'occupied', RULE_MESSAGES.occupied);
+  });
+
+  it('bulldozing takes the plant first, then the oak; each leaves the other standing', () => {
+    const state = makeState();
+    const oak = object(state, 'oak', 2, 2);
+    const bush = object(state, 'bush', 2, 2);
+    const first = expectOk(plan(state, bulldoze(2, 2)));
+    expect(first).toMatchObject([{ op: 'remove', object: { id: bush } }]);
+    state.applyChanges(first);
+    expect(state.getObjectAt({ x: 2, z: 2 })?.id).toBe(oak);
+    const other = object(state, 'tulips', 3, 3);
+    state.applyChanges(expectOk(plan(state, bulldoze(2, 2))));
+    expect(state.getObjectAt({ x: 3, z: 3 })?.id).toBe(other);
+    expect(state.getObjectAt({ x: 2, z: 2 })).toBeUndefined();
   });
 });
 

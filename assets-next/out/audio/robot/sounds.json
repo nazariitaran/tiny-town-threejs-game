@@ -45,6 +45,18 @@
       "rustle-1.mp3",
       "rustle-2.mp3",
       "rustle-3.mp3"
+    ],
+    "swing": [
+      "swing-1.mp3",
+      "swing-2.mp3"
+    ],
+    "honk": [
+      "honk-1.mp3",
+      "honk-2.mp3"
+    ],
+    "blare": [
+      "blare-1.mp3",
+      "blare-2.mp3"
     ]
   }
 }

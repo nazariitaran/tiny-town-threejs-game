@@ -315,5 +315,16 @@ export const MATERIALS = {
   "normal": false,
   "orm": true,
   "emissive": true
+ },
+ "earth": {
+  "scale": 2,
+  "rough": 0.95,
+  "metal": 0,
+  "fit": null,
+  "cutout": false,
+  "normal": true,
+  "orm": false,
+  "emissive": false,
+  "close": true
  }
 };

@@ -128,6 +128,9 @@ class FakeTown implements TownStateReader {
       footprintCells(o.anchor, placedFootprint(o), o.rotation).some((c) => c.x === cell.x && c.z === cell.z),
     );
   }
+  getCanopyAt(): PlacedObject | undefined {
+    return undefined;
+  }
   getObject(id: number): PlacedObject | undefined {
     return this.objectList.find((o) => o.id === id);
   }
@@ -196,6 +199,13 @@ export async function renderToolIcons(size = 128, look: LookId = DEFAULT_LOOK, s
     const town = new FakeTown(spec);
     const townRenderer = new TownRenderer(scene, library, town, NO_BUS);
     townRenderer.rebuildAll();
+    // Icons stand on lawn: bare soil makes the pond and the roundabout look dull.
+    const field = library.named?.ground('field');
+    const lawn = library.named?.ground('lawn');
+    townRenderer.root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (field && lawn && mesh.isMesh && mesh.material === field) mesh.material = lawn;
+    });
     const anchor = { x: C, z: C };
     const world = spec.roadBlock
       ? roadBlockCentreWorld(anchor)

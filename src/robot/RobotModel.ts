@@ -1,6 +1,7 @@
 /** The robot's model, posed joint by joint by the driver. */
 import * as THREE from 'three';
 import { assetUrl } from '../game/config';
+import { applyLampLight } from '../render/lampLight';
 import { litMaterial, type MaterialMode } from '../render/materials';
 import { createModelLoader } from '../render/modelLoader';
 import type { Driver, RobotState } from './driver';
@@ -28,7 +29,7 @@ export class RobotModel {
       const mesh = object as THREE.Mesh;
       if (!mesh.isMesh) return;
       const source = mesh.material as THREE.Material;
-      const material = lit.get(source) ?? litMaterial(source, mode);
+      const material = lit.get(source) ?? applyLampLight(litMaterial(source, mode));
       lit.set(source, material);
       mesh.material = material;
       this.materials.add(material);

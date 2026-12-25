@@ -9,15 +9,15 @@
  *  - A 2 × 2 road block is all road or none: painting or bulldozing one cell converts the whole block.
  *  - Road features (roundabout, parking) and road markings (zebra) are block-aligned and lock their
  *    road against repainting while they stand.
- *  - An object covers the footprint of its own style (catalog footprintOf).
+ *  - An object covers the footprint of its own style (catalog footprintOf). Only a plant and the oak over it share a cell.
  *  - A move is [remove, add] with the SAME id and variant, so undo, saves and the per-id look follow it.
  */
 import { cellKey, edgeCells, edgeInBounds, edgeKey, edgeOfCellSide, footprintCells, isPavement, NEIGHBOURS, ROAD_BLOCK, roadBlockCells } from './grid';
 import { ZEBRA_PIECE_MODELS } from '../catalog/models';
 import { pickWeighted } from '../utils/random';
-import { footprintOf, objectDef, placedFootprint, type ObjectDef } from '../catalog/objects';
+import { footprintOf, objectDef, placedFootprint, sharesCell, type ObjectDef } from '../catalog/objects';
 import { isFeatureCorner, roadFeatureAt, roadMask, roadTileFor } from './roadTiles';
-import type { BuildAction, Cell, GroundKind, InvalidReason, PlanResult, Rotation, TownChange, TownStateReader } from './types';
+import type { BuildAction, Cell, GroundKind, InvalidReason, PlacedObject, PlanResult, Rotation, TownChange, TownStateReader } from './types';
 
 export interface PlanContext {
   /** Reserves an object id; called only on success. */
@@ -214,11 +214,8 @@ function checkObjectSpot(
     // ToolController snaps the anchor to the block grid; this only guards scripted actions.
     return fail('out-of-bounds', `${def.label} must line up with the road grid`);
   }
-  const occupied = (c: Cell): boolean => {
-    const other = state.getObjectAt(c);
-    return other !== undefined && other.id !== ignoreId;
-  };
-  if (cells.some(occupied)) return fail('occupied', RULE_MESSAGES.occupied);
+  const blocks = (other: PlacedObject | undefined): boolean => other !== undefined && other.id !== ignoreId && !sharesCell(def, objectDef(other.kind));
+  if (cells.some((c) => blocks(state.getObjectAt(c)) || blocks(state.getCanopyAt(c)))) return fail('occupied', RULE_MESSAGES.occupied);
   for (const c of cells) {
     const ground = state.getGround(c);
     if (def.allowedGround.includes(ground)) continue;
@@ -330,7 +327,7 @@ function planMoveObject(state: TownStateReader, action: Extract<BuildAction, { t
 }
 
 function planBulldoze(state: TownStateReader, action: Extract<BuildAction, { type: 'bulldoze' }>): PlanResult {
-  // Priority: object > fence edge (as picked) > non-field ground.
+  // Priority: object (a plant before the tree over it) > fence edge (as picked) > non-field ground.
   const object = state.getObjectAt(action.cell);
   if (object) {
     const changes: TownChange[] = [];

@@ -43,9 +43,9 @@ function parkingSmall() {
   const m = S.toMesh({ open: (x, y) => y < -0.5 + 1e-5 && Math.abs(x) < half });
   for (let i = 0; i < 4; i++) wheelStop(m, -half + (i + 0.5) * STALL_W, back - 0.055);
 
-  // Behind the bays: a raised planter with a hedge and flowering shrubs in front of it.
-  const top = planter(m, -0.62, 0.25, 0.62, 0.43);
-  hedge(m, -0.59, 0.335, 0.59, 0.405, { z: top, h: 0.09, seed: 2 });
+  // Behind the bays: a planter with a hedge and flowering shrubs in front of it, low enough for the robot to roll over.
+  const top = planter(m, -0.62, 0.25, 0.62, 0.43, 0.02);
+  hedge(m, -0.59, 0.335, 0.59, 0.405, { z: top, seed: 2 });
   [-0.5, -0.3, -0.1, 0.1, 0.3, 0.5].forEach((x, i) => shrub(m, x, 0.292, 0.03, { z: top, cell: 3, seed: 11 + i, cards: 5 }));
   pSign(m, -0.87, -0.38);
   shrub(m, -0.872, -0.04, 0.06, { seed: 3, cards: 8 });
@@ -158,7 +158,7 @@ const lot = (id, order, title, cells, notes, build) => ({ id, title, category: '
 export const builders = { parkingSmall, parkingMedium, parkingLarge };
 
 export const models = [
-  lot('parking-small', 50, 'Car park: small', [4, 2], 'Four nose-in asphalt bays open to the street, with wheel stops inside a concrete kerb; tarmac pavement behind with a raised planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.', parkingSmall),
+  lot('parking-small', 50, 'Car park: small', [4, 2], 'Four nose-in asphalt bays open to the street, with wheel stops inside a concrete kerb; tarmac pavement behind with a low planter (hedge and flowering shrubs), beds of shrubs at both ends, the blue P sign, a pay station and a litter bin.', parkingSmall),
   lot('parking-medium', 51, 'Car park: medium', [4, 4], 'Eight stalls either side of an asphalt aisle: painted keep-left arrows, wheel stops, hedges in planting strips behind the kerbs, a pay station beside an opening at the back and the P sign on a rounded nub between the two gates.', parkingMedium),
   lot('parking-large', 52, 'Car park: large', [4, 6], 'Twelve stalls in two groups a side, parted by kerbed islands: shrubs and the pay station on one, a trolley bay with nested trolleys on the other; keep-left arrows, wheel stops, hedges in planting strips and the P sign between the gates.', parkingLarge),
 ];

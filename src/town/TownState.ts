@@ -18,8 +18,9 @@ import type {
 export class TownState implements TownStateReader {
   private ground: GroundKind[];
   private readonly objectsById = new Map<number, PlacedObject>();
-  /** cellKey → object id, for every footprint cell. */
+  /** cellKey → object id, for every footprint cell; trees with a canopy have a layer of their own. */
   private readonly occupancy = new Map<string, number>();
+  private readonly canopies = new Map<string, number>();
   private readonly edgesByKey = new Map<string, PlacedEdge>();
   private nextId = 1;
   private plotWidth: number;
@@ -58,7 +59,13 @@ export class TownState implements TownStateReader {
   }
 
   getObjectAt(cell: Cell): PlacedObject | undefined {
-    const id = this.occupancy.get(cellKey(cell));
+    const key = cellKey(cell);
+    const id = this.occupancy.get(key) ?? this.canopies.get(key);
+    return id === undefined ? undefined : this.objectsById.get(id);
+  }
+
+  getCanopyAt(cell: Cell): PlacedObject | undefined {
+    const id = this.canopies.get(cellKey(cell));
     return id === undefined ? undefined : this.objectsById.get(id);
   }
 
@@ -154,12 +161,16 @@ export class TownState implements TownStateReader {
     return stats;
   }
 
+  private layerOf(object: PlacedObject): Map<string, number> {
+    return objectDef(object.kind).canopy ? this.canopies : this.occupancy;
+  }
+
   private addObject(object: PlacedObject): void {
     if (this.objectsById.has(object.id)) throw new Error(`Duplicate object id ${object.id}`);
     const copy: PlacedObject = { ...object, anchor: { ...object.anchor } };
     this.objectsById.set(copy.id, copy);
     for (const cell of footprintCells(copy.anchor, placedFootprint(copy), copy.rotation)) {
-      this.occupancy.set(cellKey(cell), copy.id);
+      this.layerOf(copy).set(cellKey(cell), copy.id);
     }
     this.nextId = Math.max(this.nextId, copy.id + 1);
   }
@@ -168,7 +179,7 @@ export class TownState implements TownStateReader {
     const object = this.objectsById.get(id);
     if (!object) throw new Error(`Unknown object id ${id}`);
     for (const cell of footprintCells(object.anchor, placedFootprint(object), object.rotation)) {
-      this.occupancy.delete(cellKey(cell));
+      this.layerOf(object).delete(cellKey(cell));
     }
     this.objectsById.delete(id);
   }

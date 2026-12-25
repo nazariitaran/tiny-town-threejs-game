@@ -78,7 +78,7 @@ function suburbanD() {
   roof(m, { type: 'hip', w: GW + 0.7, d: GD, rise: 0.2, c: 'slate', tint: SLATE, at: [GX - 0.35, GY, GROUND + GH], over: 0.045, trim: 'trimCream', gutter: 'metalBlack' });
 
   // Front: clipped hedges and two cones in pots.
-  hedge(m, [-0.9, -0.92], [PX - 0.12, -0.92], { h: 0.11, seed: 2 });
+  hedge(m, [-0.996, -0.961], [PX - 0.12, -0.961], { h: 0.11, seed: 2, within: [0.998, 0.998] });
   for (const s of [-1, 1]) {
     m.cyl(0.03, 0.045, { c: 'terracottaPot', sides: 6, r2: 0.036, at: [PX + s * 0.13, FY - PD - 0.07, GROUND - 0.005] });
     conifer(m, PX + s * 0.13, FY - PD - 0.07, 0.2, { seed: 3 + s, r: 0.04 });

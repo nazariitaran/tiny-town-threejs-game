@@ -104,7 +104,7 @@ test('night: Low draws no lamp halos, Medium does', async ({ page }) => {
   const low = await graphicsAt(page, '?graphics=low', 'night-town');
   expect(medium.daytime.lamps).toBeGreaterThan(0);
   expect(low.daytime.lamps).toBe(medium.daytime.lamps);
-  // NightLights' main-pass calls: pools (+ halos) + fireflies (+ beams); halos are the only difference.
+  // NightLights' main-pass calls: halos + fireflies (+ beams); halos are the only difference.
   expect(medium.daytime.drawCalls - low.daytime.drawCalls).toBe(1);
   errors.expectNone();
 });

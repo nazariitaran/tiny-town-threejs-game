@@ -16,9 +16,29 @@ const FINE = 3;
 const TRUNKS = { oak: 0.42, pine: 0.3, birch: 0.2 };
 const TRUNK_HEIGHT = 4;
 /** One box round the whole model: their relief is too fine to matter. */
-const PLAIN = new Set(['hedge', 'fence-low', 'fence-tall', 'postbox', 'mailbox', 'planter']);
+const PLAIN = new Set(['fence-low', 'fence-tall', 'postbox', 'mailbox', 'planter']);
 /** Thin posts with things hanging off them: only the post is solid. */
 const POSTS = new Set(['lamppost', 'traffic-light', 'bird-house']);
+/** Stairs to drive up: measured boxes are too coarse for them. What lies in `clear` (x0 to x1, from z back) is left out for `boxes`; world units, heights from the model's origin. */
+const cinemaStair = () => {
+  const foot = -0.95, head = 0.2, end = 0.65, low = 0.02, deck = 0.58, inner = -0.616, outer = -0.96;
+  // Under the upper part there is room to drive.
+  const middle = -0.36, half = low + ((deck - low) * (middle - foot)) / (head - foot);
+  const rail = 0.144, thick = 0.013, wall = -0.58;
+  const along = (x0, x1, z0, z1, h, bottom) => [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h, bottom];
+  const up = (x0, x1, z0, z1, h0, h, bottom) => [(x0 + x1) / 2, (z0 + z1) / 2, z1 - z0, x1 - x0, h, bottom, h0, Math.PI / 2];
+  return [
+    up(foot, middle, outer, inner, low, half),
+    up(middle, head, outer, inner, half, deck, half - 0.046),
+    along(head, end, outer, inner, deck, 0.544),
+    up(foot, middle, outer - thick, outer, low + rail, half + rail),
+    up(middle, head, outer - thick, outer, half + rail, deck + rail, half - 0.046),
+    along(head, end, outer - thick, outer, deck + rail, 0.544),
+    along(foot, 1, inner, wall, 1.1),
+    along(0.205, 0.643, outer - 0.008, outer + 0.006, 0.54),
+  ];
+};
+const STAIRS = { town: { cinema: { clear: [-0.99, 1, -0.578], boxes: cinemaStair() } } };
 /** Relief lower than this, in metres, is flat ground. */
 const FLAT = 0.06;
 /** ... and from here up it covers the grass. */
@@ -30,7 +50,9 @@ const vite = await createServer({ server: { middlewareMode: true }, appType: 'cu
 const { LOOKS } = await vite.ssrLoadModule('/src/catalog/looks.ts');
 const { OBJECTS } = await vite.ssrLoadModule('/src/catalog/objects.ts');
 const models = await vite.ssrLoadModule('/src/catalog/models.ts');
-const { SOFT } = await vite.ssrLoadModule('/src/robot/spawn.ts');
+const { SEATS, onSeat } = await vite.ssrLoadModule('/src/fx/swingSeats.ts');
+const { SOFT, SOFT_EDGES } = await vite.ssrLoadModule('/src/robot/spawn.ts');
+const { LEAFY, splitLeaves } = await vite.ssrLoadModule('/src/render/leaves.ts');
 const { GROUND_Y } = await vite.ssrLoadModule('/src/game/config.ts');
 const manager = new THREE.LoadingManager();
 manager.setURLModifier(() => 'data:image/png;base64,iVBORw0KGgo=');
@@ -51,6 +73,18 @@ async function load(spec) {
   }
   root.updateMatrixWorld(true);
   return root;
+}
+
+/** A leafy model in two: the hedges, beds and bushes that give way, and the rest. */
+function apart(id, root) {
+  const meshes = [];
+  root.traverse((mesh) => mesh.isMesh && meshes.push({ geometry: mesh.geometry.clone().applyMatrix4(mesh.matrixWorld), material: mesh.material.name }));
+  const sides = [new THREE.Group(), new THREE.Group()];
+  for (const { leaves, rest } of splitLeaves(id, meshes)) {
+    if (leaves) sides[0].add(new THREE.Mesh(leaves));
+    if (rest) sides[1].add(new THREE.Mesh(rest));
+  }
+  return sides;
 }
 
 function triangles(root, [sx, sy, sz]) {
@@ -180,10 +214,31 @@ function post(tris) {
 }
 
 for (const look of Object.values(LOOKS)) {
-  const table = {}, paved = {};
+  const table = {}, paved = {}, leafy = {};
   const add = async (key, spec, scale, floor, kind) => {
-    const tris = triangles(await load(spec), scale);
+    const root = await load(spec);
+    const [leaves, rest] = LEAFY.has(key) ? apart(key, root) : [null, root];
+    let tris = triangles(rest, scale);
+    if (leaves) {
+      // Only where they are matters: as if all were a metre high, they merge into few boxes.
+      const flat = triangles(leaves, scale).map((t) => t.map((v, k) => (k % 3 === 1 ? 1 : v)));
+      if (flat.length) leafy[key] = solids(flat, 0, 0.2).map((box) => box.slice(0, 4));
+    }
+    // The seats give way.
+    if (kind === 'swing') tris = tris.filter((t) => ![0, 3, 6].every((k) => onSeat(SEATS[look.id], t[k] / METRES, t[k + 1] / METRES + GROUND_Y)));
+    const stairs = STAIRS[look.id]?.[key];
+    if (stairs) {
+      const [x0, x1, z1] = stairs.clear.map((v) => v * METRES);
+      tris = tris.filter((t) => ![0, 3, 6].every((k) => t[k] > x0 && t[k] < x1 && t[k + 2] < z1));
+    }
     table[key] = PLAIN.has(kind) ? wrapped(tris) : POSTS.has(kind) ? post(tris) : solids(tris, floor, 0, floor === 0 ? (paved[key] = []) : null);
+    if (stairs) {
+      const height = (y) => (y - GROUND_Y) * METRES;
+      for (const [x, z, w, d, h, bottom, h0, turn] of stairs.boxes) {
+        const box = [x * METRES, z * METRES, w * METRES, d * METRES, height(h), bottom ? height(bottom) : 0];
+        table[key].push([...box, ...(turn ? [height(h0), turn] : [])].map((v) => +v.toFixed(3)));
+      }
+    }
     if (!paved[key]?.length) delete paved[key];
   };
   const road = -(GROUND_Y - look.splash.surfaces[1].top) * METRES;
@@ -196,13 +251,13 @@ for (const look of Object.values(LOOKS)) {
       else await add(id, look.models[id], [x, y * (def.height ?? 1), z], def.roadFeature ? road : 0, def.kind);
     }
   }
-  for (const [kind, id] of Object.entries(models.EDGE_MODELS)) await add(id, look.models[id], look.styles[id]?.scale ?? [1, 1, 1], 0, kind);
+  for (const [kind, id] of Object.entries(models.EDGE_MODELS)) if (!SOFT_EDGES.has(kind)) await add(id, look.models[id], look.styles[id]?.scale ?? [1, 1, 1], 0, kind);
   const roads = [models.ROAD_PIECE_MODELS, models.ZEBRA_PIECE_MODELS, models.ROAD_JOINT_MODELS, models.ZEBRA_JOINT_MODELS].flatMap((t) => JSON.stringify(t).match(/"road-[^"]+"/g).map((s) => JSON.parse(s)));
   for (const id of new Set(roads)) if (look.models[id]) await add(id, look.models[id], [1, 1, 1], road);
   const cars = [];
   for (const url of look.cars.urls) cars.push(solids(triangles(await load({ url, scale: look.cars.scale, rotationOffset: 0, offset: [0, GROUND_Y, 0] }), [1, 1, 1]), 0, 0.3));
   const file = `public/assets/robot/solids-${look.id}.json`;
-  fs.writeFileSync(file, `${JSON.stringify({ road, models: table, paved, cars })}\n`);
+  fs.writeFileSync(file, `${JSON.stringify({ road, models: table, paved, leafy, cars })}\n`);
   const counts = Object.entries(table).map(([id, b]) => [id, b.length]).sort((a, b) => b[1] - a[1]);
   console.log(look.id, `road ${road.toFixed(3)} m`, counts.length, 'models', counts.reduce((n, [, c]) => n + c, 0), 'boxes', Object.values(paved).flat().length, 'paved,', (fs.statSync(file).size / 1024).toFixed(0), 'kB', counts.slice(0, 40).map((c) => c.join(':')).join(' '));
 }

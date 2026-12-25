@@ -87,8 +87,8 @@ function bungalow() {
   }
 
   // Front garden: a white post-and-rail fence with a gap for the gate, beds under the veranda, a young tree.
-  railFence(m, [-0.94, -0.93], [-0.13, -0.93]);
-  railFence(m, [0.13, -0.93], [0.94, -0.93]);
+  railFence(m, [-0.99, -0.99], [-0.13, -0.99]);
+  railFence(m, [0.13, -0.99], [0.99, -0.99]);
   letterbox(m, [0.2, -0.9, 0]);
   bed(m, 0.5, 0.09, [-0.44, FY - 0.08], [[-0.17, 0, 0.05, 3], [0, 0, 0.055, 0], [0.17, 0, 0.05, 3]], { seed: 13, cards: 6 });
   bed(m, 0.5, 0.09, [0.44, FY - 0.08], [[-0.17, 0, 0.05, 0], [0, 0, 0.055, 3], [0.17, 0, 0.05, 1]], { seed: 17, cards: 6 });

@@ -35,6 +35,7 @@ const topBarLayout = (page: Page) =>
       const r = (el: Element) => el.getBoundingClientRect();
       const brand = r(document.querySelector('.ui-brand')!);
       const actions = r(document.querySelector('.ui-actions')!);
+      const robot = r(document.getElementById(ids.robot)!);
       // The Town file button is display:none on phones (it lives in the menu there).
       const shown = [...document.querySelectorAll('.ui-actions button')].filter((b) => r(b).width > 0);
       return {
@@ -45,10 +46,11 @@ const topBarLayout = (page: Page) =>
         oneRow: !(brand.bottom <= actions.top || actions.bottom <= brand.top),
         inViewport: actions.right <= window.innerWidth + 0.5 && brand.left >= -0.5,
         overlap: brand.right > actions.left,
+        robotApart: robot.left > brand.right && robot.right < actions.left,
         targets: shown.map((b) => Math.min(r(b).width, r(b).height)),
       };
     },
-    { timeMode: UI_TEST_IDS.timeMode },
+    { timeMode: UI_TEST_IDS.timeMode, robot: UI_TEST_IDS.robot },
   );
 
 test.describe('time button (top bar)', () => {
@@ -59,12 +61,13 @@ test.describe('time button (top bar)', () => {
     const layout = await topBarLayout(page);
     expect(layout.parent).toBe(true);
     expect(layout.next).toBe(UI_TEST_IDS.rainMode);
-    // The Town file, Robot and Rain buttons show on screens wider than 440 px only.
+    // The Town file, robot and Rain buttons show on screens wider than 440 px only.
     const wide = info.project.name !== 'mobile-chrome';
-    expect(layout.order).toEqual([UI_TEST_IDS.undo, UI_TEST_IDS.redo, ...(wide ? [UI_TEST_IDS.townFile] : []), UI_TEST_IDS.photo, ...(wide ? [UI_TEST_IDS.robot] : []), UI_TEST_IDS.timeMode, ...(wide ? [UI_TEST_IDS.rainMode] : []), UI_TEST_IDS.mute, UI_TEST_IDS.menu]);
+    expect(layout.order).toEqual([UI_TEST_IDS.undo, UI_TEST_IDS.redo, ...(wide ? [UI_TEST_IDS.townFile] : []), UI_TEST_IDS.photo, UI_TEST_IDS.timeMode, ...(wide ? [UI_TEST_IDS.rainMode] : []), UI_TEST_IDS.mute, UI_TEST_IDS.menu]);
     expect(layout.oneRow, 'top bar is one row').toBe(true);
     expect(layout.inViewport).toBe(true);
     expect(layout.overlap, 'brand × actions').toBe(false);
+    if (wide) expect(layout.robotApart, 'the robot button stands between the name and the controls').toBe(true);
     if (info.project.name === 'mobile-chrome') {
       expect(layout.size[0]).toBeGreaterThanOrEqual(44);
       expect(layout.size[1]).toBeGreaterThanOrEqual(44);
@@ -340,7 +343,7 @@ test('night-town: full night, lit windows, a light per lamppost', async ({ page 
   expect(d.night).toBeGreaterThan(0.95);
   expect(d.lightsOn).toBeGreaterThan(0.9);
   expect(d.lamps).toBe(SAMPLE_TOWN_LAMPPOSTS);
-  expect(d.drawCalls, 'pools (+ halos on high tier) drawn at night').toBeGreaterThanOrEqual(1);
+  expect(d.drawCalls, 'halos drawn at night').toBeGreaterThanOrEqual(1);
   // Back to afternoon: every light source is off and adds no draw calls.
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setTimeOfDay(0.55));
   const day = (await diagnostics(page)).daytime;

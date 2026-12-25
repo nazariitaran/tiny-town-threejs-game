@@ -1,6 +1,6 @@
 import { Mesh } from 'kit/mesh.js';
 import { roof, chimney, downpipe } from 'kit/real.js';
-import { STONE, face, dormer, leanTo, band, steps, handrail, railing, lowWall, pier, bed, bin, bike, shed, washing, lantern, rooflight, onSlope } from 'models/homes/_a.js';
+import { STONE, face, dormer, leanTo, band, steps, handrail, railing, lowWall, footing, pier, bed, bin, bike, shed, washing, lantern, rooflight, onSlope } from 'models/homes/_a.js';
 
 const SLATE = '#6f7a8c';
 
@@ -96,7 +96,7 @@ function townhouse() {
   });
 
   // Back yard behind brick walls: flags, a shed, the washing line, a bed; bins in the side passage.
-  const yard = { ...brick, h: 0.17 }, EX = 0.68, BY = 0.93, flags = { c: 'paving', tint: '#cbc4b6' };
+  const yard = { ...brick, h: 0.17 }, EX = 0.714, BY = 0.964, flags = { c: 'paving', tint: '#cbc4b6' };
   m.box(2 * EX - 0.04, BY - 0.28 - 0.02, 0.012, { ...flags, at: [0, (BY + 0.28 - 0.02) / 2, 0.018] });
   m.box(EX - 0.02 - (CX + W / 2), D, 0.012, { ...flags, at: [(EX - 0.02 + CX + W / 2) / 2, CY, 0.018] });
   lowWall(m, [-EX, BY], [EX, BY], yard);
@@ -110,12 +110,18 @@ function townhouse() {
   bed(m, 0.5, 0.09, [0.38, 0.865, 0.022], [[-0.12, 0, 0.055, 0], [0.12, 0, 0.06, 3]], { seed: 21, cards: 6 });
 
   // Front yard behind a dwarf wall: a gate, gravel, a planted bed, a bike.
-  const dwarf = { ...brick, h: 0.1 }, FY = -0.93;
+  const dwarf = { ...brick, h: 0.1 }, FY = -0.964;
   const gx = CX - 0.28;
   lowWall(m, [-EX, FY], [gx - 0.1, FY], dwarf);
   lowWall(m, [gx + 0.1, FY], [EX, FY], dwarf);
   lowWall(m, [-EX, FY], [-EX, -0.56], dwarf);
   lowWall(m, [EX, FY], [EX, -0.56], dwarf);
+  // The walls stand on a stone course that runs out to the edge of the tile, open at the gate.
+  const IN = 0.032, X = 0.749, Y = 0.999;
+  for (const s of [-1, 1]) footing(m, s > 0 ? EX - IN : -X, -Y, s > 0 ? X : IN - EX, Y);
+  footing(m, IN - EX, BY - IN, EX - IN, Y);
+  footing(m, IN - EX, -Y, gx - 0.1 + IN, FY + IN);
+  footing(m, gx + 0.1 - IN, -Y, EX - IN, FY + IN);
   for (const [x, y] of [[-EX, FY], [EX, FY], [gx - 0.1, FY], [gx + 0.1, FY]]) pier(m, [x, y], brick);
   railing(m, [gx + 0.1, FY + 0.031, 0.02], [gx + 0.1, FY + 0.2, 0.02], { h: 0.105 });
   m.box(0.82, 0.2, 0.012, { c: 'gravel', tint: '#cfc6b4', at: [0.23, -0.69, 0.016] });

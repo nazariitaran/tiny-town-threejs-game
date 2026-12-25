@@ -1,11 +1,12 @@
 /** Where the robot may appear: a free cell of ground, path, pavement or road with room to drive off. Pure. */
 import { edgeOfCellSide, NEIGHBOURS } from '../town/grid';
-import type { Cell, ObjectKind, TownStateReader } from '../town/types';
+import type { Cell, EdgeKind, ObjectKind, TownStateReader } from '../town/types';
 
 /** Cells it must be able to reach, or it would be boxed in. */
 export const ROOM = 24;
 /** Things it drives through; `scripts/build-robot-solids.mjs` leaves them out. */
 export const SOFT: ReadonlySet<ObjectKind> = new Set<ObjectKind>(['bush', 'tulips', 'zebra-crossing', 'lily-pads', 'reeds', 'cattails']);
+export const SOFT_EDGES: ReadonlySet<EdgeKind> = new Set<EdgeKind>(['hedge']);
 
 export interface Spawn {
   cell: Cell;
@@ -18,14 +19,16 @@ const scratch: Cell = { x: 0, z: 0 };
 function passable(town: TownStateReader, x: number, z: number): boolean {
   scratch.x = x;
   scratch.z = z;
-  if (!town.inBounds(scratch) || town.getGround(scratch) === 'pond') return false;
+  if (!town.inBounds(scratch) || town.getGround(scratch) === 'pond' || town.getCanopyAt(scratch)) return false;
   const object = town.getObjectAt(scratch);
   return object === undefined || SOFT.has(object.kind);
 }
 
 function open(town: TownStateReader, x: number, z: number, side: number): boolean {
   const next = NEIGHBOURS[side];
-  return passable(town, x + next.x, z + next.z) && town.getEdge(edgeOfCellSide({ x, z }, side as 0 | 1 | 2 | 3)) === undefined;
+  if (!passable(town, x + next.x, z + next.z)) return false;
+  const placed = town.getEdge(edgeOfCellSide({ x, z }, side as 0 | 1 | 2 | 3));
+  return placed === undefined || SOFT_EDGES.has(placed.kind);
 }
 
 /** A free spot picked evenly with `rand`, or null in a town without one. `taken`: cells a car is on or near. */

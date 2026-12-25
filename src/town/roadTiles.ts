@@ -229,6 +229,43 @@ export function featureCornerPavement(state: TownStateReader, cell: Cell, rotati
   return pavedOutside(state, cell, rotation, 0) > 0 && pavedOutside(state, cell, rotation, 1) > 0 ? styleOutside(state, cell, rotation) : null;
 }
 
+/** Whether more of the cells along the outer sides of the corner block containing `cell`, drawn at `rotation`, are lawn than bare field. */
+export function cornerInLawn(state: TownStateReader, cell: Cell, rotation: Rotation): boolean {
+  const anchor = roadBlockAnchor(cell, scratchAnchor);
+  return mostlyLawn(state, CORNER_OUTSIDE[rotation].map(([x, z]) => ({ x: anchor.x + x, z: anchor.z + z })));
+}
+
+/** The same for the two corners a dead end drawn at `rotation` leaves open: at its −x and its +x side before the turn. */
+export function endCornersInLawn(state: TownStateReader, cell: Cell, rotation: Rotation): [boolean, boolean] {
+  const { x, z } = roadBlockAnchor(cell, scratchAnchor);
+  // The block's corners clockwise from the north-west, each with the cells beside it.
+  const corners = [
+    [{ x: x - 1, z }, { x, z: z - 1 }],
+    [{ x: x + 1, z: z - 1 }, { x: x + 2, z }],
+    [{ x: x + 2, z: z + 1 }, { x: x + 1, z: z + 2 }],
+    [{ x, z: z + 2 }, { x: x - 1, z: z + 1 }],
+  ];
+  // Turns are counter-clockwise from above.
+  const first = (4 - rotation) % 4;
+  return [mostlyLawn(state, corners[first]), mostlyLawn(state, corners[(first + 1) % 4])];
+}
+
+/** Whether a path lies in lawn: more of the cells beside it are lawn than bare field. */
+export function pathInLawn(state: TownStateReader, { x, z }: Cell): boolean {
+  return mostlyLawn(state, [{ x: x - 1, z }, { x: x + 1, z }, { x, z: z - 1 }, { x, z: z + 1 }]);
+}
+
+function mostlyLawn(state: TownStateReader, cells: readonly Cell[]): boolean {
+  let more = 0;
+  for (const cell of cells) {
+    if (!state.inBounds(cell)) continue;
+    const ground = state.getGround(cell);
+    if (ground === 'grass' || ground === 'meadow') more += 1;
+    else if (ground === 'field') more -= 1;
+  }
+  return more > 0;
+}
+
 /** The style most of the pavement along a corner block's outer sides has; tarmac when they are level. */
 function styleOutside(state: TownStateReader, cell: Cell, rotation: Rotation): PavementKind {
   const paved = pavedOutside(state, cell, rotation, 0) + pavedOutside(state, cell, rotation, 1);

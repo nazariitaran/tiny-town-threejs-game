@@ -72,10 +72,10 @@ function villa() {
 
   // Forecourt: lamp piers, clipped hedges, two rose beds and potted cones by the steps.
   for (const s of [-1, 1]) {
-    hedge(m, [s * 0.2, -0.93], [s * 1.18, -0.93], { h: 0.12, seed: 3 + s });
-    m.box(0.05, 0.05, 0.15, { ...STONE, at: [s * 0.15, -0.93, 0], open: 'b' });
-    m.box(0.022, 0.022, 0.03, { c: 'lampGlass', at: [s * 0.15, -0.93, 0.15] });
-    m.box(0.032, 0.032, 0.006, { c: 'metalBlack', at: [s * 0.15, -0.93, 0.18] });
+    hedge(m, [s * 0.2, -0.961], [s * 1.246, -0.961], { h: 0.12, seed: 3 + s, within: [1.248, 0.998] });
+    m.box(0.05, 0.05, 0.15, { ...STONE, at: [s * 0.15, -0.961, 0], open: 'b' });
+    m.box(0.022, 0.022, 0.03, { c: 'lampGlass', at: [s * 0.15, -0.961, 0.15] });
+    m.box(0.032, 0.032, 0.006, { c: 'metalBlack', at: [s * 0.15, -0.961, 0.18] });
     m.cyl(0.03, 0.045, { c: 'terracottaPot', sides: 6, r2: 0.036, at: [s * 0.4, PY - 0.07, GROUND - 0.005] });
     conifer(m, s * 0.4, PY - 0.07, 0.2, { seed: 5 + s, r: 0.04 });
     m.cyl(0.14, GROUND - 0.004, { c: 'soil', tint: '#7d5f48', sides: 10, at: [s * 0.62, -0.62, 0], capBottom: false });

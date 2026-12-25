@@ -17,11 +17,12 @@ import type { GameBus } from '../game/events';
 import { cellKey, edgeKey, footprintCells, isPavement, NEIGHBOURS, ROAD_BLOCK, roadBlockAnchor } from '../town/grid';
 import type { Cell, GroundKind, PlacedEdge, PlacedObject, Rotation, TownChange, TownStateReader } from '../town/types';
 import { InstancePool, type PoolSlot } from './InstancePool';
+import { applyLampLight } from './lampLight';
 import { createLitMaterial, type LitMaterial } from './materials';
 import type { GroundSurface } from './lookMaterials';
 import { meadowScatterModel, meadowScatterOffset } from './meadowScatter';
 import type { ModelLibrary } from './ModelLibrary';
-import { bendPavement, closedArmSide, featureCornerIndex, featureCornerPavement, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
+import { bendPavement, closedArmSide, cornerInLawn, endCornersInLawn, featureCornerIndex, featureCornerPavement, pathInLawn, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
 import { isPond, POND_QUARTERS, pondQuarter, type PondQuarter } from '../town/pondTiles';
 import { edgeOrigin, objectOrigin, styleMatrix } from './objectPose';
@@ -188,7 +189,7 @@ export class TownRenderer {
   private readonly pools = new Map<string, InstancePool>();
   private readonly modelSources = new Map<ModelId, PieceSource>();
   private readonly roadExtraSources = new Map<RoadExtra, PieceSource>();
-  private readonly levelSources = new Map<string, PieceSource>();
+  private readonly derivedSources = new Map<string, PieceSource>();
   private readonly lawnSources = new Map<string, PieceSource>();
   private readonly ownedGeometries: THREE.BufferGeometry[] = [];
   private readonly ownedMaterials: THREE.Material[] = [];
@@ -493,10 +494,19 @@ export class TownRenderer {
     this.groundByCell.set(key, visual);
   }
 
-  /** Bare field is drawn at ground level, and a walkway is laid on it; any other tile, or a model's own slab, fills the cell's hole. */
+  /** Bare field is drawn at ground level, and a walkway is laid on it, or on a sheet of lawn; any other tile, or a model's own slab, fills the cell's hole. */
   private syncField(cell: Cell): void {
     const kind = this.town.getGround(cell);
-    this.fieldSurface?.setFieldRaised(cell.x, cell.z, (kind === 'field' || kind === 'walkway') && !this.underSlab(cell));
+    this.fieldSurface?.setFieldRaised(cell.x, cell.z, (kind === 'field' || (kind === 'walkway' && !this.pathOnLawn(cell))) && !this.underSlab(cell));
+  }
+
+  /** Whether the look's field is bare soil, which must not show in a lawn. */
+  private get bareField(): boolean {
+    return this.library.named !== null;
+  }
+
+  private pathOnLawn(cell: Cell): boolean {
+    return this.bareField && pathInLawn(this.town, cell);
   }
 
   /** The field's colour at a cell's road block, as a tint for a grass filler there. */
@@ -521,13 +531,14 @@ export class TownRenderer {
     if (corner >= 0) {
       const rotation = CORNER_QUARTER_TURNS[corner];
       const paved = isPavement(kind) ? kind : this.library.look.roadExtras ? featureCornerPavement(this.town, cell, rotation) : null;
+      const lawn = this.bareField && cornerInLawn(this.town, cell, rotation);
       const piece: PieceSpec =
         paved === 'pavement-slabs'
           ? { source: this.levelCourses(this.modelSource('roundabout-corner-slabs', false), rotation), local: new THREE.Matrix4() }
           : paved
           ? { source: this.modelSource('roundabout-corner', false), local: new THREE.Matrix4() }
-          : { source: this.modelSource('roundabout-corner-grass', false), local: new THREE.Matrix4(), tint: this.blockTint(cell) };
-      return { sig: `${kind}:corner:${corner}:${paved ?? 'grass'}`, rotation, pieces: [piece] };
+          : { source: this.inLawn(this.modelSource('roundabout-corner-grass', false), lawn), local: new THREE.Matrix4(), tint: this.blockTint(cell) };
+      return { sig: `${kind}:corner:${corner}:${paved ?? (lawn ? 'lawn' : 'field')}`, rotation, pieces: [piece] };
     }
     if (closedArm >= 0) {
       return { sig: `road:arm-end:${closedArm}`, rotation: ARM_QUARTER_TURNS[closedArm], pieces: [{ source: this.roadExtraSource('armEnd')!, local: new THREE.Matrix4() }] };
@@ -553,9 +564,22 @@ export class TownRenderer {
         const paved = bendPavement(this.town, cell, look.rotation);
         const extra: RoadExtra = paved === 'pavement-slabs' ? 'bendSlabs' : paved ? 'bendPaved' : 'bendGrass';
         const piece = this.roadExtraSource(extra);
-        const fill = piece && extra === 'bendSlabs' ? this.levelCourses(piece, look.rotation) : piece;
+        const lawn = extra === 'bendGrass' && this.bareField && cornerInLawn(this.town, cell, look.rotation);
+        const fill = piece && extra === 'bendSlabs' ? this.levelCourses(piece, look.rotation) : piece && this.inLawn(piece, lawn);
         const bend: PieceSpec = { source: this.modelSource(look.model, false), local: new THREE.Matrix4() };
-        if (fill) return { sig: `road:${look.model}:${look.rotation}:${extra}`, rotation: look.rotation, pieces: [bend, { source: fill, local: new THREE.Matrix4() }] };
+        if (fill) return { sig: `road:${look.model}:${look.rotation}:${extra}${lawn ? ':lawn' : ''}`, rotation: look.rotation, pieces: [bend, { source: fill, local: new THREE.Matrix4() }] };
+      }
+      if (this.bareField && ROUND_END_MODELS.has(look.model)) {
+        const lawns = endCornersInLawn(this.town, cell, look.rotation);
+        const verge = this.modelSource(ROAD_END_VERGE_MODEL, false);
+        return {
+          sig: `road:${look.model}:${look.rotation}:${lawns.map(Number).join('')}`,
+          rotation: look.rotation,
+          pieces: [
+            { source: this.modelSource(look.model, false), local: new THREE.Matrix4() },
+            ...lawns.map((lawn, side) => ({ source: this.inLawn(this.halfOf(verge, side ? 1 : -1), lawn), local: new THREE.Matrix4() })),
+          ],
+        };
       }
       return {
         sig: `road:${look.model}:${look.rotation}`,
@@ -597,6 +621,8 @@ export class TownRenderer {
     const armLength = (CELL_SIZE - WALKWAY_WIDTH) / 2;
     const arm = this.sheetSource('walkway-arm', 'path', color, WALKWAY_WIDTH, armLength, WALKWAY_HEIGHT, true);
     const pieces: PieceSpec[] = [{ source: hub, local: new THREE.Matrix4() }];
+    const lawn = this.pathOnLawn(cell);
+    if (lawn) pieces.unshift({ source: this.lawnSource('grass', ''), local: new THREE.Matrix4() });
     // Arms run along Z, from the hub edge to the cell edge, towards each connected neighbour (N, E, S, W).
     const reach = WALKWAY_WIDTH / 2 + armLength / 2;
     NEIGHBOURS.forEach((offset, i) => {
@@ -605,7 +631,7 @@ export class TownRenderer {
       local.setPosition(offset.x * reach, 0, offset.z * reach);
       pieces.push({ source: arm, local });
     });
-    return { sig: `walkway:${arms}`, rotation: 0, pieces };
+    return { sig: `walkway:${arms}${lawn ? ':lawn' : ''}`, rotation: 0, pieces };
   }
 
   /** The water sheet plus one shore piece per quarter that touches land (town/pondTiles.ts). */
@@ -651,7 +677,7 @@ export class TownRenderer {
     const pieces: PieceSpec[] = [{ source: this.modelSource(model, true), local }];
     if (model === 'roundabout') {
       const centre = new THREE.Vector3().setFromMatrixPosition(origin);
-      pieces.push({ source: this.modelSource(ROUNDABOUT_ISLAND_MODEL, false), local: new THREE.Matrix4(), tint: fieldTint(centre.x, centre.z) });
+      pieces.push({ source: this.inLawn(this.modelSource(ROUNDABOUT_ISLAND_MODEL, false)), local: new THREE.Matrix4(), tint: fieldTint(centre.x, centre.z) });
     }
     const visual = this.createVisual(`object:${model}`, origin, pieces, animate);
     this.objectsById.set(placed.id, visual);
@@ -841,6 +867,7 @@ export class TownRenderer {
             material.map = null;
             material.color.set(style.color!);
             material.name = `${part.material.name}:style:${id}`;
+            applyLampLight(material);
             material.needsUpdate = true;
             this.ownedMaterials.push(material);
             // clone() keeps a glow clone's emissiveMap (the lamppost's lamp face; its UVs remain
@@ -877,19 +904,49 @@ export class TownRenderer {
   /** `source` for a block piece drawn at `rotation`, its texture laid as on the cell tiles, so slab courses run on into the tiles beside it. */
   private levelCourses(source: PieceSource, rotation: number): PieceSource {
     if (!this.library.look.materials) return source;
-    const key = `${source.key}:level:${rotation}`;
-    let level = this.levelSources.get(key);
-    if (!level) {
-      const parts = source.parts.map((part) => {
+    return this.derived(`${source.key}:level:${rotation}`, () => ({
+      ...source,
+      parts: source.parts.map((part) => {
         const geometry = part.geometry.clone();
         layUvsAsTiles(geometry, rotation);
         this.ownedGeometries.push(geometry);
         return { ...part, geometry };
+      }),
+    }));
+  }
+
+  /** `source` with the field it brings drawn as lawn. */
+  private inLawn(source: PieceSource, lawn = true): PieceSource {
+    const { named } = this.library;
+    const field = named?.ground('field');
+    if (!lawn || !named || !source.parts.some((part) => part.material === field)) return source;
+    return this.derived(`${source.key}:lawn`, () => ({ ...source, parts: source.parts.map((part) => (part.material === field ? { ...part, material: named.ground('lawn')! } : part)) }));
+  }
+
+  /** The triangles of `source` on one side of its middle, −x or +x. */
+  private halfOf(source: PieceSource, side: 1 | -1): PieceSource {
+    return this.derived(`${source.key}:half:${side}`, () => {
+      const parts = source.parts.map((part) => {
+        const geometry = part.geometry.clone();
+        const position = geometry.getAttribute('position');
+        const index = geometry.index ? Array.from(geometry.index.array) : Array.from({ length: position.count }, (_, i) => i);
+        const kept: number[] = [];
+        for (let i = 0; i < index.length; i += 3) {
+          const corners = index.slice(i, i + 3);
+          if (corners.reduce((sum, v) => sum + position.getX(v), 0) * side > 0) kept.push(...corners);
+        }
+        geometry.setIndex(kept);
+        this.ownedGeometries.push(geometry);
+        return { ...part, geometry };
       });
-      level = { ...source, key, parts };
-      this.levelSources.set(key, level);
-    }
-    return level;
+      return { ...source, parts, triangles: parts.map((part) => triangleCount(part.geometry)) };
+    });
+  }
+
+  private derived(key: string, make: () => PieceSource): PieceSource {
+    let source = this.derivedSources.get(key);
+    if (!source) this.derivedSources.set(key, (source = { ...make(), key }));
+    return source;
   }
 
   /** Procedural lawn: a flat sheet at ground level, flush with the field round it. */
@@ -912,7 +969,7 @@ export class TownRenderer {
   }
 
   private flatMaterial(key: string, color: string, decal: boolean): LitMaterial {
-    const material = createLitMaterial({ color, roughness: 1 }, this.library.materialMode);
+    const material = applyLampLight(createLitMaterial({ color, roughness: 1 }, this.library.materialMode));
     material.name = `slab:${key}`;
     if (decal) {
       material.polygonOffset = true;
@@ -963,7 +1020,7 @@ export class TownRenderer {
     texture.magFilter = source.magFilter;
     texture.minFilter = source.minFilter;
     this.ownedTextures.push(texture);
-    const material = base.clone() as LitMaterial;
+    const material = applyLampLight(base.clone() as LitMaterial);
     material.map = texture;
     material.name = `${base.name}:warm`;
     this.ownedMaterials.push(material);

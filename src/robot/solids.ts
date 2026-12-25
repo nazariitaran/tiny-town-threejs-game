@@ -11,12 +11,14 @@ import { rasterSplashSurface, SPLASH_POND, SPLASH_SURFACE_STRIDE, SPLASH_TEXELS_
 import { METRES } from './driver';
 import { solid, World, type Box, type Solid } from './world';
 
-/** `public/assets/robot/solids-<look>.json`: each model's boxes [x, z, w, d, height, bottom?] over ground level, in its own frame, and the road's height. */
+/** `public/assets/robot/solids-<look>.json`: each model's boxes [x, z, w, d, height, bottom?, h0?, turn?] (a ramp rises from h0 at its −z end) over ground level, in its own frame, and the road's height. */
 export interface SolidTable {
   road: number;
   models: Readonly<Record<string, ReadonlyArray<readonly number[]>>>;
   /** Flat paving of the models, where no grass grows: [x, z, w, d]. */
   paved: Readonly<Record<string, ReadonlyArray<readonly number[]>>>;
+  /** Hedges and bushes that are part of a model and give way: [x, z, w, d]. */
+  leafy: Readonly<Record<string, ReadonlyArray<readonly number[]>>>;
   /** The look's cars, in LookDef.cars order. */
   cars: ReadonlyArray<ReadonlyArray<readonly number[]>>;
 }
@@ -34,29 +36,34 @@ export interface TownWorld {
   world: World;
   /** Where buildings and props have paved the grass. */
   paved: Solid[];
+  /** Where models have hedges and bushes to drive through. */
+  leafy: World;
   /** Whether the robot, its plate at height `y`, is in water there. */
   inWater(x: number, z: number, y: number): boolean;
 }
 
-export function townBoxes(town: TownStateReader, look: LookDef, table: SolidTable): { boxes: Box[]; paved: Box[] } {
+export function townBoxes(town: TownStateReader, look: LookDef, table: SolidTable): { boxes: Box[]; paved: Box[]; leafy: Box[] } {
   const boxes: Box[] = [];
   const paved: Box[] = [];
+  const leafy: Box[] = [];
   const add = (model: string, x: number, z: number, yaw: number, scale = 1): void => {
     place(boxes, table.models[model], x, z, yaw, scale);
     place(paved, table.paved[model], x, z, yaw, scale);
+    place(leafy, table.leafy[model], x, z, yaw, scale);
   };
   const place = (out: Box[], from: ReadonlyArray<readonly number[]> = [], x: number, z: number, yaw: number, scale: number): void => {
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
-    for (const [bx, bz, w, d, h = 0, bottom = 0] of from) {
+    for (const [bx, bz, w, d, h = 0, bottom = 0, h0 = h, turn = 0] of from) {
       out.push({
         x: x * METRES + (bx * c + bz * s) * scale,
         z: z * METRES + (bz * c - bx * s) * scale,
         w: w * scale,
         d: d * scale,
         h: h * scale,
+        h0: h0 * scale,
         bottom: bottom * scale,
-        turn: yaw,
+        turn: yaw + turn,
       });
     }
   };
@@ -90,7 +97,7 @@ export function townBoxes(town: TownStateReader, look: LookDef, table: SolidTabl
     boxes.push({ x: side * (wide + EDGE_THICK / 2), z: 0, w: EDGE_THICK, d: 2 * deep + 2 * EDGE_THICK, h: EDGE_HEIGHT });
     boxes.push({ x: 0, z: side * (deep + EDGE_THICK / 2), w: 2 * wide + 2 * EDGE_THICK, d: EDGE_THICK, h: EDGE_HEIGHT });
   }
-  return { boxes, paved };
+  return { boxes, paved, leafy };
 }
 
 export function createTownWorld(town: TownStateReader, look: LookDef, table: SolidTable): TownWorld {
@@ -136,10 +143,11 @@ export function createTownWorld(town: TownStateReader, look: LookDef, table: Sol
     const cx = Math.floor((x - x0) / (TEXEL * SPLASH_TEXELS_PER_CELL));
     return bare[Math.floor((z - z0) / (TEXEL * SPLASH_TEXELS_PER_CELL)) * width + cx];
   };
-  const { boxes, paved } = townBoxes(town, look, table);
+  const { boxes, paved, leafy } = townBoxes(town, look, table);
   return {
     world: new World(boxes, floor),
     paved: paved.map(solid),
+    leafy: new World(leafy),
     inWater(x, z, y) {
       const index = texel(x, z);
       return index >= 0 && water[index] === 1 && y < (surfaces[ids[index]].top - GROUND_Y) * METRES + WET;

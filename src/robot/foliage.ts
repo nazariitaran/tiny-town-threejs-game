@@ -2,9 +2,11 @@
 import type { LookId } from '../catalog/looks';
 import type { ModelId } from '../catalog/models';
 import { footprintOf, objectDef } from '../catalog/objects';
-import { cellToWorld, footprintCentreWorld, worldToCell } from '../game/config';
+import { CELL_SIZE, cellToWorld, edgeToWorld, footprintCentreWorld, worldToCell } from '../game/config';
 import { meadowScatterModel, meadowScatterOffset } from '../render/meadowScatter';
-import type { Cell, TownStateReader } from '../town/types';
+import type { Cell, Edge, TownStateReader } from '../town/types';
+import { METRES } from './driver';
+import type { Solid, World } from './world';
 
 export interface Plant {
   model: ModelId;
@@ -14,6 +16,10 @@ export interface Plant {
 
 /** From the robot's middle to that of a plant it touches, and how high it can fly and still brush it. */
 const BUSH = { near: 0.25, tall: 0.175 };
+/** From the middle line of a hedge. */
+const HEDGE = { near: 0.17, tall: 0.15 };
+/** From the edge of a hedge or bush that is part of a bigger model. */
+const LEAVES_NEAR = 0.125;
 const FLOWER = { near: 0.145, tall: 0.06 };
 const TRUNK_NEAR = 0.24;
 
@@ -47,8 +53,10 @@ export function bitsOf(look: LookId, model: ModelId): readonly string[] {
   return PETALS[look][model] ?? (look === 'classic' ? CLASSIC_LEAF : LEAF);
 }
 
+const SIDES = ['n', 'w'] as const;
 const found: Plant = { model: 'bush', x: 0, z: 0 };
 const cell: Cell = { x: 0, z: 0 };
+const edge: Edge = { x: 0, z: 0, side: 'n' };
 const at = { x: 0, z: 0 };
 
 /** The plant nearest its reach that the robot, its tracks `y` over the ground, brushes through; a shared scratch. */
@@ -74,7 +82,50 @@ export function brushedPlant(town: TownStateReader, x: number, z: number, y: num
       found.z = pz + (off?.z ?? 0);
     }
   }
+  if (y > HEDGE.tall) return best < 1 ? found : null;
+  for (edge.z = middle.z - 1; edge.z <= middle.z + 1; edge.z += 1) {
+    for (edge.x = middle.x - 1; edge.x <= middle.x + 1; edge.x += 1) {
+      for (const side of SIDES) {
+        edge.side = side;
+        if (town.getEdge(edge)?.kind !== 'hedge') continue;
+        const { x: ex, z: ez, alongX } = edgeToWorld(edge);
+        const nearX = alongX ? Math.min(Math.max(x, ex - CELL_SIZE / 2), ex + CELL_SIZE / 2) : ex;
+        const nearZ = alongX ? ez : Math.min(Math.max(z, ez - CELL_SIZE / 2), ez + CELL_SIZE / 2);
+        const away = Math.hypot(nearX - x, nearZ - z) / HEDGE.near;
+        if (away >= best) continue;
+        best = away;
+        found.model = 'hedge';
+        found.x = nearX;
+        found.z = nearZ;
+      }
+    }
+  }
   return best < 1 ? found : null;
+}
+
+const near: Solid[] = [];
+
+/** The hedge or bush of a bigger model (`TownWorld.leafy`) that the robot brushes through; a shared scratch. */
+export function brushedLeaves(leafy: World, x: number, z: number, y: number): Plant | null {
+  if (y > HEDGE.tall) return null;
+  let best = LEAVES_NEAR * METRES;
+  let any = false;
+  for (const box of leafy.collect(x * METRES, z * METRES, best, near)) {
+    const dx = x * METRES - box.x;
+    const dz = z * METRES - box.z;
+    const across = Math.min(box.w / 2, Math.max(-box.w / 2, dx * box.c - dz * box.s));
+    const along = Math.min(box.d / 2, Math.max(-box.d / 2, dx * box.s + dz * box.c));
+    const nx = box.x + across * box.c + along * box.s;
+    const nz = box.z - across * box.s + along * box.c;
+    const away = Math.hypot(nx - x * METRES, nz - z * METRES);
+    if (away >= best) continue;
+    best = away;
+    any = true;
+    found.model = 'hedge';
+    found.x = nx / METRES;
+    found.z = nz / METRES;
+  }
+  return any ? found : null;
 }
 
 /** The tree whose trunk the robot is up against; a shared scratch. */
@@ -83,7 +134,7 @@ export function touchedTree(town: TownStateReader, x: number, z: number): Plant 
   const middle = worldToCell(x, z);
   for (cell.z = middle.z - 1; cell.z <= middle.z + 1; cell.z += 1) {
     for (cell.x = middle.x - 1; cell.x <= middle.x + 1; cell.x += 1) {
-      const object = town.inBounds(cell) ? town.getObjectAt(cell) : undefined;
+      const object = town.inBounds(cell) ? (town.getCanopyAt(cell) ?? town.getObjectAt(cell)) : undefined;
       if (!object) continue;
       const def = objectDef(object.kind);
       if (def.group !== 'tree') continue;

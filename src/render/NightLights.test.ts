@@ -134,56 +134,54 @@ describe('NightLights (headless)', () => {
     return { bus, town, editor, scene, lights, life, render, at, mesh, hookCalls: () => externalHookCalls };
   }
 
-  it('counts the sample town lamps and adds 0 draw calls by day, pools + halos at night', () => {
+  it('counts the sample town lamps and adds 0 draw calls by day, halos at night', () => {
     const w = world();
     expect(w.lights.getDiagnostics().lamps).toBe(4);
     w.render(); // warm-up render: every layer drawn once with a zero-scale instance
-    expect(w.mesh('night:pool')!.visible).toBe(true);
-    expect(w.mesh('night:pool')!.count).toBe(1);
+    expect(w.mesh('night:halo')!.visible).toBe(true);
+    expect(w.mesh('night:halo')!.count).toBe(1);
     w.at(0);
     expect(w.lights.getDiagnostics().drawCalls).toBe(0);
-    for (const name of ['night:pool', 'night:halo', 'night:beam']) expect(w.mesh(name)!.visible, name).toBe(false);
+    for (const name of ['night:halo', 'night:beam']) expect(w.mesh(name)!.visible, name).toBe(false);
     w.at(VISIBLE_FROM / 2);
     expect(w.lights.getDiagnostics().drawCalls).toBe(0);
     w.at(0.5);
     // Lamps on, fireflies not yet (they need a fully dark town); no cars loaded headless ⇒ no beams.
-    expect(w.lights.getDiagnostics().drawCalls).toBe(2);
+    expect(w.lights.getDiagnostics().drawCalls).toBe(1);
     expect(w.mesh('night:fireflies')!.visible).toBe(false);
     w.at(1);
-    // Pools + halos + fireflies (the sample town has a meadow).
-    expect(w.lights.getDiagnostics().drawCalls).toBe(3);
+    // Halos + fireflies (the sample town has a meadow).
+    expect(w.lights.getDiagnostics().drawCalls).toBe(2);
     expect(w.mesh('night:fireflies')!.visible).toBe(true);
     expect(w.mesh('night:fireflies')!.count).toBe(MAX_FIREFLIES);
-    expect(w.mesh('night:pool')!.visible).toBe(true);
-    expect(w.mesh('night:pool')!.count).toBe(4);
     expect(w.mesh('night:halo')!.count).toBe(4);
     expect(w.mesh('night:beam')!.visible).toBe(false);
     expect(w.hookCalls()).toBeGreaterThan(0); // the scene's previous hook still runs
   });
 
-  it('pools sit under the lamp heads and follow edits', () => {
+  it('halos sit on the lamp heads and follow edits', () => {
     const w = world();
     w.render();
     w.at(1);
-    const pools = w.mesh('night:pool')!;
+    const halos = w.mesh('night:halo')!;
     const m = new THREE.Matrix4();
     const p = new THREE.Vector3();
     const lamps = [...w.town.objects()].filter((o) => o.kind === 'lamppost');
     for (let i = 0; i < lamps.length; i += 1) {
-      pools.getMatrixAt(i, m);
+      halos.getMatrixAt(i, m);
       p.setFromMatrixPosition(m);
       const cell = cellToWorld(lamps[i].anchor);
       expect(Math.hypot(p.x - cell.x, p.z - cell.z)).toBeLessThan(CELL_SIZE); // head overhangs < 1 cell
-      expect(p.y).toBeGreaterThan(0.02);
+      expect(p.y).toBeGreaterThan(0.5);
     }
     expect(w.editor.apply({ type: 'bulldoze', cell: lamps[0].anchor, edge: null }, 'bulldoze').ok).toBe(true);
     w.at(1);
     expect(w.lights.getDiagnostics().lamps).toBe(3);
-    expect(pools.count).toBe(3);
+    expect(halos.count).toBe(3);
     w.editor.reset();
     w.at(1);
     expect(w.lights.getDiagnostics()).toEqual({ lamps: 0, drawCalls: 0, stadiums: 0, floodlights: 0 });
-    expect(w.mesh('night:pool')!.visible).toBe(false);
+    expect(w.mesh('night:halo')!.visible).toBe(false);
   });
 
   it('stadium floodlights: a spill pool and four mast halos on a match night only, following edits', () => {
@@ -245,17 +243,17 @@ describe('NightLights (headless)', () => {
     expect(w.lights.stadiums.distanceTo(p.x, p.z)).toBe(Infinity);
   });
 
-  it('grows the pool capacity for large towns', () => {
+  it('grows the halo capacity for large towns', () => {
     const w = world('empty');
     const many: PlacedObject[] = [];
     for (let i = 0; i < 70; i += 1) many.push(lamp(1000 + i, (i * 3) % 48, Math.floor((i * 3) / 48) * 2));
     w.bus.emit('town:changed', { changes: many.map((object) => ({ layer: 'object' as const, op: 'add' as const, object })), cause: 'edit' });
     w.render();
     w.at(1);
-    const pools = w.mesh('night:pool')!;
-    expect(pools.count).toBe(70);
-    expect(pools.instanceMatrix.count).toBeGreaterThanOrEqual(70);
-    expect(w.scene.getObjectsByProperty('name', 'night:pool').length).toBe(1);
+    const halos = w.mesh('night:halo')!;
+    expect(halos.count).toBe(70);
+    expect(halos.instanceMatrix.count).toBeGreaterThanOrEqual(70);
+    expect(w.scene.getObjectsByProperty('name', 'night:halo').length).toBe(1);
   });
 
   it('lamp halos off (Low preset) hides them live; dispose restores the scene hook and removes the layer', () => {
@@ -272,14 +270,14 @@ describe('NightLights (headless)', () => {
     sample.night = 1;
     lights.update(sample);
     render();
-    expect(lights.getDiagnostics().drawCalls).toBe(3); // pools + halos + fireflies
+    expect(lights.getDiagnostics().drawCalls).toBe(2); // halos + fireflies
     expect((scene.getObjectByName('night:halo') as THREE.InstancedMesh).visible).toBe(true);
     lights.setLampHalos(false);
     expect(lights.halosEnabled).toBe(false);
     lights.update(sample);
-    expect(lights.getDiagnostics().drawCalls).toBe(2); // pools + fireflies
+    expect(lights.getDiagnostics().drawCalls).toBe(1); // fireflies
     render();
-    expect(lights.getDiagnostics().drawCalls).toBe(2);
+    expect(lights.getDiagnostics().drawCalls).toBe(1);
     expect(scene.getObjectByName('night:halo')).toBeDefined(); // built, just not drawn
     expect((scene.getObjectByName('night:halo') as THREE.InstancedMesh).visible).toBe(false);
     lights.setLampHalos(true);
