@@ -23,18 +23,20 @@ const BELLY = { up: 0.2, at: [-0.4, 0, 0.4], grip: 0.35 };
 
 export const TUNING = {
   /** Top speeds forward and back, and how much faster or slower than that each belt runs to turn. */
-  speed: 5, reverse: 2.6, steer: 2.4,
+  speed: 6.5, reverse: 3, steer: 2.4,
   /** Motor pull and brake per kilogram of robot. */
-  pull: 5.5, brake: 4,
-  grip: 0.7,
+  pull: 6.5, brake: 5,
+  grip: 1,
+  /** The side pull it steers for at speed, in m/s²: from about 8 up the inner track lifts, and held there it goes over. */
+  corner: 7.8,
   /** Springs, in cycles a second and share of critical damping: heave, pitch, roll. */
   bounce: 1.6, sway: 1.25, damping: 0.4,
   /** How far the tracks clear the ground after a tap and after a long press. */
   hop: 0.55, leap: 1.25,
   /** What the robot can do about its flight: push along (m/s²) up to a speed, and turn (rad/s²). */
-  airPush: 2.5, airSpeed: 2.8, airTurn: 1.2,
+  airPush: 2.5, airSpeed: 3.5, airTurn: 1.2,
   /** Boosters: push in m/s², the speed at which it is spent, seconds of fuel and seconds to fill up again. */
-  boost: 9, boostSpeed: 10, tank: 5, refill: 4,
+  boost: 12, boostSpeed: 14, tank: 5, refill: 4,
 };
 /** Seconds the pods take to line up before they light, and to reach full thrust and die down. */
 const SPOOL = 0.12, LIGHT = 0.07, DIE = 0.16;
@@ -42,9 +44,13 @@ const SPOOL = 0.12, LIGHT = 0.07, DIE = 0.16;
 const REST = 0.5, RELIGHT = 0.3;
 /** The share of the thrust that holds it up in the air: the small pods point down. */
 const FLOAT = 0.3;
-/** How far the pods swing aside to steer, how far behind the middle they push, and the turn at which they stop helping. */
+/** How far the pods swing aside to steer, and how far behind the middle they push. */
 export const VECTOR = 0.2;
-const TAIL = 0.9, WHIRL = 1.5;
+const TAIL = 0.9;
+/** How much sharper it turns with the pods' help: enough to lift a track, and to go over if held. */
+const WHIP = 1.25;
+/** What holds a turn steady: how hard it corrects, and its most in rad/s². */
+const STEADY = 12, STEADIER = 8;
 
 /** Leg travel from rest: where the top stop starts and ends, the same for the bump stop, and the crouch. */
 const TOP = 0.1, TOP_END = 0.143, BUMP = -0.07, BUMP_END = -0.165, CROUCHED = -0.12;
@@ -71,6 +77,18 @@ const SHEAR = 0.015;
 const HANGING = 0.35;
 export const SUBSTEP = 1 / 480;
 
+/** Tipped further than OVER it is a loose body until it is back within UPRIGHT, in radians. */
+const OVER = 0.75, UPRIGHT = 0.5;
+/** A track is this much wider on each side of its middle, which is what it tips over. */
+const EDGE = 0.16;
+/** What it lands on when it falls over: forward, left and up from under its middle, one side of it. */
+const SHELL = [[0.62, 0.9, 0.05], [-0.62, 0.9, 0.05], [0.6, 0.93, 0.32], [-0.6, 0.93, 0.32], [0.6, 0.61, 1.35], [-0.6, 0.61, 1.35], [0.4, 0.57, 1.72], [-0.6, 0.57, 1.72], [0.2, 0.25, 1.86], [-0.3, 0.25, 1.86]]
+  .flatMap(([f, l, u]) => [[f, l, u], [f, -l, u]]);
+/** Its own middle of mass over the plate's, its inertia about it in pitch and roll, and how its shell slides. */
+const MIDDLE = 0.6, TUMBLE_INERTIA = [230, 290], SCRAPE = 0.8;
+/** Seconds it lies still before it kicks itself up, and the wind-up for that. */
+const DAZED = 0.35, WIND_UP = 0.22;
+
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function createPhysics(world, tuning = {}) {
@@ -91,7 +109,8 @@ export function createPhysics(world, tuning = {}) {
     lean: [0, 0], leanV: [0, 0], tilt: [0, 0], tiltV: [0, 0],
     twist: 0, twistV: 0,
     belt: [0, 0], torque: [0, 0], run: [0, 0],
-    phase: 'ground', time: 0, clock: 0,
+    /** 'down' once it has gone over, 'rise' while it gets up; and how often it has fallen. */
+    phase: 'ground', time: 0, clock: 0, falls: 0,
     /** { x, z, h, heading } where the foot stands during the push. */
     foot: null, thrust: 0,
     /** Acceleration felt by the body: forward and up. */
@@ -164,8 +183,153 @@ export function createPhysics(world, tuning = {}) {
   /** Seconds spent squeezed between walls. */
   let squeezed = 0;
 
+  /** Off its balance: how deep the shell was in the ground when it went over, how long it has lain, and tries to get up. */
+  let sunk = 0, lain = 0, tries = 0;
+  const touching = SHELL.map(() => false);
+
+  function topple() {
+    s.foot = null;
+    s.falls++;
+    enter('down');
+    lain = tries = hung = squeezed = 0;
+    sunk = 0;
+    for (const [f, l, u] of SHELL) {
+      onPlate(f, l, u, at);
+      sunk = Math.max(sunk, world.ground(at[0], at[2], at[1] + STEP).h - at[1]);
+    }
+    s.plateV = (BODY * s.bodyV + PLATE * s.plateV) / MASS;
+    s.tiltV[1] = 0.7 * s.leanV[1] + 0.3 * s.tiltV[1];
+    touching.fill(true);
+  }
+
+  /** Lying or rolling: one stiff body that lands on its shell. Its plate stays the point the pose hangs on. */
+  function tumble(h, input) {
+    s.time += h;
+    s.clock += h;
+    boosters(h, input);
+    const [fx, fz] = forward();
+    const ahead = s.v[0] * fx + s.v[1] * fz, aside = s.v[0] * fz - s.v[1] * fx;
+    const roll = s.tilt[1], w = s.tiltV[1], middleL = -MIDDLE * Math.sin(roll), middleU = MIDDLE * Math.cos(roll);
+    sunk *= Math.exp(-h / 0.08);
+    let lift = 0, pitchT = 0, rollT = 0, yawT = 0, pull = 0, drift = 0, hardest = 0, low = Infinity, right = 0, left = 0;
+    SHELL.forEach(([f, l, u], i) => {
+      onPlate(f, l, u, at);
+      const arm = at[3], out = at[4] - middleL, up = at[1] - s.plate - PLATE_UP - middleU;
+      low = Math.min(low, at[1]);
+      right = Math.min(right, at[4]);
+      left = Math.max(left, at[4]);
+      const hit = world.ground(at[0], at[2], at[1] + STEP), gap = at[1] + sunk - hit.h;
+      const rise = s.plateV + w * out + s.tiltV[0] * arm - (s.v[0] * hit.sx + s.v[1] * hit.sz);
+      if (gap >= 0) {
+        if (gap > 0.03) touching[i] = false;
+        return;
+      }
+      if (!touching[i]) hardest = Math.max(hardest, -rise);
+      touching[i] = true;
+      const load = Math.max(0, 4e5 * Math.min(0.04, -gap) - 7000 * rise);
+      const slideF = ahead - s.turn * out, slideL = aside - w * up + s.turn * arm;
+      const rub = (-SCRAPE * load) / Math.max(0.15, Math.hypot(slideF, slideL));
+      lift += load;
+      pitchT += load * arm;
+      rollT += load * out - rub * slideL * up;
+      yawT += arm * rub * slideL - out * rub * slideF;
+      pull += rub * slideF - load * (hit.sx * fx + hit.sz * fz);
+      drift += rub * slideL - load * (hit.sx * fz - hit.sz * fx);
+    });
+    if (hardest > 0.5 && quiet <= 0) {
+      s.bumps++;
+      s.impact = clamp(hardest / 3.5, 0.15, 1);
+      quiet = 0.12;
+    }
+    quiet -= h;
+
+    const still = lift > 0 && Math.hypot(ahead, aside) < 3 && Math.abs(w) < 0.6;
+    lain = still ? lain + h : 0;
+    if (s.phase === 'down' && lain > (input.jump && !pressed ? 0.05 : DAZED)) enter('rise');
+    pressed = !!input.jump;
+    let heave = 0, spun = 0;
+    if (s.phase === 'rise' && s.time > WIND_UP) {
+      // It throws its weight over; what cannot be got up from, wedged against something, is lifted out in the end.
+      const pace = -Math.sign(roll) * Math.min(4, 4 * Math.abs(roll));
+      spun = clamp(22 * (pace - w), -45 - 15 * tries, 45 + 15 * tries);
+      heave = tries * 6;
+      if (s.time > 1) {
+        tries++;
+        enter('rise');
+      }
+    }
+    const ax = (pull * fx + drift * fz) / MASS, az = (pull * fz - drift * fx) / MASS;
+    s.v[0] += ax * h;
+    s.v[1] += az * h;
+    s.turn = (s.turn + ((0.5 * yawT) / YAW_INERTIA) * h) * Math.exp(-1.5 * h);
+    s.tiltV[0] = clamp(s.tiltV[0] + h * (pitchT / TUMBLE_INERTIA[0] - 40 * s.tilt[0] - 9 * s.tiltV[0]), -6, 6);
+    s.tiltV[1] = clamp(w + h * (rollT / TUMBLE_INERTIA[1] + spun - 0.4 * w), -12, 12);
+    const up = (lift / MASS - G + heave) * h;
+    s.plateV += up;
+
+    // The outline on the plan, longer to the side it lies on, against walls.
+    const over = (left + right) / 2;
+    world.overlaps(s.x + over * fz, s.z - over * fx, s.heading, (left - right) / 2, HULL[1], (o) => {
+      if (o.h <= low + STEP || o.bottom > low + 0.5) return;
+      const out = Math.min(3 * h, Math.max(0, o.depth - 0.002) * 0.5);
+      s.x += o.nx * out;
+      s.z += o.nz * out;
+      const into = s.v[0] * o.nx + s.v[1] * o.nz;
+      if (into >= 0) return;
+      s.v[0] -= 1.2 * into * o.nx;
+      s.v[1] -= 1.2 * into * o.nz;
+      if (into < -0.6 && quiet <= 0) {
+        s.bumps++;
+        s.impact = clamp(-into / 4, 0.15, 1);
+        quiet = 0.15;
+      }
+    });
+
+    s.x += s.v[0] * h;
+    s.z += s.v[1] * h;
+    s.heading += s.turn * h;
+    s.tilt[0] = clamp(s.tilt[0] + s.tiltV[0] * h, -0.6, 0.6);
+    s.tilt[1] += s.tiltV[1] * h;
+    // The mass moves straight; the point the pose hangs on swings about it.
+    const swungL = middleL + MIDDLE * Math.sin(s.tilt[1]), swungU = middleU - MIDDLE * Math.cos(s.tilt[1]);
+    s.x += swungL * fz;
+    s.z -= swungL * fx;
+    s.plate += s.plateV * h + swungU;
+    if (Math.abs(s.tilt[1]) > Math.PI) s.tilt[1] -= 2 * Math.PI * Math.sign(s.tilt[1]);
+
+    // The body sways on its legs: away for the wind-up, then ahead of the tracks.
+    const rising = s.phase === 'rise', way = Math.sign(s.tilt[1]);
+    const sway = rising ? (s.time < WIND_UP ? 0.16 : -0.22) * way : clamp(-0.03 * (rollT / TUMBLE_INERTIA[1]), -0.12, 0.12);
+    const bent = s.lean[1] - roll > Math.PI ? s.lean[1] - roll - 2 * Math.PI : s.lean[1] - roll < -Math.PI ? s.lean[1] - roll + 2 * Math.PI : s.lean[1] - roll;
+    const ease = 1 - Math.exp(-14 * h);
+    s.lean[1] = s.tilt[1] + bent + (sway - bent) * ease;
+    s.lean[0] = s.tilt[0] + (s.lean[0] - s.tilt[0]) * (1 - ease);
+    s.leanV = [...s.tiltV];
+    s.body = s.plate + (s.body - s.plate) * (1 - ease);
+    s.bodyV = s.plateV;
+    s.twist *= 1 - ease;
+    s.twistV = 0;
+    turnBefore = s.turn;
+    s.heave = clamp(up / h, -30, 60);
+    s.surge = ax * fx + az * fz;
+    // The belts keep turning in the air, and do nothing.
+    for (const k of [0, 1]) {
+      s.belt[k] += (0.4 * p.speed * input.drive + (k ? 1 : -1) * 0.5 * p.steer * input.turn - s.belt[k]) * (1 - Math.exp(-4 * h));
+      s.run[k] += s.belt[k] * h;
+      s.torque[k] = 0;
+    }
+    s.load += (0 - s.load) * Math.min(1, h * 20);
+    s.slip = 0;
+    if (Math.abs(s.tilt[1]) < UPRIGHT) {
+      for (const c of patches) c.shear[0] = c.shear[1] = c.load = 0;
+      grounded = lift > 0 ? 0 : 1;
+      waiting = 0;
+      enter(lift > 0 ? 'ground' : 'fall');
+    }
+  }
+
   function boosters(h, input) {
-    const wanted = !!input.boost && input.drive >= 0 && !s.dry;
+    const wanted = s.phase !== 'down' && s.phase !== 'rise' && !!input.boost && input.drive >= 0 && !s.dry;
     s.spool = clamp(s.spool + (wanted ? h / SPOOL : -h / 0.3), 0, 1);
     const firing = wanted && s.spool === 1;
     if (firing && idle > 0) s.lit++;
@@ -180,6 +344,7 @@ export function createPhysics(world, tuning = {}) {
   }
 
   function step(h, input) {
+    if (s.phase === 'down' || s.phase === 'rise') return tumble(h, input);
     boosters(h, input);
     // The boosters alone drive it forward: the tracks roll along instead of braking.
     const drive = s.burn > 0 && input.drive >= 0 ? Math.max(input.drive, s.burn) : input.drive;
@@ -243,8 +408,11 @@ export function createPhysics(world, tuning = {}) {
     let lift = 0, pitchT = 0, rollT = 0, pull = 0, drift = 0, yawT = 0, slopeX = 0, slopeZ = 0;
     let dragged = 0, front = 0, rear = 0, uphill = 0;
     const beltPull = [0, 0], borne = [0, 0];
+    // Leaning, its weight comes over the low track, and it turns about that.
+    const shifted = MIDDLE * Math.sin(s.tilt[1]);
+    const edge = -EDGE * clamp(s.tilt[1] / 0.15, -1, 1);
     for (const c of patches) {
-      onPlate(c.f, c.l, c.wheel ? WHEEL : c.u, at);
+      onPlate(c.f, c.side < 0 ? c.l : c.l + edge, c.wheel ? WHEEL : c.u, at);
       const reachUp = at[1] - (c.wheel ? WHEEL : 0) + STEP;
       const hit = c.wheel ? world.wheel(at[0], at[1], at[2], WHEEL, fx * c.wheel, fz * c.wheel, reachUp) : world.ground(at[0], at[2], reachUp);
       const gap = c.wheel ? hit.gap : at[1] - hit.h;
@@ -270,7 +438,7 @@ export function createPhysics(world, tuning = {}) {
 
       const belt = c.side < 0 ? 0 : s.belt[c.side], grip = (c.side < 0 ? BELLY.grip : p.grip * (hit.step ? 1 : bite(steep))) * (hung > HANGING ? 0.2 : 1);
       if (!hit.step) uphill += load * (hit.sx * fx + hit.sz * fz);
-      const slideF = ahead - s.turn * out - belt, slideL = aside + s.turn * arm;
+      const slideF = ahead - s.turn * (out + shifted) - belt, slideL = aside + s.turn * arm;
       // Rubber laid down fresh at the leading end carries its shear along with the belt.
       if (c.side >= 0) {
         const before = patches[c.side * 6 + c.i - Math.sign(belt)];
@@ -292,7 +460,7 @@ export function createPhysics(world, tuning = {}) {
       }
       pull += F;
       drift += L;
-      yawT += arm * L - out * F;
+      yawT += arm * L - (out + shifted) * F;
       if (c.side >= 0) {
         beltPull[c.side] += F;
         borne[c.side] += load;
@@ -304,7 +472,9 @@ export function createPhysics(world, tuning = {}) {
 
     // ---- motors and belts
     const wantV = drive > 0 ? Math.max(p.speed * drive, Math.min(ahead, p.boostSpeed) * s.burn) : p.reverse * drive;
-    const wantTurn = input.turn * p.steer * (1 - 0.05 * Math.min(1, Math.abs(ahead) / p.speed));
+    // The faster it goes, the wider it turns.
+    const turning = input.turn * Math.min(p.steer / GAUGE, (p.corner * (1 + (WHIP - 1) * s.burn)) / Math.max(0.1, Math.hypot(ahead, aside)));
+    const wantTurn = aloft ? turning * GAUGE : clamp(GAUGE * turning * 1.3, -p.steer, p.steer);
     const fastest = Math.max(p.speed, wantV) * 1.2;
     let effort = 0;
     for (const k of [0, 1]) {
@@ -347,7 +517,9 @@ export function createPhysics(world, tuning = {}) {
     az += thrust * fz - lost * s.v[1];
     s.vector += (input.turn * s.spool - s.vector) * Math.min(1, h * 12);
     // Swung aside they push the tail out, which is what steers it when the belts are at their limit.
-    if (s.vector) spin += ((MASS * p.boost * s.burn * Math.sin(VECTOR * s.vector) * TAIL) / YAW_INERTIA) * clamp(1 - (s.turn * Math.sign(s.vector)) / WHIRL, 0, 1);
+    if (s.burn) spin += ((MASS * p.boost * s.burn * Math.sin(VECTOR) * TAIL) / YAW_INERTIA) * clamp(3 * (turning - s.turn), -1, 1) * Math.abs(s.vector);
+    // Belts alone find a turn only by wavering about it.
+    if (!aloft && lift > 0 && Math.hypot(ahead, aside) > 1) spin += clamp(STEADY * (turning - s.turn), -STEADIER, STEADIER) * Math.min(1, lift / (MASS * G));
     if (aloft) {
       // Running belts catch the lip of a wall they were held against and haul the robot over it.
       const hauled = ledge > 0;
@@ -448,9 +620,9 @@ export function createPhysics(world, tuning = {}) {
       s.tiltV[i] += (h * (spring + ground + (aloft ? 0 : shove * PIVOT_UP))) / PLATE_INERTIA[i];
       // Nothing real keeps it level in the air; without help an uneven take-off lands on its side.
       // On the ground it steadies an end that has come up, so a kerb does not end in a wheelie.
-      const steep = Math.abs(s.tilt[i]) > 0.6, reared = !i && !(front && rear);
+      const steep = Math.abs(s.tilt[i]) > 0.6 && (aloft || !i), reared = !i && !(front && rear);
       if (aloft || steep || reared) {
-        const most = steep ? 14 : reared && !aloft ? 7 : 3;
+        const most = steep ? 14 : reared && !aloft ? 12 : 3;
         const level = clamp(-25 * s.lean[i] - 8 * s.leanV[i], -most, most) * h;
         s.leanV[i] += level;
         s.tiltV[i] += level;
@@ -460,6 +632,7 @@ export function createPhysics(world, tuning = {}) {
       s.lean[i] += s.leanV[i] * h;
       s.tilt[i] = clamp(s.tilt[i] + s.tiltV[i] * h, -1, 1);
     }
+    if (Math.abs(s.tilt[1]) > OVER) return topple();
     s.twistV += h * (-256 * s.twist - 2 * 0.25 * 16 * s.twistV - clamp(s.turn - turnBefore, -30 * h, 30 * h) / h);
     s.twist += s.twistV * h;
     turnBefore = s.turn;

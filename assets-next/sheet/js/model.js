@@ -287,7 +287,7 @@ export function mountModel(root, ctx, id) {
   const driveHint = h(
     'p.drive-hint',
     { hidden: true },
-    h('kbd', '↑'), h('kbd', '↓'), ' drive and reverse, ', h('kbd', '←'), h('kbd', '→'), ' turn (on the spot when standing), ', h('kbd', 'Space'), ' jump: a tap is a hop, holding it leaps higher, ', h('kbd', 'Shift'), ' hold to fire the boosters, in the air too. Reset view puts the robot back at the start.',
+    h('kbd', '↑'), h('kbd', '↓'), ' drive and reverse, ', h('kbd', '←'), h('kbd', '→'), ' turn (on the spot when standing), ', h('kbd', 'Space'), ' jump: a tap is a hop, holding it leaps higher, ', h('kbd', 'Shift'), ' hold to fire the boosters, in the air too. Hold a turn for too long at full boost and it falls over; it gets up by itself. Reset view puts the robot back at the start.',
   );
   const syncTime = (time, duration) => {
     scrub.disabled = !duration;

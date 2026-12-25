@@ -152,7 +152,7 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
     lit = s.lit;
     kick[1] += (900 * (4 * s.burn - kick[0]) - 22 * kick[1]) * dt;
     kick[0] += kick[1] * dt;
-    const wide = { crouch: 0.5, push: 0.5, air: 1.12, fall: 1.12 }[s.phase] || 1 - 0.3 * s.burn;
+    const wide = { crouch: 0.5, push: 0.5, air: 1.12, fall: 1.12, down: 0.4, rise: 1.15 }[s.phase] || 1 - 0.3 * s.burn;
     eyes += ((blink > 0 ? 0.12 : wide) - eyes) * (1 - Math.exp(-dt * (blink > 0 ? 45 : 18)));
     const n = Math.ceil(dt * 240);
     const felt = Math.max(-9000, Math.min(16000, s.heave / px)) + Math.max(-12, Math.min(12, s.surge)) * (4 / px);
@@ -191,7 +191,7 @@ export function createDriver({ linkPitch, obstacles = [], tuning = {} }) {
       aside: (s.v[0] * Math.cos(s.heading) - s.v[1] * Math.sin(s.heading)) / METRES,
       /** Belt run on each side, and one link of it. */
       tracks: s.run.map((run) => run / METRES), link: linkPitch,
-      /** 'ground', 'crouch', 'push' (the foot is down), 'air' after a jump, 'fall' off an edge. */
+      /** 'ground', 'crouch', 'push' (the foot is down), 'air' after a jump, 'fall' off an edge, 'down' on its side, 'rise' getting up. */
       phase: s.phase,
       /** 0 to 1: how hard the motors pull, how much the rubber slides, how hard the last landing or wall was; and walls hit. */
       load: s.load, slip: s.slip, impact: s.impact, bumps: s.bumps,

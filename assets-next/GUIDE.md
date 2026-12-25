@@ -344,6 +344,7 @@ belts' places), `state()` (where the model is and what it is doing), `tune(chang
 three.js, so a game can use it as it is. The robot's is in three files:
 
 - `_physics.js`: two masses on two belts, in metres. Grip, springs, the piston's push, bumps, falls and ledges.
+  Tipped past its balance it becomes one loose body that rolls and slides on its shell, then kicks itself upright.
 - `_world.js`: what it drives on. Boxes with a turn, an optional sloping top (`h0`) and an optional open underside
   (`bottom`); a few of them describe a car or a bus shelter. A game would hand over the boxes of what stands nearby.
 - `_drive.js`: turns the physics into joints through the clips' own linkages.

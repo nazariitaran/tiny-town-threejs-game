@@ -11,7 +11,9 @@ const PACE = 0.5;
 const TOP_RATE = 1.5;
 /** What is heard on entering a phase, and from which. Rolling off an edge is no launch. */
 const ALOFT = ['air', 'fall'];
-const CUES = { crouch: ['crouch'], push: ['plant'], air: ['launch', 'push'] };
+/** Tracks that turn without carrying it are only faintly heard. */
+const IDLE = [...ALOFT, 'down', 'rise'];
+const CUES = { crouch: ['crouch'], push: ['plant'], air: ['launch', 'push'], rise: ['plant'] };
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
@@ -94,7 +96,7 @@ export function createListener(voice, onShot) {
       if (!before) return;
       const slow = clamp(dt / real, 0.4);
       const belts = state.tracks.map((s, i) => (s - before.tracks[i]) / real);
-      voice.run({ belts, grounded: !ALOFT.includes(state.phase), burn: state.burn ?? 0 });
+      voice.run({ belts, grounded: !IDLE.includes(state.phase), burn: state.burn ?? 0 });
       if (state.lit > before.lit) shoot('ignite', slow);
       if (state.dry && !before.dry) shoot('splutter', slow);
       const impact = clamp(state.impact ?? 0.8);

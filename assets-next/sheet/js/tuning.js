@@ -4,10 +4,11 @@ import { h, toast } from './dom.js';
 const KEY = 'tt-sheet-drive-tuning';
 /** name, label, from, to, step, unit */
 const SLIDERS = [
-  ['speed', 'Top speed', 1, 8, 0.1, 'm/s'],
-  ['pull', 'Motor strength', 1, 9, 0.1, 'm/s²'],
+  ['speed', 'Top speed', 1, 10, 0.1, 'm/s'],
+  ['pull', 'Motor strength', 1, 12, 0.1, 'm/s²'],
   ['brake', 'Brakes', 0.5, 7, 0.1, 'm/s²'],
   ['steer', 'Steering', 0.8, 3, 0.05, 'm/s'],
+  ['corner', 'Cornering at speed', 3, 12, 0.1, 'm/s²'],
   ['grip', 'Track grip', 0.2, 1.4, 0.05, ''],
   ['bounce', 'Spring stiffness', 0.8, 3, 0.05, 'Hz'],
   ['sway', 'Lean stiffness', 0.7, 2.5, 0.05, 'Hz'],
@@ -16,7 +17,7 @@ const SLIDERS = [
   ['leap', 'Hold jump', 0.6, 2.2, 0.05, 'm'],
   ['airPush', 'Push in the air', 0, 6, 0.5, 'm/s²'],
   ['boost', 'Booster thrust', 2, 20, 0.5, 'm/s²'],
-  ['boostSpeed', 'Boosted speed', 4, 16, 0.5, 'm/s'],
+  ['boostSpeed', 'Boosted speed', 4, 20, 0.5, 'm/s'],
   ['tank', 'Fuel lasts', 1, 15, 0.5, 's'],
   ['refill', 'Refill takes', 0.5, 10, 0.5, 's'],
 ];
