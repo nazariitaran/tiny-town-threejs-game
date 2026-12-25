@@ -59,7 +59,7 @@ const ANCHORS = {
   stadium: { floodlight: { swatch: 'floodlight', groups: 4, group: quadrant } },
 };
 /** Materials the game's own ground and water use, whether or not a model does. */
-const GROUND_MATERIALS = ['grass', 'gravel', 'water'];
+const GROUND_MATERIALS = ['grass', 'gravel', 'water', 'earth'];
 /** Flat grass a model brings at ground level takes the game's own ground material, so it runs into the field or lawn round it. */
 const GROUND_SWATCHES = { 'ground-field': 'grassField', 'ground-lawn': 'grassLawn' };
 const GROUND_Y = 0.02;
@@ -356,6 +356,7 @@ const materials = Object.entries(texInfo.materials)
       ...(m.normal && { normalMap: shrink(`${name}_normal.webp`, 92) }),
       ...(m.orm && { ormMap: shrink(`${name}_orm.webp`, 85) }),
       ...(m.emissive && { emissiveMap: texture('emissive') }),
+      ...(m.close && { closeMap: texture('close') }),
       roughness: m.rough,
       metalness: m.metal,
       ...(m.cutout && { alphaTest: 0.4 }),

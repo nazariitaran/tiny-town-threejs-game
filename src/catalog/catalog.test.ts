@@ -641,6 +641,7 @@ describe('the town look\'s pack', () => {
     normalMap?: string;
     ormMap?: string;
     emissiveMap?: string;
+    closeMap?: string;
   }
   const dir = publicPath('/assets/looks/town');
   const pack = JSON.parse(fs.readFileSync(path.join(dir, 'look.json'), 'utf8')) as {
@@ -676,7 +677,7 @@ describe('the town look\'s pack', () => {
       for (const name of names) expect(known.has(name) || slots.includes(name), `${id}: ${name}`).toBe(true);
       for (const slot of slots) expect(names.has(slot), `${id}: ${slot}`).toBe(true);
     }
-    const listed = [pack.palette, ...pack.materials].flatMap((m) => [m.map, m.normalMap, m.ormMap, m.emissiveMap].filter((f) => f !== undefined));
+    const listed = [pack.palette, ...pack.materials].flatMap((m) => [m.map, m.normalMap, m.ormMap, m.emissiveMap, m.closeMap].filter((f) => f !== undefined));
     expect(fs.readdirSync(path.join(dir, 'tex')).filter((f) => !f.startsWith('.')).sort()).toEqual([...listed].sort());
   });
 

@@ -4,7 +4,7 @@ import { rotatedFootprint } from './grid';
 import { TownState } from './TownState';
 import type { GroundKind, PavementKind, Rotation, TownChange } from './types';
 import { ROAD_JOINT_MODELS, ROAD_PIECE_MODELS, ZEBRA_JOINT_MODELS, ZEBRA_PIECE_MODELS } from '../catalog/models';
-import { bendPavement, closedArmSide, E, featureArmSide, isFeatureArm, featureCornerIndex, featureCornerPavement, isFeatureCentre, isFeatureCorner, N, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
+import { bendPavement, closedArmSide, cornerInLawn, E, endCornersInLawn, featureArmSide, isFeatureArm, featureCornerIndex, featureCornerPavement, isFeatureCentre, isFeatureCorner, N, pathInLawn, plainJoinMask, roadFeatureAt, roadJointFor, roadLook, roadMask, roadTileFor, rotateMask, S, underRoadFeature, W } from './roadTiles';
 
 describe('road auto-tiling', () => {
   it('rotates masks counter-clockwise (E→N, S→E)', () => {
@@ -191,6 +191,40 @@ describe('pavement round a roundabout corner', () => {
 
   it('leaves the corner alone when pavement reaches it from one side', () => {
     for (const { at, rotation, sides } of CORNERS) for (const side of sides) expect(featureCornerPavement(paved([side]), { x: at[0], z: at[1] }, rotation)).toBeNull();
+  });
+});
+
+describe('ground beside roads and paths', () => {
+  const town = (cells: Array<[number, number, GroundKind]>): TownState => {
+    const state = new TownState(16, 16);
+    state.applyChanges(cells.map(([x, z, after]): TownChange => ({ layer: 'ground', cell: { x, z }, before: 'field', after })));
+    return state;
+  };
+  const cell = { x: 6, z: 6 };
+
+  it('fills each open corner of a dead end with what lies beside it, however it is turned', () => {
+    // The two cells beside each corner of the block, clockwise from the north-west.
+    const beside: Array<Array<[number, number]>> = [[[5, 6], [6, 5]], [[7, 5], [8, 6]], [[8, 7], [7, 8]], [[6, 8], [5, 7]]];
+    // Turns are counter-clockwise: rotation 1 points north to west.
+    const open: Array<[number, number]> = [[0, 1], [3, 0], [2, 3], [1, 2]];
+    beside.forEach((cells, corner) => {
+      const state = town(cells.map(([x, z]) => [x, z, 'grass']));
+      open.forEach((corners, rotation) => {
+        expect(endCornersInLawn(state, cell, rotation as Rotation), `corner ${corner} at ${rotation}`).toEqual(corners.map((c) => c === corner));
+      });
+    });
+  });
+
+  it('takes the ground most of the cells outside a bend have; field when they are level', () => {
+    expect(cornerInLawn(town([[6, 5, 'grass'], [7, 5, 'meadow'], [5, 6, 'grass']]), cell, 0)).toBe(true);
+    expect(cornerInLawn(town([[6, 5, 'grass'], [7, 5, 'grass']]), cell, 0)).toBe(false);
+    expect(cornerInLawn(town([[6, 5, 'grass'], [7, 5, 'grass'], [5, 6, 'pavement']]), cell, 0)).toBe(true);
+  });
+
+  it('lays a path in lawn only when more lawn than field lies beside it', () => {
+    expect(pathInLawn(town([[5, 6, 'grass'], [7, 6, 'grass'], [6, 5, 'walkway'], [6, 7, 'walkway']]), cell)).toBe(true);
+    expect(pathInLawn(town([[5, 6, 'grass'], [6, 5, 'walkway'], [6, 7, 'walkway']]), cell)).toBe(false);
+    expect(pathInLawn(town([]), cell)).toBe(false);
   });
 });
 

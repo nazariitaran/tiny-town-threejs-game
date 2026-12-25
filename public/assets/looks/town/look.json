@@ -300,6 +300,14 @@
    "emissiveMap": "window_emissive.webp",
    "roughness": 0.08,
    "metalness": 0
+  },
+  {
+   "name": "earth",
+   "map": "earth_albedo.webp",
+   "normalMap": "earth_normal.webp",
+   "closeMap": "earth_close.webp",
+   "roughness": 0.95,
+   "metalness": 0
   }
  ],
  "anchors": {

@@ -1,6 +1,6 @@
 /**
- * Grass to drive over, in a look with textured ground: ground that stays sharp close up, and real blades around the
- * camera only. The blades are one fixed set of clumps that wraps round as the camera moves, so they cost the same in a
+ * Ground to drive over, in a look with textured ground: soil and grass that stay sharp close up, and real blades on the
+ * lawns around the camera only. The blades are one fixed set of clumps that wraps round as the camera moves, so they cost the same in a
  * town of any size.
  */
 import * as THREE from 'three';
@@ -27,8 +27,9 @@ const PER_CLUMP = 7;
 const CLUMP = 0.2 / METRES;
 const TALL = 0.17 / METRES;
 const WIDE = 0.021 / METRES;
-/** One repeat of the fine texture. */
+/** One repeat of the fine texture, and of the soil's. */
 const FINE = 1.7 / METRES;
+const SOIL = 2 / METRES;
 /** Seconds for pressed grass to stand up again. Any length costs the same. */
 const RECOVER = 180;
 /** The map of when grass was pressed: cells across, a power of two, and the size of one. It is a window that moves with
@@ -113,6 +114,7 @@ const PRESSED_UNIFORMS = {
 };
 let fine: ReturnType<typeof fineTexture> | null = null;
 let closeUp: GroundCloseUp | null = null;
+let soilCloseUp: GroundCloseUp | null = null;
 
 const closeUpPars = (mean: number): string => /* glsl */ `${PRESSED}
   uniform sampler2D uFine;
@@ -122,6 +124,32 @@ const closeUpPars = (mean: number): string => /* glsl */ `${PRESSED}
     float far = texture2D(uFine, mat2(0.8, 0.6, -0.6, 0.8) * p / ${(FINE * 2.7).toFixed(4)}).r;
     return mix(1.0, mix(near, far, 0.35) / ${mean.toFixed(4)}, 0.85);
   }`;
+
+const SOIL_PARS = /* glsl */ `${PRESSED}
+  uniform sampler2D uSoil;
+  float soilHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+  float soilNoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(soilHash(i), soilHash(i + vec2(1, 0)), f.x), mix(soilHash(i + vec2(0, 1)), soilHash(i + vec2(1, 1)), f.x), f.y);
+  }
+  // Slides the picture to another place from one stretch of ground to the next, so that its repeat never lines up.
+  vec3 closeUpSoil(vec2 p) {
+    vec2 uv = p / ${SOIL.toFixed(4)}, dx = dFdx(uv), dy = dFdy(uv);
+    float place = 9.0 * soilNoise(p * 2.6 + 50.0), i = floor(place), f = place - i;
+    vec3 a = textureGrad(uSoil, uv + sin(vec2(3.0, 7.0) * i), dx, dy).rgb, b = textureGrad(uSoil, uv + sin(vec2(3.0, 7.0) * (i + 1.0)), dx, dy).rgb;
+    return mix(a, b, smoothstep(0.35, 0.65, f + 0.35 * (b.z - a.z)));
+  }`;
+const SOIL_UNIFORM = { value: null as THREE.Texture | null };
+
+/** The soil's close-up picture (LookMaterials.fieldCloseUp); the caller disposes it. */
+export async function loadSoil(url: string): Promise<THREE.Texture> {
+  const texture = await new THREE.TextureLoader().loadAsync(url);
+  texture.flipY = false;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 8;
+  return texture;
+}
 
 /** A handful of blades: position is (across, up the blade 0 to 1, 0), root is where each stands and which way it faces. */
 function clumpGeometry(clumps: number, reach: number): THREE.InstancedBufferGeometry {
@@ -349,7 +377,7 @@ class PressedMap {
 }
 
 /** The lawn's colour in each cell, linear, and in alpha whether grass grows there. */
-function tileTexture(town: TownStateReader, field: THREE.Color, lawn: THREE.Color): THREE.DataTexture {
+function tileTexture(town: TownStateReader, lawn: THREE.Color): THREE.DataTexture {
   const { width, depth } = plot;
   const data = new Uint8Array(width * depth * 4);
   const cell: Cell = { x: 0, z: 0 };
@@ -357,9 +385,8 @@ function tileTexture(town: TownStateReader, field: THREE.Color, lawn: THREE.Colo
     for (cell.x = 0; cell.x < width; cell.x += 1) {
       const kind = town.getGround(cell);
       const object = town.getObjectAt(cell);
-      if ((kind !== 'field' && kind !== 'grass' && kind !== 'meadow') || (object && objectDef(object.kind).coversGround)) continue;
-      const colour = kind === 'field' ? field : lawn;
-      data.set([Math.round(colour.r * 255), Math.round(colour.g * 255), Math.round(colour.b * 255), 255], (cell.z * width + cell.x) * 4);
+      if ((kind !== 'grass' && kind !== 'meadow') || (object && objectDef(object.kind).coversGround)) continue;
+      data.set([Math.round(lawn.r * 255), Math.round(lawn.g * 255), Math.round(lawn.b * 255), 255], (cell.z * width + cell.x) * 4);
     }
   }
   const texture = new THREE.DataTexture(data, width, depth, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -390,20 +417,23 @@ export class Lawn {
     world: TownWorld,
     private readonly field: LitMaterial,
     private readonly lawn: LitMaterial,
+    soil: THREE.Texture,
     preset: GraphicsPreset,
     mode: MaterialMode,
   ) {
     this.map = new PressedMap(renderer, world);
-    this.tiles = tileTexture(town, field.color, lawn.color);
+    this.tiles = tileTexture(town, lawn.color);
     PRESSED_UNIFORMS.uPressed.value = this.map.texture;
     PRESSED_UNIFORMS.uPressedMiddle.value = this.map.middle;
     fine ??= fineTexture();
     closeUp ??= { pars: closeUpPars(fine.mean), uniforms: { ...PRESSED_UNIFORMS, uFine: { value: fine.texture } } };
-    setGroundCloseUp(field, closeUp);
+    SOIL_UNIFORM.value = soil;
+    soilCloseUp ??= { pars: SOIL_PARS, uniforms: { ...PRESSED_UNIFORMS, uSoil: SOIL_UNIFORM } };
+    setGroundCloseUp(field, soilCloseUp);
     setGroundCloseUp(lawn, closeUp);
 
     const plan = BLADES[preset];
-    const mapping = groundMappingOf(field);
+    const mapping = groundMappingOf(lawn);
     this.reach = plan ? plan.reach / METRES : 0;
     if (!plan || !mapping) return;
     const material = createLitMaterial({ roughness: 0.95, metalness: 0, side: THREE.DoubleSide }, mode);

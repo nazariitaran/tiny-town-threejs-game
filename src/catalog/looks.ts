@@ -92,7 +92,7 @@ const TOWN: LookDef = {
   ringHeights: { oak: 0.59, pine: 0.65, 'decor-rocks': 0.16 },
   materials: '/assets/looks/town/look.json',
   ground: {
-    field: '#84a95c',
+    field: '#a38f6f',
     lawn: '#6a9348',
     path: '#c2b08e',
     pavement: '#848381',

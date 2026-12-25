@@ -17,7 +17,7 @@ import { ChaseCamera } from './ChaseCamera';
 import { createDriver, METRES, type Driver, type RobotState } from './driver';
 import { DriveKeys } from './DriveKeys';
 import { bitsOf, brushedPlant, touchedTree } from './foliage';
-import { Lawn } from './Lawn';
+import { Lawn, loadSoil } from './Lawn';
 import type { RobotInput } from './physics';
 import { RobotModel } from './RobotModel';
 import { RobotSound } from './RobotSound';
@@ -111,15 +111,18 @@ export class RobotMode {
   private shownState = '';
 
   static async load(host: RobotHost): Promise<RobotMode> {
-    const [model, response] = await Promise.all([
+    // Low has no close-up ground.
+    const soil = host.library.materialMode === 'standard' ? host.library.named?.fieldCloseUp : null;
+    const [model, response, close] = await Promise.all([
       RobotModel.load(host.library.materialMode),
       fetch(assetUrl(`/assets/robot/solids-${host.library.look.id}.json`)),
+      soil ? loadSoil(soil) : null,
     ]);
     if (!response.ok) throw new Error(`robot solids: HTTP ${response.status}`);
-    return new RobotMode(host, model, (await response.json()) as SolidTable);
+    return new RobotMode(host, model, (await response.json()) as SolidTable, close);
   }
 
-  private constructor(private readonly host: RobotHost, private readonly model: RobotModel, private readonly table: SolidTable) {
+  private constructor(private readonly host: RobotHost, private readonly model: RobotModel, private readonly table: SolidTable, private readonly soil: THREE.Texture | null) {
     this.keys = new DriveKeys(() => host.bus.emit('intent:leave-robot'));
   }
 
@@ -142,7 +145,7 @@ export class RobotMode {
       camera: new ChaseCamera(camera, canvas, world.world),
       boosters: new Boosters(scene, this.model.bones, driver.jets),
       sound: audio ? new RobotSound(audio.context, audio.node) : null,
-      lawn: field && lawn && preset !== 'low' ? new Lawn(scene, renderer, town, world, field, lawn, preset, library.materialMode) : null,
+      lawn: field && lawn && this.soil && preset !== 'low' ? new Lawn(scene, renderer, town, world, field, lawn, this.soil, preset, library.materialMode) : null,
       knocks: new TreeKnocks(),
       swings: new SwingRides(town, library.look.id),
     };
@@ -219,6 +222,7 @@ export class RobotMode {
   dispose(): void {
     this.leave();
     this.model.dispose();
+    this.soil?.dispose();
   }
 
   /** Water: it splashes in, sinks, and turns up again at the last dry spot, facing away. */

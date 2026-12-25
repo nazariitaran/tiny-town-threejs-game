@@ -5,7 +5,7 @@
  * apart byte-identical.
  *
  * A missing baseline FAILS. Regenerate deliberately after an approved look change, then review every PNG:
- *   PORT=5210 npx playwright test tests/visual-regression.spec.ts --update-snapshots
+ *   PORT=5210 npx playwright test tests/visual-regression.spec.ts --update-snapshots=all
  * Baselines are per OS (GPU raster and font hinting differ); only darwin baselines exist.
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -14,6 +14,8 @@ import { diagnostics, prepareDeterministicState, trackErrors } from './helpers';
 const SEED = 12345;
 /** Unchanged code reproduces the baselines to under 0.1 % of the pixels; one new building is about 1 %. */
 const MAX_DIFF_PIXEL_RATIO = 0.002;
+/** How far a pixel's colour may be off. Playwright's own 0.2 lets the whole plot turn from grass to earth. */
+const THRESHOLD = 0.05;
 
 const STATES = [
   { name: 'title', phase: 'title', minObjects: 0 },
@@ -86,7 +88,7 @@ for (const state of STATES) {
     const second = await page.screenshot(SHOT);
     expect(Buffer.compare(first, second), `${state.name}: screen still changing while frozen`).toBe(0);
 
-    await expect(page).toHaveScreenshot(snapshot, { maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO, animations: 'disabled', caret: 'hide' });
+    await expect(page).toHaveScreenshot(snapshot, { maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO, threshold: THRESHOLD, animations: 'disabled', caret: 'hide' });
 
     // Evidence copy (artifacts/ is gitignored) for hand-offs.
     await page.screenshot({ ...SHOT, path: `artifacts/visual-regression/visual-${state.name}-${testInfo.project.name}.png` });

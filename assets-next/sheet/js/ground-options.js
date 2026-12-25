@@ -243,7 +243,7 @@ const limestone = {
  */
 export const OPTIONS = [
   {
-    id: 'now', name: 'Now', line: 'Today’s field: mown grass a shade lighter than the painted lawn and the meadow outside.',
+    id: 'now', name: 'Old field', line: 'What the plot was before: mown grass a shade lighter than the painted lawn and the meadow outside.',
     colour: '#84a95c', blades: { colour: '#84a95c', density: 1 },
   },
   {
@@ -251,7 +251,7 @@ export const OPTIONS = [
     colour: '#aa9f84', tints: [[1.06, 0.98, 0.84], [0.97, 1.0, 1.04]], patch: 0.7, relief: [0.5, 1.5], span: 1.35, paint: gravel, seed: 1001,
   },
   {
-    id: 'earth', name: 'Packed earth', line: 'Dry bare soil, trodden firm, with a few stones in it: a plot cleared for building.',
+    id: 'earth', name: 'Packed earth', line: 'The one in the game: dry bare soil, trodden firm, with a few stones in it.',
     colour: '#a38f6f', tints: [[0.98, 0.95, 0.9], [1.02, 1.04, 1.08]], patch: 1.3, relief: [0.5, 1.3], span: 2, paint: earth, seed: 1002,
   },
   {

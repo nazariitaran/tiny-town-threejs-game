@@ -4,6 +4,7 @@
 //   out/tex/<name>_normal.png   tangent-space normals (+Y up, OpenGL / glTF)
 //   out/tex/<name>_orm.png      only where roughness varies (glTF ORM: G = roughness, B = metalness)
 //   out/tex/<name>_emissive.png only for what glows at night
+//   out/tex/<name>_close.png    only for bare ground, seen from the robot's height: normal x and y, and brightness (half is the average)
 //   + .webp copies for the GLBs when cwebp is installed; kit/materials.gen.js: the table the kit reads.
 // Run: node kit/textures.mjs [name ...]
 import fs from 'node:fs';
@@ -11,6 +12,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { OPTIONS, paintOption } from '../sheet/js/ground-options.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(here, '../out/tex');
@@ -470,6 +472,9 @@ const MATERIALS = {
   },
 };
 
+/** The plot's bare ground, one of the model sheet's options. Its colour is an average of its own, tinted by the game. */
+MATERIALS.earth = { scale: 2, rough: 0.95, bump: 0.35, option: OPTIONS.find(({ id }) => id === 'earth') };
+
 // ---- output ------------------------------------------------------------------------------
 function png(pixels, w, h, ch = 3) {
   const raw = Buffer.alloc((w * ch + 1) * h);
@@ -504,10 +509,34 @@ function write(name, kind, pixels, quality, ch = 3) {
   }
 }
 
+/** `paintOption` as this library's files: colour and relief with their rows from the bottom up, the close-up as it is. */
+function writeOption(name, option) {
+  const painted = paintOption(option), relief = option.relief[0], middle = painted.closeBrightness;
+  const albedo = new Uint8Array(N * N * 3), normal = new Uint8Array(N * N * 3), close = new Uint8Array(N * N * 3);
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const k = (j * N + i) * 4, o = ((N - 1 - j) * N + i) * 3, [x, y, z] = [0, 1, 2].map((c) => painted.normal[k + c] / 127.5 - 1);
+      const l = Math.hypot(x * relief, y * relief, z);
+      albedo.set(painted.colour.subarray(k, k + 3), o);
+      normal.set([(x * relief) / l, (y * relief) / l, z / l].map((c) => Math.round(c * 127.5 + 127.5)), o);
+      close.set([painted.close[k], painted.close[k + 1], Math.round(clamp(painted.close[k + 2] / 255 / middle) * 255)], (j * N + i) * 3);
+    }
+  }
+  write(name, 'albedo', albedo, 88);
+  write(name, 'normal', normal, 92);
+  write(name, 'close', close, 88);
+}
+
 fs.mkdirSync(outDir, { recursive: true });
 const only = process.argv.slice(2);
 for (const [name, mat] of Object.entries(MATERIALS)) {
   if (only.length && !only.includes(name)) continue;
+  if (mat.option) {
+    writeOption(name, mat.option);
+    mat.files = { normal: true, orm: false, emissive: false, close: true };
+    console.log(name);
+    continue;
+  }
   const height = new Float32Array(N * N);
   const albedo = new Uint8Array(N * N * 3), orm = new Uint8Array(N * N * 3), emi = new Uint8Array(N * N * 3), normal = new Uint8Array(N * N * 3);
   const rgba = mat.alpha ? new Uint8Array(N * N * 4) : null;

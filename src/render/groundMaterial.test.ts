@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { waterClock } from './movingWater';
-import { applyGroundMapping, patchGroundShader, type GroundTexture } from './groundMaterial';
+import { applyGroundMapping, patchGroundShader, setGroundCloseUp, type GroundTexture } from './groundMaterial';
 
 const TEXTURE: GroundTexture = { arrays: { colour: new THREE.DataArrayTexture(), normal: null, orm: null, glow: { palette: new THREE.Texture(), window: { surface: -1, glow: -1 } } }, colour: 3, normal: 2 };
 
@@ -33,6 +33,22 @@ describe('ground material', () => {
     applyGroundMapping(field, 2, TEXTURE);
     applyGroundMapping(pond, 2, { ...TEXTURE, water: true });
     expect(pond.customProgramCacheKey()).not.toBe(field.customProgramCacheKey());
+  });
+
+  it.each([['standard', THREE.ShaderLib.physical], ['lambert', THREE.ShaderLib.lambert]])('gives soil a close-up of its own in the %s shader', (_, lib) => {
+    const [field, lawn] = [0, 1].map(() => new THREE.MeshStandardMaterial());
+    applyGroundMapping(field, 2, { ...TEXTURE, soil: true });
+    applyGroundMapping(lawn, 2, TEXTURE);
+    expect(field.customProgramCacheKey()).not.toBe(lawn.customProgramCacheKey());
+    const uSoil = { value: null };
+    setGroundCloseUp(field, { pars: 'uniform sampler2D uSoil;', uniforms: { uSoil } });
+    expect(field.defines).toHaveProperty('GROUND_CLOSE_UP');
+    const shader = shaderOf(lib);
+    field.onBeforeCompile(shader as never, null as never);
+    expect(shader.uniforms.uSoil).toBe(uSoil);
+    expect(shader.fragmentShader).toContain('closeUpSoil(groundAt)');
+    setGroundCloseUp(field, null);
+    expect(field.defines).not.toHaveProperty('GROUND_CLOSE_UP');
   });
 
   it('fails loudly on a shader it cannot patch', () => {

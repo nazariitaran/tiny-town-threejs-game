@@ -11,6 +11,7 @@ Player-facing release notes for Tiny Town. How things behave is in `docs/game-de
 
 ### Changed
 - In the new look, the shops, the burger bar, the cinema, the church and the bus stop no longer bring paving of their own: they stand on whatever ground you give them. Pave it yourself with either style of pavement. The stadium's surround is tarmac, like the pavement.
+- In the new look an empty plot is packed earth instead of a second shade of grass, so the lawns you lay stand out. Road ends, bends, paths and pond banks take on the lawn or the earth round them.
 - Street lamps light what stands round them. Grass, tarmac and paving keep their texture in the light, and benches, walls and cars catch it too.
 
 ## v0.9.4 — 2026-11-19
