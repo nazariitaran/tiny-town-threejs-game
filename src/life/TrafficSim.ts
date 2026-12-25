@@ -85,6 +85,10 @@ const ASK_AFTER_S = 3;
 const ASK_FIRST_S = 6;
 /** ... but no car stands longer than this for a block that is only asked for. */
 const ASK_PATIENCE_S = 3;
+/** Something in the road that is no car: how far ahead a car sees it, its centre this far from the car's when the car has stopped, and how far aside it is clear of it. */
+const OBSTACLE_LOOK = 1.1;
+const OBSTACLE_STOP = 0.5;
+const OBSTACLE_ASIDE = 0.24;
 /** A car's body reaches this far past its centre: a car this close to a block's edge is partly in the block. */
 const BODY_REACH = 0.26;
 /** A car that has not moved for this long is taken off the road (a guard; no known way to get there). */
@@ -161,6 +165,10 @@ export interface Car {
   gated: boolean;
   /** Gated, or queued behind a car that is. */
   held: boolean;
+  /** Distance to where it must stop for the obstacle; Infinity without one in its way. */
+  obstacleRoom: number;
+  /** Stopping for the obstacle, or queued behind a car that is: it waits for as long as that takes. */
+  heldUp: boolean;
   /** The car this one waits behind, as of the last step. */
   ahead: Car | null;
   /** Seconds this car has waited for its front block to leave; from ASK_AFTER_S it asks for the block. */
@@ -219,6 +227,10 @@ export class TrafficSim {
   private readonly scratchFrame: LotFrame = { x: 0, z: 0, rotation: 0, style: 0, depth: 1 };
   private readonly gateOut = { x: 0, z: 0 };
   private unstuck = 0;
+  /** World position of something cars must not drive into: the driven robot. */
+  obstacle: Readonly<{ x: number; z: number }> | null = null;
+  /** Some car waits for the obstacle, so others may stand long for no fault of the traffic. */
+  private heldUp = false;
   private readonly optLot: PlacedObject[] = [];
   private readonly optStall: number[] = [];
   private readonly optGate: Array<0 | 1> = [];
@@ -306,6 +318,7 @@ export class TrafficSim {
   step(dt: number): void {
     if (dt <= 0) return;
     this.computeBlocking();
+    this.watchObstacle();
     this.waiting = 0;
     let removed = false;
     for (let i = this.cars.length - 1; i >= 0; i -= 1) {
@@ -315,7 +328,7 @@ export class TrafficSim {
         this.stepParked(car, dt);
         continue;
       }
-      car.still = car.speed < 0.01 ? car.still + dt : 0;
+      car.still = car.speed < 0.01 && !this.heldUp ? car.still + dt : 0;
       if (car.still > STALL_LIMIT_S || car.asking > ASK_LIMIT_S) {
         this.removeAt(i, true);
         this.unstuck += 1;
@@ -328,7 +341,7 @@ export class TrafficSim {
       }
       const path = pathOf(car);
       const blocked = this.yields(car, dt);
-      let cruise = blocked ? 0 : speedFor(path);
+      let cruise = Math.min(blocked ? 0 : speedFor(path), stopFor(car.obstacleRoom));
       const gated = car.gated;
       const limit = path.length - NOSE_ROOM;
       if (gated) {
@@ -364,7 +377,7 @@ export class TrafficSim {
     // Behind a car that waits for a manoeuvre, or in its queue: not a gridlock, so no push through
     // (unless that car waits for this one's own block: then this one must get past it).
     const waitsElsewhere = ahead.gated && !(car.locks && ahead.cx + DIR_X[ahead.outDir] === car.cx && ahead.cz + DIR_Z[ahead.outDir] === car.cz);
-    if (!car.held && !waitsElsewhere) car.waited += dt;
+    if (!car.held && !waitsElsewhere && !ahead.heldUp) car.waited += dt;
     if (car.waited > MAX_WAIT_S) {
       car.waited = 0;
       car.pushThrough = PUSH_THROUGH_S;
@@ -547,6 +560,8 @@ export class TrafficSim {
         lotAz: 0,
         gated: false,
         held: false,
+        obstacleRoom: Infinity,
+        heldUp: false,
         ahead: null,
         asking: 0,
         locks: false,
@@ -567,8 +582,16 @@ export class TrafficSim {
 
   /** A car is in this cell or a 4-neighbour (keeps spawns apart). */
   private nearCar(x: number, z: number): boolean {
+    if (this.obstacle && this.nearObstacle(x, z, this.obstacle)) return true;
     for (const car of this.cars) if (Math.abs(car.cx - x) + Math.abs(car.cz - z) <= 1) return true;
     return false;
+  }
+
+  private nearObstacle(x: number, z: number, obstacle: Readonly<{ x: number; z: number }>): boolean {
+    this.probe.x = x * ROAD_BLOCK;
+    this.probe.z = z * ROAD_BLOCK;
+    roadBlockCentreWorld(this.probe, this.world);
+    return Math.hypot(this.world.x - obstacle.x, this.world.z - obstacle.z) < 1.2;
   }
 
   private removeAt(index: number, counted: boolean): void {
@@ -639,6 +662,28 @@ export class TrafficSim {
       }
       if (!changed) break;
     }
+  }
+
+  /** Which cars must stop for the obstacle, and which stand behind those. */
+  private watchObstacle(): void {
+    const { cars, obstacle } = this;
+    this.heldUp = false;
+    for (const car of cars) {
+      car.obstacleRoom = obstacle && car.phase !== 'parked' ? this.roomTo(car, obstacle) : Infinity;
+      car.heldUp = car.obstacleRoom < Infinity;
+      this.heldUp ||= car.heldUp;
+    }
+    if (!this.heldUp) return;
+    for (let pass = 1; pass < cars.length; pass += 1) for (const car of cars) car.heldUp ||= car.ahead?.heldUp === true;
+  }
+
+  private roomTo(car: Car, { x, z }: Readonly<{ x: number; z: number }>): number {
+    const back = car.phase !== 'drive' && car.route?.legs[car.leg]?.reverse ? -1 : 1;
+    const dx = x - car.x;
+    const dz = z - car.z;
+    const ahead = (dx * car.hx + dz * car.hz) * back;
+    if (ahead <= 0 || ahead > OBSTACLE_LOOK || Math.abs(dx * car.hz - dz * car.hx) > OBSTACLE_ASIDE) return Infinity;
+    return Math.max(0, ahead - OBSTACLE_STOP);
   }
 
   // --- Car parks ---------------------------------------------------------------------------------
@@ -933,13 +978,13 @@ export class TrafficSim {
       } else if (car.leg === route.holdLeg) {
         stop = Math.min(stop, route.holdS);
         if (atHold) {
-          car.asking += dt;
+          if (!this.heldUp) car.asking += dt;
           // Waiting inside the lot for a gap is not being stuck.
           car.still = 0;
         }
       }
     }
-    let cruise = Math.min(leg.speed, Math.sqrt(2 * LOT_BRAKE * Math.max(0, stop - car.s)) + CREEP);
+    let cruise = Math.min(leg.speed, Math.sqrt(2 * LOT_BRAKE * Math.max(0, stop - car.s)) + CREEP, stopFor(car.obstacleRoom));
     // Driving off a bay it joins the lane like any car: it waits for the car ahead.
     if (isMerging(car) && (this.yields(car, dt) || (car.s <= leg.length - MERGE_LOOK && !this.mergeClear(car, leg)))) cruise = 0;
     car.speed = car.speed < cruise ? Math.min(cruise, car.speed + ACCEL * dt) : Math.max(cruise, car.speed - BRAKE * dt);
@@ -1050,6 +1095,11 @@ function approachOf(into: Dir, inDir: Dir): Approach {
 }
 
 /** max(1, round(base × f)), capped at base; 0 when the network has no room. */
+/** The most speed that still lets a car stop within `room`. */
+function stopFor(room: number): number {
+  return room === Infinity ? Infinity : Math.sqrt(2 * GATE_BRAKE * room);
+}
+
 export function densityTarget(base: number, f: number): number {
   if (base <= 0) return 0;
   return Math.min(base, Math.max(1, Math.round(base * f)));
