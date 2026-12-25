@@ -28,7 +28,7 @@ export const TUNING = {
   pull: 6.5, brake: 5,
   grip: 1,
   /** The side pull it steers for at speed, in m/s²: from about 8 up the inner track lifts, and held there it goes over. */
-  corner: 7.8,
+  corner: 7.5,
   /** Springs, in cycles a second and share of critical damping: heave, pitch, roll. */
   bounce: 1.6, sway: 1.25, damping: 0.4,
   /** How far the tracks clear the ground after a tap and after a long press. */
@@ -47,7 +47,7 @@ const FLOAT = 0.3;
 /** How far the pods swing aside to steer, and how far behind the middle they push. */
 export const VECTOR = 0.2;
 const TAIL = 0.9;
-/** How much sharper it turns with the pods' help: enough to lift a track, and to go over if held. */
+/** How much sharper it turns with the pods' help: enough to lift a track. */
 const WHIP = 1.23;
 /** What holds a turn steady: how hard it corrects, and its most in rad/s². */
 const STEADY = 12, STEADIER = 8;
