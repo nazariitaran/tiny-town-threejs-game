@@ -12,7 +12,9 @@ import { createSeededRandom } from '../utils/random';
 import { createDriver, METRES } from './driver';
 import type { RobotInput } from './physics';
 import { carSolids, createTownWorld, placeCar, type SolidTable } from './solids';
-import { findSpawn, ROOM } from './spawn';
+import { meadowScatterModel, meadowScatterOffset } from '../render/meadowScatter';
+import { brushedPlant, touchedTree } from './foliage';
+import { findSpawn, ROOM, SOFT } from './spawn';
 
 const table = (look: LookId): SolidTable => JSON.parse(readFileSync(`public/assets/robot/solids-${look}.json`, 'utf8')) as SolidTable;
 const IDLE: RobotInput = { drive: 0, turn: 0, jump: false, boost: false };
@@ -49,12 +51,12 @@ function drive(state: TownState, from: Cell, heading: number, seconds: number, i
 describe('robot in town', () => {
   it.each(['town', 'classic'] as const)('has boxes for every model that is not soft (%s)', (look) => {
     const { models, cars } = table(look);
-    const soft = new Set(['tulips', 'lily-pads', 'reeds', 'cattails', 'zebra-crossing']);
     const { state, editor } = town();
     buildSampleTown(editor);
     for (const { kind, variant } of state.objects()) {
-      if (!soft.has(kind)) expect(models[objectDef(kind).models[variant]]?.length, kind).toBeGreaterThan(0);
+      if (!SOFT.has(kind)) expect(models[objectDef(kind).models[variant]]?.length, kind).toBeGreaterThan(0);
     }
+    expect(models.bush).toBeUndefined();
     expect(cars).toHaveLength(LOOKS[look].cars.urls.length);
   });
 
@@ -65,6 +67,43 @@ describe('robot in town', () => {
     expect(open.z - cellToWorld(start).z).toBeGreaterThan(2.5);
     expect(house.z).toBeLessThan(cellToWorld({ x: 0, z: 25 }).z);
     expect(house.bumps).toBeGreaterThan(0);
+  });
+
+  it.each(['town', 'classic'] as const)('drives through a row of bushes as over open ground (%s)', (look) => {
+    const start = { x: 30, z: 20 };
+    const { state } = town(...[23, 24, 25].map((z): BuildAction => ({ type: 'place-object', kind: 'bush', cell: { x: 30, z }, rotation: 0 })));
+    const through = drive(state, start, 0, 4, AHEAD, look);
+    expect(through.bumps).toBe(0);
+    expect(through.z).toBeCloseTo(drive(town().state, start, 0, 4, AHEAD, look).z, 5);
+  });
+
+  it('knows which plant it brushes and how near', () => {
+    const { state } = town(
+      { type: 'place-object', kind: 'bush', cell: { x: 30, z: 24 }, rotation: 0 },
+      { type: 'place-object', kind: 'tulips', cell: { x: 30, z: 28 }, rotation: 0 },
+    );
+    const bush = cellToWorld({ x: 30, z: 24 });
+    expect(brushedPlant(state, bush.x, bush.z + 0.22, 0)?.model).toBe('bush');
+    expect(brushedPlant(state, bush.x, bush.z + 0.27, 0)).toBeNull();
+    expect(brushedPlant(state, bush.x, bush.z, 0.2)).toBeNull();
+    const tulips = cellToWorld({ x: 30, z: 28 });
+    expect(brushedPlant(state, tulips.x + 0.1, tulips.z, 0)).toMatchObject({ x: tulips.x, z: tulips.z });
+    expect(brushedPlant(state, tulips.x + 0.1, tulips.z, 0.1)).toBeNull();
+    ground(state, 'meadow', block(40, 40, 44, 44));
+    const grown = block(40, 40, 44, 44).filter((cell) => {
+      const { x, z } = cellToWorld(cell);
+      const off = meadowScatterOffset(cell);
+      return brushedPlant(state, x + off.x, z + off.z, 0)?.model === meadowScatterModel(cell);
+    });
+    expect(grown.length).toBe(block(40, 40, 44, 44).filter((cell) => meadowScatterModel(cell) !== 'grass-tuft').length);
+  });
+
+  it.each(['oak', 'pine', 'birch'] as const)('is up against the %s it runs into', (kind) => {
+    const { state } = town({ type: 'place-object', kind, cell: { x: 30, z: 24 }, rotation: 0 });
+    const end = drive(state, { x: 30, z: 20 }, kind === 'oak' ? 0.12 : 0, 4, AHEAD);
+    expect(end.bumps).toBeGreaterThan(0);
+    expect(objectDef(kind).models).toContain(touchedTree(state, end.x, end.z)?.model);
+    expect(touchedTree(state, end.x, end.z - 0.3)).toBeNull();
   });
 
   it('stops at a hedge and at the edge of the plot', () => {

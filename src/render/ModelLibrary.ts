@@ -15,12 +15,19 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DEFAULT_LOOK, LOOKS, type LookDef } from '../catalog/looks';
 import type { GlowKind, ModelId, ModelSpec, RoadExtra } from '../catalog/models';
 import { assetUrl } from '../game/config';
-import { applyWindSway } from '../fx/windSway';
+import { applyWindSway, type Touch } from '../fx/windSway';
 import { LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
 import { createModelLoader } from './modelLoader';
 import { applyFloodlight, GlowRegistry } from './nightGlow';
 import { copySurfaceLayers } from './surfaceLayers';
+
+/** What the robot's touch does to foliage. */
+const TOUCH: Partial<Record<ModelId, Touch>> = {
+  bush: 'parts', 'tulips-a': 'parts', 'tulips-b': 'parts', 'tulips-c': 'parts',
+  'meadow-flowers': 'parts', 'meadow-flowers-tall': 'parts', 'grass-tuft': 'parts',
+  oak: 'shakes', pine: 'shakes', birch: 'shakes', 'birch-small': 'shakes',
+};
 
 export interface ModelPart {
   geometry: THREE.BufferGeometry;
@@ -227,7 +234,7 @@ export class ModelLibrary {
         material = shared.clone();
         material.name = `${shared.name}:sway:${id}`;
         copySurfaceLayers(shared, material);
-        applyWindSway(material);
+        applyWindSway(material, TOUCH[id]);
         this.swayMaterials.add(material);
       }
       if (this.named) {

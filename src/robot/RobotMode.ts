@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import type { AudioOutput } from '../audio/AudioManager';
+import { closeFoliage, partFoliage } from '../fx/windSway';
 import { assetUrl, cellToWorld, GROUND_Y } from '../game/config';
 import type { GameBus } from '../game/events';
 import type { GraphicsPreset } from '../game/graphics';
@@ -11,16 +12,18 @@ import type { CarPose, LifeSystem } from '../life/LifeSystem';
 import type { ModelLibrary } from '../render/ModelLibrary';
 import { NEIGHBOURS } from '../town/grid';
 import type { Cell, TownStateReader } from '../town/types';
-import { Boosters } from './Boosters';
+import { Boosters, type Bits } from './Boosters';
 import { ChaseCamera } from './ChaseCamera';
 import { createDriver, METRES, type Driver, type RobotState } from './driver';
 import { DriveKeys } from './DriveKeys';
+import { bitsOf, brushedPlant, touchedTree } from './foliage';
 import { Lawn } from './Lawn';
 import type { RobotInput } from './physics';
 import { RobotModel } from './RobotModel';
 import { RobotSound } from './RobotSound';
 import { carSolids, createTownWorld, placeCar, type SolidTable, type TownWorld } from './solids';
 import { findSpawn } from './spawn';
+import { TreeKnocks } from './TreeKnocks';
 import type { Solid } from './world';
 
 export interface RobotDiagnostics {
@@ -37,6 +40,9 @@ export interface RobotDiagnostics {
   bumps: number;
   /** Falls into water in this drive. */
   splashes: number;
+  /** Times it brushed a bush or flowers in this drive, and ran into a tree. */
+  rustles: number;
+  shaken: number;
   /** Real blades are drawn. */
   grass: boolean;
 }
@@ -60,6 +66,15 @@ const SHORE = 1.6;
 const CAR_ROOM = 1;
 /** In metres: above this it is over the cars, which then drive on under it. */
 const OVER_CARS = 1;
+/** World units driven through plants between two rustles, and the speed that makes the loudest. */
+const RUSTLE_EVERY = 0.16;
+const RUSTLE_FAST = 0.9;
+/** Seconds for a brushed plant to come to rest. */
+const SETTLE = 0.25;
+const BUSH_BITS: Bits = { count: 9, inner: 0.09, outer: 0.17, low: GROUND_Y + 0.06, high: GROUND_Y + 0.2, out: 0.28, up: 0.42, vx: 0, vz: 0, size: 0.01, life: 1, sink: 0.6 };
+const FLOWER_BITS: Bits = { count: 5, inner: 0, outer: 0.03, low: GROUND_Y + 0.04, high: GROUND_Y + 0.08, out: 0.2, up: 0.36, vx: 0, vz: 0, size: 0.007, life: 0.9, sink: 0.5 };
+const TREE_BITS: Bits = { count: 14, inner: 0.05, outer: 0.2, low: GROUND_Y + 0.4, high: GROUND_Y + 0.9, out: 0.06, up: 0, vx: 0, vz: 0, size: 0.011, life: 2.8, sink: 0.32 };
+const OAK_BITS: Bits = { ...TREE_BITS, count: 22, inner: 0.1, outer: 0.42, low: GROUND_Y + 0.6, high: GROUND_Y + 1.1 };
 const IDLE: Readonly<RobotInput> = { drive: 0, turn: 0, jump: false, boost: false };
 
 interface Drive {
@@ -69,6 +84,7 @@ interface Drive {
   boosters: Boosters;
   sound: RobotSound | null;
   lawn: Lawn | null;
+  knocks: TreeKnocks;
 }
 
 export class RobotMode {
@@ -80,6 +96,13 @@ export class RobotMode {
   private readonly obstacle = { x: 0, z: 0 };
   private sinking = 0;
   private splashes = 0;
+  private rustles = 0;
+  private shaken = 0;
+  /** Bumps already answered. */
+  private bumped = 0;
+  /** World units since the last rustle. */
+  private brushed = RUSTLE_EVERY;
+  private shake = 0;
   private shownFuel = -1;
   private shownState = '';
 
@@ -116,10 +139,12 @@ export class RobotMode {
       boosters: new Boosters(scene, this.model.bones, driver.jets),
       sound: audio ? new RobotSound(audio.context, audio.node) : null,
       lawn: field && lawn && preset !== 'low' ? new Lawn(scene, renderer, town, world, field, lawn, preset, library.materialMode) : null,
+      knocks: new TreeKnocks(),
     };
     this.keys.attach();
     this.shownFuel = -1;
-    this.splashes = 0;
+    this.splashes = this.rustles = this.shaken = this.bumped = this.shake = 0;
+    this.brushed = RUSTLE_EVERY;
     this.put(at.x, at.z, Math.atan2(way.x, way.z));
     this.update(0, 0, true);
     return true;
@@ -127,7 +152,7 @@ export class RobotMode {
 
   leave(): void {
     if (!this.drive) return;
-    const { camera, boosters, sound, lawn } = this.drive;
+    const { camera, boosters, sound, lawn, knocks } = this.drive;
     this.keys.detach();
     camera.dispose();
     boosters.dispose();
@@ -135,6 +160,8 @@ export class RobotMode {
     lawn?.dispose();
     this.model.root.removeFromParent();
     this.host.life.sim.obstacle = null;
+    closeFoliage();
+    knocks.clear();
     this.cars.clear();
     this.drive = null;
   }
@@ -147,6 +174,8 @@ export class RobotMode {
     driver.update(dt, this.sinking > 0 ? IDLE : this.keys.input);
     this.watchWater(driver.state(), dt);
     const state = driver.state();
+    this.brushPlants(state, dt, calm);
+    this.shakeTrees(state, dt, calm);
     this.model.apply(driver.pose(), state, GROUND_Y);
     boosters.update(state, GROUND_Y, night, dt);
     if (dt > 0) sound?.update(state, dt);
@@ -166,7 +195,7 @@ export class RobotMode {
     const { state } = this;
     if (!state) return null;
     const { x, y, z, heading, vx, vz, phase, fuel, burn, bumps } = state;
-    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, grass: this.drive?.lawn?.hasBlades === true };
+    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, rustles: this.rustles, shaken: this.shaken, grass: this.drive?.lawn?.hasBlades === true };
   }
 
   /** Puts the driven robot somewhere, for tests. */
@@ -210,6 +239,52 @@ export class RobotMode {
     this.dry.x = state.x;
     this.dry.z = state.z;
     this.dry.heading = state.heading;
+  }
+
+  /** Bushes and flowers part for it, and lose a few leaves and petals. */
+  private brushPlants(state: Readonly<RobotState>, dt: number, calm: boolean): void {
+    const { boosters, sound } = this.drive!;
+    const { x, y, z, vx, vz } = state;
+    const speed = Math.hypot(vx, vz);
+    const hard = Math.min(1, speed / RUSTLE_FAST);
+    this.shake *= Math.exp(-dt / SETTLE);
+    const plant = brushedPlant(this.host.town, x, z, y);
+    if (!plant) this.brushed = RUSTLE_EVERY;
+    else if (hard > 0.05) {
+      this.shake = Math.max(this.shake, hard);
+      this.brushed += speed * dt;
+      if (this.brushed >= RUSTLE_EVERY) {
+        this.brushed = 0;
+        this.rustles += 1;
+        const bush = plant.model === 'bush';
+        const bits = bush ? BUSH_BITS : FLOWER_BITS;
+        bits.vx = 0.3 * vx;
+        bits.vz = 0.3 * vz;
+        // A bush is all round it; flowers are where they grow.
+        boosters.scatter(bush ? x : plant.x, bush ? z : plant.z, bits, bitsOf(this.host.library.look.id, plant.model));
+        if (bush) sound?.rustle(0.95 + 0.15 * hard, 0.35 + 0.65 * hard);
+        else sound?.rustle(1.3, 0.12 + 0.25 * hard);
+      }
+    }
+    partFoliage(x, GROUND_Y + y, z, calm ? 0 : this.shake);
+  }
+
+  private shakeTrees(state: Readonly<RobotState>, dt: number, calm: boolean): void {
+    const { boosters, sound, knocks } = this.drive!;
+    if (state.bumps > this.bumped) {
+      const tree = touchedTree(this.host.town, state.x, state.z);
+      if (tree) {
+        const hard = Math.max(0.3, state.impact);
+        const away = Math.hypot(tree.x - state.x, tree.z - state.z) || 1;
+        if (!calm) knocks.hit(tree.x, tree.z, (tree.x - state.x) / away, (tree.z - state.z) / away, hard);
+        const bits = tree.model === 'oak' ? OAK_BITS : TREE_BITS;
+        boosters.scatter(tree.x, tree.z, bits, bitsOf(this.host.library.look.id, tree.model));
+        sound?.rustle(0.75, 0.4 + 0.6 * hard);
+        this.shaken += 1;
+      }
+    }
+    this.bumped = state.bumps;
+    knocks.update(dt);
   }
 
   private placeCars({ world }: TownWorld): void {

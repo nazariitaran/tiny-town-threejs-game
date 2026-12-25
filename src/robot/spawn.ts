@@ -4,8 +4,8 @@ import type { Cell, ObjectKind, TownStateReader } from '../town/types';
 
 /** Cells it must be able to reach, or it would be boxed in. */
 export const ROOM = 24;
-/** Things it drives through. */
-const SOFT: ReadonlySet<ObjectKind> = new Set<ObjectKind>(['tulips', 'zebra-crossing', 'lily-pads', 'reeds', 'cattails']);
+/** Things it drives through; `scripts/build-robot-solids.mjs` leaves them out. */
+export const SOFT: ReadonlySet<ObjectKind> = new Set<ObjectKind>(['bush', 'tulips', 'zebra-crossing', 'lily-pads', 'reeds', 'cattails']);
 
 export interface Spawn {
   cell: Cell;

@@ -40,6 +40,11 @@
     ],
     "splash": [
       "splash.mp3"
+    ],
+    "rustle": [
+      "rustle-1.mp3",
+      "rustle-2.mp3",
+      "rustle-3.mp3"
     ]
   }
 }

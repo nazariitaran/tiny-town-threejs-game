@@ -19,6 +19,7 @@ import type { Cell, GroundKind, PlacedEdge, PlacedObject, Rotation, TownChange, 
 import { InstancePool, type PoolSlot } from './InstancePool';
 import { createLitMaterial, type LitMaterial } from './materials';
 import type { GroundSurface } from './lookMaterials';
+import { meadowScatterModel, meadowScatterOffset } from './meadowScatter';
 import type { ModelLibrary } from './ModelLibrary';
 import { bendPavement, closedArmSide, featureCornerIndex, featureCornerPavement, roadFeatureAt, roadLook, underRoadFeature } from '../town/roadTiles';
 import { fieldTint } from '../world/Terrain';
@@ -59,17 +60,6 @@ const WALKWAY_WIDTH = 0.5 * CELL_SIZE;
 const WALKWAY_HEIGHT = GROUND_Y + 0.0015;
 /** Warm-stone multipliers applied to a light periwinkle texel's luminance. */
 const WARM_STONE: readonly [number, number, number] = [1.17, 1.15, 1.1];
-/** Where the cell's clump stands, from the cell's centre. */
-export function meadowScatterOffset(cell: Cell): { x: number; z: number } {
-  return { x: (hash01(cell.x, cell.z, 2) - 0.5) * 0.36 * CELL_SIZE, z: (hash01(cell.x, cell.z, 3) - 0.5) * 0.36 * CELL_SIZE };
-}
-
-/** Which clump a meadow cell grows (hashed per cell, stable across reloads). */
-export function meadowScatterModel(cell: Cell): ModelId {
-  const pick = hash01(cell.x, cell.z, 1);
-  return pick < 0.45 ? 'meadow-flowers' : pick < 0.72 ? 'meadow-flowers-tall' : 'grass-tuft';
-}
-
 const QUARTER_OFFSET = CELL_SIZE / 4;
 /** Grass pieces in the field's base green; each instance is tinted to the field's own colour where it lies (fieldTint). */
 const FIELD_FILLER_MODELS: ReadonlySet<ModelId> = new Set<ModelId>([ROAD_END_VERGE_MODEL, ROUNDABOUT_ISLAND_MODEL, 'roundabout-corner-grass']);

@@ -13,7 +13,8 @@ import type { Cell, Edge, EdgeKind, GroundKind, ObjectKind, PlacedEdge, PlacedOb
 import { LIGHTING } from '../world/Environment';
 import { createSkyEnvironment } from '../world/skyEnvironment';
 import { ModelLibrary } from './ModelLibrary';
-import { meadowScatterModel, meadowScatterOffset, TownRenderer } from './TownRenderer';
+import { meadowScatterModel, meadowScatterOffset } from './meadowScatter';
+import { TownRenderer } from './TownRenderer';
 
 interface IconScene {
   ground?: Array<[number, number, GroundKind]>;

@@ -62,6 +62,26 @@ test('drives, jumps, boosts and goes back to building where the player left off'
   errors.expectNone();
 });
 
+test('drives through bushes and flowers, and shakes the tree it runs into', async ({ page }) => {
+  const errors = trackErrors(page);
+  await gotoTitle(page);
+  const row = ['bush', 'bush', 'tulips', 'pine'];
+  const objects = row.map((kind, i) => ({ id: i + 1, kind, anchor: { x: 30, z: 24 + i }, rotation: 0, variant: 0 }));
+  await page.evaluate(
+    (placed) => window.__THREE_GAME_TEST_HOOKS__!.loadTown({ version: 6, size: 'small', width: 64, depth: 64, ground: [['field', 64 * 64]], objects: placed, edges: [], nextObjectId: 5 }),
+    objects,
+  );
+  await drive(page);
+  await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.placeRobot(-0.75, -4.4, 0));
+  await hold(page, ['KeyW'], async () => (await robot(page)).bumps > 0);
+  const { z, rustles, bumps, shaken } = await robot(page);
+  expect(z).toBeGreaterThan(-2.6);
+  expect(rustles).toBeGreaterThan(2);
+  expect(bumps).toBe(1);
+  expect(shaken).toBe(1);
+  errors.expectNone();
+});
+
 test('comes back out of the water, and the button goes back to building', async ({ page }) => {
   const errors = trackErrors(page);
   await gotoTitle(page);

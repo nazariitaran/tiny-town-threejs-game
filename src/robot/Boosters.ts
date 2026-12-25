@@ -6,12 +6,14 @@ import * as THREE from 'three';
 import { createSeededRandom } from '../utils/random';
 import type { Jet, RobotState } from './driver';
 
-const PUFFS = 420;
+const PUFFS = 512;
 /** Puffs from each nozzle: a second at full thrust, and more for each unit driven, or a fast trail breaks up. */
 const RATE = 20;
 const PER_UNIT = 55;
 /** Drops in a splash. */
 const DROPS = 170;
+/** The shade of a leaf or a petal; what is over it is its slant. */
+const LEAF = 4;
 /** Seconds for a hot nozzle to lose most of its glow. */
 const COOL = 0.55;
 const SHINE = 0.5;
@@ -43,21 +45,25 @@ const FLAME_FRAGMENT = /* glsl */ `
   }`;
 const SMOKE_VERTEX = /* glsl */ `
   attribute float size, alpha, shade;
+  attribute vec3 tint;
   uniform float scale;
   varying float a, s;
+  varying vec3 own;
   void main() {
     a = alpha;
     s = shade;
+    own = tint;
     vec4 seen = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * seen;
     // Seen from behind, the trail would fill the picture.
     a *= smoothstep(0.15, 0.7, gl_Position.w);
     gl_PointSize = size * scale * projectionMatrix[1][1] / gl_Position.w;
   }`;
-/** shade: up to 1 is grey smoke, 2 a blue spark, 3 water. */
+/** shade: up to 1 is grey smoke, 2 a blue spark, 3 water, from 4 a leaf in a colour of its own. */
 const SMOKE_FRAGMENT = /* glsl */ `
   uniform float daylight;
   varying float a, s;
+  varying vec3 own;
   void main() {
     vec2 p = gl_PointCoord * 2.0 - 1.0;
     float d = dot(p, p);
@@ -66,7 +72,16 @@ const SMOKE_FRAGMENT = /* glsl */ `
     vec3 grey = mix(vec3(0.62, 0.61, 0.62), vec3(0.93, 0.92, 0.90), light) * min(s, 1.0) * daylight;
     vec3 colour = mix(grey, vec3(0.25, 0.80, 1.0), step(1.5, s));
     colour = mix(colour, vec3(0.80, 0.92, 0.97) * daylight, step(2.5, s));
-    gl_FragColor = vec4(colour, a * (1.0 - smoothstep(0.0, 1.0, d)));
+    float soft = 1.0 - smoothstep(0.0, 1.0, d);
+    if (s > 3.5) {
+      // A leaf: narrow, its slant its own.
+      float slant = s * 40.0;
+      vec2 q = mat2(cos(slant), sin(slant), -sin(slant), cos(slant)) * p;
+      if (abs(q.y) > 0.5 * (1.0 - q.x * q.x)) discard;
+      colour = own * daylight;
+      soft = 1.0;
+    }
+    gl_FragColor = vec4(colour, a * soft);
   }`;
 const SHINE_FRAGMENT = /* glsl */ `
   uniform float strength;
@@ -94,8 +109,26 @@ interface Puff {
   to: number;
   alpha: number;
   shade: number;
+  tint: THREE.Color;
   /** Pull of gravity, in units a second squared; smoke rises. */
   fall: number;
+  /** The fastest it falls, in units a second. */
+  sink: number;
+}
+/** A handful of leaves or petals: how many, the ring and heights they come from, their push and drift, and how they fall. */
+export interface Bits {
+  count: number;
+  inner: number;
+  outer: number;
+  low: number;
+  high: number;
+  out: number;
+  up: number;
+  vx: number;
+  vz: number;
+  size: number;
+  life: number;
+  sink: number;
 }
 interface PuffKind {
   speed: number;
@@ -124,11 +157,12 @@ export class Boosters {
   private readonly shine: THREE.Mesh;
   private readonly shineStrength = { value: 0 };
   private readonly daylight = { value: 1 };
-  private readonly puffs: Puff[] = Array.from({ length: PUFFS }, () => ({ at: new THREE.Vector3(), v: new THREE.Vector3(), age: 1, life: 0, from: 0, to: 0, alpha: 0, shade: 1, fall: 0 }));
+  private readonly puffs: Puff[] = Array.from({ length: PUFFS }, () => ({ at: new THREE.Vector3(), v: new THREE.Vector3(), age: 1, life: 0, from: 0, to: 0, alpha: 0, shade: 1, tint: new THREE.Color(), fall: 0, sink: Infinity }));
   private readonly place: THREE.BufferAttribute;
   private readonly size: THREE.BufferAttribute;
   private readonly alpha: THREE.BufferAttribute;
   private readonly shade: THREE.BufferAttribute;
+  private readonly tint: THREE.BufferAttribute;
   private next = 0;
   private alive = 0;
   private heat = 0;
@@ -187,6 +221,7 @@ export class Boosters {
     this.size = attribute('size', 1);
     this.alpha = attribute('alpha', 1);
     this.shade = attribute('shade', 1);
+    this.tint = attribute('tint', 3);
     const scale = { value: 1 };
     const smoke = new THREE.Points(cloud, this.own(new THREE.ShaderMaterial({ vertexShader: SMOKE_VERTEX, fragmentShader: SMOKE_FRAGMENT, uniforms: { scale, daylight: this.daylight }, transparent: true, depthWrite: false })));
     smoke.name = 'fx:robot-smoke';
@@ -264,6 +299,27 @@ export class Boosters {
     }
   }
 
+  /** Leaves and petals that come off a plant. */
+  scatter(x: number, z: number, bits: Bits, colours: readonly string[]): void {
+    const { random } = this;
+    for (let i = 0; i < bits.count; i += 1) {
+      const p = this.fresh();
+      const turn = random() * Math.PI * 2;
+      const from = bits.inner + (bits.outer - bits.inner) * random();
+      p.at.set(x + Math.cos(turn) * from, bits.low + (bits.high - bits.low) * random(), z + Math.sin(turn) * from);
+      const out = bits.out * (0.3 + 0.7 * random());
+      p.v.set(Math.cos(turn) * out + bits.vx, bits.up * (0.3 + 0.7 * random()), Math.sin(turn) * out + bits.vz);
+      p.life = bits.life * (0.7 + 0.5 * random());
+      p.from = bits.size * (0.7 + 0.6 * random());
+      p.to = p.from;
+      p.alpha = 1;
+      p.shade = LEAF + random();
+      p.tint.set(colours[Math.floor(random() * colours.length)]).convertLinearToSRGB();
+      p.fall = 0.9;
+      p.sink = bits.sink;
+    }
+  }
+
   dispose(): void {
     for (const { holder } of this.flames) holder.removeFromParent();
     for (const thing of this.owned) thing.dispose();
@@ -291,6 +347,7 @@ export class Boosters {
     const p = this.puffs[this.next];
     this.next = (this.next + 1) % PUFFS;
     p.age = 0;
+    p.sink = Infinity;
     this.alive = PUFFS;
     return p;
   }
@@ -322,15 +379,16 @@ export class Boosters {
       if (k < 1) {
         this.alive += 1;
         if (p.fall < 0) p.v.multiplyScalar(slow);
-        p.v.y -= p.fall * dt;
+        p.v.y = Math.max(p.v.y - p.fall * dt, -p.sink);
         p.at.addScaledVector(p.v, dt);
         p.at.y = Math.max(p.at.y, base + 0.004);
       }
       this.place.setXYZ(i, p.at.x, p.at.y, p.at.z);
       this.size.setX(i, k < 1 ? p.from + (p.to - p.from) * Math.sqrt(k) : 0);
-      this.alpha.setX(i, p.alpha * (1 - k) * Math.min(1, k * 12));
+      this.alpha.setX(i, p.alpha * (p.shade >= LEAF ? Math.min(1, 4 - 4 * k) : (1 - k) * Math.min(1, k * 12)));
       this.shade.setX(i, p.shade);
+      this.tint.setXYZ(i, p.tint.r, p.tint.g, p.tint.b);
     }
-    for (const attribute of [this.place, this.size, this.alpha, this.shade]) attribute.needsUpdate = true;
+    for (const attribute of [this.place, this.size, this.alpha, this.shade, this.tint]) attribute.needsUpdate = true;
   }
 }
