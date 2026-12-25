@@ -152,6 +152,20 @@ def splutter():
         x[i:i + len(t)] += size * puff / np.std(puff) * bump(t, 0.008, 0.03)
     return x
 
+def splash():
+    """Into the pond: a slap of water and a spray that falls back in drops."""
+    t = seconds(0.9)
+    slap = band(rng.normal(size=len(t)), 250, 1400)
+    spray = band(rng.normal(size=len(t)), 900, 4200)
+    x = slap / np.std(slap) * bump(t, 0.02, 0.09) + 0.35 * spray / np.std(spray) * bump(t, 0.09, 0.2)
+    for _ in range(9):
+        at, pitch = rng.uniform(0.2, 0.75), rng.uniform(480, 1150)
+        d = seconds(0.07)
+        drop = np.sin(2 * np.pi * pitch * d * (1 + 3 * d)) * np.exp(-d / 0.016)
+        i = int(at * SR)
+        x[i:i + len(d)] += 0.45 * drop[: len(x) - i]
+    return x
+
 
 # ---- files ------------------------------------------------------------------------------------
 
@@ -196,6 +210,7 @@ if __name__ == '__main__':
     # Last, so that the sounds above keep the random numbers they were made with.
     loops['boost'] = {'file': write('boost', boost(), -29, True), 'start': PAD, 'length': 2}
     shots |= {'ignite': [write('ignite', ignite(), -27, False)], 'splutter': [write('splutter', splutter(), -30, False)]}
+    shots |= {'splash': [write('splash', splash(), -25, False)]}
     with open(os.path.join(OUT, 'sounds.json'), 'w') as f:
         json.dump({'loops': loops, 'shots': shots}, f, indent=2)
         f.write('\n')
