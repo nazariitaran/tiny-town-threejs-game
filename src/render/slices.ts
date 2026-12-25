@@ -2,9 +2,9 @@ import * as THREE from 'three';
 
 /**
  * Cuts a geometry's triangles along planes across x or z, `step` apart, so that a long flat piece has points to bend at.
- * Neighbours are cut at the same places, so no gap opens between them. Returns a new geometry without an index.
+ * A triangle no `longer` along the axis stays whole. Neighbours are cut at the same places, so no gap opens between them. Returns a new geometry without an index.
  */
-export function sliceAlong(axis: 'x' | 'z', geometry: THREE.BufferGeometry, step: number): THREE.BufferGeometry {
+export function sliceAlong(axis: 'x' | 'z', geometry: THREE.BufferGeometry, step: number, longer = 0): THREE.BufferGeometry {
   const flat = geometry.index ? geometry.toNonIndexed() : geometry;
   const names = Object.keys(flat.attributes);
   const sizes = names.map((name) => flat.getAttribute(name).itemSize);
@@ -36,7 +36,7 @@ export function sliceAlong(axis: 'x' | 'z', geometry: THREE.BufferGeometry, step
   for (let i = 0; i < points.length; i += 3) {
     let rest = points.slice(i, i + 3);
     const xs = rest.map((p) => p[at]);
-    const last = Math.max(...xs) - 1e-6;
+    const last = Math.max(...xs) - Math.min(...xs) > longer ? Math.max(...xs) - 1e-6 : -Infinity;
     for (let k = Math.floor((Math.min(...xs) + 1e-6) / step) + 1; k * step < last; k += 1) {
       add(half(rest, k * step, -1));
       rest = half(rest, k * step, 1);

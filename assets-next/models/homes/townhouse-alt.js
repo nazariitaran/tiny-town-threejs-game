@@ -96,17 +96,17 @@ function townhouseAlt() {
   // Patio behind: flags, a parasol table, a board fence round the back garden, bins in the side passage.
   m.box(0.74, 0.38, 0.012, { c: 'paving', tint: '#d6cdbb', at: [CX - 0.03, 0.65, 0.018] });
   parasolSet(m, { at: [0.2, 0.7, 0.03], rz: 20, canopy: '#d8c592' });
-  boardFence(m, [-0.7, 0.95], [0.7, 0.95]);
-  boardFence(m, [-0.7, 0.42], [-0.7, 0.95], { ends: 'a' });
-  boardFence(m, [0.7, 0.42], [0.7, 0.95], { ends: 'a' });
+  boardFence(m, [-0.739, 0.989], [0.739, 0.989]);
+  boardFence(m, [-0.739, 0.42], [-0.739, 0.989], { ends: 'a' });
+  boardFence(m, [0.739, 0.42], [0.739, 0.989], { ends: 'a' });
   bin(m, { at: [-0.55, 0.3, 0.02], rz: 90 });
   bin(m, { at: [-0.55, 0.19, 0.02], rz: 90, c: 'carBlack', tint: '#9a9da3' });
   bed(m, 0.4, 0.09, [-0.44, 0.885], [[-0.1, 0, 0.055, 0], [0.1, 0, 0.06, 3]], { seed: 31, cards: 6 });
 
   // Front garden: clipped hedges either side of the gate, a bay tree by the steps, a small tree.
-  const px = CX - 0.22;
-  hedge(m, [-0.67, -0.9], [px - 0.11, -0.9], { seed: 2 });
-  hedge(m, [px + 0.11, -0.9], [0.67, -0.9], { seed: 7 });
+  const px = CX - 0.22, within = [0.748, 0.998];
+  hedge(m, [-0.746, -0.9535], [px - 0.11, -0.9535], { seed: 2, within });
+  hedge(m, [px + 0.11, -0.9535], [0.746, -0.9535], { seed: 7, within });
   pot(m, [px + 0.12, -0.6, 0.02], { r: 0.026, h: 0.04, plant: 0.042, cell: 1, tall: 1.25, seed: 5 });
   bed(m, 0.42, 0.09, [CX + BX, -0.69], [[-0.1, 0, 0.05, 3], [0.09, 0, 0.055, 3]], { seed: 11, cards: 6 });
   smallTree(m, [-0.52, -0.66], { h: 0.44, r: 0.13, seed: 6 });

@@ -85,8 +85,8 @@ The table is the classic look's, except where it names both. **The town look**, 
 
 | Metric | Classic | Town |
 | --- | --- | --- |
-| Draw calls: stress / Large / sample | 35 / 35 / 115 | 45 / 45 / 118 |
-| Triangles: stress / Large / sample | 331k / 529k / 186k | 764k / 1,317k / 262k (stress and Large are above the classic targets) |
+| Draw calls: stress / Large / sample | 35 / 35 / 115 | 57 / not re-measured since planting became a part of its own (45 before) / 135 |
+| Triangles: stress / Large / sample | 331k / 529k / 186k | 776k / 1,317k before that / 267k (stress and Large are above the classic targets) |
 | Textures: stress / sample | 15 / 30 | 13 / 14 (three are arrays) |
 | CPU per frame, stress: active / idle | 1.6 / 2.5 ms | 1.6 / 2.7 ms |
 | GPU busy, active, 1512 × 982 at DPR 2: stress / Large | 42 / 47 % | 48 / 49 % (Low 15 / 19 %) |

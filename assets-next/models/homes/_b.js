@@ -4,6 +4,7 @@ import { V } from 'kit/mesh.js';
 import { MATERIALS } from 'kit/materials.gen.js';
 import { wall, win, door } from 'kit/real.js';
 import { leafMass, limb } from 'kit/flora.js';
+import { keepWithin } from 'models/homes/_a.js';
 
 export const GROUND = 0.03;
 
@@ -201,7 +202,8 @@ export function shrub(m, x, y, r, { cell = 0, seed = 1, dark = '#7d9a66', light 
 }
 
 /** A clipped hedge from a to b ([x, y]), w thick and h tall, with a few sprays breaking its outline. */
-export function hedge(m, a, b, { w = 0.07, h = 0.12, seed = 1, tint = '#a9c492', cards = 0.07 } = {}) {
+export function hedge(m, a, b, { w = 0.07, h = 0.12, seed = 1, tint = '#a9c492', cards = 0.07, within = null } = {}) {
+  const from = m.polys.length;
   const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), rz = (Math.atan2(dy, dx) * 180) / Math.PI;
   m.group({ at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0], rz }, () => {
     m.box(len, w, h, { c: 'leaves', tint, uv: { scale: 0.45 }, open: 'b', g: [0.55, 1] });
@@ -211,6 +213,7 @@ export function hedge(m, a, b, { w = 0.07, h = 0.12, seed = 1, tint = '#a9c492',
       leafMass(m, { at: [x, 0, h - 0.012], r: [len / n / 2, w * 0.5, 0.02], cards: 3, cell: 1, size: 0.06, seed: seed * 13 + i, dark: '#8aa874', light: '#e6efc4', inner: false });
     }
   });
+  if (within) keepWithin(m, from, within);
 }
 
 /** A small garden tree `h` tall: a slim bark stem and two or three light crowns. */

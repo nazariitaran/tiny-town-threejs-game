@@ -67,6 +67,7 @@ export class ModelLibrary {
   /** Textures kept alive by shared materials (deduplicated by source image URL). */
   private readonly textures = new Map<string, THREE.Texture>();
   private readonly swayMaterials = new Set<THREE.Material>();
+  private readonly leafyMaterials = new Map<THREE.Material, THREE.Material>();
   /** Private night-glow clones keyed by `${source material uuid}|${kind}`. */
   private readonly glowMaterials = new Map<string, THREE.Material>();
   /** Night glow masks, intensity and the window stagger uniforms. */
@@ -189,6 +190,7 @@ export class ModelLibrary {
     this.henTemplate = undefined;
     this.materials.clear();
     this.swayMaterials.clear();
+    this.leafyMaterials.clear();
     this.glowMaterials.clear();
     this.textures.clear();
   }
@@ -213,6 +215,7 @@ export class ModelLibrary {
     const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
     /** What gives way to the robot in a model that otherwise stands firm. */
     const leavesByMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    const mixed: { geometry: THREE.BufferGeometry; material: string; shared: THREE.Material }[] = [];
     const add = (to: Map<THREE.Material, THREE.BufferGeometry[]>, material: THREE.Material, geometry: THREE.BufferGeometry): void => {
       const list = to.get(material);
       if (list) list.push(geometry);
@@ -235,14 +238,13 @@ export class ModelLibrary {
           ? this.named!.merged
           : (this.named?.get(materials[0].name) ?? this.shareMaterial(materials[0], gltf, fileUrl));
       if (slot >= 0) remapToAtlasCell(geometry, slot);
-      if (!LEAFY.has(id)) {
-        add(byMaterial, material, geometry);
-        return;
-      }
-      const { leaves, rest } = splitLeaves(geometry, materials[0].name);
-      if (leaves) add(leavesByMaterial, material, leaves);
-      if (rest) add(byMaterial, material, rest);
-      geometry.dispose();
+      if (LEAFY.has(id)) mixed.push({ geometry, material: materials[0].name, shared: material });
+      else add(byMaterial, material, geometry);
+    });
+    splitLeaves(id, mixed).forEach(({ leaves, rest }, i) => {
+      if (leaves) add(leavesByMaterial, mixed[i].shared, leaves);
+      if (rest) add(byMaterial, mixed[i].shared, rest);
+      mixed[i].geometry.dispose();
     });
     for (const geometry of sourceGeometries) geometry.dispose();
 
@@ -251,7 +253,8 @@ export class ModelLibrary {
     for (const [shared, geometries, leafy] of [...[...byMaterial].map(([m, g]) => [m, g, false] as const), ...[...leavesByMaterial].map(([m, g]) => [m, g, true] as const)]) {
       const touch = leafy ? 'parts' : TOUCH[id];
       let material = shared;
-      if (spec.sway || touch) {
+      if (leafy) material = this.leafyMaterial(shared);
+      else if (spec.sway || touch) {
         // Foliage gets a private clone so the wind-sway shader patch never leaks onto shared materials.
         material = shared.clone();
         material.name = `${shared.name}:sway:${id}`;
@@ -271,7 +274,7 @@ export class ModelLibrary {
       if (leafy || (id === 'hedge' && !this.named)) {
         for (const axis of ['x', 'z'] as const) {
           const whole = geometry;
-          geometry = sliceAlong(axis, whole, 0.06);
+          geometry = sliceAlong(axis, whole, 0.06, leafy ? 0.12 : 0);
           whole.dispose();
         }
       }
@@ -281,6 +284,20 @@ export class ModelLibrary {
       parts.push({ geometry, material, matrix: new THREE.Matrix4() });
     }
     return { id, parts, bounds, triangles: Math.round(triangles) };
+  }
+
+  /** The private clone of `source` that parts round the robot, shared by every model with leaves of its own. */
+  private leafyMaterial(source: THREE.Material): THREE.Material {
+    let material = this.leafyMaterials.get(source);
+    if (!material) {
+      material = source.clone();
+      material.name = `${source.name}:leafy`;
+      copySurfaceLayers(source, material);
+      applyWindSway(material, 'parts', true);
+      this.leafyMaterials.set(source, material);
+      this.swayMaterials.add(material);
+    }
+    return material;
   }
 
   /** Loads the poster atlas of a model that has one (once per URL; glTF UV convention, so no flip). */

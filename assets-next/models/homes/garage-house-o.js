@@ -1,6 +1,7 @@
 import { Mesh } from 'kit/mesh.js';
 import { wall } from 'kit/real.js';
 import { block, keepWhole, fill, slab, wedge, dpipe, pad, shrub, hedge, conifer, bin, GROUND } from 'models/homes/_b.js';
+import { keepWithin } from 'models/homes/_a.js';
 
 const GREY = '#dedcd5', CEDAR = '#b48a5e', ZINC = '#6a737d', P = 0.03;
 const DARK = { frame: 'trimDark', bars: [0, 0], sill: { c: 'metalDark' } };
@@ -110,9 +111,11 @@ function suburbanB() {
   pad(m, 0.24, -0.62, 0.86, -0.32, { c: 'gravel', tint: '#c9c2b4' }, -0.004);
   for (const [x, y, r, s] of [[0.36, -0.5, 0.055, 1], [0.52, -0.42, 0.045, 2], [0.66, -0.52, 0.06, 3]]) shrub(m, x, y, r, { cell: 1, seed: s, cards: 8, dark: '#7f9a6c', light: '#e2edc0' });
   conifer(m, 0.8, -0.4, 0.3, { seed: 2, r: 0.045 });
-  m.box(0.5, 0.09, 0.07, { c: 'metal', tint: '#8f5f3f', at: [0.6, -0.9, 0], open: 'b' });
-  m.decal(0.48, 0.07, { c: 'soil', tint: '#7a5f4a', at: [0.6, -0.9, 0.074] });
-  for (const [x, s] of [[0.42, 4], [0.54, 5], [0.66, 6], [0.78, 7]]) shrub(m, x, -0.9, 0.04, { cell: s % 2 ? 0 : 3, seed: s, cards: 5, z: 0.07 });
+  m.box(0.5, 0.09, 0.07, { c: 'metal', tint: '#8f5f3f', at: [0.6, -0.952, 0], open: 'b' });
+  m.decal(0.48, 0.07, { c: 'soil', tint: '#7a5f4a', at: [0.6, -0.952, 0.074] });
+  const from = m.polys.length;
+  for (const [x, s] of [[0.42, 4], [0.54, 5], [0.66, 6], [0.78, 7]]) shrub(m, x, -0.952, 0.04, { cell: s % 2 ? 0 : 3, seed: s, cards: 5, z: 0.07 });
+  keepWithin(m, from, [0.998, 0.998]);
   bike(m, 0.3, -0.36, 8);
 
   // Back: a cedar deck with loungers, raised vegetable boxes, a heat pump and bins.
@@ -133,7 +136,7 @@ function suburbanB() {
   });
   bin(m, -0.68, 0.3, 'metalDark', 90);
   bin(m, -0.68, 0.41, 'metalBlue', 90);
-  hedge(m, [-0.9, 0.5], [-0.9, 0.94], { h: 0.16, w: 0.06 });
+  hedge(m, [-0.966, 0.5], [-0.966, 0.996], { h: 0.16, w: 0.06, within: [0.998, 0.998] });
   return keepWhole(m);
 }
 

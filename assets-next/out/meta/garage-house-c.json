@@ -35,9 +35,9 @@
  "fits": true,
  "ground": true,
  "size": [
-  1.875,
+  1.918,
   1.237,
-  1.939
+  1.948
  ],
  "renders": {
   "hero": "renders/garage-house-c/hero.png",

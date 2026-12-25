@@ -13,9 +13,9 @@
  "notes": "A contemporary house: light grey render below, a cedar-clad upper floor that juts over a timber entrance bay, a glazed corner, and a mono-pitch zinc roof with a solar array and a roof window. Flat-roofed garage with a slatted cedar door and a planted roof and a car charger. Gravel bed with clipped balls, a corten planter and a bike in front; a cedar deck with loungers, raised vegetable boxes, a heat pump and bins behind.",
  "source": "models/homes/garage-house-o.js",
  "stats": {
-  "tris": 1856,
+  "tris": 1862,
   "culled": 418,
-  "source": 1956,
+  "source": 1962,
   "overlaps": 31,
   "materials": [
    "bark",
@@ -35,9 +35,9 @@
  "fits": true,
  "ground": true,
  "size": [
-  1.872,
+  1.911,
   1,
-  1.901
+  1.996
  ],
  "renders": {
   "hero": "renders/garage-house-o/hero.png",
@@ -50,7 +50,7 @@
   "wire": "renders/garage-house-o/wire.png"
  },
  "exported": {
-  "triangles": 1856,
+  "triangles": 1862,
   "degenerate": 0
  }
 }

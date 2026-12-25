@@ -144,9 +144,15 @@ describe('robot in town', () => {
     expect(brushedPlant(state, x, line, 0.2)).toBeNull();
   });
 
-  it.each([[0, 'small', 2], [1, 'medium', 4], [2, 'large', 6]] as const)('drives through the hedge behind a car park (%i, %s)', (variant, _, deep) => {
+  it.each([
+    ['parking', 0, 2, 0.55],
+    ['parking', 1, 4, 0.55],
+    ['parking', 2, 6, 0.55],
+    ['swimming-pool', 0, 3, -0.2],
+    ['family-home', 0, 4, 0.3],
+  ] as const)('drives through the hedge along the back of a model: %s, style %i', (kind, variant, deep, across) => {
     for (const rotation of [0, 1, 2, 3] as const) {
-      const { state } = town({ type: 'place-object', kind: 'parking', cell: { x: 30, z: 30 }, rotation, variant });
+      const { state } = town({ type: 'place-object', kind, cell: { x: 30, z: 30 }, rotation, variant });
       const [w, d] = rotation % 2 ? [deep, 4] : [4, deep];
       const middle = cellToWorld({ x: 30, z: 30 });
       const yaw = (rotation * Math.PI) / 2;
@@ -155,7 +161,7 @@ describe('robot in town', () => {
       const world = createTownWorld(state, LOOKS.town, table('town'));
       const driver = createDriver(world.world);
       const back = (-deep * CELL_SIZE) / 2;
-      const start = point(0.55, back - 1);
+      const start = point(across, back - 1);
       driver.place(start.x, start.z, yaw);
       const into = (): number => (driver.state().x - at.x) * Math.sin(yaw) + (driver.state().z - at.z) * Math.cos(yaw);
       let brushed = false;

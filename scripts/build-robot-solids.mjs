@@ -52,7 +52,7 @@ const { OBJECTS } = await vite.ssrLoadModule('/src/catalog/objects.ts');
 const models = await vite.ssrLoadModule('/src/catalog/models.ts');
 const { SEATS, onSeat } = await vite.ssrLoadModule('/src/fx/swingSeats.ts');
 const { SOFT, SOFT_EDGES } = await vite.ssrLoadModule('/src/robot/spawn.ts');
-const { LEAFY, isLeaf } = await vite.ssrLoadModule('/src/render/leaves.ts');
+const { LEAFY, splitLeaves } = await vite.ssrLoadModule('/src/render/leaves.ts');
 const { GROUND_Y } = await vite.ssrLoadModule('/src/game/config.ts');
 const manager = new THREE.LoadingManager();
 manager.setURLModifier(() => 'data:image/png;base64,iVBORw0KGgo=');
@@ -75,16 +75,25 @@ async function load(spec) {
   return root;
 }
 
-/** `leaves`: only those (true) or all but those (false) of a model whose hedges and bushes give way. */
-function triangles(root, [sx, sy, sz], leaves = null) {
+/** A leafy model in two: the hedges, beds and bushes that give way, and the rest. */
+function apart(id, root) {
+  const meshes = [];
+  root.traverse((mesh) => mesh.isMesh && meshes.push({ geometry: mesh.geometry.clone().applyMatrix4(mesh.matrixWorld), material: mesh.material.name }));
+  const sides = [new THREE.Group(), new THREE.Group()];
+  for (const { leaves, rest } of splitLeaves(id, meshes)) {
+    if (leaves) sides[0].add(new THREE.Mesh(leaves));
+    if (rest) sides[1].add(new THREE.Mesh(rest));
+  }
+  return sides;
+}
+
+function triangles(root, [sx, sy, sz]) {
   const out = [], v = new THREE.Vector3();
   root.traverse((mesh) => {
     if (!mesh.isMesh) return;
     const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
-    const n = index ? index.count : position.count, uv = mesh.geometry.getAttribute('uv');
+    const n = index ? index.count : position.count;
     for (let i = 0; i < n; i += 3) {
-      const first = index ? index.getX(i) : i;
-      if (leaves !== null && isLeaf(mesh.material.name, uv.getX(first), uv.getY(first)) !== leaves) continue;
       const t = [];
       for (let k = 0; k < 3; k += 1) {
         v.fromBufferAttribute(position, index ? index.getX(i + k) : i + k).applyMatrix4(mesh.matrixWorld);
@@ -208,10 +217,11 @@ for (const look of Object.values(LOOKS)) {
   const table = {}, paved = {}, leafy = {};
   const add = async (key, spec, scale, floor, kind) => {
     const root = await load(spec);
-    let tris = triangles(root, scale, LEAFY.has(key) ? false : null);
-    if (LEAFY.has(key)) {
+    const [leaves, rest] = LEAFY.has(key) ? apart(key, root) : [null, root];
+    let tris = triangles(rest, scale);
+    if (leaves) {
       // Only where they are matters: as if all were a metre high, they merge into few boxes.
-      const flat = triangles(root, scale, true).map((t) => t.map((v, k) => (k % 3 === 1 ? 1 : v)));
+      const flat = triangles(leaves, scale).map((t) => t.map((v, k) => (k % 3 === 1 ? 1 : v)));
       if (flat.length) leafy[key] = solids(flat, 0, 0.2).map((box) => box.slice(0, 4));
     }
     // The seats give way.

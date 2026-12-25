@@ -190,7 +190,7 @@ A road block in front of a car park's entrance draws its usual Kenney piece with
 ### Robot
 `public/assets/robot/`, fetched on the first drive; the same robot in both looks.
 - `robot.glb`, `tex/`, `sounds/`: `node scripts/build-robot.mjs`, from `assets-next/out/robot.glb` (built from `assets-next/models/robots/`) and the sounds above.
-- `solids-town.json`, `solids-classic.json`: what the robot can bump into and stand on, as boxes measured from each look's GLBs, plus the flat paving where no blades grow, the car parks' hedges and bushes it drives through (`leafy`), and the cars. Rebuild with `node scripts/build-robot-solids.mjs` after adding or changing a model, or the robot will drive through it. A change to the town look's cinema stairs also needs its numbers in `STAIRS` there.
+- `solids-town.json`, `solids-classic.json`: what the robot can bump into and stand on, as boxes measured from each look's GLBs, plus the flat paving where no blades grow, the hedges, beds and bushes of bigger models it drives through (`leafy`), and the cars. Rebuild with `node scripts/build-robot-solids.mjs` after adding or changing a model, or the robot will drive through it. A change to the town look's cinema stairs also needs its numbers in `STAIRS` there.
 
 ### Ground colours
 Grass and wildflower ground share one lawn colour, walkways their own; both are flat procedural sheets (a top face, no sides) in `GROUND_MODELS` (`src/catalog/models.ts`), with an instanced tuft or flower scatter on the lawn. Pavement is the kit's `tile-low` with the warm atlas; its slab style is `pavement-slabs.glb`. Pond water is a flat sheet too (§Pond).

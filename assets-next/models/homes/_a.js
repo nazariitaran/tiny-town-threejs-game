@@ -221,6 +221,11 @@ export function lowWall(m, a, b, { h = 0.1, th = 0.035, c = 'brick', tint, uv, c
   });
 }
 
+/** A stone course a wall stands on, over the rectangle x0, y0, x1, y1: it closes the gap between the wall and the tile's edge. */
+export function footing(m, x0, y0, x1, y1) {
+  m.box(x1 - x0, y1 - y0, 0.034, { ...STONE, at: [(x0 + x1) / 2, (y0 + y1) / 2, 0], open: 'b' });
+}
+
 /** A square pier with a cap stone, wide enough to stand 0.004 proud of the coping of a wall that ends in it. */
 export function pier(m, at, { w = 0.054, h = 0.14, c = 'brick', tint, uv, cap = STONE } = {}) {
   m.box(w, w, h, { c, tint, uv, at: [at[0], at[1], 0], open: 'b' });
@@ -253,7 +258,8 @@ export function railFence(m, a, b, { h = 0.125, c = 'trimWhite', every = 0.24, e
 }
 
 /** A clipped hedge from a to b: a box of foliage with sprays breaking its top edges. */
-export function hedge(m, a, b, { h = 0.14, w = 0.085, tint = '#7f9a6c', seed = 1, sprays = 4 } = {}) {
+export function hedge(m, a, b, { h = 0.14, w = 0.085, tint = '#7f9a6c', seed = 1, sprays = 4, within = null } = {}) {
+  const from = m.polys.length;
   along(m, a, b, (len) => {
     m.box(len, w, h, { c: 'leaves', tint, at: [len / 2, 0, 0], open: 'b', uv: { scale: 0.5 } });
     const n = Math.max(1, Math.round(len / 0.16));
@@ -261,6 +267,18 @@ export function hedge(m, a, b, { h = 0.14, w = 0.085, tint = '#7f9a6c', seed = 1
       leafMass(m, { at: [(len * (i + 0.5)) / n, 0, h * 0.62], r: [len / n / 2, w * 0.56, h * 0.42], cards: sprays, cell: 1, size: 0.075, seed: seed + i * 3, inner: false, light: '#dfe9bf', dark: '#86a070' });
     }
   });
+  if (within) keepWithin(m, from, within);
+}
+
+/** Pushes the faces added since `from` back inside the tile (half its width and depth), whole. */
+export function keepWithin(m, from, half) {
+  for (const f of m.polys.slice(from)) {
+    for (const k of [0, 1]) {
+      const at = f.p.map((p) => p[k]);
+      const shift = Math.max(0, -half[k] - Math.min(...at)) - Math.max(0, Math.max(...at) - half[k]);
+      if (shift) f.p = f.p.map((p) => p.map((v, i) => (i === k ? v + shift : v)));
+    }
+  }
 }
 
 // ---- planting ------------------------------------------------------------------

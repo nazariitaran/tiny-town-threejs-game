@@ -13,9 +13,9 @@
  "notes": "A dark-brick house with a stone plinth, band and lintels under hipped slate roofs: a gabled porch on brick piers with a hanging lantern, a dormer, a tall stack and a weathervane, ivy on the side wall, and a set-back double garage. Clipped hedges and potted cones in front; a greenhouse, a log store and a bench on a terrace behind.",
  "source": "models/homes/garage-house-u.js",
  "stats": {
-  "tris": 2358,
+  "tris": 2364,
   "culled": 871,
-  "source": 2611,
+  "source": 2617,
   "overlaps": 37,
   "materials": [
    "bark",
@@ -36,9 +36,9 @@
  "fits": true,
  "ground": true,
  "size": [
-  1.764,
+  1.792,
   1.231,
-  1.925
+  1.946
  ],
  "renders": {
   "hero": "renders/garage-house-u/hero.png",
@@ -51,7 +51,7 @@
   "wire": "renders/garage-house-u/wire.png"
  },
  "exported": {
-  "triangles": 2358,
+  "triangles": 2364,
   "degenerate": 0
  }
 }

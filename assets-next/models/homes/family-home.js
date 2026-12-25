@@ -90,7 +90,7 @@ function familyHome() {
 
   // Back garden behind a hedge: a small patio, a swing and a sandpit.
   m.box(0.5, 0.2, 0.012, { c: 'paving', tint: '#d0c9bb', at: [CX + 0.2, 0.48, 0.018] });
-  hedge(m, [-0.9, 0.88], [0.9, 0.88], { h: 0.15, seed: 4, sprays: 3 });
+  hedge(m, [-0.996, 0.9535], [0.996, 0.9535], { h: 0.15, seed: 4, sprays: 3, within: [0.998, 0.998] });
   swing(m, { at: [-0.25, 0.68, 0.02], rz: 10 });
   sandpit(m, [0.7, 0.68, 0.02]);
   m.sphere(0.012, { c: 'playRed', seg: 6, rings: 3, at: [0.52, 0.6, 0.032] });

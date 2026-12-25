@@ -13,9 +13,9 @@
  "notes": "A buff-brick house under a green-grey slate roof: a gabled bay carries a bedroom whose French door opens onto a railed balcony over the garage, with green boarded garage doors below and planted boxes on the rail; a red front door under a gabled hood, soldier-course lintels. A white picket fence in front; a swing, a sandpit and a kennel behind.",
  "source": "models/homes/garage-house-s.js",
  "stats": {
-  "tris": 2356,
+  "tris": 2370,
   "culled": 517,
-  "source": 2482,
+  "source": 2496,
   "overlaps": 32,
   "materials": [
    "bark",
@@ -37,9 +37,9 @@
  "fits": true,
  "ground": true,
  "size": [
-  1.916,
+  1.996,
   1.195,
-  1.867
+  1.908
  ],
  "renders": {
   "hero": "renders/garage-house-s/hero.png",
@@ -52,7 +52,7 @@
   "wire": "renders/garage-house-s/wire.png"
  },
  "exported": {
-  "triangles": 2356,
+  "triangles": 2370,
   "degenerate": 0
  }
 }
