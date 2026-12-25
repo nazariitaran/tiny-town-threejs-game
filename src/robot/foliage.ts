@@ -2,9 +2,9 @@
 import type { LookId } from '../catalog/looks';
 import type { ModelId } from '../catalog/models';
 import { footprintOf, objectDef } from '../catalog/objects';
-import { cellToWorld, footprintCentreWorld, worldToCell } from '../game/config';
+import { CELL_SIZE, cellToWorld, edgeToWorld, footprintCentreWorld, worldToCell } from '../game/config';
 import { meadowScatterModel, meadowScatterOffset } from '../render/meadowScatter';
-import type { Cell, TownStateReader } from '../town/types';
+import type { Cell, Edge, TownStateReader } from '../town/types';
 
 export interface Plant {
   model: ModelId;
@@ -14,6 +14,8 @@ export interface Plant {
 
 /** From the robot's middle to that of a plant it touches, and how high it can fly and still brush it. */
 const BUSH = { near: 0.25, tall: 0.175 };
+/** From the middle line of a hedge. */
+const HEDGE = { near: 0.17, tall: 0.15 };
 const FLOWER = { near: 0.145, tall: 0.06 };
 const TRUNK_NEAR = 0.24;
 
@@ -47,8 +49,10 @@ export function bitsOf(look: LookId, model: ModelId): readonly string[] {
   return PETALS[look][model] ?? (look === 'classic' ? CLASSIC_LEAF : LEAF);
 }
 
+const SIDES = ['n', 'w'] as const;
 const found: Plant = { model: 'bush', x: 0, z: 0 };
 const cell: Cell = { x: 0, z: 0 };
+const edge: Edge = { x: 0, z: 0, side: 'n' };
 const at = { x: 0, z: 0 };
 
 /** The plant nearest its reach that the robot, its tracks `y` over the ground, brushes through; a shared scratch. */
@@ -74,6 +78,24 @@ export function brushedPlant(town: TownStateReader, x: number, z: number, y: num
       found.z = pz + (off?.z ?? 0);
     }
   }
+  if (y > HEDGE.tall) return best < 1 ? found : null;
+  for (edge.z = middle.z - 1; edge.z <= middle.z + 1; edge.z += 1) {
+    for (edge.x = middle.x - 1; edge.x <= middle.x + 1; edge.x += 1) {
+      for (const side of SIDES) {
+        edge.side = side;
+        if (town.getEdge(edge)?.kind !== 'hedge') continue;
+        const { x: ex, z: ez, alongX } = edgeToWorld(edge);
+        const nearX = alongX ? Math.min(Math.max(x, ex - CELL_SIZE / 2), ex + CELL_SIZE / 2) : ex;
+        const nearZ = alongX ? ez : Math.min(Math.max(z, ez - CELL_SIZE / 2), ez + CELL_SIZE / 2);
+        const away = Math.hypot(nearX - x, nearZ - z) / HEDGE.near;
+        if (away >= best) continue;
+        best = away;
+        found.model = 'hedge';
+        found.x = nearX;
+        found.z = nearZ;
+      }
+    }
+  }
   return best < 1 ? found : null;
 }
 
@@ -83,7 +105,7 @@ export function touchedTree(town: TownStateReader, x: number, z: number): Plant 
   const middle = worldToCell(x, z);
   for (cell.z = middle.z - 1; cell.z <= middle.z + 1; cell.z += 1) {
     for (cell.x = middle.x - 1; cell.x <= middle.x + 1; cell.x += 1) {
-      const object = town.inBounds(cell) ? town.getObjectAt(cell) : undefined;
+      const object = town.inBounds(cell) ? (town.getCanopyAt(cell) ?? town.getObjectAt(cell)) : undefined;
       if (!object) continue;
       const def = objectDef(object.kind);
       if (def.group !== 'tree') continue;

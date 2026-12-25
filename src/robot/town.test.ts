@@ -132,8 +132,30 @@ describe('robot in town', () => {
     expect(touchedTree(state, end.x, end.z - 0.3)).toBeNull();
   });
 
-  it('stops at a hedge and at the edge of the plot', () => {
+  it.each(['town', 'classic'] as const)('drives through a hedge and brushes it from end to end (%s)', (look) => {
     const { state } = town(...[29, 30, 31].map((x): BuildAction => ({ type: 'place-edge', kind: 'hedge', edge: { x, z: 24, side: 'n' } })));
+    const through = drive(state, { x: 30, z: 20 }, 0, 4, AHEAD, look);
+    expect(through.bumps).toBe(0);
+    expect(through.z).toBeGreaterThan(cellToWorld({ x: 0, z: 25 }).z);
+    const line = cellToWorld({ x: 30, z: 24 }).z - CELL_SIZE / 2;
+    const x = cellToWorld({ x: 30, z: 24 }).x + 0.2;
+    expect(brushedPlant(state, x, line - 0.1, 0)).toMatchObject({ model: 'hedge', x, z: line });
+    expect(brushedPlant(state, x, line - 0.2, 0)).toBeNull();
+    expect(brushedPlant(state, x, line, 0.2)).toBeNull();
+  });
+
+  it('runs into the oak that plants stand under', () => {
+    const { state } = town(
+      { type: 'place-object', kind: 'oak', cell: { x: 30, z: 24 }, rotation: 0 },
+      ...block(30, 24, 31, 25).map((cell): BuildAction => ({ type: 'place-object', kind: 'bush', cell, rotation: 0 })),
+    );
+    const end = drive(state, { x: 30, z: 20 }, 0.12, 4, AHEAD);
+    expect(end.bumps).toBeGreaterThan(0);
+    expect(touchedTree(state, end.x, end.z)?.model).toBe('oak');
+  });
+
+  it('stops at a fence and at the edge of the plot', () => {
+    const { state } = town(...[29, 30, 31].map((x): BuildAction => ({ type: 'place-edge', kind: 'fence-tall', edge: { x, z: 24, side: 'n' } })));
     expect(drive(state, { x: 30, z: 20 }, 0, 4, AHEAD).z).toBeLessThan(cellToWorld({ x: 0, z: 24 }).z - CELL_SIZE / 2);
     const edge = drive(town().state, { x: 30, z: 2 }, Math.PI, 5, { ...AHEAD, boost: true });
     expect(worldToCell(edge.x, edge.z).z).toBeGreaterThanOrEqual(0);

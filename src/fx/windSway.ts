@@ -6,8 +6,8 @@
  * mapped back to object space with Mᵀ / s² (rotation × uniform scale). Shadows use three's depth
  * material and don't sway; the motion is a few cm, so the mismatch is invisible.
  *
- * The robot's touch comes on top: bushes and flowers part, pressed down and pushed aside by its tracks, and a tree it
- * runs into shakes.
+ * The robot's touch comes on top: bushes, hedges and flowers part, pressed down and pushed aside by its tracks, and a tree it
+ * runs into shakes. A hedge stands still in the wind, and moves by world position alone, so its pieces stay joined.
  */
 import * as THREE from 'three';
 import { GROUND_Y } from '../game/config';
@@ -94,7 +94,7 @@ const VERTEX_PART = /* glsl */ `#include <begin_vertex>
   vec3 partMove = vec3(0.0, -partDown, 0.0);
   partMove.xz = partWay / max(partAway, 1e-4) * ${PART_ASIDE.toFixed(2)} * partDown / max(partH, 1e-4);
   float partNear = uPartShake * partH * (1.0 - smoothstep(0.15, 0.6, partAway));
-  partMove.xz += partNear * 0.09 * vec2(sin(uWindTime * 41.0 + position.y * 30.0), cos(uWindTime * 35.0 + position.x * 24.0));
+  partMove.xz += partNear * 0.09 * vec2(sin(uWindTime * 41.0 + partFrom.y * 30.0), cos(uWindTime * 35.0 + (partFrom.x + partFrom.z) * 24.0));
   // A bush may be squashed: each axis has a scale of its own.
   mat3 partTurn = mat3(partModel);
   transformed += (transpose(partTurn) * partMove) / vec3(dot(partTurn[0], partTurn[0]), dot(partTurn[1], partTurn[1]), dot(partTurn[2], partTurn[2]));
@@ -129,25 +129,25 @@ interface ShaderLike {
   vertexShader: string;
 }
 
-/** Makes a private foliage material sway, and feel the robot's touch. Idempotent. */
-export function applyWindSway(material: THREE.Material, touch?: Touch): void {
+/** Makes a private foliage material sway (unless it is `still`), and feel the robot's touch. Idempotent. */
+export function applyWindSway(material: THREE.Material, touch?: Touch, still = false): void {
   if (material.userData.windSway) return;
   material.userData.windSway = true;
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
-    patchShader(shader, touch);
+    patchShader(shader, touch, still);
   };
   const previousKey = material.customProgramCacheKey;
-  material.customProgramCacheKey = () => `${previousKey.call(material)}|${WIND_SWAY_CACHE_KEY}${touch ? `:${touch}` : ''}`;
+  material.customProgramCacheKey = () => `${previousKey.call(material)}|${WIND_SWAY_CACHE_KEY}${touch ? `:${touch}` : ''}${still ? ':still' : ''}`;
   material.needsUpdate = true;
 }
 
-export function patchShader(shader: ShaderLike, touch?: Touch): void {
+export function patchShader(shader: ShaderLike, touch?: Touch, still = false): void {
   if (!shader.vertexShader.includes('#include <begin_vertex>')) return;
   shader.uniforms.uWindTime = uniforms.uWindTime;
   shader.uniforms.uWindStrength = uniforms.uWindStrength;
-  shader.vertexShader = VERTEX_PARS + shader.vertexShader.replace('#include <begin_vertex>', VERTEX_SWAY);
+  shader.vertexShader = VERTEX_PARS + (still ? shader.vertexShader : shader.vertexShader.replace('#include <begin_vertex>', VERTEX_SWAY));
   if (touch === 'parts') {
     shader.uniforms.uPartAt = uniforms.uPartAt;
     shader.uniforms.uPartShake = uniforms.uPartShake;

@@ -62,13 +62,13 @@ test('drives, jumps, boosts and goes back to building where the player left off'
   errors.expectNone();
 });
 
-test('drives through bushes and flowers, and shakes the tree it runs into', async ({ page }) => {
+test('drives through bushes, flowers and a hedge, and shakes the tree it runs into', async ({ page }) => {
   const errors = trackErrors(page);
   await gotoTitle(page);
   const row = ['bush', 'bush', 'tulips', 'pine'];
   const objects = row.map((kind, i) => ({ id: i + 1, kind, anchor: { x: 30, z: 24 + i }, rotation: 0, variant: 0 }));
   await page.evaluate(
-    (placed) => window.__THREE_GAME_TEST_HOOKS__!.loadTown({ version: 6, size: 'small', width: 64, depth: 64, ground: [['field', 64 * 64]], objects: placed, edges: [], nextObjectId: 5 }),
+    (placed) => window.__THREE_GAME_TEST_HOOKS__!.loadTown({ version: 6, size: 'small', width: 64, depth: 64, ground: [['field', 64 * 64]], objects: placed, edges: [{ kind: 'hedge', edge: { x: 30, z: 23, side: 'n' } }], nextObjectId: 5 }),
     objects,
   );
   await drive(page);
@@ -144,4 +144,21 @@ test('says so when it cannot be fetched, and can be tried again', async ({ page 
   expect(await phase(page)).toBe('building');
   await page.unroute('**/assets/robot/solids-*.json');
   await drive(page);
+});
+
+test('makes the cars it keeps waiting honk', async ({ page }) => {
+  const errors = trackErrors(page);
+  await gotoTitle(page);
+  await page.evaluate(() =>
+    window.__THREE_GAME_TEST_HOOKS__!.loadTown({
+      version: 6, size: 'small', width: 64, depth: 64, objects: [], edges: [], nextObjectId: 1,
+      ground: [['field', 64 * 32 + 20], ['road', 24], ['field', 40], ['road', 24], ['field', 64 * 30 - 44]],
+    }),
+  );
+  await drive(page);
+  // In the lane the cars start in, going west.
+  await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.placeRobot(0, 0.68, -Math.PI / 2));
+  await expect.poll(async () => (await robot(page)).honks, { timeout: 20_000 }).toBeGreaterThan(1);
+  expect((await robot(page)).bumps).toBe(0);
+  errors.expectNone();
 });

@@ -446,13 +446,13 @@
   padding: 0 4px;
 }
 
-.ui-robot-btn,
+.ui-mode-btn,
 .ui-actions {
   margin-left: auto;
 }
 
-/* On its own beside the other controls: it leaves for another way to play. */
-.ui-robot-btn {
+/* On its own beside the other controls: it switches between building and driving. */
+.ui-mode-btn {
   flex: none;
   justify-content: center;
   width: var(--topbar-h);
@@ -460,11 +460,11 @@
   background: var(--sun);
 }
 
-.ui-robot-btn:hover:not(:disabled) {
+.ui-mode-btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--sun) 88%, #000);
 }
 
-.ui-robot-btn:not([hidden]) + .ui-actions {
+.ui-mode-btn:not([hidden]) ~ .ui-actions {
   margin-left: 0;
 }
 
@@ -477,14 +477,6 @@
     opacity: 0.9;
     color: var(--brick-dark);
   }
-}
-
-.ui-robot-leave {
-  min-height: 38px;
-  margin-left: 4px;
-  padding: 0 14px 0 10px;
-  border-radius: 999px;
-  font-size: 0.95rem;
 }
 
 .ui-robot-hud {

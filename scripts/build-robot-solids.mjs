@@ -16,7 +16,7 @@ const FINE = 3;
 const TRUNKS = { oak: 0.42, pine: 0.3, birch: 0.2 };
 const TRUNK_HEIGHT = 4;
 /** One box round the whole model: their relief is too fine to matter. */
-const PLAIN = new Set(['hedge', 'fence-low', 'fence-tall', 'postbox', 'mailbox', 'planter']);
+const PLAIN = new Set(['fence-low', 'fence-tall', 'postbox', 'mailbox', 'planter']);
 /** Thin posts with things hanging off them: only the post is solid. */
 const POSTS = new Set(['lamppost', 'traffic-light', 'bird-house']);
 /** Stairs to drive up: measured boxes are too coarse for them. What lies in `clear` (x0 to x1, from z back) is left out for `boxes`; world units, heights from the model's origin. */
@@ -51,7 +51,7 @@ const { LOOKS } = await vite.ssrLoadModule('/src/catalog/looks.ts');
 const { OBJECTS } = await vite.ssrLoadModule('/src/catalog/objects.ts');
 const models = await vite.ssrLoadModule('/src/catalog/models.ts');
 const { SEATS, onSeat } = await vite.ssrLoadModule('/src/fx/swingSeats.ts');
-const { SOFT } = await vite.ssrLoadModule('/src/robot/spawn.ts');
+const { SOFT, SOFT_EDGES } = await vite.ssrLoadModule('/src/robot/spawn.ts');
 const { GROUND_Y } = await vite.ssrLoadModule('/src/game/config.ts');
 const manager = new THREE.LoadingManager();
 manager.setURLModifier(() => 'data:image/png;base64,iVBORw0KGgo=');
@@ -231,7 +231,7 @@ for (const look of Object.values(LOOKS)) {
       else await add(id, look.models[id], [x, y * (def.height ?? 1), z], def.roadFeature ? road : 0, def.kind);
     }
   }
-  for (const [kind, id] of Object.entries(models.EDGE_MODELS)) await add(id, look.models[id], look.styles[id]?.scale ?? [1, 1, 1], 0, kind);
+  for (const [kind, id] of Object.entries(models.EDGE_MODELS)) if (!SOFT_EDGES.has(kind)) await add(id, look.models[id], look.styles[id]?.scale ?? [1, 1, 1], 0, kind);
   const roads = [models.ROAD_PIECE_MODELS, models.ZEBRA_PIECE_MODELS, models.ROAD_JOINT_MODELS, models.ZEBRA_JOINT_MODELS].flatMap((t) => JSON.stringify(t).match(/"road-[^"]+"/g).map((s) => JSON.parse(s)));
   for (const id of new Set(roads)) if (look.models[id]) await add(id, look.models[id], [1, 1, 1], road);
   const cars = [];

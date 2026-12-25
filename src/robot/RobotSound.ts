@@ -14,7 +14,7 @@ const EASE = 0.03;
 const PACE = 0.5;
 const TOP_RATE = 1.5;
 
-type Shot = 'crouch' | 'plant' | 'launch' | 'land' | 'bump' | 'ignite' | 'splutter' | 'splash' | 'rustle' | 'swing';
+type Shot = 'crouch' | 'plant' | 'launch' | 'land' | 'bump' | 'ignite' | 'splutter' | 'splash' | 'rustle' | 'swing' | 'honk' | 'blare';
 interface LoopSpec {
   file: string;
   start: number;
@@ -91,6 +91,11 @@ export class RobotSound {
     this.shoot('swing', rate, loud);
   }
 
+  /** A car's horn. `pitch`: 0 to 1, one car's own; `loud`: 0 to 1; `pan`: −1 left to 1 right. */
+  honk(fedUp: boolean, pitch: number, loud: number, pan: number): void {
+    this.shoot(fedUp ? 'blare' : 'honk', 0.88 + 0.26 * pitch, loud, pan);
+  }
+
   dispose(): void {
     this.disposed = true;
     if (this.loops) for (const { source } of [this.loops.boost, ...this.loops.tracks]) source.stop();
@@ -114,7 +119,7 @@ export class RobotSound {
     }
   }
 
-  private shoot(name: Shot, rate = 1, loud = 1): void {
+  private shoot(name: Shot, rate = 1, loud = 1, pan = 0): void {
     const takes = this.shots.get(name);
     if (!takes?.length) return;
     const source = this.context.createBufferSource();
@@ -123,8 +128,10 @@ export class RobotSound {
     this.count += 1;
     const gain = this.context.createGain();
     gain.gain.value = loud;
-    source.connect(gain).connect(this.out);
-    source.onended = () => gain.disconnect();
+    const side = this.context.createStereoPanner();
+    side.pan.value = pan;
+    source.connect(gain).connect(side).connect(this.out);
+    source.onended = () => side.disconnect();
     source.start();
   }
 

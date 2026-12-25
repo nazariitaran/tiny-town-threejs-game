@@ -335,7 +335,8 @@ export class UiRoot {
 
       <header class="ui-topbar ui-hud" data-phase="building robot menu">
         <button id="${id.townName}" type="button" data-phase="building menu" class="ui-brand ui-pill"><span class="ui-mark"><span class="ui-mark-house">${GLYPHS.homes}</span><span class="ui-mark-text ui-town-name"></span></span></button>
-        <button id="${id.robot}" type="button" data-phase="building menu" class="ui-icon-btn ui-pill ui-robot-btn" aria-label="Drive the robot" title="Drive the robot">${GLYPHS.robot}</button>
+        <button id="${id.robot}" type="button" data-phase="building menu" class="ui-icon-btn ui-pill ui-mode-btn ui-robot-btn" aria-label="Drive the robot" title="Drive the robot">${GLYPHS.robot}</button>
+        <button id="${id.robotLeave}" type="button" data-phase="robot" class="ui-icon-btn ui-pill ui-mode-btn" aria-label="Back to building" title="Back to building (Esc)">${GLYPHS.homes}</button>
         <div class="ui-actions ui-pill" role="group" aria-label="Game controls">
           <button id="${id.undo}" type="button" data-phase="building menu" class="ui-icon-btn" disabled aria-label="Undo" title="Undo (Ctrl+Z)">${GLYPHS.undo}</button>
           <button id="${id.redo}" type="button" data-phase="building menu" class="ui-icon-btn" disabled aria-label="Redo" title="Redo (Ctrl+Shift+Z)">${GLYPHS.redo}</button>
@@ -346,7 +347,6 @@ export class UiRoot {
           <button id="${id.rainMode}" type="button" class="ui-icon-btn ui-rain-btn"></button>
           <button id="${id.mute}" type="button" class="ui-icon-btn" aria-label="Mute sound" aria-pressed="false"></button>
           <button id="${id.menu}" type="button" data-phase="building menu" class="ui-icon-btn" aria-label="Menu" title="Menu (Esc)">${GLYPHS.menu}</button>
-          <button id="${id.robotLeave}" type="button" data-phase="robot" class="ui-btn ui-btn-primary ui-robot-leave" title="Back to building (Esc)">${GLYPHS.homes}<span>Back to building</span></button>
         </div>
       </header>
 
@@ -354,7 +354,7 @@ export class UiRoot {
       <p class="ui-hint ui-hud" id="${id.hint}" data-phase="building" aria-live="polite"></p>
       <div class="ui-robot-hud ui-hud ui-pill" data-phase="robot">
         <span class="ui-robot-boost" id="${id.robotBoost}" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-state="ready"><span>Boost</span><span class="ui-robot-tank"><i></i></span></span>
-        <span class="ui-robot-keys"><kbd>W A S D</kbd> or arrows to drive<kbd>Space</kbd> jump<kbd>Shift</kbd> boost</span>
+        <span class="ui-robot-keys"><kbd>W A S D</kbd> or arrows to drive<kbd>Space</kbd> jump<kbd>Shift</kbd> boost<kbd>Esc</kbd> back to building</span>
       </div>
       <div class="ui-dock-wrap ui-hud" data-phase="building menu">
         <div class="ui-variants" id="${id.variants}" role="group" aria-label="Styles" hidden></div>

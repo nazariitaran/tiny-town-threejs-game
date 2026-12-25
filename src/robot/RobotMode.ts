@@ -16,6 +16,9 @@ import { Boosters, type Bits } from './Boosters';
 import { ChaseCamera } from './ChaseCamera';
 import { createDriver, METRES, type Driver, type RobotState } from './driver';
 import { DriveKeys } from './DriveKeys';
+import type { Car } from '../life/TrafficSim';
+import { hash01 } from '../render/tween';
+import { CarHorns } from './CarHorns';
 import { bitsOf, brushedPlant, touchedTree } from './foliage';
 import { Lawn, loadSoil } from './Lawn';
 import type { RobotInput } from './physics';
@@ -41,11 +44,13 @@ export interface RobotDiagnostics {
   bumps: number;
   /** Falls into water in this drive. */
   splashes: number;
-  /** Times it brushed a bush or flowers in this drive, and ran into a tree. */
+  /** Times it brushed a bush, a hedge or flowers in this drive, and ran into a tree. */
   rustles: number;
   shaken: number;
   /** Swing seats it has knocked in this drive. */
   swung: number;
+  /** Times a car it kept waiting has honked in this drive. */
+  honks: number;
   /** Real blades are drawn. */
   grass: boolean;
 }
@@ -67,6 +72,9 @@ const SINK_S = 0.7;
 const SHORE = 1.6;
 /** World units: no car this near a spawn. */
 const CAR_ROOM = 1;
+/** World units: a horn this far off sounds half as loud, and farther than `EARSHOT` not at all. */
+const HORN_HALF = 1.6;
+const EARSHOT = 9;
 /** In metres: above this it is over the cars, which then drive on under it. */
 const OVER_CARS = 1;
 /** World units driven through plants between two rustles, and the speed that makes the loudest. */
@@ -89,6 +97,7 @@ interface Drive {
   lawn: Lawn | null;
   knocks: TreeKnocks;
   swings: SwingRides;
+  horns: CarHorns;
 }
 
 export class RobotMode {
@@ -148,6 +157,7 @@ export class RobotMode {
       lawn: field && lawn && this.soil && preset !== 'low' ? new Lawn(scene, renderer, town, world, field, lawn, this.soil, preset, library.materialMode) : null,
       knocks: new TreeKnocks(),
       swings: new SwingRides(town, library.look.id),
+      horns: new CarHorns(),
     };
     this.keys.attach();
     this.shownFuel = -1;
@@ -186,6 +196,7 @@ export class RobotMode {
     this.brushPlants(state, dt, calm);
     this.shakeTrees(state, dt, calm);
     this.pushSwings(state, dt, calm);
+    this.drive.horns.update(this.host.life.sim.cars, dt, this.honk);
     this.model.apply(driver.pose(), state, GROUND_Y);
     boosters.update(state, GROUND_Y, night, dt);
     if (dt > 0) sound?.update(state, dt);
@@ -205,7 +216,7 @@ export class RobotMode {
     const { state } = this;
     if (!state) return null;
     const { x, y, z, heading, vx, vz, phase, fuel, burn, bumps } = state;
-    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, rustles: this.rustles, shaken: this.shaken, swung: this.drive?.swings.struck ?? 0, grass: this.drive?.lawn?.hasBlades === true };
+    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, rustles: this.rustles, shaken: this.shaken, swung: this.drive?.swings.struck ?? 0, honks: this.drive?.horns.honks ?? 0, grass: this.drive?.lawn?.hasBlades === true };
   }
 
   /** Puts the driven robot somewhere, for tests. */
@@ -252,7 +263,7 @@ export class RobotMode {
     this.dry.heading = state.heading;
   }
 
-  /** Bushes and flowers part for it, and lose a few leaves and petals. */
+  /** Bushes, hedges and flowers part for it, and lose a few leaves and petals. */
   private brushPlants(state: Readonly<RobotState>, dt: number, calm: boolean): void {
     const { boosters, sound } = this.drive!;
     const { x, y, z, vx, vz } = state;
@@ -267,11 +278,11 @@ export class RobotMode {
       if (this.brushed >= RUSTLE_EVERY) {
         this.brushed = 0;
         this.rustles += 1;
-        const bush = plant.model === 'bush';
+        const bush = plant.model === 'bush' || plant.model === 'hedge';
         const bits = bush ? BUSH_BITS : FLOWER_BITS;
         bits.vx = 0.3 * vx;
         bits.vz = 0.3 * vz;
-        // A bush is all round it; flowers are where they grow.
+        // A bush or hedge is all round it; flowers are where they grow.
         boosters.scatter(bush ? x : plant.x, bush ? z : plant.z, bits, bitsOf(this.host.library.look.id, plant.model));
         if (bush) sound?.rustle(0.95 + 0.15 * hard, 0.35 + 0.65 * hard);
         else sound?.rustle(1.3, 0.12 + 0.25 * hard);
@@ -304,6 +315,17 @@ export class RobotMode {
     swings.update(state, dt, calm);
     if (swings.struck > before) sound?.swing(0.92 + 0.2 * swings.hard, 0.4 + 0.6 * swings.hard);
   }
+
+  private readonly honk = (car: Car, fedUp: boolean): void => {
+    const { sound, driver } = this.drive!;
+    const { x, z } = driver.state();
+    const away = Math.hypot(car.x - x, car.z - z);
+    if (away > EARSHOT) return;
+    // The camera's right, on the ground.
+    const { elements } = this.host.camera.matrixWorld;
+    const side = ((car.x - x) * elements[0] + (car.z - z) * elements[2]) / Math.max(1, away);
+    sound?.honk(fedUp, hash01(car.id, 0, 13), 1 / (1 + (away / HORN_HALF) ** 2), 0.7 * side);
+  };
 
   private placeCars({ world }: TownWorld): void {
     const { life } = this.host;

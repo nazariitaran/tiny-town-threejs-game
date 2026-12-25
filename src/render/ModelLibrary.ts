@@ -22,11 +22,12 @@ import { GROUND_SURFACES, LookMaterials } from './lookMaterials';
 import { createLitMaterial, litMaterial, type MaterialMode } from './materials';
 import { createModelLoader } from './modelLoader';
 import { applyFloodlight, GlowRegistry } from './nightGlow';
+import { sliceAlongX } from './slices';
 import { copySurfaceLayers } from './surfaceLayers';
 
 /** What the robot's touch does to foliage. */
 const TOUCH: Partial<Record<ModelId, Touch>> = {
-  bush: 'parts', 'tulips-a': 'parts', 'tulips-b': 'parts', 'tulips-c': 'parts',
+  bush: 'parts', hedge: 'parts', 'tulips-a': 'parts', 'tulips-b': 'parts', 'tulips-c': 'parts',
   'meadow-flowers': 'parts', 'meadow-flowers-tall': 'parts', 'grass-tuft': 'parts',
   oak: 'shakes', pine: 'shakes', birch: 'shakes', 'birch-small': 'shakes',
 };
@@ -236,12 +237,12 @@ export class ModelLibrary {
     let triangles = 0;
     for (const [shared, geometries] of byMaterial) {
       let material = shared;
-      if (spec.sway) {
+      if (spec.sway || TOUCH[id]) {
         // Foliage gets a private clone so the wind-sway shader patch never leaks onto shared materials.
         material = shared.clone();
         material.name = `${shared.name}:sway:${id}`;
         copySurfaceLayers(shared, material);
-        applyWindSway(material, TOUCH[id]);
+        applyWindSway(material, TOUCH[id], !spec.sway);
         this.swayMaterials.add(material);
       } else if (id === 'swing') {
         material = swingMaterial(shared, SEATS[this.look.id]);
@@ -251,7 +252,13 @@ export class ModelLibrary {
         // Merged surfaces know their own lights; only what the floodlights shine on is a model's own.
         if (spec.glow === 'floodlight' && shared === this.named.merged) material = this.floodlitMaterial(material);
       } else if (spec.glow) material = this.glowMaterial(material, spec.glow);
-      const geometry = mergeParts(id, geometries);
+      let geometry = mergeParts(id, geometries);
+      if (id === 'hedge' && !this.named) {
+        // The classic hedge is one long box, with no points to part at.
+        const whole = geometry;
+        geometry = sliceAlongX(whole, 0.06);
+        whole.dispose();
+      }
       geometry.computeBoundingBox();
       geometry.computeBoundingSphere();
       triangles += (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;

@@ -203,6 +203,20 @@ def swing(i):
     return x + 0.35 * creak * np.clip(grain / np.std(grain), 0, 2) * swell
 
 
+def horn(length, low):
+    """A small car's horn: two reeds a third apart, rounded off, with a soft start."""
+    t = seconds(length)
+    x = np.zeros(len(t))
+    for f, a in [(low, 1), (low * 1.26, 0.8)]:
+        phase = 2 * np.pi * np.cumsum(f * (1 - 0.05 * np.exp(-t / 0.012))) / SR
+        x += a * sum(np.sin(n * phase + 0.7 * n) * (0.35 + np.exp(-((n * f - 1150) / 750) ** 2)) / n ** 0.75 for n in range(1, 9))
+    return x * (1 - np.exp(-t / 0.007)) * np.minimum(1, (length - t) / 0.035)
+
+def beeps(*notes):
+    """Presses of the horn: (start, length) each."""
+    return layers(max(at + d for at, d in notes) + 0.04, *[(horn(d, 415), 0, at) for at, d in notes])
+
+
 # ---- files ------------------------------------------------------------------------------------
 
 def measure(path):
@@ -249,6 +263,8 @@ if __name__ == '__main__':
     shots |= {'splash': [write('splash', splash(), -25, False)]}
     shots |= {'rustle': [write(f'rustle-{i + 1}', rustle(i), -29, False) for i in range(3)]}
     shots |= {'swing': [write(f'swing-{i + 1}', swing(i), -28, False) for i in range(2)]}
+    shots |= {'honk': [write('honk-1', beeps((0, 0.2)), -28, False), write('honk-2', beeps((0, 0.11), (0.19, 0.17)), -28, False)]}
+    shots |= {'blare': [write('blare-1', beeps((0, 0.85)), -24, False), write('blare-2', beeps((0, 0.13), (0.2, 0.13), (0.4, 0.6)), -24, False)]}
     with open(os.path.join(OUT, 'sounds.json'), 'w') as f:
         json.dump({'loops': loops, 'shots': shots}, f, indent=2)
         f.write('\n')
