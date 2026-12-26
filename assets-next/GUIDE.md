@@ -1,15 +1,15 @@
 # Tiny Town asset rebuild, realistic pass: modeller's guide
 
-We are rebuilding every model of Tiny Town (a browser city-builder, three.js). A first pass ("v1") is
-finished and frozen in `assets-v1/`. The owner's verdict on it: a clear step up, but it **still reads as a
-cartoon and a prototype: chunky toy shapes, flat colour, pixel lettering. He wants realism, with proper
-textures.** This pass ("v2") delivers that. Nothing goes into the game yet: each model is built, rendered
-and published to a model sheet the owner reviews.
+These are the models of Tiny Town's default look (a browser city-builder, three.js). A first pass ("v1") is
+frozen in `assets-v1/`. The owner's verdict on it: a clear step up, but it **still reads as a cartoon and a
+prototype: chunky toy shapes, flat colour, pixel lettering; it needs realism, with proper textures.** This
+pass ("v2") delivers that and is what the game ships. A model is built, rendered and published to a model
+sheet the owner reviews, then packed into the game.
 
 The approved v2 pilots set the bar: read `models/homes/cottage.js` and `models/trees/oak.js`, and look at
 `renders/cottage/hero.png`, `renders/cottage/low.png`, `renders/oak/hero.png`.
 
-The v1 version of each of your models is your reference for **what it is and what is on it** (the
+If a model has a v1 version, that is your reference for **what it is and what is on it** (the
 compositions and the small story details were liked): `assets-v1/models/<category>/` for the source,
 `assets-v1/renders/<id>/hero.png` to look at. Rebuild it for realism; reuse its ideas, not its shapes.
 
