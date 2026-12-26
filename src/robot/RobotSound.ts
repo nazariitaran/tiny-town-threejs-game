@@ -14,7 +14,7 @@ const EASE = 0.03;
 const PACE = 0.5;
 const TOP_RATE = 1.5;
 
-type Shot = 'crouch' | 'plant' | 'launch' | 'land' | 'bump' | 'ignite' | 'splutter' | 'splash' | 'rustle' | 'swing' | 'honk' | 'blare';
+type Shot = 'crouch' | 'plant' | 'launch' | 'land' | 'bump' | 'ignite' | 'splash' | 'rustle' | 'swing' | 'honk' | 'blare';
 interface LoopSpec {
   file: string;
   start: number;
@@ -38,7 +38,7 @@ export class RobotSound {
   private loops: { boost: SoundLoop; tracks: [SoundLoop, SoundLoop] } | null = null;
   private count = 0;
   private disposed = false;
-  private readonly before = { heard: false, phase: 'ground' as RobotPhase, left: 0, right: 0, lit: 0, bumps: 0, dry: false };
+  private readonly before = { heard: false, phase: 'ground' as RobotPhase, left: 0, right: 0, lit: 0, bumps: 0 };
 
   /** `to`: the game's master volume, which also mutes it. */
   constructor(private readonly context: AudioContext, to: AudioNode) {
@@ -55,7 +55,6 @@ export class RobotSound {
       const grounded = !aloft(state.phase) && state.phase !== 'down' && state.phase !== 'rise';
       this.run((left - before.left) / dt, (right - before.right) / dt, grounded, state.burn);
       if (state.lit > before.lit) this.shoot('ignite');
-      if (state.dry && !before.dry) this.shoot('splutter');
       const impact = clamp(state.impact);
       const landed = aloft(before.phase) && state.phase === 'ground';
       // Driving over bumps lands all the time: a light touch is next to nothing, and a little higher.
@@ -73,7 +72,6 @@ export class RobotSound {
     before.right = right;
     before.lit = state.lit;
     before.bumps = state.bumps;
-    before.dry = state.dry;
   }
 
   splash(): void {

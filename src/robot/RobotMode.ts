@@ -39,7 +39,6 @@ export interface RobotDiagnostics {
   /** World units a second. */
   speed: number;
   phase: RobotState['phase'];
-  fuel: number;
   burn: number;
   bumps: number;
   /** Falls into water in this drive. */
@@ -116,8 +115,6 @@ export class RobotMode {
   /** World units since the last rustle. */
   private brushed = RUSTLE_EVERY;
   private shake = 0;
-  private shownFuel = -1;
-  private shownState = '';
 
   static async load(host: RobotHost): Promise<RobotMode> {
     // Low has no close-up ground.
@@ -160,7 +157,6 @@ export class RobotMode {
       horns: new CarHorns(),
     };
     this.keys.attach();
-    this.shownFuel = -1;
     this.splashes = this.rustles = this.shaken = this.bumped = this.shake = 0;
     this.brushed = RUSTLE_EVERY;
     this.put(at.x, at.z, Math.atan2(way.x, way.z));
@@ -205,7 +201,6 @@ export class RobotMode {
     this.obstacle.x = state.x;
     this.obstacle.z = state.z;
     this.host.life.sim.obstacle = state.y * METRES < OVER_CARS ? this.obstacle : null;
-    this.announce(state);
   }
 
   get state(): Readonly<RobotState> | null {
@@ -215,8 +210,8 @@ export class RobotMode {
   get diagnostics(): RobotDiagnostics | null {
     const { state } = this;
     if (!state) return null;
-    const { x, y, z, heading, vx, vz, phase, fuel, burn, bumps } = state;
-    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, fuel, burn, bumps, splashes: this.splashes, rustles: this.rustles, shaken: this.shaken, swung: this.drive?.swings.struck ?? 0, honks: this.drive?.horns.honks ?? 0, grass: this.drive?.lawn?.hasBlades === true };
+    const { x, y, z, heading, vx, vz, phase, burn, bumps } = state;
+    return { x, y, z, heading, speed: Math.hypot(vx, vz), phase, burn, bumps, splashes: this.splashes, rustles: this.rustles, shaken: this.shaken, swung: this.drive?.swings.struck ?? 0, honks: this.drive?.horns.honks ?? 0, grass: this.drive?.lawn?.hasBlades === true };
   }
 
   /** Puts the driven robot somewhere, for tests. */
@@ -347,13 +342,5 @@ export class RobotMode {
   private carNear(cell: Cell): boolean {
     const at = cellToWorld(cell);
     return this.host.life.sim.cars.some((car) => Math.hypot(car.x - at.x, car.z - at.z) < CAR_ROOM);
-  }
-
-  private announce(state: Readonly<RobotState>): void {
-    const mode = state.burn > 0.3 ? 'burning' : state.dry ? 'empty' : 'ready';
-    if (mode === this.shownState && Math.abs(state.fuel - this.shownFuel) < 0.01) return;
-    this.shownState = mode;
-    this.shownFuel = state.fuel;
-    this.host.bus.emit('robot:boost', { fuel: state.fuel, state: mode });
   }
 }

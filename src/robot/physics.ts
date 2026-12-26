@@ -69,13 +69,11 @@ export const TUNING = {
   hop: 0.55, leap: 1.25,
   /** What the robot can do about its flight: push along (m/s²) up to a speed, and turn (rad/s²). */
   airPush: 2.5, airSpeed: 3.5, airTurn: 1.2,
-  /** Boosters: push in m/s², the speed at which it is spent, seconds of fuel and seconds to fill up again. */
-  boost: 12, boostSpeed: 14, tank: 5, refill: 4,
+  /** Boosters: push in m/s², and the speed at which it is spent. They never run out. */
+  boost: 12, boostSpeed: 14,
 };
 /** Seconds the pods take to line up before they light, and to reach full thrust and die down. */
 const SPOOL = 0.12, LIGHT = 0.07, DIE = 0.16;
-/** Seconds without burning before the tank fills, and how full an emptied one must be to light again, on a new press. */
-const REST = 0.5, RELIGHT = 0.3;
 /** The share of the thrust that holds it up in the air: the small pods point down. */
 const FLOAT = 0.3;
 /** How far the pods swing aside to steer, and how far behind the middle they push. */
@@ -156,10 +154,10 @@ export function createPhysics(world: World, tuning: Partial<Tuning> = {}) {
     /** Acceleration felt by the body: forward and up. */
     surge: 0, heave: 0,
     load: 0, slip: 0, impact: 0, bumps: 0, landed: 0,
-    /** Boosters: lined up, thrust and fuel, each 0 to 1; swung aside, −1 to 1; run dry; and how often they have lit. */
-    spool: 0, vector: 0, burn: 0, fuel: 1, dry: false, lit: 0,
+    /** Boosters: lined up and thrust, each 0 to 1; swung aside, −1 to 1; and how often they have lit. */
+    spool: 0, vector: 0, burn: 0, lit: 0,
   };
-  let idle = REST;
+  let alight = false;
   let grounded = 1, waiting = 0, pressed = false, quiet = 0, ledge = 0, start = 0;
   let forces: ((long: boolean) => number) | null = null;
 
@@ -375,18 +373,12 @@ export function createPhysics(world: World, tuning: Partial<Tuning> = {}) {
   }
 
   function boosters(h: number, input: RobotInput): void {
-    const wanted = s.phase !== 'down' && s.phase !== 'rise' && !!input.boost && input.drive >= 0 && !s.dry;
+    const wanted = s.phase !== 'down' && s.phase !== 'rise' && !!input.boost && input.drive >= 0;
     s.spool = clamp(s.spool + (wanted ? h / SPOOL : -h / 0.3), 0, 1);
     const firing = wanted && s.spool === 1;
-    if (firing && idle > 0) s.lit++;
-    idle = firing ? 0 : idle + h;
+    if (firing && !alight) s.lit++;
+    alight = firing;
     s.burn = clamp(s.burn + (firing ? h / LIGHT : -h / DIE), 0, 1);
-    if (firing) s.fuel -= h / p.tank;
-    else if (idle > REST) s.fuel = Math.min(1, s.fuel + h / p.refill);
-    if (s.fuel <= 0) {
-      s.fuel = 0;
-      s.dry = true;
-    } else if (s.fuel > RELIGHT && !input.boost) s.dry = false;
   }
 
   function step(h: number, input: RobotInput): void {

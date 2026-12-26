@@ -105,7 +105,7 @@ Letter and digit keys use `event.code`, so layouts and Shift don't change the ma
 | P | Take a photo (building only; no modifiers, so Ctrl/Cmd+P still prints) | `UiRoot` |
 | ? | Controls help | `UiRoot` |
 
-While driving the robot only these work: WASD / arrows (drive and turn), Space (jump: hold it for a higher one), Shift (boost), Esc (back to building).
+While driving the robot only these work: WASD / arrows (drive and turn), Space (jump: hold it for a higher one), Shift (boost, for as long as you hold it), Esc (back to building).
 
 ## Screen
 
@@ -150,7 +150,7 @@ While driving the robot only these work: WASD / arrows (drive and turn), Space (
 | Building | Top bar, dock, hint line | Main state |
 | Menu | Headed by the town's name; **Resume**; tabs Town · Graphics · Sound · Help. The scene keeps rendering, the music ducks −3 dB, the day clock pauses | ☰, or Esc with no tool |
 | Photo | A white flash (none under reduced motion), then a tilted Polaroid with washi tape: "Developing…" on a warm grey print, then the picture fades up from pale sepia. **Download** and **Back to town** | Camera button or `P` while building; Esc / Back returns with the tool still selected |
-| Robot | The robot, followed from behind. The dock, grid, town name, Undo, Redo and the build buttons go; time of day, rain and sound stay, and a round **Back to building** button stands where the robot button did. A pill at the bottom has the boost meter and the keys | The robot button while building; Esc or Back to building returns with the camera where it was. With no free spot, or if the robot can't be fetched, the hint line says so and nothing else changes |
+| Robot | The robot, followed from behind. The dock, grid, town name, Undo, Redo and the build buttons go; time of day, rain and sound stay, and a round **Back to building** button stands where the robot button did. A pill at the bottom lists the keys | The robot button while building; Esc or Back to building returns with the camera where it was. With no free spot, or if the robot can't be fetched, the hint line says so and nothing else changes |
 | Town file | **Download this town** (`<slug>-YYYY-MM-DD-HHMM.tinytown.json`), **Open a town file…** (`.json`, ≤ 2 MB), a status line (saved as …, or why a file can't open), Back | The top-bar folder, or Menu → Town file on phones; the title link opens the file picker directly |
 | Town file confirm | "Open Bumbleford?", the date it was saved, then "Puddleton will be replaced. Download it first if you want to keep it." (in game) or "Your saved town will be replaced." (title). **Cancel** (focused) and **Replace town**, or **Open town** when nothing is replaced; in game a **Download Puddleton first** link. The file's town, name and camera replace the current ones and are saved at once (not undoable) | After a valid file is picked; Cancel / Esc return to the panel |
 | Confirm | "Start a new town? Your current town will be cleared." Cancel / Clear (Clear opens Name your town) | Menu → New town, or the title's New town |

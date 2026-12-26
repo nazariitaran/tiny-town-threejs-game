@@ -503,36 +503,6 @@
   white-space: nowrap;
 }
 
-.ui-robot-boost {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ui-robot-tank {
-  width: 150px;
-  height: 12px;
-  padding: 2px;
-  border-radius: 999px;
-  background: rgba(60, 40, 20, 0.16);
-}
-
-.ui-robot-tank i {
-  display: block;
-  width: max(8px, calc(var(--fuel, 1) * 100%));
-  height: 100%;
-  border-radius: 999px;
-  background: #2f8fe0;
-}
-
-.ui-robot-boost[data-state='burning'] i {
-  background: #35bdf5;
-}
-
-.ui-robot-boost[data-state='empty'] i {
-  background: #a6a097;
-}
-
 .ui-robot-keys {
   color: var(--ink-soft);
 }

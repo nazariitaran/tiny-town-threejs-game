@@ -53,7 +53,6 @@ export const UI_TEST_IDS = {
   robot: 'btn-robot',
   robotLeave: 'btn-robot-leave',
   /** role=meter; data-state is ready, burning or empty. */
-  robotBoost: 'ui-robot-boost',
   photoPanel: 'ui-photo',
   /** src is set once the photo is ready; data-state is on its figure. */
   photoImage: 'ui-photo-img',

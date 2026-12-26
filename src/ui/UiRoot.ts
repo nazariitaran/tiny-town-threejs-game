@@ -248,12 +248,6 @@ export class UiRoot {
         this.renderRainMode();
       }),
       bus.on('robot:status', ({ state }) => this.renderRobotStatus(state)),
-      bus.on('robot:boost', ({ fuel, state }) => {
-        const meter = this.el(UI_TEST_IDS.robotBoost);
-        meter.dataset.state = state;
-        meter.setAttribute('aria-valuenow', String(Math.round(fuel * 100)));
-        meter.style.setProperty('--fuel', fuel.toFixed(2));
-      }),
       bus.on('photo:ready', (photo) => this.showPhoto(photo)),
       bus.on('photo:error', () => this.renderPhotoState('error', "The photo didn't come out. Close this and try again.")),
       // Answered in the same click as intent:export-town.
@@ -359,7 +353,6 @@ export class UiRoot {
       <p class="ui-fps ui-hud" id="${id.fpsCounter}" data-phase="building robot menu" aria-hidden="true">${FPS_PENDING}</p>
       <p class="ui-hint ui-hud" id="${id.hint}" data-phase="building" aria-live="polite"></p>
       <div class="ui-robot-hud ui-hud ui-pill" data-phase="robot">
-        <span class="ui-robot-boost" id="${id.robotBoost}" role="meter" aria-label="Boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-state="ready"><span>Boost</span><span class="ui-robot-tank"><i></i></span></span>
         <span class="ui-robot-keys"><kbd>W A S D</kbd> or arrows to drive<kbd>Space</kbd> jump<kbd>Shift</kbd> boost<kbd>Esc</kbd> back to building</span>
       </div>
       <div class="ui-dock-wrap ui-hud" data-phase="building menu">

@@ -65,5 +65,10 @@ fs.mkdirSync(`${TO}/tex`, { recursive: true });
 fs.mkdirSync(`${TO}/sounds`, { recursive: true });
 fs.writeFileSync(`${TO}/robot.glb`, Buffer.concat([words(0x46546c67, 2, 28 + head.length + packed), words(head.length, 0x4e4f534a), head, words(packed, 0x004e4942), ...chunks]));
 for (const { uri } of source.images) fs.copyFileSync(`${FROM}/${uri}`, `${TO}/tex/${path.basename(uri)}`);
-for (const name of fs.readdirSync(`${FROM}/audio/robot`)) fs.copyFileSync(`${FROM}/audio/robot/${name}`, `${TO}/sounds/${name}`);
+// The game's boosters never run dry; only the model sheet plays that sound.
+const sounds = JSON.parse(fs.readFileSync(`${FROM}/audio/robot/sounds.json`, 'utf8'));
+const unused = sounds.shots.splutter;
+delete sounds.shots.splutter;
+for (const name of fs.readdirSync(`${FROM}/audio/robot`)) if (!unused.includes(name)) fs.copyFileSync(`${FROM}/audio/robot/${name}`, `${TO}/sounds/${name}`);
+fs.writeFileSync(`${TO}/sounds/sounds.json`, `${JSON.stringify(sounds, null, 2)}\n`);
 console.log(`robot.glb ${(file.length / 1024).toFixed(0)} → ${(fs.statSync(`${TO}/robot.glb`).size / 1024).toFixed(0)} kB`);

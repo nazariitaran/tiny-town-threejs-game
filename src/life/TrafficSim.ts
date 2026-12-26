@@ -89,6 +89,13 @@ const ASK_PATIENCE_S = 3;
 const OBSTACLE_LOOK = 1.1;
 const OBSTACLE_STOP = 0.5;
 const OBSTACLE_ASIDE = 0.24;
+/** Half a car's length and width (the longest and the widest of either look). */
+const HALF_LENGTH = 0.247;
+const HALF_WIDTH = 0.128;
+/** The clear road a car leaves to the one ahead when the obstacle holds both up, how far along its lane it looks for it, and in what steps. */
+const BUMPER_GAP = 0.12;
+const QUEUE_LOOK = 1.1;
+const QUEUE_STEP = 0.05;
 /** A car's body reaches this far past its centre: a car this close to a block's edge is partly in the block. */
 const BODY_REACH = 0.26;
 /** A car that has not moved for this long is taken off the road (a guard; no known way to get there). */
@@ -167,6 +174,8 @@ export interface Car {
   held: boolean;
   /** Distance to where it must stop for the obstacle; Infinity without one in its way. */
   obstacleRoom: number;
+  /** The same for the queue the obstacle causes. */
+  queueRoom: number;
   /** Stopping for the obstacle, or queued behind a car that is: it waits for as long as that takes. */
   heldUp: boolean;
   /** The car this one waits behind, as of the last step. */
@@ -188,6 +197,9 @@ export interface Car {
   /** The direction the car leaves the front block on its way out. */
   exitDir: Dir;
 }
+
+/** A way through a road block. */
+type Way = Pick<Car, 'cx' | 'cz' | 'inDir' | 'outDir' | 'ring' | 'arm'>;
 
 export interface TrafficStats {
   cars: number;
@@ -231,6 +243,8 @@ export class TrafficSim {
   obstacle: Readonly<{ x: number; z: number }> | null = null;
   /** Some car waits for the obstacle, so others may stand long for no fault of the traffic. */
   private heldUp = false;
+  private readonly queue: Car[] = [];
+  private readonly next: Way = { cx: 0, cz: 0, inDir: 0, outDir: 0, ring: false, arm: -1 };
   private readonly optLot: PlacedObject[] = [];
   private readonly optStall: number[] = [];
   private readonly optGate: Array<0 | 1> = [];
@@ -341,7 +355,7 @@ export class TrafficSim {
       }
       const path = pathOf(car);
       const blocked = this.yields(car, dt);
-      let cruise = Math.min(blocked ? 0 : speedFor(path), stopFor(car.obstacleRoom));
+      let cruise = Math.min(blocked ? 0 : speedFor(path), stopFor(Math.min(car.obstacleRoom, car.queueRoom)));
       const gated = car.gated;
       const limit = path.length - NOSE_ROOM;
       if (gated) {
@@ -403,7 +417,7 @@ export class TrafficSim {
   }
 
   /** Sets `car.ring` and `car.arm` from the block the car is in. */
-  private classify(car: Car): void {
+  private classify(car: Way): void {
     this.probe.x = car.cx * ROAD_BLOCK;
     this.probe.z = car.cz * ROAD_BLOCK;
     const feature = this.town.inBounds(this.probe) ? roadFeatureAt(this.town, this.probe) : undefined;
@@ -561,6 +575,7 @@ export class TrafficSim {
         gated: false,
         held: false,
         obstacleRoom: Infinity,
+        queueRoom: Infinity,
         heldUp: false,
         ahead: null,
         asking: 0,
@@ -670,11 +685,91 @@ export class TrafficSim {
     this.heldUp = false;
     for (const car of cars) {
       car.obstacleRoom = obstacle && car.phase !== 'parked' ? this.roomTo(car, obstacle) : Infinity;
+      car.queueRoom = Infinity;
       car.heldUp = car.obstacleRoom < Infinity;
       this.heldUp ||= car.heldUp;
     }
     if (!this.heldUp) return;
-    for (let pass = 1; pass < cars.length; pass += 1) for (const car of cars) car.heldUp ||= car.ahead?.heldUp === true;
+    // Built up from the obstacle every step, so two cars never hold each other up once it is gone.
+    const { queue } = this;
+    queue.length = 0;
+    for (const car of cars) if (car.heldUp) queue.push(car);
+    for (let i = 0; i < queue.length; i += 1) {
+      for (const car of cars) {
+        if (car === queue[i]) continue;
+        if (car.phase === 'drive') car.queueRoom = Math.min(car.queueRoom, this.roomBehind(car, queue[i]));
+        if (car.heldUp || (car.queueRoom === Infinity && car.ahead !== queue[i])) continue;
+        car.heldUp = true;
+        queue.push(car);
+      }
+    }
+  }
+
+  /** How far `car` can drive along its lane before it is a gap short of `other`; Infinity when that is not in its way. */
+  private roomBehind(car: Car, other: Car): number {
+    const dx = other.x - car.x;
+    const dz = other.z - car.z;
+    if (dx * car.hx + dz * car.hz <= 0 || Math.hypot(dx, dz) > QUEUE_LOOK + 2 * HALF_LENGTH) return Infinity;
+    const path = pathOf(car);
+    const left = path.length - car.s;
+    const here = this.reach(path, car.cx, car.cz, car.s, Math.min(path.length, car.s + QUEUE_LOOK), other);
+    if (here < Infinity) return Math.max(0, here - car.s - BUMPER_GAP);
+    if (left >= QUEUE_LOOK) return Infinity;
+    // It has yet to choose its way through the next block: it is taken to follow the other car.
+    const nx = car.cx + DIR_X[car.outDir];
+    const nz = car.cz + DIR_Z[car.outDir];
+    let way: Dir;
+    if (other.cx === nx && other.cz === nz) way = other.phase === 'drive' ? other.outDir : car.outDir;
+    else if (other.cx === nx + DIR_X[other.inDir] && other.cz === nz + DIR_Z[other.inDir]) way = other.inDir;
+    else return Infinity;
+    if (way === opposite(car.outDir) && other.inDir !== car.outDir) return Infinity;
+    this.next.inDir = car.outDir;
+    this.next.outDir = way;
+    this.next.cx = nx;
+    this.next.cz = nz;
+    this.classify(this.next);
+    const onward = pathOf(this.next);
+    const there = this.reach(onward, nx, nz, 0, Math.min(onward.length, QUEUE_LOOK - left), other);
+    return Math.max(0, left + there - BUMPER_GAP);
+  }
+
+  /** Where between `from` and `to` on a path through block (x, z) a car first touches `other`, else Infinity. */
+  private reach(path: LanePath, x: number, z: number, from: number, to: number, other: Car): number {
+    this.probe.x = x * ROAD_BLOCK;
+    this.probe.z = z * ROAD_BLOCK;
+    roadBlockCentreWorld(this.probe, this.world);
+    if (this.touches(path, from, other)) return from;
+    for (let clear = from; clear < to; ) {
+      let hit = Math.min(to, clear + QUEUE_STEP);
+      if (!this.touches(path, hit, other)) {
+        clear = hit;
+        continue;
+      }
+      for (let i = 0; i < 4; i += 1) {
+        const middle = (clear + hit) / 2;
+        if (this.touches(path, middle, other)) hit = middle;
+        else clear = middle;
+      }
+      return hit;
+    }
+    return Infinity;
+  }
+
+  /** Would a car at `s` on a path through the block at `this.world` touch `other`? */
+  private touches(path: LanePath, s: number, other: Car): boolean {
+    const { x, z, hx, hz } = samplePath(path, s, this.sample);
+    const dx = other.x - this.world.x - x;
+    const dz = other.z - this.world.z - z;
+    const along = Math.abs(hx * other.hx + hz * other.hz);
+    const across = Math.abs(hx * other.hz - hz * other.hx);
+    const long = HALF_LENGTH + HALF_LENGTH * along + HALF_WIDTH * across;
+    const wide = HALF_WIDTH + HALF_LENGTH * across + HALF_WIDTH * along;
+    return (
+      Math.abs(dx * hx + dz * hz) < long &&
+      Math.abs(dx * hz - dz * hx) < wide &&
+      Math.abs(dx * other.hx + dz * other.hz) < long &&
+      Math.abs(dx * other.hz - dz * other.hx) < wide
+    );
   }
 
   private roomTo(car: Car, { x, z }: Readonly<{ x: number; z: number }>): number {
@@ -1105,7 +1200,7 @@ export function densityTarget(base: number, f: number): number {
   return Math.min(base, Math.max(1, Math.round(base * f)));
 }
 
-const pathOf = (car: Car): LanePath =>
+const pathOf = (car: Way): LanePath =>
   car.ring ? ringPath(car.inDir, car.outDir) : car.arm >= 0 ? armPath(car.arm as Dir, car.inDir, car.outDir) : lanePath(car.inDir, car.outDir);
 
 function speedFor(path: LanePath): number {
