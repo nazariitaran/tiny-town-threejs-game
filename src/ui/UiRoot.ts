@@ -10,6 +10,7 @@ import type { GameBus, GameEvents, GamePhase } from '../game/events';
 import { DEFAULT_GRAPHICS, GRAPHICS_PRESETS, GRAPHICS_UI, isGraphicsPreset, type GraphicsPreset } from '../game/graphics';
 import { photoFrameLayout } from '../photo/photoLayout';
 import { decodeTownFile, TOWN_FILE_ERRORS, TOWN_FILE_EXTENSION, TOWN_FILE_MAX_BYTES, TOWN_FILE_MIME, type DecodedTownFile } from '../persistence/townFile';
+import type { UnreadableSave } from '../persistence/SaveStore';
 import { downloadBlob } from '../utils/download';
 import { DEFAULT_TOWN_NAME, sanitizeTownName, TOWN_NAME_MAX_LENGTH, townNameLength } from '../town/townName';
 import type { Rotation, TownSize } from '../town/types';
@@ -37,6 +38,9 @@ const CARRY_HINT_MOUSE = 'Click where it goes · R to rotate · Esc to cancel';
 const CARRY_HINT_MOUSE_FIXED = 'Click where it goes · Esc to cancel';
 const CARRY_HINT_TOUCH = 'Tap where it goes · tap Rotate to turn it';
 const CARRY_HINT_TOUCH_FIXED = 'Tap where it goes';
+const UNREADABLE_NEWER = "Your last town was saved by a newer version of Tiny Town, so it can't be opened here.";
+const UNREADABLE_DAMAGED = "Your last town can't be opened: its save is damaged or too old.";
+const UNREADABLE_FILE_NAME = `my-last-town${TOWN_FILE_EXTENSION}`;
 const ROBOT_NO_ROOM = 'No room for the robot: leave some open ground';
 const ROBOT_FAILED = 'The robot could not be fetched. Try again.';
 const CARRY_HINTS: ReadonlySet<string> = new Set([CARRY_HINT_MOUSE, CARRY_HINT_MOUSE_FIXED, CARRY_HINT_TOUCH, CARRY_HINT_TOUCH_FIXED]);
@@ -138,8 +142,8 @@ export class UiRoot {
   private pendingView: ModalView | null = null;
   private readonly toolUses = new Map<ToolId, number>();
   private hintTimer = 0;
-  /** The hint pill shows a one-time notice, which tool hints must not replace. */
-  private noticeUp = false;
+  /** A one-time notice in the hint pill, or waiting for a reply there to go; tool hints must not replace it. */
+  private notice: string | null = null;
   private tooltipTimer = 0;
   private hoverReason: string | null = null;
   private flashReason: string | null = null;
@@ -166,6 +170,7 @@ export class UiRoot {
     private readonly hasSave: () => boolean,
     private readonly suggestTownName: (avoid?: string) => string,
     private readonly drawnLook: LookDef,
+    private readonly unreadableSave: () => UnreadableSave | null,
   ) {
     this.look = { id: drawnLook.id, reloadRequired: false };
     this.root = host;
@@ -321,6 +326,7 @@ export class UiRoot {
           <p class="ui-tagline">Build your own cosy dream town</p>
         </div>
         <div class="ui-title-bottom">
+          <p class="ui-unreadable" id="${id.unreadableSave}" hidden><span></span> <button id="${id.unreadableDownload}" type="button" class="ui-link">Download it</button></p>
           <div class="ui-title-actions">
             <button id="${id.start}" type="button" class="ui-btn ui-btn-primary ui-btn-big">${GLYPHS.play}<span class="ui-start-label">Start building</span></button>
             <button id="${id.titleNew}" type="button" class="ui-btn ui-btn-big" hidden>${GLYPHS.plus}<span>New town</span></button>
@@ -662,6 +668,7 @@ export class UiRoot {
     else if (target.id === id.fileDownload || target.id === id.fileConfirmKeep) this.bus.emit('intent:export-town');
     else if (target.id === id.fileConfirmOpen) this.openPendingFile();
     else if (target.id === id.titleNew) this.openModal('confirm');
+    else if (target.id === id.unreadableDownload) this.downloadUnreadable();
     else if (target.id === id.titleCredits || target.id === id.credits) this.openModal('credits');
     else if (target.id === id.undo) this.bus.emit('intent:undo');
     else if (target.id === id.redo) this.bus.emit('intent:redo');
@@ -980,7 +987,7 @@ export class UiRoot {
     this.pendingFile = null;
     if (this.phase === 'title') this.closeModal();
     // Game loads it and enters building; from the menu, the phase change closes the overlay.
-    this.bus.emit('intent:open-town', { save: file.town });
+    this.bus.emit('intent:open-town', { save: file.town, writtenVersion: file.writtenVersion });
   }
 
   private renderFileStatus(state: 'idle' | 'ok' | 'error', text: string): void {
@@ -1087,8 +1094,8 @@ export class UiRoot {
     const button = this.button(UI_TEST_IDS.robot);
     button.disabled = state === 'loading';
     button.classList.toggle('is-loading', state === 'loading');
-    if (state === 'no-room') this.showHint(ROBOT_NO_ROOM);
-    else if (state === 'failed') this.showHint(ROBOT_FAILED);
+    if (state === 'no-room') this.showReply(ROBOT_NO_ROOM);
+    else if (state === 'failed') this.showReply(ROBOT_FAILED);
     // Space jumps: it must not also press the button that was clicked.
     else if (state === 'driving' && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
@@ -1143,6 +1150,15 @@ export class UiRoot {
     const save = this.hasSave();
     this.root.querySelector('.ui-start-label')!.textContent = save ? 'Continue' : 'Start building';
     this.el(UI_TEST_IDS.titleNew).hidden = !save;
+    const unreadable = this.unreadableSave();
+    const note = this.el(UI_TEST_IDS.unreadableSave);
+    note.hidden = !unreadable;
+    if (unreadable) note.querySelector('span')!.textContent = unreadable.newer ? UNREADABLE_NEWER : UNREADABLE_DAMAGED;
+  }
+
+  private downloadUnreadable(): void {
+    const save = this.unreadableSave();
+    if (save) downloadBlob(new Blob([save.text], { type: TOWN_FILE_MIME }), UNREADABLE_FILE_NAME);
   }
 
   private renderProgress(loaded: number, total: number, label: string): void {
@@ -1385,11 +1401,22 @@ export class UiRoot {
   private showNotice(text: string): void {
     this.clearHint();
     this.showHint(text, NOTICE_MS);
-    this.noticeUp = true;
+    this.notice = text;
+  }
+
+  /** The answer to a click: shown at once, and a notice it interrupts comes back after it. */
+  private showReply(text: string): void {
+    const notice = this.notice;
+    this.clearHint();
+    this.showHint(text);
+    if (notice === null) return;
+    this.notice = notice;
+    window.clearTimeout(this.hintTimer);
+    this.hintTimer = window.setTimeout(() => this.showNotice(notice), HINT_MS);
   }
 
   private showHint(text: string, ms = HINT_MS): void {
-    if (this.noticeUp) return;
+    if (this.notice !== null) return;
     const hint = this.el(UI_TEST_IDS.hint);
     hint.textContent = text;
     hint.classList.add('is-visible');
@@ -1398,11 +1425,11 @@ export class UiRoot {
   }
 
   private hideHint(): void {
-    if (!this.noticeUp) this.clearHint();
+    if (this.notice === null) this.clearHint();
   }
 
   private clearHint(): void {
-    this.noticeUp = false;
+    this.notice = null;
     window.clearTimeout(this.hintTimer);
     this.el(UI_TEST_IDS.hint).classList.remove('is-visible');
   }

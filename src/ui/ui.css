@@ -323,6 +323,18 @@
   gap: 8px;
 }
 
+.ui-unreadable {
+  max-width: 34rem;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .ui-title-credits {
   background: var(--panel);
   text-decoration: none;

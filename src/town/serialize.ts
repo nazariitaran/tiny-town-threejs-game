@@ -16,6 +16,9 @@ export const CURRENT_SAVE_VERSION = 6;
 
 export type RawSave = Record<string, unknown>;
 
+/** Whether `parseSave` refused a save because a newer release wrote it. */
+export const isNewerSaveError = (error: Error): boolean => /newer than supported/.test(error.message);
+
 export type CameraPose = NonNullable<SavedTown['camera']>;
 
 export interface SerializableTown extends TownStateReader {

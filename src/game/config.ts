@@ -111,7 +111,11 @@ export function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
 }
 
-export const SAVE_STORAGE_KEY = 'tiny-town:save:v1';
+export const SAVE_STORAGE_KEY = 'tiny-town:save:v2';
+/** Read while SAVE_STORAGE_KEY is empty, never written: releases that can't read save version 6 look for their town here. */
+export const LEGACY_SAVE_STORAGE_KEY = 'tiny-town:save:v1';
+/** A save this release can't read, moved out of the way of the next town. */
+export const UNREADABLE_SAVE_STORAGE_KEY = 'tiny-town:save:unreadable';
 export const SETTINGS_STORAGE_KEY = 'tiny-town:settings:v1';
 /** Where the background music resumes on the next visit: `{ track, time }`. */
 export const MUSIC_POSITION_STORAGE_KEY = 'tiny-town:music:v1';

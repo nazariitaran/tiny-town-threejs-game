@@ -46,6 +46,14 @@ describe('town files', () => {
     expect(decoded.exportedAt).toBeNull();
   });
 
+  it('say which save version they were written in, while the town is always current', () => {
+    const save = sampleSave();
+    for (const version of [CURRENT_SAVE_VERSION, 5]) {
+      const text = JSON.stringify({ ...JSON.parse(encodeTownFile(save, new Date())), town: { ...save, version } });
+      expect(ok(decodeTownFile(text))).toMatchObject({ writtenVersion: version, town: { version: CURRENT_SAVE_VERSION } });
+    }
+  });
+
   it("refuse what isn't a town file", () => {
     expect(message(decodeTownFile('not json'))).toBe(TOWN_FILE_ERRORS.notTown);
     expect(message(decodeTownFile('[1, 2]'))).toBe(TOWN_FILE_ERRORS.notTown);

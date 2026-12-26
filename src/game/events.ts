@@ -30,8 +30,8 @@ export type GameEvents = {
   'intent:rename-town': { name: string };
   /** Answered synchronously by `town-file:ready`. */
   'intent:export-town': void;
-  /** Replaces the town with an opened file (`save` has been through parseSave); from the title it also starts the game. */
-  'intent:open-town': { save: SavedTown };
+  /** Replaces the town with an opened file (`save` has been through parseSave; `writtenVersion`: the file's own save version); from the title it also starts the game. */
+  'intent:open-town': { save: SavedTown; writtenVersion?: number };
   'intent:open-menu': void;
   'intent:close-menu': void;
   'intent:set-muted': { muted: boolean };
