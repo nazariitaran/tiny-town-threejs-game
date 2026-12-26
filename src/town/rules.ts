@@ -120,12 +120,14 @@ function planPaintGround(state: TownStateReader, action: Extract<BuildAction, { 
   return { ok: true, changes };
 }
 
-/** A roundabout's corner block is road (its grass wedge shows) or pavement; grass or road paints the wedge back. */
+/** A roundabout's corner block is road (its grass wedge shows) or pavement; grass or road paints the wedge back, with the fences road can't have. */
 function planPaintFeatureCorner(state: TownStateReader, cell: Cell, kind: GroundKind, def: ObjectDef): PlanResult {
   const after: GroundKind | null = isPavement(kind) ? kind : kind === 'grass' || kind === 'road' ? 'road' : null;
   if (!after) return fail('occupied', `Move the ${def.label} first`);
   const changes = blockGroundChanges(state, cell, after);
-  return changes.length > 0 ? { ok: true, changes } : fail('no-change', RULE_MESSAGES.noChange);
+  if (changes.length === 0) return fail('no-change', RULE_MESSAGES.noChange);
+  const removals = after === 'road' ? fenceRemovalsForRoad(state, roadBlockCells(cell)) : [];
+  return { ok: true, changes: [...removals, ...changes] };
 }
 
 /**
