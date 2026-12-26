@@ -52,7 +52,6 @@ export const UI_TEST_IDS = {
   /** Hidden ≤ 440 px and on touch screens. */
   robot: 'btn-robot',
   robotLeave: 'btn-robot-leave',
-  /** role=meter; data-state is ready, burning or empty. */
   photoPanel: 'ui-photo',
   /** src is set once the photo is ready; data-state is on its figure. */
   photoImage: 'ui-photo-img',
