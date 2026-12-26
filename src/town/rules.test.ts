@@ -740,6 +740,26 @@ describe('road features — the roundabout (6×6 cells = 3×3 road blocks, block
     expectFail(plan(makeStateWithRoundabout(), paint('grass', 2, 2)), 'no-change', ''); // a wedge already
   });
 
+  it('corner blocks: painting the wedge back removes the fences road cannot have, and undoes as one', () => {
+    for (const kind of ['grass', 'road'] as const) {
+      const state = makeStateWithRoundabout();
+      state.applyChanges(expectOk(plan(state, paint('pavement', 2, 2))));
+      // Inside the corner, towards the arm (road), and on the roundabout's outer side (field).
+      for (const edge of [{ x: 3, z: 2, side: 'w' }, { x: 4, z: 2, side: 'w' }, { x: 2, z: 2, side: 'w' }] as const) {
+        state.applyChanges(expectOk(plan(state, placeEdge('hedge', edge.x, edge.z, edge.side))));
+      }
+      const before = serializeTown(state);
+      expect(before.edges).toHaveLength(3);
+      const editor = new TownEditor(state, createGameBus(), createSeededRandom(1));
+      expect(editor.apply(paint(kind, 2, 2), kind).ok).toBe(true);
+      const after = serializeTown(state);
+      expect(after.edges.map((e) => e.edge)).toEqual([{ x: 2, z: 2, side: 'w' }]);
+      expect(parseSave(after, { width: state.width, depth: state.depth })).toEqual(after);
+      editor.undo();
+      expect(serializeTown(state)).toEqual(before);
+    }
+  });
+
   it('corner blocks: take either style of pavement, and one repaints the other', () => {
     const state = makeStateWithRoundabout();
     for (const [before, after] of [['road', 'pavement-slabs'], ['pavement-slabs', 'pavement'], ['pavement', 'pavement-slabs'], ['pavement-slabs', 'road']] as const) {

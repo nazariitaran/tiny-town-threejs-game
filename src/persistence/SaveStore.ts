@@ -8,11 +8,11 @@
  * write; 'reset' cancels any pending write and clears the save, so an empty plot is never offered as "Continue".
  */
 import { parseMusicPosition, type MusicPosition } from '../audio/musicPosition';
-import { MUSIC_POSITION_STORAGE_KEY, SAVE_STORAGE_KEY, SETTINGS_STORAGE_KEY } from '../game/config';
+import { LEGACY_SAVE_STORAGE_KEY, MUSIC_POSITION_STORAGE_KEY, SAVE_STORAGE_KEY, SETTINGS_STORAGE_KEY, UNREADABLE_SAVE_STORAGE_KEY } from '../game/config';
 import { DEFAULT_LOOK, isLookId, type LookId } from '../catalog/looks';
 import { DEFAULT_GRAPHICS, isGraphicsPreset, type GraphicsPreset } from '../game/graphics';
 import type { GameBus } from '../game/events';
-import { parseSave, type ParseOptions } from '../town/serialize';
+import { isNewerSaveError, parseSave, type ParseOptions } from '../town/serialize';
 import type { SavedTown } from '../town/types';
 import { TIME_MODES, type TimeMode } from '../world/dayCycle';
 import { isRainMode, type RainMode } from '../weather/weatherSchedule';
@@ -93,6 +93,12 @@ function detectLocalStorage(): StorageLike | null {
 
 const errorText = (error: unknown): string => (error instanceof Error ? `${error.name}: ${error.message}` : String(error));
 
+export interface UnreadableSave {
+  text: string;
+  /** Written by a newer release, as opposed to damaged or too old. */
+  newer: boolean;
+}
+
 export class SaveStore {
   /** False ignores town changes entirely (no writes; a reset doesn't clear the save), e.g. while a test state is shown. */
   autosaveEnabled = true;
@@ -101,6 +107,8 @@ export class SaveStore {
 
   private readonly storage: StorageLike | null;
   private readonly saveKey: string;
+  /** Where a save may be, the one to use first. */
+  private readonly saveKeys: readonly string[];
   private readonly settingsKey: string;
   private readonly musicPositionKey: string;
   private readonly plot: ParseOptions;
@@ -111,11 +119,14 @@ export class SaveStore {
   private snapshot: (() => SavedTown) | null = null;
   private debounceMs = AUTOSAVE_DEBOUNCE_MS;
   private timer: TimerHandle | null = null;
+  /** The save key holds what this store wrote, so there is nothing unreadable in it to keep. */
+  private ownsSave = false;
   private unsubscribe: (() => void) | null = null;
 
   constructor(options: SaveStoreOptions = {}) {
     this.storage = options.storage === undefined ? detectLocalStorage() : options.storage;
     this.saveKey = options.saveKey ?? SAVE_STORAGE_KEY;
+    this.saveKeys = [this.saveKey, LEGACY_SAVE_STORAGE_KEY, UNREADABLE_SAVE_STORAGE_KEY];
     this.settingsKey = options.settingsKey ?? SETTINGS_STORAGE_KEY;
     this.musicPositionKey = options.musicPositionKey ?? MUSIC_POSITION_STORAGE_KEY;
     this.plot = options.plot ?? {};
@@ -140,7 +151,7 @@ export class SaveStore {
 
   /** Null if absent or unusable. */
   read(): SavedTown | null {
-    const text = this.getItem(this.saveKey);
+    const text = this.storedText();
     if (text === null) return null;
     const parsed = parseSave(text, this.plot);
     if (parsed instanceof Error) {
@@ -148,6 +159,14 @@ export class SaveStore {
       return null;
     }
     return parsed;
+  }
+
+  /** The stored save when it can't be read, for the player to download; null when it can, or there is none. */
+  unreadable(): UnreadableSave | null {
+    const text = this.storedText();
+    if (text === null) return null;
+    const parsed = parseSave(text, this.plot);
+    return parsed instanceof Error ? { text, newer: isNewerSaveError(parsed) } : null;
   }
 
   /** Returns false and sets lastError on quota or serialization errors. */
@@ -160,21 +179,38 @@ export class SaveStore {
       this.lastError = errorText(error);
       return false;
     }
+    if (!this.ownsSave) this.setAsideUnreadable();
     if (!this.setItem(this.saveKey, text)) return false;
+    this.ownsSave = true;
     this.lastError = null;
     this.bus?.emit('save:written', { at: this.now() });
     return true;
   }
 
-  /** Keeps the settings; cancels any pending autosave. */
+  /** Keeps the settings and a save that can't be read; cancels any pending autosave. */
   clear(): void {
     this.cancelPending();
     if (!this.storage) return;
-    try {
-      this.storage.removeItem(this.saveKey);
-    } catch (error) {
-      this.lastError = errorText(error);
+    const kept = this.saveKeys.map((key) => this.getItem(key)).find((text) => text !== null && parseSave(text, this.plot) instanceof Error);
+    for (const key of this.saveKeys) this.removeItem(key);
+    if (kept) this.setItem(UNREADABLE_SAVE_STORAGE_KEY, kept);
+    this.ownsSave = false;
+  }
+
+  private storedText(): string | null {
+    for (const key of this.saveKeys) {
+      const text = this.getItem(key);
+      if (text !== null) return text;
     }
+    return null;
+  }
+
+  /** Frees the save's own key first: storage may have no room for two copies. */
+  private setAsideUnreadable(): void {
+    const text = this.getItem(this.saveKey);
+    if (!text || !(parseSave(text, this.plot) instanceof Error)) return;
+    this.removeItem(this.saveKey);
+    this.setItem(UNREADABLE_SAVE_STORAGE_KEY, text);
   }
 
   /** Calling again replaces the previous subscription. */
@@ -320,6 +356,14 @@ export class SaveStore {
     } catch (error) {
       this.lastError = errorText(error);
       return null;
+    }
+  }
+
+  private removeItem(key: string): void {
+    try {
+      this.storage?.removeItem(key);
+    } catch (error) {
+      this.lastError = errorText(error);
     }
   }
 

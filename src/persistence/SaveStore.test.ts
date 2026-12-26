@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MUSIC_POSITION_STORAGE_KEY, PLOT_DEPTH, PLOT_WIDTH, SAVE_STORAGE_KEY, SETTINGS_STORAGE_KEY } from '../game/config';
+import { LEGACY_SAVE_STORAGE_KEY, MUSIC_POSITION_STORAGE_KEY, PLOT_DEPTH, PLOT_WIDTH, SAVE_STORAGE_KEY, SETTINGS_STORAGE_KEY, UNREADABLE_SAVE_STORAGE_KEY } from '../game/config';
 import { createGameBus } from '../game/events';
 import { buildSampleTown } from '../town/sampleTown';
 import { serializeTown } from '../town/serialize';
@@ -182,6 +182,68 @@ describe('SaveStore basic API', () => {
     storage.data.set(SAVE_STORAGE_KEY, JSON.stringify(serializeTown(new TownState(40, 40))));
     const { store } = setup(storage);
     expect(store.read()).toMatchObject({ width: PLOT_WIDTH, depth: PLOT_DEPTH });
+  });
+});
+
+describe('SaveStore and saves of other releases', () => {
+  const sample = () => {
+    const { editor } = setup();
+    buildSampleTown(editor);
+    return editor.serialize();
+  };
+  const withStored = (stored: Record<string, string>) => {
+    const storage = new MemoryStorage();
+    for (const [key, text] of Object.entries(stored)) storage.data.set(key, text);
+    return { ...setup(storage), data: storage.data };
+  };
+
+  it("reads an earlier release's save where that release left it, and never writes there", () => {
+    const old = JSON.stringify({ ...sample(), version: 5 });
+    const { store, editor, data } = withStored({ [LEGACY_SAVE_STORAGE_KEY]: old });
+    expect(store.has()).toBe(true);
+    expect(store.read()).toEqual(sample());
+    editor.reset('Newer');
+    expect(store.write(editor.serialize())).toBe(true);
+    expect(data.get(LEGACY_SAVE_STORAGE_KEY)).toBe(old);
+    expect(store.read()?.name).toBe('Newer');
+  });
+
+  it('a cleared town does not come back from the earlier key', () => {
+    const { store, data } = withStored({ [LEGACY_SAVE_STORAGE_KEY]: JSON.stringify({ ...sample(), version: 5 }) });
+    store.clear();
+    expect(store.has()).toBe(false);
+    expect(data.size).toBe(0);
+  });
+
+  it('says why a save cannot be read, and keeps it when a new town replaces it', () => {
+    const newer = JSON.stringify({ ...sample(), version: 99 });
+    for (const key of [SAVE_STORAGE_KEY, LEGACY_SAVE_STORAGE_KEY]) {
+      for (const [text, isNewer] of [[newer, true], ['{"version":5,"si', false]] as const) {
+        const cleared = withStored({ [key]: text });
+        expect(cleared.store.has()).toBe(false);
+        expect(cleared.store.unreadable()).toEqual({ text, newer: isNewer });
+        cleared.store.clear();
+        expect([...cleared.data]).toEqual([[UNREADABLE_SAVE_STORAGE_KEY, text]]);
+        expect(cleared.store.unreadable()?.text).toBe(text);
+        cleared.store.write(sample());
+        expect(cleared.store.unreadable()).toBeNull();
+        cleared.store.clear(); // yet another new town
+        expect(cleared.data.get(UNREADABLE_SAVE_STORAGE_KEY)).toBe(text);
+
+        const overwritten = withStored({ [key]: text });
+        overwritten.store.write(sample());
+        expect(overwritten.store.read()).toEqual(sample());
+        expect([...overwritten.data.values()]).toContain(text);
+      }
+    }
+  });
+
+  it('offers a kept save again once it can be read', () => {
+    const { store } = withStored({ [UNREADABLE_SAVE_STORAGE_KEY]: JSON.stringify(sample()) });
+    expect(store.read()).toEqual(sample());
+    expect(store.unreadable()).toBeNull();
+    store.clear();
+    expect(store.has()).toBe(false);
   });
 });
 

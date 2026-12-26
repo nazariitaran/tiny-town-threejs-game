@@ -16,6 +16,10 @@ Player-facing release notes for Tiny Town. How things behave is in `docs/game-de
 - Bushes and tulips can grow under an oak, one in each of its four cells.
 - Street lamps light what stands round them. Grass, tarmac and paving keep their texture in the light, and benches, walls and cars catch it too.
 
+### Fixed
+- Hedges and fences on a paved roundabout corner no longer disappear after a reload when you paint the corner back to grass or road. The ones that would stand on the road go at once, and undo brings them back.
+- A town that can't be opened is never lost without a word: the title says why, lets you download it, and keeps it when you start a new town.
+
 ## v0.9.4 — 2026-11-19
 
 ### Changed

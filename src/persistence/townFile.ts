@@ -2,7 +2,7 @@
  * Town file codec. The file is JSON: { app: 'tiny-town', kind: 'town', format: 1, exportedAt, town: SavedTown },
  * where `town` is the autosave record and is decoded through parseSave. A bare save opens too.
  */
-import { parseSave, type ParseOptions } from '../town/serialize';
+import { isNewerSaveError, parseSave, type ParseOptions } from '../town/serialize';
 import { townFileStem } from '../town/townName';
 import type { SavedTown } from '../town/types';
 
@@ -10,7 +10,7 @@ export const TOWN_FILE_APP = 'tiny-town';
 export const TOWN_FILE_KIND = 'town';
 /** Wrapper version; the town inside carries its own save version. */
 export const TOWN_FILE_FORMAT = 1;
-/** A full large town is tens of KB; anything this big is not a town file. */
+/** The fullest large town is about 1.6 MB; anything this big is not a town file. */
 export const TOWN_FILE_MAX_BYTES = 2_000_000;
 export const TOWN_FILE_EXTENSION = '.tinytown.json';
 export const TOWN_FILE_MIME = 'application/json';
@@ -26,6 +26,8 @@ export interface TownFile {
 
 export interface DecodedTownFile {
   town: SavedTown;
+  /** The save version the file was written in; `town` is always the current one. */
+  writtenVersion: number;
   /** Null for a bare save. */
   exportedAt: Date | null;
 }
@@ -73,9 +75,9 @@ export function decodeTownFile(text: string, options: ParseOptions = {}): Decode
   }
   const town = parseSave(raw, options);
   if (town instanceof Error) {
-    if (/newer than supported/.test(town.message)) return new Error(TOWN_FILE_ERRORS.newer);
+    if (isNewerSaveError(town)) return new Error(TOWN_FILE_ERRORS.newer);
     if (/No migration|Migration from/.test(town.message)) return new Error(TOWN_FILE_ERRORS.older);
     return new Error(TOWN_FILE_ERRORS.notTown);
   }
-  return { town, exportedAt };
+  return { town, writtenVersion: (raw as { version: number }).version, exportedAt };
 }

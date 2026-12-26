@@ -5,6 +5,9 @@ Known gaps and follow-ups. An item stays until it is fixed or dropped; when it i
 ## Town size
 - **An empty new town is not kept across a reload**: starting a new town clears the save (cause `reset`), so its size and name are only stored with the first edit; reload before that and the title offers no Continue. Writing the empty town's save on a named start would keep both.
 
+## Save format
+- **Hand-edited saves can still break a town**: camera numbers around 1e300 leave a black view that Home doesn't fix (`parseCamera` only checks that they are finite), and object ids at the largest safe integer make the next placement throw "Duplicate object id". The game never writes either.
+
 ## Rendering
 - **A lost graphics context comes back without fill light or shadows**, in both looks: textures and models return, but the environment map (`Environment`) and the sun's shadow map are not made again, so the town is dark on its shaded sides until a reload.
 

@@ -79,6 +79,9 @@ function lookOverride(): LookId | null {
   return isLookId(value) ? value : null;
 }
 
+/** A town saved in an older version was built in the classic look. */
+const FIRST_SAVE_VERSION_WITH_LOOKS = 6;
+
 /** The near plane while the camera follows the robot, which is a quarter of a unit tall. */
 const ROBOT_NEAR = 0.03;
 const ROBOT_SHADOW_AHEAD = 5;
@@ -229,7 +232,7 @@ export class Game {
     this.clock = new DayClock(this.saves.getSettings().timeMode);
     this.installClockDebug();
     this.audio = new AudioManager(this.bus, fxRand, this.saves);
-    this.ui = new UiRoot(uiHost, this.bus, () => this.saves.has(), (avoid) => pickTownName(this.townNames, this.nameRng, avoid), this.library.look);
+    this.ui = new UiRoot(uiHost, this.bus, () => this.saves.has(), (avoid) => pickTownName(this.townNames, this.nameRng, avoid), this.library.look, () => this.saves.unreadable());
     this.bus.on('intent:set-graphics', ({ preset }) => this.setGraphics(preset));
     this.bus.on('intent:set-look', ({ look }) => this.setLook(look));
     this.bus.on('intent:reload-graphics', () => this.reloadForGraphics());
@@ -263,7 +266,7 @@ export class Game {
     this.bus.on('intent:new-town', ({ name, size }) => this.editor.reset(name, size ?? DEFAULT_TOWN_SIZE));
     this.bus.on('intent:rename-town', ({ name }) => this.editor.rename(name));
     this.bus.on('intent:export-town', () => this.exportTown());
-    this.bus.on('intent:open-town', ({ save }) => this.openTown(save));
+    this.bus.on('intent:open-town', ({ save, writtenVersion }) => this.openTown(save, writtenVersion));
     this.bus.on('intent:open-menu', () => {
       if (this.phase === 'building') this.setPhase('menu');
     });
@@ -529,7 +532,7 @@ export class Game {
     this.announceLook();
   }
 
-  /** A player's first town fixes their look. One who already has a town, but no look, knew the game before looks. */
+  /** A player's first town fixes their look. One who has or opens a town from before looks, but has no look, is told of the new one. */
   private settleLook(returning: boolean): void {
     if (this.saves.hasLook || lookOverride()) return;
     this.saves.setSettings({ look: this.look });
@@ -703,9 +706,9 @@ export class Game {
    * turns back on after a test state. From the title this acts as Start (audio unlocks, the morning
    * starts); from the menu the time of day carries on.
    */
-  private openTown(save: SavedTown): void {
+  private openTown(save: SavedTown, writtenVersion: number = save.version): void {
     const fromTitle = this.phase === 'title';
-    const returning = this.saves.has();
+    const returning = this.saves.has() || writtenVersion < FIRST_SAVE_VERSION_WITH_LOOKS;
     if (!fromTitle && this.phase !== 'menu') return;
     if (fromTitle) void this.audio.unlock(); // must stay inside the click's call stack
     this.editor.load(save);

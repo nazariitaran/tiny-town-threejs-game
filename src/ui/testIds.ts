@@ -26,6 +26,8 @@ export const UI_TEST_IDS = {
   tool: (id: ToolId) => `tool-${id}`,
   titleNew: 'btn-title-new',
   titleCredits: 'btn-title-credits',
+  unreadableSave: 'ui-unreadable-save',
+  unreadableDownload: 'btn-unreadable-download',
   menu: 'btn-menu',
   menuPanel: 'ui-menu',
   resume: 'btn-resume',
