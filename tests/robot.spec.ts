@@ -35,14 +35,12 @@ test('drives, jumps, boosts and goes back to building where the player left off'
   await expect(byId(page, UI_TEST_IDS.dock)).toBeHidden();
   await expect(byId(page, UI_TEST_IDS.undo)).toBeHidden();
   await expect(byId(page, UI_TEST_IDS.robotLeave)).toBeVisible();
-  await expect(byId(page, UI_TEST_IDS.robotBoost)).toBeVisible();
 
   await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.placeRobot(-10, -12, Math.PI / 2));
   await waitFrames(page, 10);
   expect((await robot(page)).phase).toBe('ground');
   await hold(page, ['KeyW'], async () => (await robot(page)).x > -9.4);
-  await hold(page, ['ArrowUp', 'Shift'], async () => (await robot(page)).fuel < 0.8);
-  expect(Number(await byId(page, UI_TEST_IDS.robotBoost).getAttribute('aria-valuenow'))).toBeLessThan(90);
+  await hold(page, ['ArrowUp', 'Shift'], async () => (await robot(page)).burn === 1);
   await page.screenshot({ path: `${OUT}/${info.project.name}-drive.png` });
   await hold(page, ['Space'], async () => (await robot(page)).y > 0.05);
   await expect.poll(async () => (await robot(page)).phase).toBe('ground');

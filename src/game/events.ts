@@ -124,8 +124,6 @@ export type GameEvents = {
   'photo:error': { message: string };
   /** loading: its files are on their way; idle: they came, but the player has moved on; no-room: nowhere in town is free. */
   'robot:status': { state: 'loading' | 'idle' | 'driving' | 'no-room' | 'failed' };
-  /** On entering and when it changes by a hundredth. fuel: 0..1; empty: it must fill up before it lights again. */
-  'robot:boost': { fuel: number; state: 'ready' | 'burning' | 'empty' };
   /** Emitted synchronously from `intent:export-town`, so the UI downloads it within the same click. */
   'town-file:ready': { blob: Blob; fileName: string };
 

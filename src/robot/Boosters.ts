@@ -143,7 +143,6 @@ interface PuffKind {
 const TRAIL: PuffKind = { speed: 0.35, spread: 0.12, life: 0.8, grow: 4.2, alpha: 0.3, shade: 1, ahead: 8 };
 const BURST: PuffKind = { speed: 0.5, spread: 0.45, life: 0.7, grow: 4.2, alpha: 0.5, shade: 1, ahead: 1.5 };
 const SPARK: PuffKind = { speed: 0.9, spread: 0.7, life: 0.3, grow: 0.12, alpha: 1, shade: 2, ahead: 2 };
-const COUGH: PuffKind = { speed: 0.18, spread: 0.1, life: 1.2, grow: 3.6, alpha: 0.5, shade: 0.72, ahead: 1 };
 const COLD = new THREE.Color(0.01, 0.06, 0.3);
 const HOT = new THREE.Color(0.45, 0.9, 1);
 const FORWARD = new THREE.Vector3(0, 0, 1);
@@ -167,7 +166,6 @@ export class Boosters {
   private alive = 0;
   private heat = 0;
   private lit = -1;
-  private dry = false;
   private readonly mouth = new THREE.Vector3();
   private readonly way = new THREE.Vector3();
   private readonly turn = new THREE.Quaternion();
@@ -242,20 +240,15 @@ export class Boosters {
     this.daylight.value = 1 - 0.68 * night;
     const t = this.time.value;
     this.heat = Math.max(burn, this.heat * Math.exp(-dt / COOL));
-    // The last of the fuel burns unevenly.
-    const gasp = state.fuel < 0.14 ? 0.72 + 0.28 * Math.sign(Math.sin(t * 47) + Math.sin(t * 29)) : 1;
     const started = this.lit >= 0 && state.lit > this.lit;
-    const emptied = state.dry && !this.dry;
     this.lit = state.lit;
-    this.dry = state.dry;
     this.carried.set(vx, 0, vz).multiplyScalar(0.35);
     this.middle.set(0, 0, 0);
-    const on = burn * gasp;
     for (const flame of this.flames) {
-      flame.burn.value = on;
-      flame.outer.visible = flame.core.visible = on > 0.02;
+      flame.burn.value = burn;
+      flame.outer.visible = flame.core.visible = burn > 0.02;
       flame.glow.visible = this.heat > 0.02;
-      if (!flame.glow.visible && !started && !emptied) continue;
+      if (!flame.glow.visible && !started) continue;
       flame.glow.material.opacity = Math.min(1, this.heat * 1.3);
       flame.glow.material.color.lerpColors(COLD, HOT, this.heat ** 3);
       flame.holder.updateWorldMatrix(true, false);
@@ -266,17 +259,16 @@ export class Boosters {
         for (let i = 0; i < 7; i += 1) this.puff(flame, BURST);
         for (let i = 0; i < 4; i += 1) this.puff(flame, SPARK);
       }
-      if (emptied) for (let i = 0; i < 3; i += 1) this.puff(flame, COUGH);
       flame.due += burn * (RATE + PER_UNIT * Math.hypot(vx, vz)) * dt;
       for (; flame.due > 1; flame.due -= 1) this.puff(flame, TRAIL);
     }
-    this.shine.visible = on > 0.02;
+    this.shine.visible = burn > 0.02;
     if (this.shine.visible) {
       this.middle.divideScalar(this.flames.length);
       const high = Math.max(0, this.middle.y - base);
       this.shine.position.set(this.middle.x, base + SHINE_RISE, this.middle.z);
       this.shine.scale.setScalar(0.5 + 1.5 * high);
-      this.shineStrength.value = SHINE * (0.35 + 0.65 * night) * on * (0.9 + 0.1 * Math.sin(t * 53)) * Math.max(0, 1 - high * 1.4);
+      this.shineStrength.value = SHINE * (0.35 + 0.65 * night) * burn * (0.9 + 0.1 * Math.sin(t * 53)) * Math.max(0, 1 - high * 1.4);
     }
     this.move(base, dt);
   }

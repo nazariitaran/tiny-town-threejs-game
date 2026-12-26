@@ -20,7 +20,7 @@ function run(world: World, seconds: number, input: (t: number) => Partial<RobotI
     phases.add(s.phase);
   }
   const s = driver.state();
-  return { top, high, phases, x: s.x * METRES, y: s.y * METRES, z: s.z * METRES, heading: s.heading, fuel: s.fuel, dry: s.dry, bumps: s.bumps, driver };
+  return { top, high, phases, x: s.x * METRES, y: s.y * METRES, z: s.z * METRES, heading: s.heading, burn: s.burn, bumps: s.bumps, driver };
 }
 
 describe('robot physics', () => {
@@ -41,12 +41,13 @@ describe('robot physics', () => {
     expect(boosted).toBeLessThanOrEqual(TUNING.boostSpeed + 0.5);
   });
 
-  it('burns its fuel, runs dry, and fills up again', () => {
-    const dry = run(open, TUNING.tank + 1, () => ({ drive: 1, boost: true }));
-    expect(dry.dry).toBe(true);
-    const full = run(open, TUNING.tank + TUNING.refill + 2, (t) => ({ boost: t < TUNING.tank + 0.5 }));
-    expect(full.fuel).toBeCloseTo(1, 1);
-    expect(full.dry).toBe(false);
+  it('boosts for as long as it is asked to, on the ground and in the air, without taking off for good', () => {
+    const long = run(open, 60, () => ({ drive: 1, boost: true }));
+    expect(long.burn).toBe(1);
+    expect(long.z).toBeGreaterThan(50 * TUNING.speed);
+    const hopping = run(open, 60, (t) => ({ drive: 1, boost: true, jump: t % 2 < 0.6 }));
+    expect(hopping.phases).toContain('ground');
+    expect(hopping.high).toBeLessThan(3 * TUNING.leap);
   });
 
   it('turns left for a positive turn', () => {

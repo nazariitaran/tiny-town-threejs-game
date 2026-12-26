@@ -54,10 +54,8 @@ export interface RobotState {
   /** 0 to 1: how hard the last landing or wall was; and walls hit. */
   impact: number;
   bumps: number;
-  /** Boosters, 0 to 1: thrust and fuel; whether the tank must fill before they light again; times lit. */
+  /** Boosters: thrust, 0 to 1; times lit. */
   burn: number;
-  fuel: number;
-  dry: boolean;
   lit: number;
 }
 
@@ -105,7 +103,7 @@ export function createDriver(world: World, tuning: Partial<Tuning> = {}) {
   /** The piston as it left the ground, and how long ago. */
   let left: PistonPose | null = null, since = 0;
   let lastFoot: PistonPose | null = null;
-  const shownState: RobotState = { x: 0, y: 0, z: 0, heading: 0, vx: 0, vz: 0, tracks: [0, 0], phase: 'ground', impact: 0, bumps: 0, burn: 0, fuel: 1, dry: false, lit: 0 };
+  const shownState: RobotState = { x: 0, y: 0, z: 0, heading: 0, vx: 0, vz: 0, tracks: [0, 0], phase: 'ground', impact: 0, bumps: 0, burn: 0, lit: 0 };
 
   /** The tracks' frame: where the point under its middle is, and its turn, without the heading. */
   function frame(): { x: number; y: number; z: number; ahead: number; aside: number; q: Quat } {
@@ -236,8 +234,6 @@ export function createDriver(world: World, tuning: Partial<Tuning> = {}) {
       out.impact = s.impact;
       out.bumps = s.bumps;
       out.burn = s.burn;
-      out.fuel = s.fuel;
-      out.dry = s.dry;
       out.lit = s.lit;
       return out;
     },

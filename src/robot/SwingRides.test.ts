@@ -12,7 +12,7 @@ import { createSeededRandom } from '../utils/random';
 import { METRES, type RobotState } from './driver';
 import { SwingRides } from './SwingRides';
 
-const state = (over: Partial<RobotState>): RobotState => ({ x: 0, y: 0, z: 0, heading: 0, vx: 0, vz: 0, tracks: [0, 0], phase: 'ground', impact: 0, bumps: 0, burn: 0, fuel: 1, dry: false, lit: 0, ...over });
+const state = (over: Partial<RobotState>): RobotState => ({ x: 0, y: 0, z: 0, heading: 0, vx: 0, vz: 0, tracks: [0, 0], phase: 'ground', impact: 0, bumps: 0, burn: 0, lit: 0, ...over });
 
 function townWithSwing(rotation: Rotation) {
   const town = new TownState(PLOT_WIDTH, PLOT_DEPTH);
