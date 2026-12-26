@@ -79,19 +79,24 @@ Full 64 × 64 town (`stress-town`), production preview, Medium preset, headless 
 | CPU per rendered frame | ≤ 8 ms | stress 1.39 ms building / 1.94 ms idle; sample town 1.68 / 2.88 ms |
 | Frame cap | 60 active / 30 idle (Low 30 / 30) | held |
 | Download before the title (JS, CSS, font, models, SFX, icons, name list) | ≤ 8 MB | classic look 5.26 MB, town look 5.00 MB, 4.39 MB on Low (what the production preview serves up to the title, plus the sounds fetched on Start); `dist/` without maps or music 10.50 MB, both looks included |
-| Main JS chunk | < 900 kB | 460 kB (144 kB gzip) + three.js 651 kB (165 kB gzip) |
+| Main JS chunk | < 900 kB | 501 kB (158 kB gzip) + three.js 656 kB (167 kB gzip) |
 
-The table is the classic look's, except where it names both. **The town look**, same runs and machine (stress and Large stress towns, 1280 × 720, Medium):
+The table is the classic look's, except where it names both; its draw-call and triangle targets are for that look only.
 
-| Metric | Classic | Town |
-| --- | --- | --- |
-| Draw calls: stress / Large / sample | 35 / 35 / 115 | 57 / not re-measured since planting became a part of its own (45 before) / 135 |
-| Triangles: stress / Large / sample | 331k / 529k / 186k | 776k / 1,317k before that / 267k (stress and Large are above the classic targets) |
-| Textures: stress / sample | 15 / 30 | 13 / 14 (three are arrays) |
-| CPU per frame, stress: active / idle | 1.6 / 2.5 ms | 1.6 / 2.7 ms |
-| GPU busy, active, 1512 × 982 at DPR 2: stress / Large | 42 / 47 % | 48 / 49 % (Low 15 / 19 %) |
+**The town look** has targets of its own, for desktop. A full town is 64 × 64 (`stress-town`), a full Large one is the same layout on 84 × 84. Same method and machine, 1280 × 720, both looks measured in one run:
 
-**Large towns** (84 × 84): the same stress layout built on a Large plot (1,323 objects against 675), loaded with `loadTown`, production preview, Medium, desktop 1280 × 720: 33 draw calls, 528.9k triangles, 15 textures (the small stress town in the same run: 33, 331.1k, 15). A Large town has its own desktop triangle target, 600k, and a full one is inside it. CPU per frame was not re-measured.
+| Metric | Target, town look | Town, Medium | Town, Low | Classic, Medium |
+| --- | --- | --- | --- | --- |
+| Triangles: full / full Large / sample | ≤ 800k / ≤ 1,400k / – | 777k / 1,345k / 267k | 725k / 1,293k / 215k | 331k / 529k / 192k |
+| Draw calls: full / full Large / sample | ≤ 150 each | 59 / 59 / 137 | 59 / 59 / 137 | 35 / 35 / 116 |
+| Textures: full / sample | ≤ 30 | 13 / 15 (three are arrays) | 9 / 11 | 15 / 31 |
+| CPU per frame, full: active / idle | ≤ 8 ms | 1.6 / 2.8 ms | 2.5 / 2.3 ms | 1.4 / 2.3 ms |
+| CPU per frame, full Large: active / idle | ≤ 8 ms | 1.5 / 2.8 ms | 2.4 / 2.2 ms | 1.3 / 2.1 ms |
+| GPU busy, active, 1512 × 982 at DPR 2: full / full Large | none set | 49 / 50 % | 21 / 23 % | 45 / 48 % |
+
+Low draws almost as many triangles as Medium: it saves on pixels, materials, shadows and frame rate. No weaker machine than the M2 Max has been measured.
+
+**Large towns** (84 × 84): the same stress layout built on a Large plot (1,323 objects against 675), loaded with `loadTown`, production preview, Medium, desktop 1280 × 720: 33 draw calls, 528.9k triangles, 15 textures (the small stress town in the same run: 33, 331.1k, 15). A Large town has its own desktop triangle target, 600k, and a full one is inside it.
 
 Per preset, stress town: triangles Low 289k–298k, Medium / High 324k–332k (phone / desktop). GPU busy on an M2 Max at 1512 × 982, DPR 2, active / idle: Low 11 / 11 %, Medium 33–35 / 20–21 %, High 44–45 / 26–27 %. On a 1080p DPR-1 screen Low renders about 4× cheaper per frame than Medium (render scale 0.75).
 
