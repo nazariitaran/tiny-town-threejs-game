@@ -12,7 +12,7 @@ A cosy browser city-builder sandbox: three.js + TypeScript + Vite. The game live
 - `CHANGELOG.md`: player-facing notes; "Unreleased" is what's merged on `dev` since the last tag.
 - History lives in git, not in docs.
 
-Agents live in `.claude/agents/`: `town-modeller` designs and builds models in Blender; `town-visual-inspector` stages objects in the running game and reports visual defects (gaps, flicker, sunk or clipping parts). Run the inspector after adding or changing a model, ground kind or anything in how the town is drawn.
+Agents live in `.claude/agents/`: `realistic-town-modeller` designs and builds models for the default look with the kit in `assets-next/`; `town-modeller` does the same for the Classic look in Blender (an object new to the game needs both); `town-visual-inspector` stages objects in the running game, in either look, and reports visual defects (gaps, flicker, sunk or clipping parts). Run the inspector after adding or changing a model, ground kind or anything in how the town is drawn.
 
 Skills are user-level, in `~/.claude/skills/` (not in this repo). `threejs-game-director` routes to the others: `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-game-ui-designer`, `threejs-qa-release`, `threejs-debug-profiler`. `webgpu-threejs-tsl` covers WebGPU and TSL.
 
